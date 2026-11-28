@@ -13,6 +13,20 @@ HZ=$(python3 -c "
 import sys, soundfile as sf, numpy as np; sys.path.insert(0, '$T'); import voice_qc
 s, sr = sf.read('$W/clone/voice.wav'); s = s / max(1e-9, np.abs(s).max()); print(voice_qc.f0_median(s.astype('float32'), sr))")
 ffmpeg -nostdin -v error -y -i "$W/clone/voice.wav" -af "rubberband=pitch=$(python3 -c "print(($HZ+3)/$HZ)"):formant=preserved:pitchq=quality" "$W/owner.wav"
+# TEMPO (e.g. 1.05 = 5 % faster): the owner's voice is sped up and every time in the timeline scaled to match
+TEMPO=${TEMPO:-1.0}
+python3 - "$W" "$TEMPO" <<'PY'
+import json, os, sys
+W, k = sys.argv[1], float(sys.argv[2]); o, t = W + '/timeline.orig.json', W + '/timeline.json'
+if not os.path.exists(o): os.rename(t, o)
+T = json.load(open(o, encoding='utf-8')); f = lambda x: round(x / k, 3)
+T['total'] = f(T['total'])
+for s in T['scenes']:
+    for key in ('start', 'end', 'until'): s[key] = f(s[key])
+    s['sents'] = [[f(a), f(b), x] for a, b, x in s['sents']]
+json.dump(T, open(t, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+PY
+[ "$TEMPO" = "1.0" ] || { ffmpeg -nostdin -v error -y -i "$W/owner.wav" -af "rubberband=tempo=$TEMPO:pitchq=quality" "$W/owner-t.wav" && mv "$W/owner-t.wav" "$W/owner.wav"; }
 TOTAL=$(python3 -c "import json;print(json.load(open('$W/timeline.json'))['total'])")
 python3 -I "$T/music.py" "$(python3 -c "import json;print(json.load(open('$W/timeline.json')).get('music','tension'))")" "$TOTAL" "$W/music.wav" >/dev/null
 # soft music under the shayari (scenes with "music": "soft"), full level elsewhere

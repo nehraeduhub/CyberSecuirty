@@ -109,21 +109,25 @@ shayari:{html:s=>`<div class="abs" style="left:0;right:0;top:330px;text-align:ce
   <div class="abs" style="left:70px;right:70px;top:470px;text-align:center">${s.lines.map((x,i)=>`<div class="sl sl${i}" style="font:400 58px/1.45 Rozha;white-space:nowrap;margin-bottom:${i==1?60:14}px;color:${i>1?'#ffd9a0':'#f2f5fa'}">${x}</div>`).join('')}</div>
   <div class="abs" style="left:0;right:0;top:1130px;text-align:center;font:600 34px Mukta;color:var(--mut);letter-spacing:4px">— RJ NEHRA</div>`,
  anim(e,t,d){T.cur.lines.forEach((_,i)=>{const sp=T.cur.sents[i],a0=sp?sp[0]-T.cur.start:i*d/4,b=oc(P(t,a0-.2,a0+.6));const l=$('.sl'+i,e);l.style.opacity=.15+.85*b;l.style.filter=`blur(${(1-b)*6}px)`;l.style.transform=`translateY(${(1-b)*24}px)`})}},
-presenter:{html:s=>`<div class="abs ph" style="left:90px;top:330px;width:900px;height:1125px;background:url(presenter.png) center bottom/contain no-repeat;-webkit-mask-image:linear-gradient(#000 78%,transparent)"></div>
-  <div class="abs lt" style="color:#fff;--mut:#c9d3e4;left:60px;top:1040px;padding:22px 40px;background:linear-gradient(90deg,#0b1a33f2,#0b1a3399);border-left:10px solid var(--acc);border-radius:0 18px 18px 0">
-   <div style="font:600 36px Mukta;color:var(--mut)">${s.kicker}</div><div style="font:400 104px/1 Bebas;letter-spacing:6px">${s.name}</div><div style="font:600 32px Mukta;color:var(--blue)">${s.role}</div></div>`,
- anim(e,t,d){$('.ph',e).style.transform=`scale(${1.02+t*.006})`;const b=oc(P(t,.3,.9));$('.lt',e).style.transform=`translateX(${(1-b)*-700}px)`}},
+presenter:{html:s=>`<div class="abs mic" style="left:0;right:0;top:420px;text-align:center;font-size:170px">🎙️</div>
+  <div class="abs k" style="left:0;right:0;top:660px;text-align:center;font:600 54px Mukta;color:var(--mut)">${s.kicker}</div>
+  <div class="abs nm" style="left:0;right:0;top:730px;text-align:center;font:400 220px/1 Bebas;letter-spacing:12px">${s.name}</div>
+  <div class="abs bar" style="left:340px;right:340px;top:960px;height:10px;border-radius:5px;background:var(--acc)"></div>
+  <div class="abs rl" style="left:0;right:0;top:1000px;text-align:center;font:800 48px Mukta;color:var(--blue)">${s.role}</div>`,
+ anim(e,t,d){const a=ob(P(t,0,.5));$('.mic',e).style.transform=`scale(${a}) rotate(${Math.sin(t*2)*4}deg)`;
+  [['.k',.2],['.nm',.35],['.rl',.8]].forEach(([q,a0])=>{const b=oc(P(t,a0,a0+.5));$(q,e).style.opacity=b;$(q,e).style.transform=`translateY(${(1-b)*50}px)`});
+  $('.bar',e).style.transform=`scaleX(${oc(P(t,.6,1.2))})`;$('.nm',e).style.letterSpacing=(12+4*oc(P(t,.35,1.5)))+'px'}},
 flow:{html:s=>`<div class="head" style="color:var(--blue)">${s.head}</div>
   ${s.steps.map(([ic,a,b],i)=>`<div class="card abs fs fs${i}" style="left:110px;right:110px;top:${460+i*205}px;height:165px;display:flex;align-items:center;gap:30px;padding:0 36px">
    <span style="font:400 64px Bebas;color:var(--acc);width:40px">${i+1}</span><span style="font-size:76px">${ic}</span><div><div style="font:800 54px Mukta">${a}</div><div style="font:600 34px Mukta;color:var(--mut)">${b}</div></div></div>
    ${i<3?`<div class="abs ar ar${i}" style="left:0;right:0;top:${628+i*205}px;text-align:center;font:800 34px Mukta;color:var(--acc)">▼</div>`:''}`).join('')}`,
  anim(e,t,d){const S=T.cur.sents;T.cur.steps.forEach((_,i)=>{const k=S.findIndex(x=>x[2].includes(['पहला','दूसरा','तीसरा','चौथा'][i])),a0=k<0?.3+i*d/4:S[k][0]-T.cur.start,a=ob(P(t,a0,a0+.4)),c=$('.fs'+i,e);c.style.opacity=cl(a*2);c.style.transform=`scale(${.85+.15*a})`;c.style.borderColor=a>=1&&t<a0+1.8?'var(--acc)':'#24406b';
   const r=$('.ar'+i,e);if(r)r.style.opacity=P(t,a0+.5,a0+.8)})}},
-closing:{html:s=>`<div class="abs ph" style="left:190px;top:330px;width:700px;height:875px;background:url(presenter.png) center bottom/contain no-repeat;-webkit-mask-image:linear-gradient(#000 75%,transparent)"></div>
-  <div class="card abs q" style="left:70px;right:70px;top:1000px;padding:34px 40px;text-align:center;border-color:var(--acc)"><div style="font:400 62px/1.3 Rozha">${s.line}</div></div>
-  <div class="abs sg" style="left:0;right:0;top:330px;text-align:left;padding-left:80px"><div style="font:400 90px/1 Bebas;letter-spacing:6px">RJ NEHRA</div><div style="font:600 32px Mukta;color:var(--mut)">अगली कहानी ▶ <b style="color:var(--acc)">${T.next}</b></div></div>`,
- anim(e,t,d){$('.ph',e).style.transform=`scale(${1+t*.005})`;const a=oc(P(t,d*.3,d*.3+.5));$('.q',e).style.opacity=a;$('.q',e).style.transform=`translateY(${(1-a)*60}px)`;
-  const b=oc(P(t,d*.7,d*.7+.5));$('.sg',e).style.opacity=b}},
+closing:{html:s=>`<div class="abs" style="left:0;right:0;top:400px;text-align:center;font:400 170px/1 Rozha;color:var(--acc)">“</div>
+  <div class="abs q" style="left:80px;right:80px;top:560px;text-align:center;font:400 86px/1.3 Rozha">${s.line}</div>
+  <div class="abs sg" style="left:0;right:0;top:1000px;text-align:center"><div style="font:400 120px/1 Bebas;letter-spacing:10px">RJ NEHRA</div>
+   <div style="font:600 40px Mukta;color:var(--mut);margin-top:10px">अगली कहानी ▶ <b style="color:var(--acc)">${T.next}</b></div></div>`,
+ anim(e,t,d){const a=oc(P(t,0,.7));$('.q',e).style.opacity=a;$('.q',e).style.transform=`scale(${.92+.08*a})`;const b=oc(P(t,d*.6,d*.6+.5));$('.sg',e).style.opacity=b;$('.sg',e).style.transform=`translateY(${(1-b)*40}px)`}},
 call:{html:s=>`<div class="head">${s.head}</div>
   <div class="abs moon" style="left:760px;top:470px;width:150px;height:150px;border-radius:50%;background:#f4ecd0;box-shadow:0 0 80px #f4ecd055"></div>
   <div class="phone ph" style="left:280px;top:450px;height:760px">
@@ -237,8 +241,7 @@ function renderCover(){
  const th=T.thumb||{words:[T.title],sub:T.tagline};
  document.getElementById('top').style.display='none';document.getElementById('bot').style.display='none';
  document.getElementById('scenes').innerHTML=`<div class="sc" style="display:block">
-  <div class="abs" style="left:300px;top:700px;width:900px;height:1220px;background:url(presenter.png) center bottom/contain no-repeat"></div>
-  ${th.icon?`<div class="abs" style="left:40px;top:860px;font-size:360px">${th.icon}</div>`:`<div class="abs" style="left:-40px;top:740px">${officer(560)}</div>`}
+    ${th.icon?`<div class="abs" style="left:0;right:0;top:900px;text-align:center;font-size:460px">${th.icon}</div>`:`<div class="abs" style="left:240px;top:760px">${officer(600)}</div>`}
   <div class="abs" style="left:60px;right:60px;top:150px"><div style="font:400 300px/0.9 Bebas;color:var(--acc);text-shadow:0 0 60px #ff3b4e66">${th.words[0]}</div>
    <div style="font:400 140px/1.1 Rozha;margin-top:10px">${th.words[1]||''}</div><div style="font:800 60px Mukta;color:var(--mut);margin-top:10px">${th.sub}</div></div>
   <div class="abs" style="left:0;right:0;bottom:60px;text-align:center;font:400 64px Bebas;letter-spacing:6px;background:#000a;padding:14px 0">RJ NEHRA <span style="color:var(--acc)">|</span> 101 CYBER CRIME STORIES</div></div>`;

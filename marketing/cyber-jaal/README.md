@@ -4,7 +4,8 @@ These are awareness videos from the book **"साइबर जाल — 101 �
 
 - is at most 2 minutes, 1080×1920 (Reels / Shorts / WhatsApp Status);
 - follows the series format: hook → original shayari → RJ Nehra intro → story → how the crime worked (flowchart) → prevention → help → closing;
-- is narrated in the owner's voice (existing clone);
+- is narrated in the owner's voice (existing clone), sped up 5 % (`TEMPO=1.05`);
+- has no presenter photo (owner's choice): the intro and closing are title cards;
 - has no Tech Guardians branding;
 - tells the true story, then the lesson, the ways to stay safe, and help (1930 / cybercrime.gov.in);
 - ends with the next story.
@@ -21,5 +22,5 @@ These are awareness videos from the book **"साइबर जाल — 101 �
 
 | # | Chapter | Video |
 |---|---|---|
-| 1 | Digital Arrest स्कैम: चार दिन की अदृश्य कैद | `out/01-Digital-Arrest-Reel.mp4` (2:49) · `production/EP01-Production-Package.md` |
-| 2 | Honey Trap: एक फ्रेंड रिक्वेस्ट की कीमत | `out/02-Honey-Trap-Reel.mp4` (2:45) |
+| 1 | Digital Arrest स्कैम: चार दिन की अदृश्य कैद | `out/01-Digital-Arrest-Reel.mp4` (2:41) · `production/EP01-Production-Package.md` |
+| 2 | Honey Trap: एक फ्रेंड रिक्वेस्ट की कीमत | `out/02-Honey-Trap-Reel.mp4` (2:37) |
