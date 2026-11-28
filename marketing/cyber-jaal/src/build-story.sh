@@ -28,7 +28,7 @@ json.dump(T, open(t, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 PY
 [ "$TEMPO" = "1.0" ] || { ffmpeg -nostdin -v error -y -i "$W/owner.wav" -af "rubberband=tempo=$TEMPO:pitchq=quality" "$W/owner-t.wav" && mv "$W/owner-t.wav" "$W/owner.wav"; }
 TOTAL=$(python3 -c "import json;print(json.load(open('$W/timeline.json'))['total'])")
-python3 -I "$T/music.py" "$(python3 -c "import json;print(json.load(open('$W/timeline.json')).get('music','tension'))")" "$TOTAL" "$W/music.wav" >/dev/null
+python3 -I "$SRC/music.py" "$(python3 -c "import json;print(json.load(open('$W/timeline.json')).get('music','tension'))")" "$TOTAL" "$W/music.wav" "$(python3 -c "import json;print(json.load(open('$W/timeline.json'))['ep'])")" >/dev/null
 # soft music under the shayari (scenes with "music": "soft"), full level elsewhere
 MV=$(python3 -c "
 import json;T=json.load(open('$W/timeline.json'));r=[(s['start']-.3,s['until']) for s in T['scenes'] if s.get('music')=='soft']
@@ -51,7 +51,7 @@ ffmpeg -nostdin -v error -y -i "$W/music.wav" -i "$W/sfx.wav" -i "$W/owner.wav" 
 N=$(python3 -c "import math;print(math.ceil($TOTAL*30))"); rm -rf "$W/frames"; mkdir -p "$W/frames"
 for k in $(seq 0 $((J-1))); do node "$SRC/render.js" "$W" "$W/frames" "$((N*k/J)),$((N*(k+1)/J))" & done; wait
 [ "$(ls "$W/frames" | wc -l)" -eq "$N" ] || { echo "FRAMES MISSING"; exit 1; }
-ffmpeg -nostdin -v error -y -framerate 30 -i "$W/frames/f%05d.jpg" -i "$W/mix.wav" -c:v libx264 -preset medium -crf 19 -pix_fmt yuv420p \
+ffmpeg -nostdin -v error -y -framerate 30 -i "$W/frames/f%05d.jpg" -i "$W/mix.wav" -c:v libx264 -preset medium -crf 22 -pix_fmt yuv420p \
  -c:a aac -b:a 192k -shortest -movflags +faststart "$OUT"
 node "$SRC/render.js" "$W" "$W/frames" cover "${OUT%.mp4}.jpg"
 echo "done: $OUT ($TOTAL s, voice $HZ Hz +3)"
