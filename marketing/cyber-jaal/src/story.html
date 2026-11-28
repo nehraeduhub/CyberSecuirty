@@ -51,7 +51,7 @@ const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelecto
 function rnd(i){const x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x)}
 let T;
 // what the subtitles show for words the voice script spells out for the TTS
-const SHOW=[['एफ़आईआर','FIR'],['व्हाट्सऐप','WhatsApp'],['डिजिटल अरेस्ट','Digital Arrest'],['साइबर क्राइम डॉट जीओवी डॉट इन','cybercrime.gov.in'],['एक नौ तीन शून्य','1930'],['ट्रांसफ़र','ट्रांसफर'],['हनी ट्रैप','Honey Trap'],['आर जे नेहरा','RJ Nehra'],['सीबीआई','CBI'],['ट्रांजैक्शन','ट्रांज़ैक्शन']];
+const SHOW=[['एफ़आईआर','FIR'],['व्हाट्सऐप','WhatsApp'],['डिजिटल अरेस्ट','Digital Arrest'],['साइबर क्राइम डॉट जीओवी डॉट इन','cybercrime.gov.in'],['एक नौ तीन शून्य','1930'],['ट्रांसफ़र','ट्रांसफर'],['हनी ट्रैप','Honey Trap'],['आर जे नेहरा','RJ Nehra'],['सीबीआई','CBI'],['फेसबुक','Facebook'],['प्रोफ़ाइल','प्रोफाइल'],['हनी ट्रैप','Honey Trap'],['ट्रांजैक्शन','ट्रांज़ैक्शन']];
 const show=s=>SHOW.reduce((a,[f,t])=>a.split(f).join(t),s);
 const officer=(sz)=>`<svg viewBox="0 0 200 220" width="${sz}" height="${sz*1.1}"><defs><linearGradient id="u" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3d4f6b"/><stop offset="1" stop-color="#1e2a3d"/></linearGradient></defs>
  <path d="M20 220 Q22 150 100 140 Q178 150 180 220Z" fill="url(#u)"/><rect x="86" y="118" width="28" height="28" fill="#8a6a55"/>
@@ -60,9 +60,43 @@ const officer=(sz)=>`<svg viewBox="0 0 200 220" width="${sz}" height="${sz*1.1}"
  <rect x="74" y="86" width="20" height="6" rx="3" fill="#2a1d17"/><rect x="106" y="86" width="20" height="6" rx="3" fill="#2a1d17"/></svg>`;
 
 const BG={hook:'#07080d',shayari:'#0b1a33',presenter:'#ffffff',call:'#0b1834',chat:'#e8f4ec',videocall:'#0f1726',days:'#dfe3e9',
- transfer:'#f5f7fb',reveal:'#3b0b12',flow:'#ffffff',lesson:'#fff7e3',tips:'#eaf8ef',help:'#ffffff',closing:'#ffffff',cta:'#0b1a33'};
+ transfer:'#f5f7fb',reveal:'#3b0b12',flow:'#ffffff',lesson:'#fff7e3',tips:'#eaf8ef',help:'#ffffff',closing:'#ffffff',cta:'#0b1a33',profile:'#eef3fb',dm:'#fff0f3',credit:'#f5f7fb',probe:'#0d1526',verdict:'#1c1013'};
 const hex=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),lum=c=>{const [r,g,b]=hex(c);return (.299*r+.587*g+.114*b)/255};
 const SC={
+profile:{html:s=>`<div class="head">${s.head}</div>
+  <div class="card abs pc" style="left:120px;right:120px;top:470px;padding:40px;text-align:center">
+   <div style="margin:0 auto;width:220px;height:220px;border-radius:50%;background:linear-gradient(135deg,#f9a8c9,#c084fc);display:grid;place-items:center;font-size:120px;filter:blur(1.5px)">👤</div>
+   <div style="font:800 46px Mukta;margin-top:24px">${s.name}</div>
+   <div style="font:600 30px Mukta;color:var(--mut)">Friend request · Mutual friends: 0</div>
+   <div class="row" style="gap:20px;justify-content:center;margin-top:26px"><span class="acc" style="padding:14px 40px;border-radius:14px;background:#1877f2;color:#fff;font:800 36px Mukta">Confirm</span><span style="padding:14px 40px;border-radius:14px;background:#e4e6eb;color:#111;font:800 36px Mukta">Delete</span></div></div>
+  <div class="card abs ms" style="left:120px;right:200px;top:1000px;padding:24px 30px;border-radius:28px 28px 28px 6px;font:800 40px/1.3 Mukta">${s.msg}</div>`,
+ anim(e,t,d){const a=ob(P(t,0,.5));$('.pc',e).style.transform=`scale(${.8+.2*a})`;$('.pc',e).style.opacity=cl(a*2);$('.acc',e).style.boxShadow=`0 0 0 ${(t%1.2)*24}px rgba(24,119,242,${.4*(1-(t%1.2)/1.2)})`;
+  const b=ob(P(t,1,1.4));$('.ms',e).style.transform=`scale(${b})`;$('.ms',e).style.transformOrigin='0 100%'}},
+dm:{html:s=>`<div class="head" style="${s.danger?'color:var(--acc)':''}">${s.head}</div>
+  <div class="abs" style="left:100px;right:100px;top:470px">${s.msgs.map(([w,x],i)=>`<div class="m m${i}" style="display:flex;justify-content:${w=='l'?'flex-start':'flex-end'};margin-bottom:26px">
+   <span style="max-width:760px;padding:22px 32px;border-radius:${w=='l'?'30px 30px 30px 8px':'30px 30px 8px 30px'};font:800 44px/1.3 Mukta;${w=='l'?(s.danger?'background:#3b0d18;border:3px solid var(--acc);color:#fff':'background:#fff;color:#141a2b;box-shadow:0 10px 30px #0001'):'background:#d9fdd3;color:#141a2b'}">${x}</span></div>`).join('')}</div>`,
+ anim(e,t,d){const n=T.cur.msgs.length;T.cur.msgs.forEach((_,i)=>{const a=ob(P(t,.2+i*d*.8/n,.5+i*d*.8/n)),m=$('.m'+i,e);m.style.opacity=cl(a*2);m.style.transform=`translateY(${(1-a)*40}px) scale(${.9+.1*a})`;
+  if(T.cur.danger&&a>=1)m.firstElementChild.style.boxShadow=`0 0 ${20+10*Math.sin(t*6)}px #ff3b6b88`})}},
+credit:{html:s=>`<div class="head">${s.head}</div>
+  <div class="phone" style="left:280px;top:470px;height:700px;background:#101626;padding:50px 40px">
+   <div style="font:800 32px Mukta;color:var(--mut)">💬 Bank SMS</div>
+   <div class="sms" style="margin-top:30px;background:#1d2740;border-radius:24px;padding:28px;font:600 34px/1.4 Mukta">A/c XX42 credited<div class="amt" style="font:400 110px/1.1 Bebas;color:#22c55e;margin:10px 0"></div>From: <b style="color:#ffb020">${s.from}</b></div>
+   <div class="q" style="text-align:center;font-size:120px;margin-top:40px">❓</div></div>`,
+ anim(e,t,d){const a=ob(P(t,.2,.6));$('.sms',e).style.transform=`scale(${a})`;$('.amt',e).textContent='₹'+Math.round(P(t,.5,d*.7)**.5*T.cur.amount).toLocaleString('en-IN');
+  $('.q',e).style.opacity=P(t,d*.7,d*.85);$('.q',e).style.transform=`rotate(${Math.sin(t*4)*10}deg)`}},
+probe:{html:s=>`<div class="head">${s.head}</div>
+  <div class="abs fl" style="left:200px;top:520px;width:680px;height:520px;border-radius:12px 40px 12px 12px;background:linear-gradient(160deg,#c9a46a,#9c7a45);box-shadow:0 30px 80px #000c;padding:60px;color:#2b1d0a">
+   <div style="font:800 62px Mukta">📁 ${s.file}</div><div style="font:600 34px Mukta;margin-top:14px">CONFIDENTIAL</div>
+   ${[80,90,60,85].map(w=>`<div style="height:18px;width:${w}%;background:#2b1d0a44;border-radius:6px;margin-top:26px"></div>`).join('')}
+   <div class="stp" style="position:absolute;right:50px;bottom:50px;padding:10px 26px;border:6px solid #b91c1c;color:#b91c1c;border-radius:12px;font:800 44px Mukta;transform:rotate(-10deg)">निगरानी</div></div>
+  <div class="abs mg" style="left:560px;top:880px;font-size:200px">🔍</div>`,
+ anim(e,t,d){const a=oc(P(t,0,.6));$('.fl',e).style.transform=`translateY(${(1-a)*300}px)`;$('.mg',e).style.transform=`translate(${Math.sin(t*1.3)*-220}px,${Math.cos(t*1.1)*-120}px)`;
+  const s2=ob(P(t,d*.35,d*.35+.35));$('.stp',e).style.transform=`rotate(-10deg) scale(${s2})`;$('.stp',e).style.opacity=cl(s2*2)}},
+verdict:{html:s=>`<div class="head" style="color:var(--acc)">${s.head}</div>
+  <div class="abs gv" style="left:0;right:0;top:520px;text-align:center;font-size:300px">⚖️</div>
+  <div class="card abs ln" style="left:90px;right:90px;top:1000px;padding:34px;text-align:center;font:400 64px/1.3 Rozha">${s.line}</div>`,
+ anim(e,t,d){const k=P(t,.3,.6);$('.gv',e).style.transform=`rotate(${-20+20*ob(k)}deg)`;const b=oc(P(t,d*.55,d*.55+.5));$('.ln',e).style.opacity=b;$('.ln',e).style.transform=`translateY(${(1-b)*50}px)`}},
+
 hook:{html:s=>`<div class="abs flash" style="inset:0;background:#fff"></div>
   <div class="abs l1" style="left:0;right:0;top:420px;text-align:center;font:400 330px/1 Bebas;color:var(--acc);text-shadow:0 0 60px #ff3b4e66">${s.line1}</div>
   <div class="abs l2" style="left:40px;right:40px;top:760px;text-align:center;font:400 104px/1.15 Rozha">${s.line2}</div>
@@ -150,7 +184,7 @@ lesson:{html:s=>`<div class="head" style="color:var(--gold)">${s.head}</div>
 tips:{html:s=>`<div class="head" style="color:var(--ok)">${s.head}</div>
   ${s.tips.map((x,i)=>`<div class="card abs tp tp${i}" style="left:70px;right:70px;top:${460+i*190}px;height:165px;display:flex;align-items:center;gap:30px;padding:0 40px"><span class="tick">✓</span><span style="font:800 46px/1.2 Mukta">${x}</span></div>`).join('')}`,
  anim(e,t,d){const n=T.cur.tips.length;T.cur.tips.forEach((_,i)=>{const a=ob(P(t,.1+i*d/n*.92,.5+i*d/n*.92)),c=$('.tp'+i,e);c.style.opacity=cl(a*2);c.style.transform=`translateX(${(1-a)*(i%2?500:-500)}px)`})}},
-help:{html:s=>`<div class="head">${s.head}</div>
+help:{html:s=>`<div class="head">${s.head}</div>${s.extra?`<div class="card abs" style="left:140px;right:140px;top:1160px;padding:22px;text-align:center;font:800 40px Mukta;border-color:var(--blue)">${s.extra}</div>`:''}
   <div class="card abs" style="left:140px;right:140px;top:470px;height:420px;text-align:center;border-color:var(--ok)">
    <div style="font:800 44px Mukta;margin-top:40px;color:var(--mut)">📞 National Cyber Helpline</div>
    <div class="num" style="font:400 250px/1 Bebas;letter-spacing:10px;color:var(--ok);margin-top:10px">1930</div></div>
@@ -204,7 +238,7 @@ function renderCover(){
  document.getElementById('top').style.display='none';document.getElementById('bot').style.display='none';
  document.getElementById('scenes').innerHTML=`<div class="sc" style="display:block">
   <div class="abs" style="left:300px;top:700px;width:900px;height:1220px;background:url(presenter.png) center bottom/contain no-repeat"></div>
-  <div class="abs" style="left:-40px;top:740px">${officer(560)}</div>
+  ${th.icon?`<div class="abs" style="left:40px;top:860px;font-size:360px">${th.icon}</div>`:`<div class="abs" style="left:-40px;top:740px">${officer(560)}</div>`}
   <div class="abs" style="left:60px;right:60px;top:150px"><div style="font:400 300px/0.9 Bebas;color:var(--acc);text-shadow:0 0 60px #ff3b4e66">${th.words[0]}</div>
    <div style="font:400 140px/1.1 Rozha;margin-top:10px">${th.words[1]||''}</div><div style="font:800 60px Mukta;color:var(--mut);margin-top:10px">${th.sub}</div></div>
   <div class="abs" style="left:0;right:0;bottom:60px;text-align:center;font:400 64px Bebas;letter-spacing:6px;background:#000a;padding:14px 0">RJ NEHRA <span style="color:var(--acc)">|</span> 101 CYBER CRIME STORIES</div></div>`;

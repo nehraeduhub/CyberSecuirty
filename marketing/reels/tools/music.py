@@ -10,6 +10,7 @@ MOODS = {  # bpm, root midi, chord progression (semitones from root), arp patter
     'drive':   (118, 50, [[0, 3, 7], [-2, 2, 5], [-4, 0, 3], [-5, -1, 2]], [0, 1, 2, 1, 3, 2, 1, 2]),
     'scan':    (100, 54, [[0, 3, 7], [0, 3, 8], [-2, 3, 7], [-4, 0, 3]], [0, 2, 3, 2, 1, 2, 3, 2]),
     'tension': (96, 49, [[0, 3, 7], [1, 5, 8], [-2, 3, 7], [-4, 0, 3]], [0, 1, 2, 3, 1, 2, 3, 2]),
+    'romance': (84, 55, [[0, 4, 7], [-3, 0, 4], [-4, -1, 3], [-5, -2, 2]], [0, 2, 1, 2, 3, 2, 1, 2]),   # warm, then minor turns (honey trap / romance scams)
 }
 BPM, ROOT, PROG, ARP = MOODS.get(mood, MOODS['bright'])
 BEAT = 60 / BPM; BAR = 4 * BEAT
