@@ -14,7 +14,11 @@ import sys, soundfile as sf, numpy as np; sys.path.insert(0, '$T'); import voice
 s, sr = sf.read('$W/clone/voice.wav'); s = s / max(1e-9, np.abs(s).max()); print(voice_qc.f0_median(s.astype('float32'), sr))")
 ffmpeg -nostdin -v error -y -i "$W/clone/voice.wav" -af "rubberband=pitch=$(python3 -c "print(($HZ+3)/$HZ)"):formant=preserved:pitchq=quality" "$W/owner.wav"
 TOTAL=$(python3 -c "import json;print(json.load(open('$W/timeline.json'))['total'])")
-python3 -I "$T/music.py" tension "$TOTAL" "$W/music.wav" >/dev/null
+python3 -I "$T/music.py" "$(python3 -c "import json;print(json.load(open('$W/timeline.json')).get('music','tension'))")" "$TOTAL" "$W/music.wav" >/dev/null
+# soft music under the shayari (scenes with "music": "soft"), full level elsewhere
+MV=$(python3 -c "
+import json;T=json.load(open('$W/timeline.json'));r=[(s['start']-.3,s['until']) for s in T['scenes'] if s.get('music')=='soft']
+print('*'.join(f'(1-0.55*between(t,{a:.2f},{b:.2f}))' for a,b in r) or '1')")
 python3 - "$W" <<'PY'
 import json, sys
 W = sys.argv[1]; T = json.load(open(W + '/timeline.json', encoding='utf-8'))
@@ -28,7 +32,7 @@ VG=$(python3 -c "
 import subprocess,re;o=subprocess.run(['ffmpeg','-i','$W/owner.wav','-af','ebur128','-f','null','-'],capture_output=True,text=True).stderr
 i=float(re.findall(r'I:\s+(-?[\d.]+) LUFS',o)[-1]);print(round(10**((-16-i)/20),3))")
 ffmpeg -nostdin -v error -y -i "$W/music.wav" -i "$W/sfx.wav" -i "$W/owner.wav" -filter_complex \
- "[2]aresample=48000,volume=$VG,apad,asplit[vo1][sc];[0]volume=0.55[m];[m][sc]sidechaincompress=threshold=0.05:ratio=3:attack=30:release=500[md];[1]volume=0.35[fx];[md][vo1][fx]amix=inputs=3:normalize=0:duration=first,loudnorm=I=-14:TP=-1.5:LRA=11[a]" \
+ "[2]aresample=48000,volume=$VG,apad,asplit[vo1][sc];[0]volume='0.55*$MV':eval=frame[m];[m][sc]sidechaincompress=threshold=0.05:ratio=3:attack=30:release=500[md];[1]volume=0.35[fx];[md][vo1][fx]amix=inputs=3:normalize=0:duration=first,loudnorm=I=-14:TP=-1.5:LRA=11[a]" \
  -map "[a]" -ar 48000 -ac 2 "$W/mix.wav"
 N=$(python3 -c "import math;print(math.ceil($TOTAL*30))"); rm -rf "$W/frames"; mkdir -p "$W/frames"
 for k in $(seq 0 $((J-1))); do node "$SRC/render.js" "$W" "$W/frames" "$((N*k/J)),$((N*(k+1)/J))" & done; wait
