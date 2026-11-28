@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="hi"><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Mukta;font-weight:600;src:url(fonts/mukta-devanagari-600-normal.woff2);unicode-range:U+0900-097F,U+1CD0-1CF9,U+200C-200D,U+20A8,U+20B9,U+25CC,U+A830-A839,U+A8E0-A8FF}
+@font-face{font-family:Mukta;font-weight:600;src:url(fonts/mukta-latin-600-normal.woff2);unicode-range:U+0000-00FF,U+2000-206F,U+2190-21FF,U+2713-2714}
+@font-face{font-family:Mukta;font-weight:800;src:url(fonts/mukta-devanagari-800-normal.woff2);unicode-range:U+0900-097F,U+1CD0-1CF9,U+200C-200D,U+20A8,U+20B9,U+25CC,U+A830-A839,U+A8E0-A8FF}
+@font-face{font-family:Mukta;font-weight:800;src:url(fonts/mukta-latin-800-normal.woff2);unicode-range:U+0000-00FF,U+2000-206F,U+2190-21FF,U+2713-2714}
+@font-face{font-family:Rozha;src:url(fonts/rozha-one-devanagari-400-normal.woff2);unicode-range:U+0900-097F,U+200C-200D,U+20B9,U+25CC}
+@font-face{font-family:Rozha;src:url(fonts/rozha-one-latin-400-normal.woff2);unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:Bebas;src:url(fonts/bebas-neue-latin-400-normal.woff2)}
+:root{--acc:#ff3b4e;--ink:#f3f1ee;--mut:#b9b3c9;--bg1:#07060d;--bg2:#1a0f24;--ok:#22c55e;--gold:#ffb020}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--bg1);color:var(--ink);font-family:Mukta,sans-serif}
+#bg{position:absolute;inset:0}
+.sc{position:absolute;inset:0;display:none}
+.abs{position:absolute}
+#top{position:absolute;left:0;right:0;top:150px;text-align:center}
+#series{display:inline-flex;align-items:center;gap:16px;padding:10px 28px;border-radius:999px;background:#ffffff14;border:2px solid #ffffff26;font:800 34px Mukta;letter-spacing:.5px}
+#series b{color:var(--acc)}
+.head{position:absolute;left:60px;right:60px;top:290px;text-align:center;font:400 92px/1.15 Rozha;text-shadow:0 6px 30px #000}
+#sub{position:absolute;left:70px;right:70px;top:1270px;text-align:center;font:800 50px/1.32 Mukta;color:#fff}
+#sub span{background:#000c;padding:4px 20px;border-radius:14px;box-decoration-break:clone;-webkit-box-decoration-break:clone;box-shadow:0 0 0 2px #ffffff12}
+#bot{position:absolute;left:0;right:0;top:1470px;text-align:center}
+#src{font:600 27px Mukta;color:#a8a2b8}
+#brand{margin-top:14px;display:inline-flex;align-items:center;gap:14px;font:800 32px Mukta;color:#e6e1f0}
+#brand img{height:48px}
+#prog{position:absolute;left:0;top:0;height:8px;background:var(--acc)}
+.phone{position:absolute;width:520px;height:900px;border-radius:70px;background:#0d0b14;border:10px solid #2b2638;box-shadow:0 30px 90px #000c,0 0 0 2px #514a66 inset;overflow:hidden}
+.card{background:linear-gradient(160deg,#241a33,#130e1d);border:2px solid #3b2f52;border-radius:28px;box-shadow:0 24px 70px #000b}
+.row{display:flex;align-items:center}
+.x{position:absolute;inset:-10px;display:grid;place-items:center;font:800 150px Mukta;color:var(--acc);text-shadow:0 0 30px #ff3b4e88}
+.tick{display:inline-grid;place-items:center;width:62px;height:62px;flex:none;border-radius:50%;background:var(--ok);color:#052;font:800 40px Mukta}
+</style></head><body>
+<canvas id="bg" width="1080" height="1920"></canvas>
+<div id="prog"></div>
+<div id="scenes"></div>
+<div id="top"><span id="series"></span></div>
+<div id="sub"></div>
+<div id="bot"><div id="src"></div><div id="brand"><img src="logo-t.png"><span>Tech Guardians · techguardians.in</span></div></div>
+<script>
+const W=1080,H=1920,cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),io=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2,
+ ob=x=>{const c=1.70158;x=cl(x)-1;return 1+(c+1)*x*x*x+c*x*x},oc=x=>1-Math.pow(1-cl(x),3),P=(t,a,b)=>cl((t-a)/(b-a));
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+function rnd(i){const x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x)}
+let T;
+// what the subtitles show for words the voice script spells out for the TTS
+const SHOW=[['एफ़आईआर','FIR'],['व्हाट्सऐप','WhatsApp'],['डिजिटल अरेस्ट','Digital Arrest'],['साइबर क्राइम डॉट जीओवी डॉट इन','cybercrime.gov.in'],['एक नौ तीन शून्य','1930'],['ट्रांसफ़र','ट्रांसफर'],['हनी ट्रैप','Honey Trap']];
+const show=s=>SHOW.reduce((a,[f,t])=>a.split(f).join(t),s);
+const officer=(sz)=>`<svg viewBox="0 0 200 220" width="${sz}" height="${sz*1.1}"><defs><linearGradient id="u" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3d4f6b"/><stop offset="1" stop-color="#1e2a3d"/></linearGradient></defs>
+ <path d="M20 220 Q22 150 100 140 Q178 150 180 220Z" fill="url(#u)"/><rect x="86" y="118" width="28" height="28" fill="#8a6a55"/>
+ <ellipse cx="100" cy="92" rx="40" ry="46" fill="#9c7a63"/><path d="M52 66 Q100 20 148 66 L152 76 L48 76Z" fill="#1f2f4a"/><rect x="48" y="70" width="104" height="10" fill="#14213a"/>
+ <circle cx="100" cy="52" r="9" fill="#ffb020"/><rect x="62" y="172" width="22" height="14" rx="3" fill="#ffb020"/><path d="M100 148 L92 220 L108 220Z" fill="#b8302e"/>
+ <rect x="74" y="86" width="20" height="6" rx="3" fill="#2a1d17"/><rect x="106" y="86" width="20" height="6" rx="3" fill="#2a1d17"/></svg>`;
+
+const SC={
+call:{html:s=>`<div class="head">${s.head}</div>
+  <div class="abs moon" style="left:760px;top:470px;width:150px;height:150px;border-radius:50%;background:#f4ecd0;box-shadow:0 0 80px #f4ecd055"></div>
+  <div class="phone ph" style="left:280px;top:450px;height:760px">
+   <div style="text-align:center;margin-top:120px;font:600 30px Mukta;color:var(--mut)">Incoming call…</div>
+   <div style="margin:40px auto 0;width:170px;height:170px;border-radius:50%;background:#2b2140;display:grid;place-items:center;font-size:90px" class="av">👮</div>
+   <div style="text-align:center;margin-top:30px;font:800 46px Mukta">${s.label}</div>
+   <div style="text-align:center;margin-top:6px;font:600 32px Mukta;color:var(--mut)">${s.caller}</div>
+   <div class="row" style="justify-content:space-around;margin-top:130px"><div style="width:110px;height:110px;border-radius:50%;background:#e5383b;display:grid;place-items:center;font-size:54px">✆</div><div class="ans" style="width:110px;height:110px;border-radius:50%;background:#22c55e;display:grid;place-items:center;font-size:54px">✆</div></div></div>`,
+ anim(e,t,d){const p=$('.ph',e),a=ob(P(t,0,.6));p.style.transform=`translateY(${(1-a)*600}px) rotate(${t<3.2?Math.sin(t*38)*2.2:0}deg)`;
+  $('.ans',e).style.boxShadow=`0 0 0 ${(t%1)*40}px rgba(34,197,94,${.5*(1-t%1)})`;$('.moon',e).style.opacity=.85;$('.head',e).style.opacity=oc(P(t,.2,.9))}},
+chat:{html:s=>`<div class="head">${s.head}</div>
+  <div class="phone" style="left:280px;top:450px;height:760px;background:#0b141a">
+   <div class="row" style="height:110px;background:#1f2c34;padding:30px 30px 0;gap:18px;font:800 34px Mukta"><span style="font-size:44px">👮</span>${s.from}<span style="margin-left:auto;font-size:30px">📹</span></div>
+   <div class="b1 abs" style="left:30px;top:150px;width:420px;background:#1f2c34;border-radius:0 22px 22px 22px;padding:20px">
+    <div class="row" style="gap:18px;background:#0b141a;border-radius:14px;padding:18px"><div style="width:70px;height:86px;border-radius:8px;background:#e5383b;display:grid;place-items:center;font:800 24px Mukta">PDF</div><div><div style="font:800 28px Mukta">${s.doc}</div><div style="font:600 22px Mukta;color:var(--mut)">2 pages · URGENT</div></div></div>
+    <div style="font:600 26px Mukta;color:var(--mut);margin-top:10px;text-align:right">11:42 PM</div></div>
+   <div class="ls abs" style="left:30px;top:420px;width:420px">${s.lines.map(x=>`<div class="ln" style="background:#005c4b;border-radius:18px;padding:14px 22px;margin-bottom:18px;font:800 36px Mukta">${x}</div>`).join('')}</div></div>`,
+ anim(e,t,d){const a=ob(P(t,.2,.7));$('.b1',e).style.transform=`scale(${a})`;$('.b1',e).style.transformOrigin='0 0';
+  $$('.ln',e).forEach((l,i)=>{const b=oc(P(t,d*.45+i*d*.15,d*.45+i*d*.15+.4));l.style.opacity=b;l.style.transform=`translateX(${(1-b)*-80}px)`})}},
+videocall:{html:s=>`<div class="head">${s.head}</div>
+  <div class="phone" style="left:240px;top:440px;width:600px;height:780px;background:#111a2b">
+   <div class="abs" style="left:0;right:0;top:0;height:100%;background:linear-gradient(#1c2b46,#0b1220)"></div>
+   <div class="abs" style="left:150px;top:200px">${officer(300)}</div>
+   <div class="abs" style="left:30px;top:30px;font:800 26px Mukta;color:#fff;background:#0008;padding:6px 16px;border-radius:10px"><span class="rec" style="color:#ff3b4e">●</span> ${s.who}</div>
+   <div class="abs" style="left:30px;top:90px;width:180px;height:120px;border-radius:12px;background:#2a2238;display:grid;place-items:center;font-size:64px">😰</div>
+   <div class="w0 abs" style="left:40px;right:40px;top:560px;background:#000c;border:2px solid var(--acc);border-radius:18px;padding:14px 20px;font:800 40px Mukta;text-align:center">⛔ फोन मत काटिए</div>
+   <div class="w1 abs" style="left:40px;right:40px;top:650px;background:#000c;border:2px solid var(--acc);border-radius:18px;padding:14px 20px;font:800 40px Mukta;text-align:center">🤐 किसी से बात मत कीजिए</div></div>`,
+ anim(e,t,d){$('.rec',e).style.opacity=(t%1)<.5?1:.2;[0,1].forEach(i=>{const a=ob(P(t,d*.5+i*d*.17,d*.5+i*d*.17+.35));$('.w'+i,e).style.transform=`scale(${a})`;$('.w'+i,e).style.opacity=cl(a*2)})}},
+days:{html:s=>`<div class="head">${s.head}</div>
+  <div class="card abs" style="left:290px;top:480px;width:500px;height:520px;text-align:center;overflow:hidden">
+   <div style="height:120px;background:var(--acc);font:800 48px Mukta;display:grid;place-items:center">दिन</div>
+   <div class="dn" style="font:400 300px/1.2 Bebas"></div></div>
+  <div class="abs bars" style="left:250px;top:470px;width:580px;height:560px;display:flex;justify-content:space-between">${[...Array(6)].map(()=>`<div style="width:14px;height:100%;background:linear-gradient(#5b5470,#2c2738);border-radius:7px"></div>`).join('')}</div>
+  <div class="abs" style="left:0;right:0;top:1080px;text-align:center;font:800 46px Mukta;color:var(--mut)" class="lk">🔒 घर में कैद · 📵 किसी से बात नहीं</div>`,
+ anim(e,t,d){const n=Math.min(T.cur.days,1+Math.floor(P(t,.3,d*.85)*T.cur.days));$('.dn',e).textContent=n;
+  const b=oc(P(t,d*.3,d*.55));$('.bars',e).style.transform=`translateY(${(1-b)*-700}px)`;$('.bars',e).style.opacity=b}},
+transfer:{html:s=>`<div class="head">${s.head}</div>
+  <div class="phone" style="left:280px;top:470px;height:740px;background:#101626">
+   <div style="padding:60px 40px 0;font:800 34px Mukta;color:var(--mut)">Transfer to</div>
+   <div style="padding:8px 40px 0;font:800 34px Mukta">${s.to}</div>
+   <div class="amt" style="text-align:center;margin-top:90px;font:400 120px Bebas;letter-spacing:2px"></div>
+   <div style="margin:40px 40px 0;height:22px;border-radius:11px;background:#222b40;overflow:hidden"><div class="pb" style="height:100%;background:var(--acc)"></div></div>
+   <div class="dn" style="text-align:center;margin-top:60px;font:800 40px Mukta;color:var(--ok)">✔ Transfer Successful</div>
+   <div class="hand" style="position:absolute;left:300px;top:560px;font-size:110px">👆</div></div>`,
+ anim(e,t,d){const v=Math.round(P(t,.5,d*.75)**.5*5000000);$('.amt',e).textContent='₹'+v.toLocaleString('en-IN');const p=P(t,d*.62,d*.9);$('.pb',e).style.width=p*100+'%';
+  $('.dn',e).style.opacity=p>=1?1:0;$('.hand',e).style.transform=`translateY(${Math.sin(t*7)*14}px)`;$('.hand',e).style.opacity=p>0&&p<1?1:.0}},
+reveal:{html:s=>`<div class="head">${s.head}</div>
+  ${s.items.map((x,i)=>`<div class="card abs it it${i}" style="left:140px;right:140px;top:${470+i*190}px;height:160px;display:grid;place-items:center;font:800 70px Mukta">${x}<div class="x">✕</div></div>`).join('')}
+  <div class="abs mask" style="left:0;right:0;top:1060px;text-align:center;font-size:150px">🎭</div>`,
+ anim(e,t,d){T.cur.items.forEach((_,i)=>{const a=oc(P(t,.2+i*.3,.6+i*.3)),x=ob(P(t,d*.25+i*d*.13,d*.25+i*d*.13+.3)),c=$('.it'+i,e);c.style.opacity=a;$('.x',c).style.transform=`scale(${x})`;$('.x',c).style.opacity=cl(x*2)});
+  const m=ob(P(t,d*.72,d*.72+.5));$('.mask',e).style.transform=`scale(${m}) rotate(${(1-m)*40}deg)`;$('.mask',e).style.opacity=cl(m*2)}},
+lesson:{html:s=>`<div class="head" style="color:var(--gold)">${s.head}</div>
+  <div class="card abs q" style="left:90px;right:90px;top:520px;padding:70px 60px;text-align:center;border-color:var(--gold)">
+   <div style="font:400 150px/0.6 Rozha;color:var(--gold)">“</div>
+   <div style="font:800 72px/1.3 Mukta">${s.quote}</div>
+   <div class="st" style="display:inline-block;margin-top:40px;padding:10px 30px;border:6px solid var(--ok);border-radius:14px;color:var(--ok);font:800 52px Mukta;transform:rotate(-6deg)">कानून वीडियो कॉल पर कैद नहीं करता</div></div>`,
+ anim(e,t,d){const a=oc(P(t,0,.6));$('.q',e).style.opacity=a;$('.q',e).style.transform=`translateY(${(1-a)*80}px)`;const s=ob(P(t,d*.5,d*.5+.4));$('.st',e).style.transform=`rotate(-6deg) scale(${s})`;$('.st',e).style.opacity=cl(s*2)}},
+tips:{html:s=>`<div class="head" style="color:var(--ok)">${s.head}</div>
+  ${s.tips.map((x,i)=>`<div class="card abs tp tp${i}" style="left:70px;right:70px;top:${460+i*190}px;height:165px;display:flex;align-items:center;gap:30px;padding:0 40px"><span class="tick">✓</span><span style="font:800 46px/1.2 Mukta">${x}</span></div>`).join('')}`,
+ anim(e,t,d){const n=T.cur.tips.length;T.cur.tips.forEach((_,i)=>{const a=ob(P(t,.1+i*d/n*.92,.5+i*d/n*.92)),c=$('.tp'+i,e);c.style.opacity=cl(a*2);c.style.transform=`translateX(${(1-a)*(i%2?500:-500)}px)`})}},
+help:{html:s=>`<div class="head">${s.head}</div>
+  <div class="card abs" style="left:140px;right:140px;top:470px;height:420px;text-align:center;border-color:var(--ok)">
+   <div style="font:800 44px Mukta;margin-top:40px;color:var(--mut)">📞 National Cyber Helpline</div>
+   <div class="num" style="font:400 250px/1 Bebas;letter-spacing:10px;color:var(--ok);margin-top:10px">1930</div></div>
+  <div class="card abs web" style="left:140px;right:140px;top:930px;height:200px;text-align:center">
+   <div style="font:800 40px Mukta;margin-top:32px;color:var(--mut)">🌐 ऑनलाइन शिकायत</div>
+   <div style="font:800 64px Mukta;color:#7cc4ff">cybercrime.gov.in</div></div>`,
+ anim(e,t,d){const p=1+.06*Math.sin(t*5);$('.num',e).style.transform=`scale(${p})`;const a=oc(P(t,d*.45,d*.45+.5));$('.web',e).style.opacity=a;$('.web',e).style.transform=`translateY(${(1-a)*80}px)`}},
+cta:{html:s=>`<div class="abs book" style="left:330px;top:300px;width:420px;height:600px;border-radius:10px 26px 26px 10px;background:linear-gradient(135deg,#2b0f18,#0d0610);border:3px solid #5a2333;box-shadow:-18px 24px 60px #000c, inset 16px 0 0 #00000066;text-align:center;padding-top:80px">
+   <div style="font:400 108px/1 Rozha;color:var(--acc)">साइबर जाल</div>
+   <div style="font:800 44px Mukta;margin-top:30px">101 साइबर अपराध</div>
+   <div style="font-size:120px;margin-top:40px">🕸️</div>
+   <div style="font:600 28px Mukta;color:var(--mut);margin-top:30px">सत्य घटनाओं पर आधारित</div></div>
+  <div class="abs nx" style="left:90px;right:90px;top:960px;text-align:center"><span style="display:inline-block;padding:18px 44px;border-radius:999px;background:var(--acc);font:800 50px Mukta">अगली कहानी ▶ ${T.next}</span></div>
+  <div class="abs sh" style="left:0;right:0;top:1110px;text-align:center;font:800 44px Mukta;color:var(--gold)">👨‍👩‍👧 परिवार के साथ शेयर करें</div>`,
+ anim(e,t,d){const a=ob(P(t,0,.7));$('.book',e).style.transform=`perspective(1200px) rotateY(${(1-a)*-60+Math.sin(t*1.5)*6}deg) scale(${.6+.4*a})`;
+  [['.nx',d*.35],['.sh',d*.7]].forEach(([s,a0])=>{const b=oc(P(t,a0,a0+.5));$(s,e).style.opacity=b;$(s,e).style.transform=`translateY(${(1-b)*60}px)`})}}
+};
+
+const bg=document.getElementById('bg'),g=bg.getContext('2d');
+function drawBg(t,type){const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#05040a');gr.addColorStop(1,'#1a0f24');g.fillStyle=gr;g.fillRect(0,0,W,H);
+ const good=['lesson','tips','help','cta'].includes(type),c=good?'34,197,94':'255,59,78';
+ const rg=g.createRadialGradient(540,820,40,540,820,820);rg.addColorStop(0,`rgba(${c},${.16+.05*Math.sin(t*2)})`);rg.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=rg;g.fillRect(0,0,W,H);
+ // web of threads (the "jaal") drifting slowly in the corners
+ g.strokeStyle='rgba(255,255,255,.07)';g.lineWidth=2;for(const [cx,cy,s] of [[0,0,1],[W,H,-1]]){for(let r=120;r<620;r+=110){g.beginPath();for(let k=0;k<=8;k++){const a=(k/8)*Math.PI/2*s+(s<0?Math.PI:0)+Math.sin(t*.3)*.03,x=cx+Math.cos(a)*r,y=cy+Math.sin(a)*r;k?g.lineTo(x,y):g.moveTo(x,y)}g.stroke()}
+  for(let k=0;k<=8;k++){const a=(k/8)*Math.PI/2*s+(s<0?Math.PI:0);g.beginPath();g.moveTo(cx,cy);g.lineTo(cx+Math.cos(a)*620,cy+Math.sin(a)*620);g.stroke()}}
+ for(let i=0;i<40;i++){const x=rnd(i)*W,y=(rnd(i+5)*H-t*(10+rnd(i+9)*25)+H*4)%H;g.fillStyle=`rgba(255,255,255,${.05+.12*rnd(i+2)})`;g.beginPath();g.arc(x,y,1.5+2*rnd(i+3),0,7);g.fill()}
+ const v=g.createRadialGradient(540,960,500,540,960,1200);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,.6)');g.fillStyle=v;g.fillRect(0,0,W,H)}
+
+function ready(){
+ document.getElementById('series').innerHTML=`🕸️ साइबर जाल · <b>कहानी ${T.ep}</b> · ${T.title}`;
+ document.getElementById('src').textContent=T.source;document.documentElement.style.setProperty('--acc',T.accent||'#ff3b4e');
+ const box=document.getElementById('scenes');
+ T.scenes.forEach((s,i)=>{T.cur=s;const d=document.createElement('div');d.className='sc';d.id='s'+i;d.innerHTML=SC[s.type].html(s);box.appendChild(d);
+  s.chunks=[];for(const [a,b,txt] of s.sents){const words=show(txt).split(/\s+/),ch=[];let cur=[];for(const w of words){cur.push(w);if(cur.join(' ').length>24||/[,।?!]$/.test(w)&&cur.length>2){ch.push(cur.join(' '));cur=[]}}if(cur.length)ch.push(cur.join(' '));
+   const tot=ch.reduce((x,c)=>x+c.length,0);let acc=0;for(const c of ch){const s0=a+(b-a)*acc/tot;acc+=c.length;s.chunks.push([s0,a+(b-a)*acc/tot,c])}}});
+}
+function render(t){
+ let cur=0;T.scenes.forEach((s,i)=>{if(t>=s.start-.3)cur=i});
+ T.scenes.forEach((s,i)=>{const el=document.getElementById('s'+i),st=i?s.start-.3:0,en=s.until-.3;
+  if(t<st||t>en+.35){el.style.display='none';return}el.style.display='block';T.cur=s;
+  const a=i?io(P(t,st,st+.35)):1,b=i==T.scenes.length-1?1:1-io(P(t,en,en+.35));el.style.opacity=Math.min(a,b);el.style.transform=`translateY(${(1-a)*40}px)`;
+  SC[s.type].anim(el,Math.max(0,t-s.start),s.end-s.start)});
+ const sc=T.scenes[cur];drawBg(t,sc.type);
+ const c=sc.type==='help'?null:sc.chunks.find(c=>t>=c[0]-.05&&t<c[1]+.12);document.getElementById('sub').innerHTML=c?`<span>${c[2]}</span>`:'';
+ document.getElementById('prog').style.width=(t/T.total*100)+'%';
+}
+function renderCover(){
+ document.getElementById('scenes').innerHTML=`<div class="sc" style="display:block"><div class="abs" style="left:0;right:0;top:330px;text-align:center;font:400 130px/1.1 Rozha;color:var(--acc)">${T.title}</div>
+  <div class="abs" style="left:0;right:0;top:500px;text-align:center;font:800 62px Mukta">${T.tagline}</div>
+  <div class="abs" style="left:240px;top:640px">${officer(600)}</div>
+  <div class="abs" style="left:0;right:0;top:1300px;text-align:center"><span style="display:inline-block;padding:16px 40px;border-radius:999px;background:var(--acc);font:800 50px Mukta">सत्य घटना · बचाव के उपाय</span></div></div>`;
+ document.getElementById('sub').innerHTML='';drawBg(1,'call');document.getElementById('prog').style.width='0';
+}
+window.ready=ready;window.render=render;window.renderCover=renderCover;
+</script></body></html>
