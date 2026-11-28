@@ -22,3 +22,4 @@ These are awareness videos from the book **"साइबर जाल — 101 �
 | # | Chapter | Video |
 |---|---|---|
 | 1 | Digital Arrest स्कैम: चार दिन की अदृश्य कैद | `out/01-Digital-Arrest-Reel.mp4` (2:49) · `production/EP01-Production-Package.md` |
+| 2 | Honey Trap: एक फ्रेंड रिक्वेस्ट की कीमत | `out/02-Honey-Trap-Reel.mp4` (2:45) |
