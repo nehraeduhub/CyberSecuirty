@@ -51,7 +51,7 @@ ffmpeg -nostdin -v error -y -i "$W/music.wav" -i "$W/sfx.wav" -i "$W/owner.wav" 
 N=$(python3 -c "import math;print(math.ceil($TOTAL*30))"); rm -rf "$W/frames"; mkdir -p "$W/frames"
 for k in $(seq 0 $((J-1))); do node "$SRC/render.js" "$W" "$W/frames" "$((N*k/J)),$((N*(k+1)/J))" & done; wait
 [ "$(ls "$W/frames" | wc -l)" -eq "$N" ] || { echo "FRAMES MISSING"; exit 1; }
-ffmpeg -nostdin -v error -y -framerate 30 -i "$W/frames/f%05d.jpg" -i "$W/mix.wav" -c:v libx264 -preset medium -crf 22 -pix_fmt yuv420p \
+ffmpeg -nostdin -v error -y -framerate 30 -i "$W/frames/f%05d.jpg" -i "$W/mix.wav" -c:v libx264 -preset medium -crf 26 -tune animation -pix_fmt yuv420p \
  -c:a aac -b:a 192k -shortest -movflags +faststart "$OUT"
 node "$SRC/render.js" "$W" "$W/frames" cover "${OUT%.mp4}.jpg"
 echo "done: $OUT ($TOTAL s, voice $HZ Hz +3)"
