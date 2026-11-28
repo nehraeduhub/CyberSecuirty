@@ -21,7 +21,7 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:var(--bg1);color
 #sub{position:absolute;left:70px;right:70px;top:1270px;text-align:center;font:800 50px/1.32 Mukta;color:#fff}
 #sub span{background:#000c;padding:4px 20px;border-radius:14px;box-decoration-break:clone;-webkit-box-decoration-break:clone;box-shadow:0 0 0 2px #ffffff12}
 #bot{position:absolute;left:0;right:0;top:1470px;text-align:center}
-#src{font:600 27px Mukta;color:#a8a2b8}
+#src{font:600 26px/1.35 Mukta;color:#8f9bb3;padding:0 70px}
 #brand{margin-top:14px;display:inline-flex;align-items:center;gap:14px;font:800 32px Mukta;color:#e6e1f0}
 #brand{letter-spacing:2px;color:#cfd8e8}#brand b{color:var(--acc)}
 #prog{position:absolute;left:0;top:0;height:8px;background:var(--acc)}
@@ -62,7 +62,7 @@ hook:{html:s=>`<div class="abs flash" style="inset:0;background:#fff"></div>
   [['.l2',.5],['.l3',d*.62],['.lock',d*.75]].forEach(([q,a0])=>{const b=oc(P(t,a0,a0+.4));$(q,e).style.opacity=b;$(q,e).style.transform=`translateY(${(1-b)*50}px)`});
   $('.l1',e).style.translate=`${t<.6?Math.sin(t*80)*8:0}px 0`}},
 shayari:{html:s=>`<div class="abs" style="left:0;right:0;top:330px;text-align:center;font:400 170px/1 Rozha;color:#ffffff22">“</div>
-  <div class="abs" style="left:70px;right:70px;top:470px;text-align:center">${s.lines.map((x,i)=>`<div class="sl sl${i}" style="font:400 66px/1.45 Rozha;margin-bottom:${i==1?60:14}px;color:${i>1?'#ffd9a0':'#f2f5fa'}">${x}</div>`).join('')}</div>
+  <div class="abs" style="left:70px;right:70px;top:470px;text-align:center">${s.lines.map((x,i)=>`<div class="sl sl${i}" style="font:400 58px/1.45 Rozha;white-space:nowrap;margin-bottom:${i==1?60:14}px;color:${i>1?'#ffd9a0':'#f2f5fa'}">${x}</div>`).join('')}</div>
   <div class="abs" style="left:0;right:0;top:1130px;text-align:center;font:600 34px Mukta;color:var(--mut);letter-spacing:4px">— RJ NEHRA</div>`,
  anim(e,t,d){T.cur.lines.forEach((_,i)=>{const sp=T.cur.sents[i],a0=sp?sp[0]-T.cur.start:i*d/4,b=oc(P(t,a0-.2,a0+.6));const l=$('.sl'+i,e);l.style.opacity=.15+.85*b;l.style.filter=`blur(${(1-b)*6}px)`;l.style.transform=`translateY(${(1-b)*24}px)`})}},
 presenter:{html:s=>`<div class="abs ph" style="left:90px;top:330px;width:900px;height:1125px;background:url(presenter.png) center bottom/contain no-repeat;-webkit-mask-image:linear-gradient(#000 78%,transparent)"></div>

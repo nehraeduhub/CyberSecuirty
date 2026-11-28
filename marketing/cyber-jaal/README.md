@@ -1,9 +1,11 @@
-# Cyber Jaal: story videos
+# RJ NEHRA | 101 CYBER CRIME STORIES (Cyber Jaal)
 
 These are awareness videos from the book **"साइबर जाल — 101 साइबर अपराध"**, one for each chapter. Each video:
 
 - is at most 2 minutes, 1080×1920 (Reels / Shorts / WhatsApp Status);
-- is narrated in the owner's voice;
+- follows the series format: hook → original shayari → RJ Nehra intro → story → how the crime worked (flowchart) → prevention → help → closing;
+- is narrated in the owner's voice (existing clone);
+- has no Tech Guardians branding;
 - tells the true story, then the lesson, the ways to stay safe, and help (1930 / cybercrime.gov.in);
 - ends with the next story.
 
@@ -19,4 +21,4 @@ These are awareness videos from the book **"साइबर जाल — 101 �
 
 | # | Chapter | Video |
 |---|---|---|
-| 1 | Digital Arrest स्कैम: चार दिन की अदृश्य कैद | `out/01-Digital-Arrest.mp4` (1:53) |
+| 1 | Digital Arrest स्कैम: चार दिन की अदृश्य कैद | `out/01-Digital-Arrest-Reel.mp4` (2:49) · `production/EP01-Production-Package.md` |

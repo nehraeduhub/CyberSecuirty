@@ -27,7 +27,10 @@ const FPS = 30, SRC = __dirname;
     const n = Math.ceil(T.total * FPS), [from, to] = arg ? arg.split(',').map(Number) : [0, n];
     for (let i = from; i < Math.min(to, n); i++) {
       await p.evaluate((t) => window.render(t), i / FPS);
-      await p.screenshot({ path: path.join(OUT, `f${String(i).padStart(5, '0')}.jpg`), type: 'jpeg', quality: 90 });
+      for (let k = 0; ; k++) {   // Chromium sometimes fails a capture under heavy load: retry
+        try { await p.screenshot({ path: path.join(OUT, `f${String(i).padStart(5, '0')}.jpg`), type: 'jpeg', quality: 90 }); break; }
+        catch (e) { if (k >= 4) throw e; await p.waitForTimeout(500); }
+      }
     }
   }
   if (errs.length) { console.error('PAGE ERRORS:', errs.slice(0, 5).join('\n')); process.exitCode = 1; }
