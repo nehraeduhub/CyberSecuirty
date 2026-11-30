@@ -1,0 +1,453 @@
+<!doctype html>
+<html lang="hi"><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Mukta;font-weight:600;src:url(fonts/mukta-devanagari-600-normal.woff2);unicode-range:U+0900-097F,U+1CD0-1CF9,U+200C-200D,U+20A8,U+20B9,U+25CC,U+A830-A839,U+A8E0-A8FF}
+@font-face{font-family:Mukta;font-weight:600;src:url(fonts/mukta-latin-600-normal.woff2);unicode-range:U+0000-00FF,U+2000-206F,U+2190-21FF,U+2713-2714}
+@font-face{font-family:Mukta;font-weight:800;src:url(fonts/mukta-devanagari-800-normal.woff2);unicode-range:U+0900-097F,U+1CD0-1CF9,U+200C-200D,U+20A8,U+20B9,U+25CC,U+A830-A839,U+A8E0-A8FF}
+@font-face{font-family:Mukta;font-weight:800;src:url(fonts/mukta-latin-800-normal.woff2);unicode-range:U+0000-00FF,U+2000-206F,U+2190-21FF,U+2713-2714}
+@font-face{font-family:Rozha;src:url(fonts/rozha-one-devanagari-400-normal.woff2);unicode-range:U+0900-097F,U+200C-200D,U+20B9,U+25CC}
+@font-face{font-family:Rozha;src:url(fonts/rozha-one-latin-400-normal.woff2);unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:JBM;src:url(fonts/JetBrainsMono-Bold.ttf)}
+@font-face{font-family:Bebas;src:url(fonts/bebas-neue-latin-400-normal.woff2)}
+:root{--acc:#ff3b4e;--ink:#f2f5fa;--mut:#a9b6cc;--bg1:#04070d;--bg2:#0b1a33;--ok:#22c55e;--gold:#ffb020;--blue:#4aa3ff}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--bg1);color:var(--ink);font-family:Mukta,sans-serif}
+#bg{position:absolute;inset:0}
+.sc{position:absolute;inset:0;display:none;color:var(--ink)}
+/* light scenes (white / pastel backgrounds chosen per crime-scene mood) */
+.sc.light{--ink:#141a2b;--mut:#56607a;--gold:#b7791f;--ok:#15934a;--blue:#1f6fd1}
+.phone{color:#f2f5fa;--ink:#f2f5fa;--mut:#a9b6cc}
+.sc.light .card{background:linear-gradient(160deg,#ffffff,#eef2f7);border-color:#d3dae6;box-shadow:0 18px 50px #1a243a26}
+.sc.light .head{text-shadow:none}
+html.light #series{background:#0000000d;border-color:#00000020;color:#141a2b}
+html.light #src{color:#5c667c}html.light #brand{color:#1d2438}
+.abs{position:absolute}
+#top{position:absolute;left:0;right:0;top:150px;text-align:center}
+#series{display:inline-flex;align-items:center;gap:16px;padding:10px 28px;border-radius:999px;background:#ffffff14;border:2px solid #ffffff26;font:800 34px Mukta;letter-spacing:.5px}
+#series b{color:var(--acc)}
+.head{position:absolute;left:60px;right:60px;top:290px;text-align:center;font:400 92px/1.15 Rozha;text-shadow:0 6px 30px #000}
+#sub{position:absolute;left:70px;right:70px;top:1270px;text-align:center;font:800 50px/1.32 Mukta;color:#fff}
+#sub span{background:#000c;padding:4px 20px;border-radius:14px;box-decoration-break:clone;-webkit-box-decoration-break:clone;box-shadow:0 0 0 2px #ffffff12}
+#bot{position:absolute;left:0;right:0;top:1470px;text-align:center}
+#src{font:600 26px/1.35 Mukta;color:#8f9bb3;padding:0 70px}
+#brand{margin-top:14px;display:inline-flex;align-items:center;gap:14px;font:800 32px Mukta;color:#e6e1f0}
+#brand{letter-spacing:2px;color:#cfd8e8}#brand b{color:var(--acc)}
+#prog{position:absolute;left:0;top:0;height:8px;background:var(--acc)}
+html.pb1 #prog{top:auto;bottom:0;height:14px}
+html.pb2 #prog{height:8px;background:repeating-linear-gradient(90deg,var(--acc) 0 40px,transparent 40px 50px)}
+html.tb1 #top{text-align:left;padding-left:60px}
+/* heading looks */
+html.h1 .head{font:800 84px/1.15 Mukta;letter-spacing:.5px}
+html.h1 .head:after{content:"";display:block;margin:18px auto 0;width:180px;height:10px;border-radius:5px;background:var(--acc)}
+html.h2 .head{font:800 80px/1.2 Mukta}
+html.h2 .head span.hb{background:var(--acc);color:#fff;padding:4px 26px;border-radius:14px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+html.h3 .head{text-align:left;border-left:14px solid var(--acc);padding-left:30px;left:70px}
+/* subtitle looks */
+html.s1 #sub span{background:var(--acc);color:#fff;border-radius:0;padding:6px 24px}
+html.s2 #sub span{background:#fff;color:#0b1426;box-shadow:0 10px 30px #0004}
+html.s3 #sub{font:800 56px/1.3 Mukta;text-shadow:0 4px 0 #000,0 0 24px #000,0 0 8px #000}
+html.s3 #sub span{background:none;box-shadow:inset 0 -14px 0 var(--acc);padding:0 6px;border-radius:0}
+/* thumbnail */
+.tb{position:absolute;font-family:Mukta}
+.phone{position:absolute;width:520px;height:900px;border-radius:70px;background:#0b0f18;border:10px solid #232b3a;box-shadow:0 30px 90px #000c,0 0 0 2px #46536b inset;overflow:hidden}
+.card{background:linear-gradient(160deg,#13233f,#0a1426);border:2px solid #24406b;border-radius:28px;box-shadow:0 24px 70px #000b}
+.row{display:flex;align-items:center}
+.x{position:absolute;inset:-10px;display:grid;place-items:center;font:800 150px Mukta;color:var(--acc);text-shadow:0 0 30px #ff3b4e88}
+.mono{font-family:JBM,monospace;font-weight:700}
+.win{position:absolute;background:#fff;color:#1b1f2a;border-radius:16px;box-shadow:0 30px 90px #0009;overflow:hidden;border:2px solid #c9d1dd}
+.tbar{height:64px;display:flex;align-items:center;gap:14px;padding:0 22px;font:600 28px Mukta;background:#f3f5f9;border-bottom:1px solid #dde3ec;color:#1b1f2a}
+.tbar.dk{background:#2b2f3a;color:#e8eaf0;border-color:#3a3f4b}.tbar .ctl{margin-left:auto;display:flex;gap:34px;font:600 26px Mukta;color:#778}
+.tick{display:inline-grid;place-items:center;width:62px;height:62px;flex:none;border-radius:50%;background:var(--ok);color:#052;font:800 40px Mukta}
+</style></head><body>
+<canvas id="bg" width="1080" height="1920"></canvas>
+<div id="prog"></div>
+<div id="scenes"></div>
+<div id="top"><span id="series"></span></div>
+<div id="sub"></div>
+<div id="bot"><div id="src"></div><div id="brand"><span id="brandtxt"></span></div></div>
+<script src="it-scenes.js"></script>
+<script>
+const W=1080,H=1920,cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),io=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2,
+ ob=x=>{const c=1.70158;x=cl(x)-1;return 1+(c+1)*x*x*x+c*x*x},oc=x=>1-Math.pow(1-cl(x),3),P=(t,a,b)=>cl((t-a)/(b-a));
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+function rnd(i){const x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x)}
+let T;
+// what the subtitles show for words the voice script spells out for the TTS
+const SHOW=[['यू एस बी स्टोर','USBSTOR'],['यू एस बी','USB'],['रेजएडिट','regedit'],['रजिस्ट्री एडिटर','Registry Editor'],['रजिस्ट्री','Registry'],['एच की लोकल मशीन','HKEY_LOCAL_MACHINE'],['करंट कंट्रोल सेट','CurrentControlSet'],['सर्विसेज़','Services'],['वैल्यू डेटा','Value data'],['यूज़र अकाउंट कंट्रोल','User Account Control'],['कमांड प्रॉम्प्ट','Command Prompt'],['विंडोज़ की, और आर,','Windows key + R,'],['डी चार','/d 4'],['डी तीन','/d 3'],['एक्सटर्नल हार्ड डिस्क','External Hard Disk'],['पेन ड्राइव','Pen Drive'],['डबल क्लिक','Double-click'],['एड्रेस बार','Address bar'],['एक्सपोर्ट','Export'],['रीस्टार्ट','Restart'],['स्टार्ट','Start'],['वैल्यू','Value'],['ओके','OK'],['यस','Yes'],['एडमिन','Admin'],['रन बॉक्स','Run box'],['रन में','Run में'],['कीबोर्ड','Keyboard'],['माउस','Mouse'],['बैकअप','Backup'],['पाथ','Path'],['आई पी कॉन्फ़िग','ipconfig'],['आई पी एड्रेस','IP address'],['डी एन एस','DNS'],['पावरशेल','PowerShell'],['लिनक्स','Linux'],['सिस्को','Cisco'],['एक्टिव डायरेक्टरी','Active Directory'],['राउटर','Router'],['स्विच','Switch'],['फ़ायरवॉल','Firewall'],['विंडोज़','Windows'],['एफ़आईआर','FIR'],['व्हाट्सऐप','WhatsApp'],['डिजिटल अरेस्ट','Digital Arrest'],['साइबर क्राइम डॉट जीओवी डॉट इन','cybercrime.gov.in'],['एक नौ तीन शून्य','1930'],['ट्रांसफ़र','ट्रांसफर'],['हनी ट्रैप','Honey Trap'],['आर जे नेहरा','RJ Nehra'],['सीबीआई','CBI'],['फेसबुक','Facebook'],['प्रोफ़ाइल','प्रोफाइल'],['हनी ट्रैप','Honey Trap'],['ट्रांजैक्शन','ट्रांज़ैक्शन'],['ओ टी पी','OTP'],['ए आई','AI'],['डीपफेक','Deepfake'],['आईपीएस','IPS'],['टू स्टेप वेरिफ़िकेशन','Two-Step Verification'],['सेटिंग्स','Settings'],['टर्न ऑन','Turn on'],['केवाईसी','KYC'],['के वाई सी','KYC'],['यूपीआई','UPI'],['यू पी आई','UPI'],['क्यू आर','QR'],['एटीएम','ATM'],['ए टी एम','ATM'],['एपीके','APK'],['ए पी के','APK'],['पैन कार्ड','PAN कार्ड'],['एनी डेस्क','AnyDesk'],['ईमेल','Email'],['पासवर्ड','Password'],['वाई फ़ाई','Wi-Fi'],['ऐप','App'],['लिंक','Link'],['आर बी आई','RBI'],['इंस्टाग्राम','Instagram'],['यूट्यूब','YouTube'],['टेलीग्राम','Telegram'],['सीसीटीवी','CCTV'],['आई ओ टी','IoT'],['क्रिप्टो','Crypto'],['सी बी आई','CBI'],['ई डी','ED'],['आई डी','ID'],['एस टी एफ','STF'],['एस एम एस','SMS'],['पेगासस','Pegasus'],['एक्सेसिबिलिटी','Accessibility'],['ऐप स्टोर','App Store'],['मिनिस्ट्री ऑफ़ रिसर्च','Ministry of Research'],['अग्निवीर','Agniveer'],['ई एम आई','EMI'],['एफ़ आई आर','FIR'],['आई एफ एस','IFS'],['सी सी टी वी','CCTV'],['ट्रेज़री ऑफ़िसर','Treasury Officer'],['यू पी आई','UPI'],['सी वी वी','CVV'],['टी डी एस','TDS'],['ए आई एस','AIS'],['छब्बीस ए एस','26AS'],['टैन','TAN'],['पैन','PAN'],['यू के','UK'],['अपोस्टिल','Apostille'],['सेबी','SEBI'],['एस आई टी','SIT'],['पी एस यू','PSU'],['मल्टीबैगर','Multibagger'],['विदड्रॉल','Withdrawal'],['प्रॉफ़िट','Profit'],['सर्ट इन','CERT-In'],['वाना क्राई','WannaCry'],['रैनसमवेयर','Ransomware'],['सी डी एस','CDS'],['एन आई सी','NIC'],['एन डी ए','NDA'],['जीमेल','Gmail'],['फ़िशिंग','Phishing'],['आई टी','IT'],['जी एस टी','GST'],['आई पी एस','IPS'],['एच आर','HR'],['मर्चेंट आई डी','Merchant ID'],['डिपॉज़िट','Deposit'],['एल पी जी','LPG'],['एम्स','AIIMS'],['ओ पी डी','OPD'],['आई फ़ोर सी','I4C'],['कारा','CARA'],['डीफ़ेस','Deface'],['कॉसमॉस','Cosmos'],['स्विफ़्ट','SWIFT'],['मैलवेयर','Malware'],['एन्क्रिप्ट','Encrypt'],['कोविड','COVID'],['बिटकॉइन','Bitcoin'],['यू ए ई','UAE'],['ओसिंट','OSINT'],['लिंक्डइन','LinkedIn'],['आई सी एम आर','ICMR'],['डार्क वेब','Dark Web'],['मल्टी फ़ैक्टर','Multi-factor'],['एंटीवायरस','Antivirus'],['एन जी ओ','NGO'],['क्रैकोनॉश','Crackonosh'],['क्रिप्टोकरेंसी','Cryptocurrency'],['निरमा','Nirma'],['पार्टिसिपेंट','Participant'],['एडवाइज़री','Advisory'],['फ़ॉरवर्ड','Forward'],['ए ई पी एस','AePS'],['यू आई डी ए आई','UIDAI'],['एम आधार','mAadhaar'],['सी एस एम टी','CSMT'],['वाई फ़ाई','Wi-Fi'],['डी एम','DM'],['आई डी','ID'],['टू फ़ैक्टर ऑथेंटिकेशन','Two-factor authentication'],['फ़ास्टैग','FASTag'],['ई चालान','e-Challan'],['ट्राई','TRAI'],['वांगिरी','Wangiri'],['आई आर डी ए आई','IRDAI'],['मैच्योरिटी','Maturity'],['ई सिम','eSIM'],['फ़ाइव जी','5G'],['फ़ोर जी','4G'],['बेनिफ़िशियरी','Beneficiary'],['जी बी','GB'],['कॉन्फ़िगरेशन','Configuration'],['बायोमेट्रिक','Biometric'],['क्यू आर','QR'],['अलाउ','Allow'],['कॉन्टैक्ट्स','Contacts'],['मोज़ी बॉटनेट','Mozi Botnet'],['बॉटनेट','Botnet'],['डी वी आर','DVR'],['आई ओ टी','IoT'],['फ़र्मवेयर','Firmware'],['डिफ़ॉल्ट','Default'],['फ़ॉलोअर्स','Followers'],['सेलिब्रिटी','Celebrity'],['फ़ंडरेज़र','Fundraiser'],['मनी लॉन्ड्रिंग','Money laundering'],['टू फ़ैक्टर','Two-factor'],['टेली मानस','Tele-MANAS'],['एक चार चार एक छह','14416'],['मीम','Meme'],['वी आई पी','VIP'],['आई पी ओ','IPO'],['गारंटीड','Guaranteed'],['टोकन','Token'],['वॉलेट','Wallet'],['साइबराबाद','Cyberabad'],['चक्षु','Chakshu'],['संचार साथी','Sanchar Saathi'],['क्रेडेंशियल स्टफ़िंग','Credential stuffing'],['पासकी','Passkey'],['एस एस आई डी','SSID'],['लेगेसी कॉन्टैक्ट','Legacy contact'],['पोर्टफ़ोलियो','Portfolio']];
+const show=s=>SHOW.reduce((a,[f,t])=>a.split(f).join(t),s);
+const officer=(sz)=>`<svg viewBox="0 0 200 220" width="${sz}" height="${sz*1.1}"><defs><linearGradient id="u" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3d4f6b"/><stop offset="1" stop-color="#1e2a3d"/></linearGradient></defs>
+ <path d="M20 220 Q22 150 100 140 Q178 150 180 220Z" fill="url(#u)"/><rect x="86" y="118" width="28" height="28" fill="#8a6a55"/>
+ <ellipse cx="100" cy="92" rx="40" ry="46" fill="#9c7a63"/><path d="M52 66 Q100 20 148 66 L152 76 L48 76Z" fill="#1f2f4a"/><rect x="48" y="70" width="104" height="10" fill="#14213a"/>
+ <circle cx="100" cy="52" r="9" fill="#ffb020"/><rect x="62" y="172" width="22" height="14" rx="3" fill="#ffb020"/><path d="M100 148 L92 220 L108 220Z" fill="#b8302e"/>
+ <rect x="74" y="86" width="20" height="6" rx="3" fill="#2a1d17"/><rect x="106" y="86" width="20" height="6" rx="3" fill="#2a1d17"/></svg>`;
+
+const BG={keys:'#0b1a33',run:'#0b3a8c',regedit:'#0d1b33',term:'#141a26',explorer:'#123a6b',window:'#0f2a4f',recap:'#ffffff',hook:'#07080d',shayari:'#0b1a33',presenter:'#ffffff',call:'#0b1834',chat:'#e8f4ec',videocall:'#0f1726',days:'#dfe3e9',
+ transfer:'#f5f7fb',reveal:'#3b0b12',flow:'#ffffff',lesson:'#fff7e3',tips:'#eaf8ef',help:'#ffffff',closing:'#ffffff',cta:'#0b1a33',profile:'#eef3fb',dm:'#fff0f3',credit:'#f5f7fb',probe:'#0d1526',verdict:'#1c1013',
+ sms:'#0e1730',browser:'#eef2f8',otp:'#0c1a33',notifs:'#2a0b12',qr:'#f2f5f9',lock:'#1a0408',social:'#f5f1fb',news:'#e9edf2',map:'#e7f0f8',chart:'#0b1526',
+ face:'#120d1f',wave:'#0d1a2e',stat:'#0b0f1a',text:'#0b1426',icons:'#f3f6fb',email:'#eef3f9',atm:'#dfe6ee',app:'#101828',screen:'#0f1626',timeline:'#ffffff',cards:'#ffffff'};
+const hex=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),lum=c=>{const [r,g,b]=hex(c);return (.299*r+.587*g+.114*b)/255};
+const SC={
+sms:{html:s=>`<div class="head">${s.head}</div>
+  <div class="phone" style="left:280px;top:450px;height:760px;background:#0f1422;padding:40px 34px">
+   <div class="row" style="gap:16px;font:800 34px Mukta"><span style="width:70px;height:70px;border-radius:50%;background:#2b3550;display:grid;place-items:center;font-size:40px">${s.avatar||'✉️'}</span><div>${s.sender}<div style="font:600 24px Mukta;color:var(--mut)">${s.meta||'Text message · अभी'}</div></div></div>
+   <div class="bub" style="margin-top:40px;background:#232c42;border-radius:8px 28px 28px 28px;padding:26px;font:600 34px/1.4 Mukta">${s.text}${s.link?`<div class="lk" style="margin-top:14px;color:#6cb4ff;text-decoration:underline;font:800 32px Mukta;word-break:break-all">${s.link}</div>`:''}</div>
+   ${s.link?`<div class="hand abs" style="left:300px;top:520px;font-size:110px">👆</div>`:''}</div>`,
+ anim(e,t,d){const a=ob(P(t,.2,.6));$('.bub',e).style.transform=`scale(${a})`;$('.bub',e).style.transformOrigin='0 0';const l=$('.lk',e);if(l){l.style.textShadow=`0 0 ${10+10*Math.sin(t*6)}px #6cb4ff`;
+  const h=$('.hand',e),k=P(t,d*.55,d*.8);h.style.opacity=k>0?1:0;h.style.transform=`translate(${(1-oc(k))*120}px,${(1-oc(k))*160}px) scale(${k>.95?.9:1})`}}},
+browser:{html:s=>`<div class="head">${s.head}</div>
+  <div class="card abs" style="left:70px;right:70px;top:450px;height:720px;overflow:hidden;background:#fff;color:#141a2b;border-color:#cfd6e2">
+   <div class="row" style="height:90px;background:#eef1f6;padding:0 26px;gap:16px;font:600 32px Mukta"><span>🔒</span><span class="url" style="flex:1;background:#fff;border-radius:40px;padding:6px 24px;white-space:nowrap;overflow:hidden">${s.url}</span></div>
+   <div style="padding:40px 50px"><div style="font:800 50px Mukta">${s.title}</div>
+    ${(s.fields||[]).map((f,i)=>`<div style="margin-top:26px;font:600 28px Mukta;color:#56607a">${f}</div><div class="fd fd${i}" style="height:72px;border:3px solid #cfd6e2;border-radius:14px;margin-top:8px;padding:12px 20px;font:800 34px Mukta;letter-spacing:6px"></div>`).join('')}
+    <div class="bt" style="margin-top:34px;text-align:center;padding:18px;border-radius:14px;background:${s.btncolor||'#1f6fd1'};color:#fff;font:800 40px Mukta">${s.btn||'Submit'}</div></div>
+   <div class="warn abs" style="left:26px;top:90px;padding:6px 18px;background:var(--acc);color:#fff;font:800 28px Mukta;border-radius:0 0 12px 12px">⚠ ${s.warn||'नकली वेबसाइट'}</div></div>`,
+ anim(e,t,d){const n=(T.cur.fields||[]).length;$$('.fd',e).forEach((f,i)=>{const k=P(t,1+i*d*.5/Math.max(1,n),1+(i+.8)*d*.5/Math.max(1,n));f.textContent='●'.repeat(Math.round(k*8));f.style.borderColor=k>0&&k<1?'#1f6fd1':'#cfd6e2'});
+  const w=P(t,d*.7,d*.8);$('.warn',e).style.opacity=w;$('.url',e).style.boxShadow=w>0?`inset 0 -6px 0 ${'#ff3b4e'}`:'none'}},
+otp:{html:s=>`<div class="head">${s.head}</div>
+  <div class="card abs" style="left:90px;right:90px;top:500px;padding:50px;text-align:center">
+   <div style="font:800 40px Mukta;color:var(--mut)">${s.label||'आपका OTP'}</div>
+   <div class="row" style="justify-content:center;gap:18px;margin-top:30px">${(s.digits||'482916').split('').map((c,i)=>`<div class="dg dg${i}" style="width:110px;height:140px;border-radius:18px;border:4px solid var(--blue);display:grid;place-items:center;font:400 110px Bebas">${c}</div>`).join('')}</div>
+   <div class="nt" style="margin-top:40px;font:800 44px/1.3 Mukta;color:var(--acc)">${s.note||'⚠ OTP किसी को न बताएँ'}</div></div>`,
+ anim(e,t,d){const n=(T.cur.digits||'482916').length;for(let i=0;i<n;i++){const a=ob(P(t,.3+i*.25,.6+i*.25)),x=$('.dg'+i,e);x.style.transform=`scale(${a})`;x.style.opacity=cl(a*2)}
+  const k=P(t,d*.6,d*.7);$('.nt',e).style.opacity=k;$('.nt',e).style.transform=`scale(${1+.05*Math.sin(t*6)*k})`}},
+notifs:{html:s=>`<div class="head">${s.head}</div>
+  <div class="abs" style="left:90px;right:90px;top:460px">${s.items.map(([ic,tx,am],i)=>`<div class="card nf nf${i}" style="display:flex;align-items:center;gap:24px;padding:24px 30px;margin-bottom:22px"><span style="font-size:60px">${ic}</span><div style="flex:1;font:800 38px/1.25 Mukta">${tx}</div>${am?`<div style="font:400 64px Bebas;color:var(--acc)">${am}</div>`:''}</div>`).join('')}</div>`,
+ anim(e,t,d){const n=T.cur.items.length;T.cur.items.forEach((_,i)=>{const a=ob(P(t,.2+i*d*.75/n,.5+i*d*.75/n)),c=$('.nf'+i,e);c.style.opacity=cl(a*2);c.style.transform=`translateY(${(1-a)*-120}px)`})}},
+qr:{html:s=>{let cells='';const r=k=>{const x=Math.sin(k*91.7+T.ep*13.1)*1e4;return x-Math.floor(x)};for(let y=0;y<21;y++)for(let x=0;x<21;x++){const f=(x<7&&y<7)||(x>13&&y<7)||(x<7&&y>13),on=f?((x%6==0||y%6==0||(x>13&&(x==14||x==20)))||(x%7>1&&x%7<5&&y%7>1&&y%7<5)):r(x*21+y)>.5;if(on)cells+=`<rect x="${x}" y="${y}" width="1" height="1"/>`}
+  return `<div class="head">${s.head}</div>
+  <div class="card abs" style="left:240px;top:470px;width:600px;height:640px;text-align:center;padding-top:40px;background:#fff;color:#141a2b">
+   <svg viewBox="-1 -1 23 23" width="440" height="440">${cells}</svg><div style="font:800 40px Mukta;margin-top:10px">${s.label||'Scan & Pay'}</div>
+   <div class="scan abs" style="left:60px;right:60px;height:8px;background:var(--acc);box-shadow:0 0 30px var(--acc)"></div></div>
+  <div class="card abs pop" style="left:160px;right:160px;top:1140px;padding:24px;text-align:center;font:800 44px Mukta;border-color:var(--acc)">${s.pop||'⚠ Pay करने पर पैसे कटेंगे'}</div>`},
+ anim(e,t,d){$('.scan',e).style.top=(60+((t*300)%440))+'px';const a=ob(P(t,d*.55,d*.55+.4));$('.pop',e).style.transform=`scale(${a})`;$('.pop',e).style.opacity=cl(a*2)}},
+lock:{html:s=>`<div class="abs" style="inset:0;background:radial-gradient(circle at 50% 40%,#5c0a14,#14030a)"></div><div class="head" style="color:#fff">${s.head}</div>
+  <div class="abs lk" style="left:0;right:0;top:470px;text-align:center;font-size:240px">🔒</div>
+  <div class="abs" style="left:90px;right:90px;top:760px;text-align:center;color:#fff"><div style="font:800 60px/1.2 Mukta">${s.title}</div><div style="font:600 38px/1.35 Mukta;color:#ffb3bd;margin-top:16px">${s.note||''}</div>
+   <div class="tm" style="margin-top:30px;font:400 140px Bebas;letter-spacing:6px;color:#ff4d5e"></div></div>`,
+ anim(e,t,d){const sec=Math.max(0,(s=>s)(71*3600-Math.floor(t*37)));const h=Math.floor(sec/3600),m=Math.floor(sec/60)%60,x=sec%60;$('.tm',e).textContent=`${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(x).padStart(2,'0')}`;
+  $('.lk',e).style.transform=`scale(${1+.06*Math.sin(t*4)})`;$('.lk',e).style.filter=`drop-shadow(0 0 ${30+20*Math.sin(t*4)}px #ff3b4e)`}},
+social:{html:s=>`<div class="head">${s.head}</div>
+  <div class="card abs" style="left:110px;right:110px;top:450px;overflow:hidden;background:#fff;color:#141a2b">
+   <div class="row" style="gap:18px;padding:26px 30px;font:800 36px Mukta"><span style="width:76px;height:76px;border-radius:50%;background:linear-gradient(135deg,#f58529,#dd2a7b,#8134af);display:grid;place-items:center;font-size:40px">${s.avatar||'😎'}</span>${s.user}${s.verified?' <span style="color:#1d9bf0">✔</span>':''}</div>
+   <div style="height:430px;background:linear-gradient(135deg,${s.c1||'#1e3a8a'},${s.c2||'#be123c'});display:grid;place-items:center;font-size:200px">${s.emoji||'📈'}</div>
+   <div style="padding:24px 30px;font:600 34px/1.35 Mukta">${s.text}</div>
+   <div class="row" style="gap:30px;padding:0 30px 26px;font:800 34px Mukta">❤️ <span class="lc"></span> 💬 ${s.comments||'2.4K'} ↗</div></div>`,
+ anim(e,t,d){$('.lc',e).textContent=Math.round(P(t,.3,d*.7)**.6*(T.cur.likes||48200)).toLocaleString('en-IN')}},
+news:{html:s=>`<div class="head">${s.head}</div>
+  ${s.items.map((x,i)=>`<div class="abs nw nw${i}" style="left:80px;right:80px;top:${460+i*230}px;background:#fff;color:#141a2b;border-radius:10px;padding:24px 30px;box-shadow:0 18px 50px #0005;border-left:14px solid var(--acc)"><div style="font:800 26px Mukta;color:var(--acc)">${s.tag||'BREAKING'} · ${i+1}</div><div style="font:800 44px/1.25 Mukta;margin-top:6px">${x}</div></div>`).join('')}`,
+ anim(e,t,d){const n=T.cur.items.length;T.cur.items.forEach((_,i)=>{const a=ob(P(t,.2+i*d*.7/n,.55+i*d*.7/n)),c=$('.nw'+i,e);c.style.opacity=cl(a*2);c.style.transform=`rotate(${(i%2?1.5:-1.5)*(1-a)*4}deg) scale(${.8+.2*a})`})}},
+map:{html:s=>`<div class="head">${s.head}</div>
+  <div class="card abs mp" style="left:90px;right:90px;top:450px;height:700px;overflow:hidden;background:#dfe9f3">
+   <svg class="abs" style="inset:0" width="900" height="700">${[...Array(12)].map((_,i)=>`<path d="M${-50+i*90} 0 Q ${i*90+40} 350 ${-80+i*90} 700" stroke="#c3d3e5" stroke-width="18" fill="none"/>`).join('')}${[...Array(8)].map((_,i)=>`<path d="M0 ${i*95} L900 ${i*95+60}" stroke="#fff" stroke-width="12"/>`).join('')}</svg>
+   <div class="rg abs" style="left:450px;top:350px;width:10px;height:10px;border-radius:50%;border:6px solid var(--acc)"></div>
+   <div class="pin abs" style="left:395px;top:220px;font-size:120px">📍</div>
+   <div class="abs" style="left:30px;bottom:30px;background:#fff;color:#141a2b;border-radius:14px;padding:12px 24px;font:800 36px Mukta">${s.place||'आपकी लोकेशन'}</div></div>
+  ${s.note?`<div class="abs nt" style="left:90px;right:90px;top:1180px;text-align:center;font:800 44px Mukta;color:var(--acc)">${s.note}</div>`:''}`,
+ anim(e,t,d){const a=ob(P(t,.3,.8));$('.pin',e).style.transform=`translateY(${(1-a)*-400}px)`;const r=(t%1.6)/1.6;$('.rg',e).style.transform=`translate(-50%,-50%) scale(${1+r*40})`;$('.rg',e).style.opacity=1-r}},
+chart:{html:s=>`<div class="head">${s.head}</div>
+  <div class="card abs" style="left:80px;right:80px;top:460px;height:700px;padding:30px">
+   <div class="row" style="justify-content:space-between;font:800 38px Mukta"><span>${s.label||'Portfolio'}</span><span class="pc" style="font:400 70px Bebas"></span></div>
+   <svg class="abs" style="left:30px;top:130px" width="860" height="520"><path class="ln" d="" stroke-width="10" fill="none" stroke-linejoin="round"/></svg></div>`,
+ anim(e,t,d){const crash=T.cur.crash!==false,N=60,k=P(t,.2,d*.85),pts=[];let v=100;for(let i=0;i<=N*k;i++){const f=i/N;v=crash&&f>.72?100+300*(.72)-((f-.72)/.28)*420:100+300*f+20*Math.sin(i*1.7);pts.push([i/N*860,520-Math.max(10,Math.min(510,v))*0.9])}
+  const l=$('.ln',e);l.setAttribute('d','M'+pts.map(p=>p.map(x=>x.toFixed(1)).join(' ')).join(' L'));const up=!(crash&&k>.72);l.setAttribute('stroke',up?'#22c55e':'#ff3b4e');
+  const g=Math.round((up?(k*300):(-60-(k-.72)/.28*30)));$('.pc',e).textContent=(g>0?'+':'')+g+'%';$('.pc',e).style.color=up?'#22c55e':'#ff3b4e'}},
+face:{html:s=>`<div class="head">${s.head}</div>
+  <div class="abs fc" style="left:290px;top:440px;width:500px;height:640px;border-radius:250px 250px 220px 220px;background:linear-gradient(#9c7a63,#7a5a46);box-shadow:0 30px 80px #000a;overflow:hidden">
+   <div style="position:absolute;left:110px;top:240px;width:90px;height:22px;border-radius:11px;background:#2a1d17"></div><div style="position:absolute;right:110px;top:240px;width:90px;height:22px;border-radius:11px;background:#2a1d17"></div>
+   <div class="mo" style="position:absolute;left:190px;top:440px;width:120px;height:30px;border-radius:0 0 60px 60px;background:#4a2a20"></div>
+   <svg class="abs mesh" style="inset:0" width="500" height="640">${[...Array(9)].map((_,i)=>`<line x1="0" y1="${i*80}" x2="500" y2="${i*80}" stroke="#38d6ff" stroke-width="2"/><line x1="${i*62}" y1="0" x2="${i*62}" y2="640" stroke="#38d6ff" stroke-width="2"/>`).join('')}</svg>
+   <div class="sc2 abs" style="left:0;right:0;height:16px;background:#38d6ff;box-shadow:0 0 30px #38d6ff"></div></div>
+  <div class="abs tag" style="left:0;right:0;top:1120px;text-align:center"><span style="display:inline-block;padding:12px 40px;background:var(--acc);color:#fff;border-radius:14px;font:800 54px Mukta">${s.label||'⚠ AI से बना नकली चेहरा'}</span></div>`,
+ anim(e,t,d){$('.sc2',e).style.top=((t*260)%640)+'px';$('.mesh',e).style.opacity=.3+.3*Math.sin(t*3);$('.mo',e).style.height=(20+20*Math.abs(Math.sin(t*9)))+'px';
+  $('.fc',e).style.transform=`translateX(${(t%2.3)<.12?Math.sin(t*120)*14:0}px)`;$('.fc',e).style.filter=(t%2.3)<.12?'hue-rotate(90deg)':'none';const a=ob(P(t,d*.5,d*.5+.4));$('.tag',e).style.transform=`scale(${a})`}},
+wave:{html:s=>`<div class="head">${s.head}</div>
+  <div class="card abs" style="left:90px;right:90px;top:470px;height:620px;text-align:center;padding-top:40px">
+   <div style="font-size:110px">${s.avatar||'📞'}</div><div style="font:800 50px Mukta;margin-top:10px">${s.who}</div>
+   <div class="row wv" style="justify-content:center;gap:10px;height:200px;margin-top:30px">${[...Array(28)].map(()=>`<i style="display:block;width:16px;border-radius:8px;background:var(--blue)"></i>`).join('')}</div>
+   ${s.line?`<div style="font:800 46px/1.3 Mukta;color:var(--acc);margin:10px 40px 0">“${s.line}”</div>`:''}</div>`,
+ anim(e,t,d){$$('.wv i',e).forEach((b,i)=>{b.style.height=(20+170*Math.abs(Math.sin(t*7+i*.7)*Math.sin(t*2.3+i*.31)))+'px'})}},
+stat:{html:s=>`<div class="head">${s.head}</div>
+  <div class="abs" style="left:0;right:0;top:520px;text-align:center"><div class="vl" style="font:400 280px/1 Bebas;color:var(--acc)"></div><div style="font:800 64px Mukta;margin-top:10px">${s.unit||''}</div>
+   <div style="font:600 44px/1.35 Mukta;color:var(--mut);margin:24px 90px 0">${s.label||''}</div></div>`,
+ anim(e,t,d){const v=Math.round(oc(P(t,.2,d*.6))*T.cur.value);$('.vl',e).textContent=(T.cur.prefix||'')+v.toLocaleString('en-IN')+(T.cur.suffix||'')}},
+text:{html:s=>`${s.head?`<div class="head">${s.head}</div>`:''}
+  <div class="abs bg2" style="left:0;right:0;top:${s.head?540:600}px;text-align:center;padding:0 80px;font:400 ${s.size||110}px/1.2 Rozha">${s.big}</div>
+  ${s.small?`<div class="abs sm" style="left:0;right:0;top:1060px;text-align:center;padding:0 100px;font:800 46px/1.35 Mukta;color:var(--acc)">${s.small}</div>`:''}`,
+ anim(e,t,d){const a=oc(P(t,0,.6));$('.bg2',e).style.opacity=a;$('.bg2',e).style.letterSpacing=(1-a)*20+'px';const sm=$('.sm',e);if(sm){const b=oc(P(t,d*.5,d*.5+.5));sm.style.opacity=b;sm.style.transform=`translateY(${(1-b)*40}px)`}}},
+icons:{html:s=>`<div class="head">${s.head}</div>
+  <div class="abs" style="left:70px;right:70px;top:460px;display:grid;grid-template-columns:repeat(${s.items.length>4?3:2},1fr);gap:26px">${s.items.map(([ic,lb],i)=>`<div class="card ic ic${i}" style="height:${s.items.length>4?290:330}px;display:grid;place-items:center;text-align:center;padding:20px"><div style="font-size:120px">${ic}</div><div style="font:800 40px/1.2 Mukta">${lb}</div></div>`).join('')}</div>`,
+ anim(e,t,d){const n=T.cur.items.length;T.cur.items.forEach((_,i)=>{const a=ob(P(t,.15+i*d*.7/n,.5+i*d*.7/n)),c=$('.ic'+i,e);c.style.opacity=cl(a*2);c.style.transform=`scale(${.6+.4*a}) rotate(${(1-a)*(i%2?8:-8)}deg)`})}},
+email:{html:s=>`<div class="head">${s.head}</div>
+  <div class="card abs" style="left:70px;right:70px;top:450px;background:#fff;color:#141a2b;border-color:#cfd6e2;overflow:hidden">
+   <div class="row" style="gap:18px;padding:28px 34px;border-bottom:2px solid #e3e8ef"><span style="width:80px;height:80px;border-radius:50%;background:#e5edff;display:grid;place-items:center;font-size:44px">${s.avatar||'🏦'}</span>
+    <div style="flex:1"><div style="font:800 36px Mukta">${s.fromname||'Support'}</div><div class="fr" style="font:600 28px Mukta;color:#56607a">${s.from}</div></div></div>
+   <div style="padding:30px 34px"><div style="font:800 44px/1.25 Mukta">${s.subject}</div><div style="font:600 34px/1.45 Mukta;color:#38415a;margin-top:18px">${s.body}</div>
+    <div class="bt" style="margin-top:30px;display:inline-block;padding:18px 40px;border-radius:14px;background:${s.btncolor||'#d93025'};color:#fff;font:800 38px Mukta">${s.btn||'Click Here'}</div></div></div>`,
+ anim(e,t,d){const k=P(t,d*.55,d*.65);$('.fr',e).style.background=k?`rgba(255,59,78,${.25*k})`:'none';$('.bt',e).style.transform=`scale(${1+.05*Math.sin(t*6)})`}},
+atm:{html:s=>`<div class="head">${s.head}</div>
+  <div class="abs" style="left:240px;top:430px;width:600px;height:720px;border-radius:30px;background:linear-gradient(#c8cfda,#8d97a8);box-shadow:0 30px 80px #0008">
+   <div style="position:absolute;left:60px;top:60px;width:480px;height:280px;border-radius:12px;background:#0c2340;color:#9fd1ff;font:800 40px Mukta;display:grid;place-items:center;text-align:center">${s.screen||'Insert Card'}</div>
+   <div style="position:absolute;left:150px;top:400px;width:300px;height:180px;display:grid;grid-template-columns:repeat(3,1fr);gap:10px">${[...Array(9)].map((_,i)=>`<i style="background:#e9edf3;border-radius:8px;display:grid;place-items:center;font:800 40px Mukta;color:#333;font-style:normal">${i+1}</i>`).join('')}</div>
+   <div style="position:absolute;left:180px;top:620px;width:240px;height:24px;border-radius:12px;background:#222"></div>
+   <div class="sk abs" style="left:160px;top:600px;width:280px;height:70px;border-radius:14px;background:#5b6474;border:4px dashed var(--acc)"></div>
+   <div class="cm abs" style="left:60px;top:350px;width:30px;height:30px;border-radius:50%;background:#111;border:4px solid var(--acc)"></div></div>
+  <div class="abs lb" style="left:0;right:0;top:1170px;text-align:center;font:800 46px Mukta;color:var(--acc)">${s.note||'⚠ Card slot पर नकली device (skimmer)'}</div>`,
+ anim(e,t,d){const k=P(t,d*.35,d*.5);$('.sk',e).style.transform=`translateY(${(1-oc(k))*-200}px)`;$('.sk',e).style.opacity=k;$('.cm',e).style.opacity=P(t,d*.5,d*.6);$('.lb',e).style.opacity=P(t,d*.55,d*.7)}},
+app:{html:s=>`<div class="head">${s.head}</div>
+  <div class="phone" style="left:260px;top:440px;width:560px;height:800px;background:#121826;padding:44px 36px">
+   <div class="row" style="gap:20px"><span style="width:110px;height:110px;border-radius:26px;background:${s.color||'#2563eb'};display:grid;place-items:center;font-size:64px">${s.icon||'📦'}</span><div><div style="font:800 40px Mukta">${s.name}</div><div style="font:600 26px Mukta;color:var(--mut)">${s.src||'APK file · Unknown source'}</div></div></div>
+   <div style="font:800 32px Mukta;margin-top:36px;color:var(--mut)">Allow access to:</div>
+   ${s.perms.map((x,i)=>`<div class="row pm pm${i}" style="justify-content:space-between;margin-top:22px;font:800 34px Mukta"><span>${x}</span><span class="tg" style="width:90px;height:46px;border-radius:23px;background:#3a4256;position:relative"><i style="position:absolute;left:4px;top:4px;width:38px;height:38px;border-radius:50%;background:#fff"></i></span></div>`).join('')}</div>`,
+ anim(e,t,d){const n=T.cur.perms.length;T.cur.perms.forEach((_,i)=>{const k=P(t,.5+i*d*.6/n,.8+i*d*.6/n),r=$('.pm'+i,e),tg=$('.tg',r);tg.style.background=k>=1?'#ff3b4e':'#3a4256';$('i',tg).style.left=(4+48*oc(k))+'px';r.style.opacity=.4+.6*cl(k*3)})}},
+screen:{html:s=>`<div class="head">${s.head}</div>
+  <div class="phone" style="left:90px;top:520px;width:380px;height:640px;background:#121826;padding:30px"><div style="font:800 28px Mukta;color:#ff6b78">🔴 Screen sharing…</div><div style="margin-top:30px;font:800 30px Mukta">${s.app||'Bank App'}</div>
+   ${[1,2,3].map(()=>`<div style="height:60px;border-radius:12px;background:#1f2840;margin-top:20px"></div>`).join('')}</div>
+  <div class="abs lap" style="left:520px;top:600px;width:480px;height:320px;border-radius:16px;background:#1b2234;border:10px solid #39435a">
+   <div style="padding:20px;font:800 26px Mukta;color:#ff6b78">👁 ${s.who||'ठग देख रहा है'}</div>${[1,2].map(()=>`<div style="height:40px;margin:14px 20px;border-radius:8px;background:#2b3550"></div>`).join('')}
+   <div class="cur abs" style="font-size:60px">🖱️</div></div>
+  <div class="abs" style="left:500px;top:920px;width:520px;height:30px;border-radius:0 0 20px 20px;background:#4b556b"></div>
+  <svg class="abs" style="left:440px;top:700px" width="120" height="60"><path class="ar" d="M0 30 L110 30" stroke="var(--acc)" stroke-width="8" stroke-dasharray="14 10"/></svg>
+  ${s.note?`<div class="abs" style="left:0;right:0;top:1200px;text-align:center;font:800 44px Mukta;color:var(--acc)">${s.note}</div>`:''}`,
+ anim(e,t,d){const c=$('.cur',e);c.style.left=(200+150*Math.sin(t*1.3))+'px';c.style.top=(120+80*Math.cos(t*1.7))+'px';$('.ar',e).style.strokeDashoffset=-t*60}},
+timeline:{html:s=>`<div class="head">${s.head}</div>
+  <div class="abs" style="left:140px;top:470px;width:8px;height:${s.items.length*190-40}px;background:var(--acc);border-radius:4px"></div>
+  ${s.items.map(([a,b],i)=>`<div class="abs tl tl${i}" style="left:110px;right:80px;top:${450+i*190}px;display:flex;gap:30px;align-items:flex-start"><span style="flex:none;width:70px;height:70px;border-radius:50%;background:var(--acc);border:8px solid #fff;box-shadow:0 0 0 4px var(--acc)"></span><div><div style="font:400 54px Bebas;color:var(--acc);letter-spacing:2px">${a}</div><div style="font:800 42px/1.25 Mukta">${b}</div></div></div>`).join('')}`,
+ anim(e,t,d){const n=T.cur.items.length;T.cur.items.forEach((_,i)=>{const a=oc(P(t,.2+i*d*.8/n,.6+i*d*.8/n)),c=$('.tl'+i,e);c.style.opacity=a;c.style.transform=`translateX(${(1-a)*80}px)`})}},
+cards:{html:s=>`<div class="head">${s.head}</div>
+  <div class="card abs cd" style="left:90px;right:90px;top:460px;padding:50px;text-align:center">
+   <div style="font-size:150px">${s.emoji||'⚠️'}</div><div style="font:800 60px/1.2 Mukta;margin-top:10px">${s.title}</div>
+   ${(s.lines||[]).map((x,i)=>`<div class="cl cl${i}" style="font:600 42px/1.35 Mukta;color:var(--mut);margin-top:18px">${x}</div>`).join('')}</div>`,
+ anim(e,t,d){const a=ob(P(t,0,.5));$('.cd',e).style.transform=`scale(${.85+.15*a})`;$('.cd',e).style.opacity=cl(a*2);(T.cur.lines||[]).forEach((_,i)=>{$('.cl'+i,e).style.opacity=oc(P(t,.6+i*d*.5/(T.cur.lines.length),1+i*d*.5/(T.cur.lines.length)))})}},
+
+profile:{html:s=>`<div class="head">${s.head}</div>
+  <div class="card abs pc" style="left:120px;right:120px;top:470px;padding:40px;text-align:center">
+   <div style="margin:0 auto;width:220px;height:220px;border-radius:50%;background:linear-gradient(135deg,#f9a8c9,#c084fc);display:grid;place-items:center;font-size:120px;filter:blur(1.5px)">👤</div>
+   <div style="font:800 46px Mukta;margin-top:24px">${s.name}</div>
+   <div style="font:600 30px Mukta;color:var(--mut)">Friend request · Mutual friends: 0</div>
+   <div class="row" style="gap:20px;justify-content:center;margin-top:26px"><span class="acc" style="padding:14px 40px;border-radius:14px;background:#1877f2;color:#fff;font:800 36px Mukta">Confirm</span><span style="padding:14px 40px;border-radius:14px;background:#e4e6eb;color:#111;font:800 36px Mukta">Delete</span></div></div>
+  <div class="card abs ms" style="left:120px;right:200px;top:1000px;padding:24px 30px;border-radius:28px 28px 28px 6px;font:800 40px/1.3 Mukta">${s.msg}</div>`,
+ anim(e,t,d){const a=ob(P(t,0,.5));$('.pc',e).style.transform=`scale(${.8+.2*a})`;$('.pc',e).style.opacity=cl(a*2);$('.acc',e).style.boxShadow=`0 0 0 ${(t%1.2)*24}px rgba(24,119,242,${.4*(1-(t%1.2)/1.2)})`;
+  const b=ob(P(t,1,1.4));$('.ms',e).style.transform=`scale(${b})`;$('.ms',e).style.transformOrigin='0 100%'}},
+dm:{html:s=>`<div class="head" style="${s.danger?'color:var(--acc)':''}">${s.head}</div>
+  <div class="abs" style="left:100px;right:100px;top:470px">${s.msgs.map(([w,x],i)=>`<div class="m m${i}" style="display:flex;justify-content:${w=='l'?'flex-start':'flex-end'};margin-bottom:26px">
+   <span style="max-width:760px;padding:22px 32px;border-radius:${w=='l'?'30px 30px 30px 8px':'30px 30px 8px 30px'};font:800 44px/1.3 Mukta;${w=='l'?(s.danger?'background:#3b0d18;border:3px solid var(--acc);color:#fff':'background:#fff;color:#141a2b;box-shadow:0 10px 30px #0001'):'background:#d9fdd3;color:#141a2b'}">${x}</span></div>`).join('')}</div>`,
+ anim(e,t,d){const n=T.cur.msgs.length;T.cur.msgs.forEach((_,i)=>{const a=ob(P(t,.2+i*d*.8/n,.5+i*d*.8/n)),m=$('.m'+i,e);m.style.opacity=cl(a*2);m.style.transform=`translateY(${(1-a)*40}px) scale(${.9+.1*a})`;
+  if(T.cur.danger&&a>=1)m.firstElementChild.style.boxShadow=`0 0 ${20+10*Math.sin(t*6)}px #ff3b6b88`})}},
+credit:{html:s=>`<div class="head">${s.head}</div>
+  <div class="phone" style="left:280px;top:470px;height:700px;background:#101626;padding:50px 40px">
+   <div style="font:800 32px Mukta;color:var(--mut)">💬 ${s.app||'Bank SMS'}</div>
+   <div class="sms" style="margin-top:30px;background:#1d2740;border-radius:24px;padding:28px;font:600 34px/1.4 Mukta">${s.what||'A/c XX42 credited'}<div class="amt" style="font:400 110px/1.1 Bebas;color:#22c55e;margin:10px 0"></div>From: <b style="color:#ffb020">${s.from}</b></div>
+   <div class="q" style="text-align:center;font-size:120px;margin-top:40px">❓</div></div>`,
+ anim(e,t,d){const a=ob(P(t,.2,.6));$('.sms',e).style.transform=`scale(${a})`;$('.amt',e).textContent='₹'+Math.round(P(t,.5,d*.7)**.5*T.cur.amount).toLocaleString('en-IN');
+  $('.q',e).style.opacity=P(t,d*.7,d*.85);$('.q',e).style.transform=`rotate(${Math.sin(t*4)*10}deg)`}},
+probe:{html:s=>`<div class="head">${s.head}</div>
+  <div class="abs fl" style="left:200px;top:520px;width:680px;height:520px;border-radius:12px 40px 12px 12px;background:linear-gradient(160deg,#c9a46a,#9c7a45);box-shadow:0 30px 80px #000c;padding:60px;color:#2b1d0a">
+   <div style="font:800 62px Mukta">📁 ${s.file}</div><div style="font:600 34px Mukta;margin-top:14px">CONFIDENTIAL</div>
+   ${[80,90,60,85].map(w=>`<div style="height:18px;width:${w}%;background:#2b1d0a44;border-radius:6px;margin-top:26px"></div>`).join('')}
+   <div class="stp" style="position:absolute;right:50px;bottom:50px;padding:10px 26px;border:6px solid #b91c1c;color:#b91c1c;border-radius:12px;font:800 44px Mukta;transform:rotate(-10deg)">${s.stamp||'निगरानी'}</div></div>
+  <div class="abs mg" style="left:560px;top:880px;font-size:200px">🔍</div>`,
+ anim(e,t,d){const a=oc(P(t,0,.6));$('.fl',e).style.transform=`translateY(${(1-a)*300}px)`;$('.mg',e).style.transform=`translate(${Math.sin(t*1.3)*-220}px,${Math.cos(t*1.1)*-120}px)`;
+  const s2=ob(P(t,d*.35,d*.35+.35));$('.stp',e).style.transform=`rotate(-10deg) scale(${s2})`;$('.stp',e).style.opacity=cl(s2*2)}},
+verdict:{html:s=>`<div class="head" style="color:var(--acc)">${s.head}</div>
+  <div class="abs gv" style="left:0;right:0;top:520px;text-align:center;font-size:300px">${s.emoji||'⚖️'}</div>
+  <div class="card abs ln" style="left:90px;right:90px;top:1000px;padding:34px;text-align:center;font:400 64px/1.3 Rozha">${s.line}</div>`,
+ anim(e,t,d){const k=P(t,.3,.6);$('.gv',e).style.transform=`rotate(${-20+20*ob(k)}deg)`;const b=oc(P(t,d*.55,d*.55+.5));$('.ln',e).style.opacity=b;$('.ln',e).style.transform=`translateY(${(1-b)*50}px)`}},
+
+hook:{html:s=>{const v=T.look.hook;
+  if(v==1)return `<div class="abs" style="inset:0;background:#000"></div><div class="abs q1" style="left:70px;right:70px;top:520px;font:800 92px/1.25 Mukta;color:#fff;white-space:pre-line"></div>
+   <div class="abs l1" style="left:0;right:0;top:1000px;text-align:center;font:400 220px/1 Bebas;color:var(--acc)">${s.line1}</div>`;
+  if(v==2)return `<div class="abs sp1" style="left:0;top:0;width:50%;height:100%;background:#0b2a6b"></div><div class="abs sp2" style="right:0;top:0;width:50%;height:100%;background:#7a0a1a"></div>
+   <div class="abs l1" style="left:0;right:0;top:520px;text-align:center;font:400 300px/1 Bebas;color:#fff;text-shadow:8px 0 #ff3b4e,-8px 0 #3b82f6">${s.line1}</div>
+   <div class="abs l2" style="left:40px;right:40px;top:860px;text-align:center;font:400 ${s.line2.length>18?80:100}px/1.15 Rozha;color:#fff">${s.line2}</div>
+   <div class="abs l3" style="left:0;right:0;top:1080px;text-align:center"><span style="display:inline-block;padding:12px 36px;background:#fff;color:#7a0a1a;border-radius:12px;font:800 52px Mukta">${s.line3}</span></div>`;
+  if(v==3)return `<div class="abs ring" style="left:540px;top:760px;width:20px;height:20px;border-radius:50%;border:10px solid var(--acc)"></div>
+   <div class="abs l1" style="left:0;right:0;top:560px;text-align:center;font:400 360px/1 Bebas;color:#fff">${s.line1}</div>
+   <div class="abs l2" style="left:40px;right:40px;top:940px;text-align:center;font:400 ${s.line2.length>18?80:100}px/1.15 Rozha;color:var(--acc)">${s.line2}</div>
+   <div class="abs l3" style="left:0;right:0;top:1120px;text-align:center;font:800 52px Mukta;color:#fff;letter-spacing:2px">${s.line3}</div>`;
+  return `<div class="abs flash" style="inset:0;background:#fff"></div>
+  <div class="abs l1" style="left:0;right:0;top:420px;text-align:center;font:400 330px/1 Bebas;color:var(--acc);text-shadow:0 0 60px #ff3b4e66">${s.line1}</div>
+  <div class="abs l2" style="left:40px;right:40px;top:760px;text-align:center;font:400 ${s.line2.length>18?80:104}px/1.15 Rozha">${s.line2}</div>
+  <div class="abs l3" style="left:0;right:0;top:960px;text-align:center"><span style="display:inline-block;padding:14px 40px;border:4px solid var(--acc);border-radius:16px;font:800 56px Mukta;color:var(--acc)">${s.line3}</span></div>
+  <div class="abs lock" style="left:0;right:0;top:1100px;text-align:center;font-size:120px">${s.emoji||'🔒'}</div>`},
+ anim(e,t,d){const v=T.look.hook,up=(q,a0)=>{const x=$(q,e);if(!x)return;const b=oc(P(t,a0,a0+.4));x.style.opacity=b;x.style.transform=`translateY(${(1-b)*50}px)`};
+  if(v==1){const q=T.cur.line2+'\n'+T.cur.line3,n=Math.floor(P(t,.1,d*.7)*q.length);$('.q1',e).textContent=q.slice(0,n)+((t*2|0)%2?'▌':'');const a=ob(P(t,d*.72,d*.72+.4));$('.l1',e).style.transform=`scale(${a})`;$('.l1',e).style.opacity=cl(a*2);return}
+  if(v==2){const a=oc(P(t,0,.5));$('.sp1',e).style.transform=`translateY(${(1-a)*-100}%)`;$('.sp2',e).style.transform=`translateY(${(1-a)*100}%)`;const b=ob(P(t,.3,.7));$('.l1',e).style.transform=`scale(${b}) translateX(${(t%1.1)<.08?14:0}px)`;up('.l2',.8);up('.l3',d*.6);return}
+  if(v==3){const r=(t%1.4)/1.4;$('.ring',e).style.transform=`translate(-50%,-50%) scale(${1+r*60})`;$('.ring',e).style.opacity=1-r;const b=ob(P(t,0,.6));$('.l1',e).style.transform=`scale(${3-2*b})`;$('.l1',e).style.opacity=cl(b*2);up('.l2',.7);up('.l3',d*.6);return}
+  $('.flash',e).style.opacity=.85*(1-P(t,0,.25));const a=ob(P(t,0,.45));$('.l1',e).style.transform=`scale(${2.2-1.2*a})`;$('.l1',e).style.opacity=cl(a*2);
+  up('.l2',.5);up('.l3',d*.62);up('.lock',d*.75);$('.l1',e).style.translate=`${t<.6?Math.sin(t*80)*8:0}px 0`}},
+shayari:{html:s=>`<div class="abs" style="left:0;right:0;top:330px;text-align:center;font:400 170px/1 Rozha;color:#ffffff22">“</div>
+  <div class="abs" style="left:70px;right:70px;top:470px;text-align:center">${s.lines.map((x,i)=>`<div class="sl sl${i}" style="font:400 58px/1.45 Rozha;white-space:nowrap;margin-bottom:${i==1?60:14}px;color:${i>1?'#ffd9a0':'#f2f5fa'}">${x}</div>`).join('')}</div>
+  <div class="abs" style="left:0;right:0;top:1130px;text-align:center;font:600 34px Mukta;color:var(--mut);letter-spacing:4px">— RJ NEHRA</div>`,
+ anim(e,t,d){T.cur.lines.forEach((_,i)=>{const sp=T.cur.sents[i],a0=sp?sp[0]-T.cur.start:i*d/4,b=oc(P(t,a0-.2,a0+.6));const l=$('.sl'+i,e);l.style.opacity=.15+.85*b;l.style.filter=`blur(${(1-b)*6}px)`;l.style.transform=`translateY(${(1-b)*24}px)`})}},
+presenter:{html:s=>`<div class="abs mic" style="left:0;right:0;top:420px;text-align:center;font-size:170px">🎙️</div>
+  <div class="abs k" style="left:0;right:0;top:660px;text-align:center;font:600 54px Mukta;color:var(--mut)">${s.kicker}</div>
+  <div class="abs nm" style="left:0;right:0;top:730px;text-align:center;font:400 220px/1 Bebas;letter-spacing:12px">${s.name}</div>
+  <div class="abs bar" style="left:340px;right:340px;top:960px;height:10px;border-radius:5px;background:var(--acc)"></div>
+  <div class="abs rl" style="left:0;right:0;top:1000px;text-align:center;font:800 48px Mukta;color:var(--blue)">${s.role}</div>`,
+ anim(e,t,d){const a=ob(P(t,0,.5));$('.mic',e).style.transform=`scale(${a}) rotate(${Math.sin(t*2)*4}deg)`;
+  [['.k',.2],['.nm',.35],['.rl',.8]].forEach(([q,a0])=>{const b=oc(P(t,a0,a0+.5));$(q,e).style.opacity=b;$(q,e).style.transform=`translateY(${(1-b)*50}px)`});
+  $('.bar',e).style.transform=`scaleX(${oc(P(t,.6,1.2))})`;$('.nm',e).style.letterSpacing=(12+4*oc(P(t,.35,1.5)))+'px'}},
+flow:{html:s=>`<div class="head" style="color:var(--blue)">${s.head}</div>
+  ${s.steps.map(([ic,a,b],i)=>`<div class="card abs fs fs${i}" style="left:110px;right:110px;top:${460+i*205}px;height:165px;display:flex;align-items:center;gap:30px;padding:0 36px">
+   <span style="font:400 64px Bebas;color:var(--acc);width:40px">${i+1}</span><span style="font-size:76px">${ic}</span><div><div style="font:800 54px Mukta">${a}</div><div style="font:600 34px Mukta;color:var(--mut)">${b}</div></div></div>
+   ${i<3?`<div class="abs ar ar${i}" style="left:0;right:0;top:${628+i*205}px;text-align:center;font:800 34px Mukta;color:var(--acc)">▼</div>`:''}`).join('')}`,
+ anim(e,t,d){const S=T.cur.sents;T.cur.steps.forEach((_,i)=>{const k=S.findIndex(x=>x[2].includes(['पहला','दूसरा','तीसरा','चौथा'][i])),a0=k<0?.3+i*d/4:S[k][0]-T.cur.start,a=ob(P(t,a0,a0+.4)),c=$('.fs'+i,e);c.style.opacity=cl(a*2);c.style.transform=`scale(${.85+.15*a})`;c.style.borderColor=a>=1&&t<a0+1.8?'var(--acc)':'#24406b';
+  const r=$('.ar'+i,e);if(r)r.style.opacity=P(t,a0+.5,a0+.8)})}},
+closing:{html:s=>`<div class="abs" style="left:0;right:0;top:400px;text-align:center;font:400 170px/1 Rozha;color:var(--acc)">“</div>
+  <div class="abs q" style="left:80px;right:80px;top:560px;text-align:center;font:400 86px/1.3 Rozha">${s.line}</div>
+  <div class="abs sg" style="left:0;right:0;top:1000px;text-align:center"><div style="font:400 120px/1 Bebas;letter-spacing:10px">RJ NEHRA</div>
+   <div style="font:600 40px Mukta;color:var(--mut);margin-top:10px">${T.nextLabel||'कल का टास्क'} ▶ <b style="color:var(--acc)">${T.next}</b></div></div>`,
+ anim(e,t,d){const a=oc(P(t,0,.7));$('.q',e).style.opacity=a;$('.q',e).style.transform=`scale(${.92+.08*a})`;const b=oc(P(t,d*.6,d*.6+.5));$('.sg',e).style.opacity=b;$('.sg',e).style.transform=`translateY(${(1-b)*40}px)`}},
+call:{html:s=>`<div class="head">${s.head}</div>
+  <div class="abs moon" style="${s.day?'display:none;':''}left:760px;top:470px;width:150px;height:150px;border-radius:50%;background:#f4ecd0;box-shadow:0 0 80px #f4ecd055"></div>
+  <div class="phone ph" style="left:280px;top:450px;height:760px">
+   <div style="text-align:center;margin-top:120px;font:600 30px Mukta;color:var(--mut)">${s.kind||'Incoming call…'}</div>
+   <div style="margin:40px auto 0;width:170px;height:170px;border-radius:50%;background:#2b2140;display:grid;place-items:center;font-size:90px" class="av">${s.avatar||'👮'}</div>
+   <div style="text-align:center;margin-top:30px;font:800 46px Mukta">${s.label}</div>
+   <div style="text-align:center;margin-top:6px;font:600 32px Mukta;color:var(--mut)">${s.caller}</div>
+   <div class="row" style="justify-content:space-around;margin-top:130px"><div style="width:110px;height:110px;border-radius:50%;background:#e5383b;display:grid;place-items:center;font-size:54px">✆</div><div class="ans" style="width:110px;height:110px;border-radius:50%;background:#22c55e;display:grid;place-items:center;font-size:54px">✆</div></div></div>`,
+ anim(e,t,d){const p=$('.ph',e),a=ob(P(t,0,.6));p.style.transform=`translateY(${(1-a)*600}px) rotate(${t<3.2?Math.sin(t*38)*2.2:0}deg)`;
+  $('.ans',e).style.boxShadow=`0 0 0 ${(t%1)*40}px rgba(34,197,94,${.5*(1-t%1)})`;$('.moon',e).style.opacity=.85;$('.head',e).style.opacity=oc(P(t,.2,.9))}},
+chat:{html:s=>`<div class="head">${s.head}</div>
+  <div class="phone" style="left:280px;top:450px;height:760px;background:#0b141a">
+   <div class="row" style="height:110px;background:#1f2c34;padding:30px 30px 0;gap:18px;font:800 34px Mukta"><span style="font-size:44px">${s.avatar||'👮'}</span>${s.from}<span style="margin-left:auto;font-size:30px">📹</span></div>
+   <div class="b1 abs" style="left:30px;top:150px;width:420px;background:#1f2c34;border-radius:0 22px 22px 22px;padding:20px">
+    <div class="row" style="gap:18px;background:#0b141a;border-radius:14px;padding:18px"><div style="width:70px;height:86px;border-radius:8px;background:#e5383b;display:grid;place-items:center;font:800 24px Mukta">${s.doctype||'PDF'}</div><div><div style="font:800 28px Mukta">${s.doc}</div><div style="font:600 22px Mukta;color:var(--mut)">${s.docnote||'2 pages · URGENT'}</div></div></div>
+    <div style="font:600 26px Mukta;color:var(--mut);margin-top:10px;text-align:right">11:42 PM</div></div>
+   <div class="ls abs" style="left:30px;top:420px;width:420px">${s.lines.map(x=>`<div class="ln" style="background:#005c4b;border-radius:18px;padding:14px 22px;margin-bottom:18px;font:800 36px Mukta">${x}</div>`).join('')}</div></div>`,
+ anim(e,t,d){const a=ob(P(t,.2,.7));$('.b1',e).style.transform=`scale(${a})`;$('.b1',e).style.transformOrigin='0 0';
+  $$('.ln',e).forEach((l,i)=>{const b=oc(P(t,d*.45+i*d*.15,d*.45+i*d*.15+.4));l.style.opacity=b;l.style.transform=`translateX(${(1-b)*-80}px)`})}},
+videocall:{html:s=>`<div class="head">${s.head}</div>
+  <div class="phone" style="left:240px;top:440px;width:600px;height:780px;background:#111a2b">
+   <div class="abs" style="left:0;right:0;top:0;height:100%;background:linear-gradient(#1c2b46,#0b1220)"></div>
+   ${s.face?'':`<div class="abs" style="left:150px;top:200px">${officer(300)}</div>`}
+   <div class="abs" style="left:30px;top:30px;font:800 26px Mukta;color:#fff;background:#0008;padding:6px 16px;border-radius:10px"><span class="rec" style="color:#ff3b4e">●</span> ${s.who}</div>
+   <div class="abs" style="left:30px;top:90px;width:180px;height:120px;border-radius:12px;background:#2a2238;display:grid;place-items:center;font-size:64px">😰</div>
+   ${(s.warn||['⛔ फोन मत काटिए','🤐 किसी से बात मत कीजिए']).map((w,i)=>`<div class="w${i} abs" style="left:40px;right:40px;top:${560+i*90}px;background:#000c;border:2px solid var(--acc);border-radius:18px;padding:14px 20px;font:800 40px Mukta;text-align:center">${w}</div>`).join('')}
+   ${s.face?`<div class="abs" style="left:0;right:0;top:200px;text-align:center;font-size:220px">${s.face}</div>`:''}</div>`,
+ anim(e,t,d){$('.rec',e).style.opacity=(t%1)<.5?1:.2;[0,1].forEach(i=>{const a=ob(P(t,d*.5+i*d*.17,d*.5+i*d*.17+.35));$('.w'+i,e).style.transform=`scale(${a})`;$('.w'+i,e).style.opacity=cl(a*2)})}},
+days:{html:s=>`<div class="head">${s.head}</div>
+  <div class="card abs" style="left:290px;top:480px;width:500px;height:520px;text-align:center;overflow:hidden">
+   <div style="height:120px;background:var(--acc);font:800 48px Mukta;display:grid;place-items:center;color:#fff">${s.unit||'दिन'}</div>
+   <div class="dn" style="font:400 300px/1.2 Bebas"></div></div>
+  <div class="abs bars" style="left:250px;top:470px;width:580px;height:560px;display:flex;justify-content:space-between">${[...Array(6)].map(()=>`<div style="width:14px;height:100%;background:linear-gradient(#5b5470,#2c2738);border-radius:7px"></div>`).join('')}</div>
+  <div class="abs" style="left:0;right:0;top:1080px;text-align:center;font:800 46px Mukta;color:var(--mut)" class="lk">${s.note||'🔒 घर में कैद · 📵 किसी से बात नहीं'}</div>`,
+ anim(e,t,d){const n=Math.min(T.cur.days,1+Math.floor(P(t,.3,d*.85)*T.cur.days));$('.dn',e).textContent=n;
+  const b=oc(P(t,d*.3,d*.55));$('.bars',e).style.transform=`translateY(${(1-b)*-700}px)`;$('.bars',e).style.opacity=b}},
+transfer:{html:s=>`<div class="head">${s.head}</div>
+  <div class="phone" style="left:280px;top:470px;height:740px;background:#101626">
+   <div style="padding:60px 40px 0;font:800 34px Mukta;color:var(--mut)">${s.label||'Transfer to'}</div>
+   <div style="padding:8px 40px 0;font:800 34px Mukta">${s.to}</div>
+   <div class="amt" style="text-align:center;margin-top:90px;font:400 120px Bebas;letter-spacing:2px"></div>
+   <div style="margin:40px 40px 0;height:22px;border-radius:11px;background:#222b40;overflow:hidden"><div class="pb" style="height:100%;background:var(--acc)"></div></div>
+   <div class="dn" style="text-align:center;margin-top:60px;font:800 40px Mukta;color:var(--ok)">${s.done||'✔ Transfer Successful'}</div>
+   <div class="hand" style="position:absolute;left:300px;top:560px;font-size:110px">👆</div></div>`,
+ anim(e,t,d){const v=Math.round(P(t,.5,d*.75)**.5*T.cur.amount);$('.amt',e).textContent='₹'+v.toLocaleString('en-IN');const p=P(t,d*.62,d*.9);$('.pb',e).style.width=p*100+'%';
+  $('.dn',e).style.opacity=p>=1?1:0;$('.hand',e).style.transform=`translateY(${Math.sin(t*7)*14}px)`;$('.hand',e).style.opacity=p>0&&p<1?1:.0}},
+reveal:{html:s=>`<div class="head">${s.head}</div>
+  ${s.items.map((x,i)=>`<div class="card abs it it${i}" style="left:140px;right:140px;top:${470+i*190}px;height:160px;display:grid;place-items:center;font:800 70px Mukta">${x}<div class="x">✕</div></div>`).join('')}
+  <div class="abs mask" style="left:0;right:0;top:1060px;text-align:center;font-size:150px">${s.emoji||'🎭'}</div>`,
+ anim(e,t,d){T.cur.items.forEach((_,i)=>{const a=oc(P(t,.2+i*.3,.6+i*.3)),x=ob(P(t,d*.25+i*d*.13,d*.25+i*d*.13+.3)),c=$('.it'+i,e);c.style.opacity=a;$('.x',c).style.transform=`scale(${x})`;$('.x',c).style.opacity=cl(x*2)});
+  const m=ob(P(t,d*.72,d*.72+.5));$('.mask',e).style.transform=`scale(${m}) rotate(${(1-m)*40}deg)`;$('.mask',e).style.opacity=cl(m*2)}},
+lesson:{html:s=>`<div class="head" style="color:var(--gold)">${s.head}</div>
+  <div class="card abs q" style="left:90px;right:90px;top:520px;padding:70px 60px;text-align:center;border-color:var(--gold)">
+   <div style="font:400 150px/0.6 Rozha;color:var(--gold)">“</div>
+   <div style="font:800 72px/1.3 Mukta">${s.quote}</div>
+   <div class="st" style="display:inline-block;margin-top:40px;padding:10px 30px;border:6px solid var(--ok);border-radius:14px;color:var(--ok);font:800 52px Mukta;transform:rotate(-6deg)">${s.stamp}</div></div>`,
+ anim(e,t,d){const a=oc(P(t,0,.6));$('.q',e).style.opacity=a;$('.q',e).style.transform=`translateY(${(1-a)*80}px)`;const s=ob(P(t,d*.5,d*.5+.4));$('.st',e).style.transform=`rotate(-6deg) scale(${s})`;$('.st',e).style.opacity=cl(s*2)}},
+tips:{html:s=>`<div class="head" style="color:var(--ok)">${s.head}</div>
+  ${s.tips.map((x,i)=>`<div class="card abs tp tp${i}" style="left:70px;right:70px;top:${460+i*190}px;height:165px;display:flex;align-items:center;gap:30px;padding:0 40px"><span class="tick">✓</span><span style="font:800 46px/1.2 Mukta">${x}</span></div>`).join('')}`,
+ anim(e,t,d){const n=T.cur.tips.length;T.cur.tips.forEach((_,i)=>{const a=ob(P(t,.1+i*d/n*.92,.5+i*d/n*.92)),c=$('.tp'+i,e);c.style.opacity=cl(a*2);c.style.transform=`translateX(${(1-a)*(i%2?500:-500)}px)`})}},
+help:{html:s=>`<div class="head">${s.head}</div>${s.extra?`<div class="card abs" style="left:140px;right:140px;top:1160px;padding:22px;text-align:center;font:800 40px Mukta;border-color:var(--blue)">${s.extra}</div>`:''}
+  <div class="card abs" style="left:140px;right:140px;top:470px;height:420px;text-align:center;border-color:var(--ok)">
+   <div style="font:800 44px Mukta;margin-top:40px;color:var(--mut)">📞 National Cyber Helpline</div>
+   <div class="num" style="font:400 250px/1 Bebas;letter-spacing:10px;color:var(--ok);margin-top:10px">1930</div></div>
+  <div class="card abs web" style="left:140px;right:140px;top:930px;height:200px;text-align:center">
+   <div style="font:800 40px Mukta;margin-top:32px;color:var(--mut)">🌐 ऑनलाइन शिकायत</div>
+   <div style="font:800 64px Mukta;color:#7cc4ff">cybercrime.gov.in</div></div>`,
+ anim(e,t,d){const p=1+.06*Math.sin(t*5);$('.num',e).style.transform=`scale(${p})`;const a=oc(P(t,d*.45,d*.45+.5));$('.web',e).style.opacity=a;$('.web',e).style.transform=`translateY(${(1-a)*80}px)`}},
+cta:{html:s=>`<div class="abs book" style="left:330px;top:300px;width:420px;height:600px;border-radius:10px 26px 26px 10px;background:linear-gradient(135deg,#2b0f18,#0d0610);border:3px solid #5a2333;box-shadow:-18px 24px 60px #000c, inset 16px 0 0 #00000066;text-align:center;padding-top:80px">
+   <div style="font:400 108px/1 Rozha;color:var(--acc)">साइबर जाल</div>
+   <div style="font:800 44px Mukta;margin-top:30px">101 साइबर अपराध</div>
+   <div style="font-size:120px;margin-top:40px">🕸️</div>
+   <div style="font:600 28px Mukta;color:var(--mut);margin-top:30px">सत्य घटनाओं पर आधारित</div></div>
+  <div class="abs nx" style="left:90px;right:90px;top:960px;text-align:center"><span style="display:inline-block;padding:18px 44px;border-radius:999px;background:var(--acc);font:800 50px Mukta">अगली कहानी ▶ ${T.next}</span></div>
+  <div class="abs sh" style="left:0;right:0;top:1110px;text-align:center;font:800 44px Mukta;color:var(--gold)">👨‍👩‍👧 परिवार के साथ शेयर करें</div>`,
+ anim(e,t,d){const a=ob(P(t,0,.7));$('.book',e).style.transform=`perspective(1200px) rotateY(${(1-a)*-60+Math.sin(t*1.5)*6}deg) scale(${.6+.4*a})`;
+  [['.nx',d*.35],['.sh',d*.7]].forEach(([s,a0])=>{const b=oc(P(t,a0,a0+.5));$(s,e).style.opacity=b;$(s,e).style.transform=`translateY(${(1-b)*60}px)`})}}
+};
+
+Object.assign(SC,ITSC);
+const bg=document.getElementById('bg'),g=bg.getContext('2d');
+function drawBg(t,type,col){const [r,gg,b]=col,L=(.299*r+.587*gg+.114*b)/255,dk=L<.5;
+ const sh=(k)=>`rgb(${r*k|0},${gg*k|0},${b*k|0})`,gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,dk?sh(.55):sh(1));gr.addColorStop(1,dk?sh(1.25):sh(.93));g.fillStyle=gr;g.fillRect(0,0,W,H);
+ const good=['lesson','tips','help','cta','closing','recap'].includes(type),calm=['shayari','presenter','flow','run','regedit','term','explorer','window','keys'].includes(type),c=good?'34,197,94':calm?'74,163,255':'255,59,78';
+ const rg=g.createRadialGradient(540,820,40,540,820,820);rg.addColorStop(0,`rgba(${c},${(dk?.16:.07)+.04*Math.sin(t*2)})`);rg.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=rg;g.fillRect(0,0,W,H);
+ const ln=dk?'rgba(255,255,255,.07)':'rgba(20,26,43,.06)';g.strokeStyle=ln;g.fillStyle=ln;g.lineWidth=2;const pat=T&&T.look?T.look.pat:0;
+ if(pat==0){for(const [cx,cy,s] of [[0,0,1],[W,H,-1]]){for(let rr=120;rr<620;rr+=110){g.beginPath();for(let k=0;k<=8;k++){const a=(k/8)*Math.PI/2*s+(s<0?Math.PI:0)+Math.sin(t*.3)*.03,x=cx+Math.cos(a)*rr,y=cy+Math.sin(a)*rr;k?g.lineTo(x,y):g.moveTo(x,y)}g.stroke()}
+  for(let k=0;k<=8;k++){const a=(k/8)*Math.PI/2*s+(s<0?Math.PI:0);g.beginPath();g.moveTo(cx,cy);g.lineTo(cx+Math.cos(a)*620,cy+Math.sin(a)*620);g.stroke()}}}
+ if(pat==1){const o=(t*30)%90;for(let x=-90+o;x<W+90;x+=90){g.beginPath();g.moveTo(x,0);g.lineTo(x,H);g.stroke()}for(let y=-90+o;y<H;y+=90){g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke()}}
+ if(pat==2){const o=(t*40)%120;for(let x=-H+o;x<W;x+=120){g.beginPath();g.moveTo(x,0);g.lineTo(x+H,H);g.stroke()}}
+ if(pat==3){const o=(t*20)%60;for(let y=-60+o;y<H;y+=60)for(let x=30;x<W;x+=60){g.beginPath();g.arc(x,y,3.5,0,7);g.fill()}}
+ if(pat==4){for(let i=0;i<26;i++){let x=rnd(i)*W,y=rnd(i+40)*H;g.beginPath();g.moveTo(x,y);for(let k=0;k<5;k++){k%2?(y+=(rnd(i*7+k)-.5)*400):(x+=(rnd(i*5+k)-.5)*400);g.lineTo(x,y)}g.stroke();g.beginPath();g.arc(x,y,6,0,7);g.fill()}
+  const sy=(t*220)%H;g.fillStyle=dk?'rgba(56,214,255,.08)':'rgba(31,111,209,.06)';g.fillRect(0,sy,W,60)}
+ if(pat==5){for(let r=80+(t*40)%140;r<1500;r+=140){g.beginPath();g.arc(540,960,r,0,7);g.stroke()}}
+ if(dk){for(let i=0;i<40;i++){const x=rnd(i)*W,y=(rnd(i+5)*H-t*(10+rnd(i+9)*25)+H*4)%H;g.fillStyle=`rgba(255,255,255,${.05+.12*rnd(i+2)})`;g.beginPath();g.arc(x,y,1.5+2*rnd(i+3),0,7);g.fill()}
+  const v=g.createRadialGradient(540,960,500,540,960,1200);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,.6)');g.fillStyle=v;g.fillRect(0,0,W,H)}}
+
+function ready(){
+ document.getElementById('series').innerHTML=`RJ NEHRA · <b>${T.label||'TASK'} ${T.ep}</b> · ${T.title}`;document.getElementById('brandtxt').innerHTML=T.series.replace('|','<b>|</b>');
+ const ep=T.ep|0;
+ T.look=Object.assign({trans:(ep*5)%6,head:(ep*3+1)%4,sub:(ep*7+2)%4,pat:(ep*5+3)%6,hook:(ep*3)%4,pb:ep%3,tb:(ep>>1)%2},T.lookOverride||{});
+ document.documentElement.classList.add('h'+T.look.head,'s'+T.look.sub,'pb'+T.look.pb,'tb'+T.look.tb);
+ document.getElementById('src').textContent=T.source;document.documentElement.style.setProperty('--acc',T.accent||'#ff3b4e');
+ const box=document.getElementById('scenes');
+ T.scenes.forEach((s,i)=>{T.cur=s;const d=document.createElement('div');s.bg=s.bg||BG[s.type]||'#0b1a33';d.className='sc'+(lum(s.bg)>.5?' light':'');d.id='s'+i;d.innerHTML=SC[s.type].html(s);if(T.look.head==2)$$('.head',d).forEach(h=>h.innerHTML=`<span class="hb">${h.innerHTML}</span>`);box.appendChild(d);
+  s.chunks=[];for(const [a,b,txt] of s.sents){const words=show(txt).split(/\s+/),ch=[];let cur=[];for(const w of words){cur.push(w);if(cur.join(' ').length>24||/[,।?!]$/.test(w)&&cur.length>2){ch.push(cur.join(' '));cur=[]}}if(cur.length)ch.push(cur.join(' '));
+   const tot=ch.reduce((x,c)=>x+c.length,0);let acc=0;for(const c of ch){const s0=a+(b-a)*acc/tot;acc+=c.length;s.chunks.push([s0,a+(b-a)*acc/tot,c])}}});
+}
+function render(t){
+ let cur=0;T.scenes.forEach((s,i)=>{if(t>=s.start-.3)cur=i});
+ T.scenes.forEach((s,i)=>{const el=document.getElementById('s'+i),st=i?s.start-.3:0,en=s.until-.3;
+  if(t<st||t>en+.35){el.style.display='none';return}el.style.display='block';T.cur=s;
+  const a=i?io(P(t,st,st+.35)):1,b=i==T.scenes.length-1?1:1-io(P(t,en,en+.35)),tr=T.look.trans;el.style.opacity=Math.min(a,b);el.style.filter='none';el.style.clipPath='none';
+  if(tr==0)el.style.transform=`translateY(${(1-a)*40}px)`;
+  if(tr==1)el.style.transform=`translateX(${(1-a)*300-(1-b)*300}px)`;
+  if(tr==2)el.style.transform=`scale(${1.15-.15*a+.1*(1-b)})`;
+  if(tr==3){el.style.transform='none';el.style.clipPath=a<1?`circle(${a*120}% at 50% 45%)`:'none';el.style.opacity=b}
+  if(tr==4){el.style.transform=`scale(${.96+.04*a})`;el.style.filter=a<1||b<1?`blur(${(1-Math.min(a,b))*14}px)`:'none'}
+  if(tr==5)el.style.transform=`translateY(${(1-a)*400-(1-b)*400}px)`;
+  SC[s.type].anim(el,Math.max(0,t-s.start),s.end-s.start)});
+ const sc=T.scenes[cur],pv=T.scenes[Math.max(0,cur-1)],m=cur?io(P(t,sc.start-.3,sc.start+.05)):1,c0=hex(pv.bg),c1=hex(sc.bg);
+ drawBg(t,sc.type,c0.map((x,k)=>x+(c1[k]-x)*m));document.documentElement.classList.toggle('light',lum(m>.5?sc.bg:pv.bg)>.5);
+ const c=['help','shayari','hook'].includes(sc.type)?null:sc.chunks.find(c=>t>=c[0]-.05&&t<c[1]+.12);document.getElementById('sub').innerHTML=c?`<span>${c[2]}</span>`:'';
+ document.getElementById('prog').style.width=(t/T.total*100)+'%';
+}
+function renderCover(){
+ const th=T.thumb||{words:[T.title],sub:T.tagline},v=T.thumbLayout!=null?T.thumbLayout:(T.ep|0)%4,R='#e11d2e',B='#0b3a8c',BD='#06204f';
+ const w0=th.words[0],w1=th.words[1]||'',ic=th.icon||'⚠️',ep=`<span style="display:inline-block;padding:10px 30px;background:#fff;color:${R};border-radius:12px;font:800 46px Mukta">${T.label||'TASK'} ${T.ep}</span>`;
+ const strip=`<div class="tb" style="left:0;right:0;bottom:0;height:120px;background:${BD};display:flex;align-items:center;justify-content:center;white-space:nowrap;font:400 64px Bebas;letter-spacing:6px;color:#fff">${T.series.replace('|',`<span style="color:${R};margin:0 14px">|</span>`)}</div>`;
+ const big=(c,sz)=>`font:400 ${sz||(w0.length>6?230:320)}px/0.9 Bebas,Mukta;color:${c}`;
+ const hi=(c,sz)=>`font:400 ${sz||(w1.length>16?96:w1.length>10?112:140)}px/1.1 Rozha;color:${c}`,sb=(c)=>`<div style="font:800 58px/1.25 Mukta;color:${c};margin-top:24px">${th.sub||''}</div>`;
+ let h='';
+ if(v==0)h=`<div class="tb" style="inset:0;background:${B}"></div><div class="tb" style="left:-200px;right:-200px;top:330px;height:620px;background:${R};transform:rotate(-8deg)"></div>
+  <div class="tb" style="left:60px;top:150px">${ep}</div><div class="tb" style="left:60px;right:60px;top:420px;text-align:center;${big('#fff')};text-shadow:0 10px 40px #0006">${w0}</div>
+  <div class="tb" style="left:60px;right:60px;top:990px;text-align:center"><div style="${hi('#fff')}">${w1}</div>${sb('#c9dcff')}</div>
+  <div class="tb" style="right:60px;bottom:150px;font-size:260px">${ic}</div>`;
+ if(v==1)h=`<div class="tb" style="inset:0;background:radial-gradient(circle at 50% 35%,#1d4fb8,${BD})"></div><div class="tb" style="inset:40px 40px 160px;border:10px solid #fff;border-radius:30px"></div>
+  <div class="tb" style="left:0;right:0;top:110px;text-align:center">${ep}</div><div class="tb" style="left:0;right:0;top:300px;text-align:center;font-size:380px;filter:drop-shadow(0 20px 40px #0008)">${ic}</div>
+  <div class="tb" style="left:90px;right:90px;top:820px;text-align:center"><span style="display:inline-block;background:${R};padding:20px 40px;border-radius:20px;${big('#fff',w0.length>6?190:260)}">${w0}</span></div>
+  <div class="tb" style="left:70px;right:70px;top:1190px;text-align:center"><div style="${hi('#fff')}">${w1}</div>${sb('#ffd1d6')}</div>`;
+ if(v==2)h=`<div class="tb" style="left:0;top:0;width:50%;height:100%;background:${R}"></div><div class="tb" style="right:0;top:0;width:50%;height:100%;background:${B}"></div>
+  <div class="tb" style="left:0;right:0;top:120px;text-align:center">${ep}</div><div class="tb" style="left:60px;right:60px;top:290px;text-align:center;${big('#fff')};text-shadow:0 10px 40px #0007">${w0}</div>
+  <div class="tb" style="left:290px;top:720px;width:500px;height:500px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:300px;box-shadow:0 30px 80px #0008">${ic}</div>
+  <div class="tb" style="left:40px;right:40px;top:1270px;text-align:center;text-shadow:0 6px 30px #0008"><div style="${hi('#fff')}">${w1}</div>${sb('#fff')}</div>`;
+ if(v==3)h=`<div class="tb" style="inset:0;background:#fff"></div><div class="tb" style="left:0;right:0;top:0;height:40px;background:${R}"></div><div class="tb" style="left:0;top:40px;width:40px;bottom:120px;background:${B}"></div>
+  <div class="tb" style="left:100px;top:130px"><span style="display:inline-block;padding:10px 30px;background:${R};color:#fff;border-radius:12px;font:800 46px Mukta">${T.label||'TASK'} ${T.ep}</span></div>
+  <div class="tb" style="left:100px;right:60px;top:260px;${big(R)}">${w0}</div><div class="tb" style="left:100px;right:60px;top:600px"><div style="${hi(B)}">${w1}</div>${sb('#334')}</div>
+  <div class="tb" style="left:360px;top:1010px;width:620px;height:620px;border-radius:50%;background:${B};display:grid;place-items:center;font-size:360px;box-shadow:0 30px 80px #0b3a8c55">${ic}</div>`;
+ document.getElementById('top').style.display='none';document.getElementById('bot').style.display='none';document.getElementById('sub').innerHTML='';document.getElementById('prog').style.width='0';
+ document.getElementById('scenes').innerHTML=`<div class="sc" style="display:block">${h}${strip}</div>`;g.clearRect(0,0,W,H);
+}
+window.ready=ready;window.render=render;window.renderCover=renderCover;
+</script></body></html>
