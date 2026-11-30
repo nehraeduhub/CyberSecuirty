@@ -1,0 +1,164 @@
+{
+ "ep": 25,
+ "series": "RJ NEHRA | DAILY IT TASK",
+ "label": "TASK",
+ "pov": true,
+ "title": "Koi Bhi Website Block Karo",
+ "tagline": "Hosts File से Site Block",
+ "source": "Windows 10 / 11 · Admin CMD · हटाने के लिए hosts File से वो Line मिटाएँ · कुछ Browsers Secure DNS से इसे Bypass कर सकते हैं",
+ "accent": "#e11d2e",
+ "music": "drive",
+ "next": "Free Antivirus जो पहले से है",
+ "thumb": {
+  "layout": "it",
+  "usb": false,
+  "words": [
+   "BLOCK",
+   "कोई भी Website Block"
+  ],
+  "sub": "Hosts File 🚫",
+  "screen": "🚫 BLOCKED",
+  "icon": "🌐",
+  "emoji": "😏"
+ },
+ "scenes": [
+  {
+   "type": "hook",
+   "style": "SERIOUS",
+   "vo": "बच्चे पढ़ाई छोड़कर, सारा दिन, सोशल मीडिया पर? या ऑफ़िस में, कोई साइट बंद करनी है? [SHORT PAUSE] [CONFIDENT] बिना किसी सॉफ़्टवेयर के, वेबसाइट ब्लॉक कीजिए।",
+   "line1": "BLOCK",
+   "line2": "बच्चे पढ़ाई छोड़ Social Media पर?",
+   "line3": "कोई भी Site Block करो",
+   "emoji": "🚫"
+  },
+  {
+   "type": "text",
+   "style": "CONFIDENT",
+   "vo": "और आख़िर में, एक सीक्रेट ट्रिक भी बताऊँगा।",
+   "bg": "#ffffff",
+   "big": "आख़िर तक देखिए 👀",
+   "small": "🤫 Block हटाना भी आसान",
+   "size": 120
+  },
+  {
+   "type": "start",
+   "style": "CALM",
+   "vo": "स्टार्ट में, सी एम डी सर्च कीजिए। रन ऐज़ एडमिनिस्ट्रेटर, और यस।",
+   "head": "स्टेप 1 · Admin CMD",
+   "app": "Command Prompt",
+   "query": "cmd"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "ये लाइन, होस्ट्स फ़ाइल में जोड़िए। एक सौ सत्ताईस, शून्य, शून्य, एक, यानी, खुद का कंप्यूटर। साइट का रास्ता, यहीं ख़त्म!",
+   "head": "स्टेप 2 · hosts में जोड़ो ✍️",
+   "shell": "cmd",
+   "lines": [
+    [
+     "echo 127.0.0.1 www.instagram.com>> %windir%\\System32\\drivers\\etc\\hosts",
+     ""
+    ],
+    [
+     "echo 127.0.0.1 instagram.com>> %windir%\\System32\\drivers\\etc\\hosts",
+     ""
+    ]
+   ],
+   "h": 600,
+   "fs": 24
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "फिर, आई पी कॉन्फ़िग, फ़्लश डी एन एस, ताकि पुराना रास्ता भी, मिट जाए।",
+   "head": "स्टेप 3 · flushdns 🧹",
+   "shell": "cmd",
+   "lines": [
+    [
+     "ipconfig /flushdns",
+     "Successfully flushed the DNS Resolver Cache."
+    ]
+   ],
+   "h": 460
+  },
+  {
+   "type": "browser2",
+   "style": "CALM",
+   "vo": "अब साइट खोलिए। नहीं खुलेगी!",
+   "head": "Site खोलो… 🚫",
+   "mode": "fail",
+   "url": "www.instagram.com",
+   "tab": "Instagram"
+  },
+  {
+   "type": "run",
+   "style": "CALM",
+   "vo": "और सीक्रेट! ब्लॉक हटाना है? नोटपैड को एडमिन से खोलकर, होस्ट्स फ़ाइल में, वो लाइन मिटा दीजिए। बस!",
+   "head": "🤫 Secret · Block हटाओ",
+   "cmd": "notepad C:\\Windows\\System32\\drivers\\etc\\hosts",
+   "admin": true
+  },
+  {
+   "type": "engage",
+   "style": "CONFIDENT",
+   "vo": "इसे सेव कीजिए, और हर पेरेंट को भेजिए। कमेंट में लिखिए, ब्लॉक।",
+   "word": "BLOCK"
+  },
+  {
+   "type": "closing",
+   "style": "CONFIDENT",
+   "vo": "मैं हूँ आर जे नेहरा। फ़ॉलो कीजिए, कल, एक और टास्क।",
+   "line": "रोज़ 1 टास्क · 1 नया हुनर"
+  }
+ ],
+ "show": [
+  [
+   "एक सौ सत्ताईस, शून्य, शून्य, एक",
+   "127.0.0.1"
+  ],
+  [
+   "आई पी कॉन्फ़िग, फ़्लश डी एन एस",
+   "ipconfig /flushdns"
+  ],
+  [
+   "रन ऐज़ एडमिनिस्ट्रेटर",
+   "Run as administrator"
+  ],
+  [
+   "सोशल मीडिया",
+   "social media"
+  ],
+  [
+   "आर जे नेहरा",
+   "RJ Nehra"
+  ],
+  [
+   "सी एम डी",
+   "cmd"
+  ],
+  [
+   "वेबसाइट",
+   "website"
+  ],
+  [
+   "स्टार्ट",
+   "Start"
+  ],
+  [
+   "होस्ट्स",
+   "hosts"
+  ],
+  [
+   "नोटपैड",
+   "Notepad"
+  ],
+  [
+   "ब्लॉक",
+   "BLOCK"
+  ],
+  [
+   "यस",
+   "Yes"
+  ]
+ ]
+}

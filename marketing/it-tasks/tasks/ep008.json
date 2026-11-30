@@ -1,0 +1,162 @@
+{
+ "ep": 8,
+ "series": "RJ NEHRA | DAILY IT TASK",
+ "label": "TASK",
+ "pov": true,
+ "title": "Windows Repair sfc scannow",
+ "tagline": "ख़राब System Files खुद Repair",
+ "source": "Windows 10 / 11 · Admin CMD ज़रूरी · Scan में 10–20 मिनट लग सकते हैं · बीच में बंद न करें",
+ "accent": "#e11d2e",
+ "music": "drive",
+ "next": "sfc फेल? DISM से Repair",
+ "thumb": {
+  "layout": "it",
+  "usb": false,
+  "words": [
+   "REPAIR",
+   "Windows खुद ठीक करेगा!"
+  ],
+  "sub": "sfc /scannow 🛠️",
+  "screen": "🛠️ REPAIRED",
+  "icon": "🪟",
+  "emoji": "😃"
+ },
+ "scenes": [
+  {
+   "type": "laptop",
+   "style": "SERIOUS",
+   "vo": "विंडोज़ बार बार अटक रहा है? अजीब एरर्स आ रहे हैं? [SHORT PAUSE] [CONFIDENT] नया विंडोज़ डालने से पहले, ये कमांड चलाइए। विंडोज़, खुद को खुद रिपेयर करेगा।",
+   "mode": "screen",
+   "head": "Windows Hang,<br><span style=\"color:#ff3b4e\">Error पर Error? 😩</span>",
+   "screen": "<div style=\"position:absolute;inset:26px 36px;background:#fff;border-radius:14px;padding:22px 28px;color:#1b1f2a\"><div style=\"font:800 32px Mukta\">⚠️ Windows</div><div style=\"font:600 22px Mukta;color:#556\">Error</div><div style=\"display:flex;justify-content:space-between;gap:14px;margin-top:12px;font:600 24px Mukta\"><span style=\"color:#556\">explorer.exe</span><b>Not responding</b></div><div style=\"display:flex;justify-content:space-between;gap:14px;margin-top:12px;font:600 24px Mukta\"><span style=\"color:#556\">System file</span><b>corrupt ?</b></div><div class=\"rv\" style=\"margin-top:18px;display:inline-block;padding:8px 22px;border-radius:10px;background:#e11d2e;color:#fff;font:800 32px Mukta\">🛠️ Repair: sfc</div></div>",
+   "bg": "#0b0f1a"
+  },
+  {
+   "type": "text",
+   "style": "CONFIDENT",
+   "vo": "और आख़िर में, एक सीक्रेट ट्रिक भी बताऊँगा।",
+   "bg": "#ffffff",
+   "big": "आख़िर तक देखिए 👀",
+   "small": "🤫 क्या Repair हुआ, उसकी List",
+   "size": 120
+  },
+  {
+   "type": "start",
+   "style": "CALM",
+   "vo": "स्टार्ट में, सी एम डी सर्च कीजिए। रन ऐज़ एडमिनिस्ट्रेटर, और यस।",
+   "head": "स्टेप 1 · Admin CMD",
+   "app": "Command Prompt",
+   "query": "cmd"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "लिखिए, एस एफ़ सी, स्लैश स्कैन नाउ। ये विंडोज़ की, हर ज़रूरी फ़ाइल जाँचता है, और ख़राब फ़ाइल को, असली कॉपी से बदल देता है।",
+   "head": "स्टेप 2 · sfc /scannow 🛠️",
+   "shell": "cmd",
+   "lines": [
+    [
+     "sfc /scannow",
+     "Beginning system scan.  This process will take some time.\n\nBeginning verification phase of system scan.\nVerification 100% complete.\n\nWindows Resource Protection found corrupt files and successfully repaired them."
+    ]
+   ],
+   "hl": "successfully repaired",
+   "h": 640
+  },
+  {
+   "type": "cards",
+   "style": "CALM",
+   "vo": "अगर लिखा आए, डिड नॉट फ़ाइंड एनी इंटेग्रिटी वायलेशन्स, तो सब ठीक है। और सक्सेसफ़ुली रिपेयर्ड, यानी ठीक कर दिया। फिर रीस्टार्ट कीजिए।",
+   "head": "स्टेप 3 · Result पढ़ो",
+   "emoji": "✅",
+   "title": "Result का मतलब",
+   "lines": [
+    "did not find any integrity violations = सब ठीक",
+    "successfully repaired = ठीक कर दिया",
+    "Restart करें"
+   ],
+   "bg": "#ffffff"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "और सीक्रेट! ये कमांड, रिपेयर हुई फ़ाइलों की पूरी लिस्ट, डेस्कटॉप पर, एस एफ़ सी डिटेल्स फ़ाइल में डाल देगी।",
+   "head": "🤫 Secret · Repair List",
+   "shell": "cmd",
+   "lines": [
+    [
+     "findstr /c:\"[SR]\" %windir%\\Logs\\CBS\\CBS.log >\"%userprofile%\\Desktop\\sfcdetails.txt\"",
+     ""
+    ]
+   ],
+   "h": 460,
+   "fs": 25
+  },
+  {
+   "type": "engage",
+   "style": "CONFIDENT",
+   "vo": "इसे सेव कीजिए, और उस दोस्त को भेजिए। कमेंट में लिखिए, रिपेयर।",
+   "word": "REPAIR"
+  },
+  {
+   "type": "closing",
+   "style": "CONFIDENT",
+   "vo": "मैं हूँ आर जे नेहरा। फ़ॉलो कीजिए, कल, एक और टास्क।",
+   "line": "रोज़ 1 टास्क · 1 नया हुनर"
+  }
+ ],
+ "show": [
+  [
+   "डिड नॉट फ़ाइंड एनी इंटेग्रिटी वायलेशन्स",
+   "did not find any integrity violations"
+  ],
+  [
+   "एस एफ़ सी, स्लैश स्कैन नाउ",
+   "sfc /scannow"
+  ],
+  [
+   "रन ऐज़ एडमिनिस्ट्रेटर",
+   "Run as administrator"
+  ],
+  [
+   "सक्सेसफ़ुली रिपेयर्ड",
+   "successfully repaired"
+  ],
+  [
+   "एस एफ़ सी डिटेल्स",
+   "sfcdetails"
+  ],
+  [
+   "आर जे नेहरा",
+   "RJ Nehra"
+  ],
+  [
+   "रीस्टार्ट",
+   "restart"
+  ],
+  [
+   "सी एम डी",
+   "cmd"
+  ],
+  [
+   "विंडोज़",
+   "Windows"
+  ],
+  [
+   "स्टार्ट",
+   "Start"
+  ],
+  [
+   "रिपेयर",
+   "REPAIR"
+  ],
+  [
+   "एरर्स",
+   "errors"
+  ],
+  [
+   "यस",
+   "Yes"
+  ]
+ ]
+}

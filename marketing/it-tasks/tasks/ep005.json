@@ -1,0 +1,171 @@
+{
+ "ep": 5,
+ "series": "RJ NEHRA | DAILY IT TASK",
+ "label": "TASK",
+ "pov": true,
+ "title": "Apna IP Address Kaise Dekhein",
+ "tagline": "Local IP + Public IP 10 सेकंड में",
+ "source": "Windows 10 / 11 · Public IP वाली कमांड के लिए Internet चालू हो · ये पते किसी अनजान को न बताएँ",
+ "accent": "#e11d2e",
+ "music": "drive",
+ "next": "Laptop की पूरी Kundli 1 Command में",
+ "thumb": {
+  "layout": "it",
+  "usb": false,
+  "words": [
+   "MY IP?",
+   "IP Address 10 सेकंड में"
+  ],
+  "sub": "Local + Public IP 🌐",
+  "screen": "🌐 192.168.1.7",
+  "icon": "🌐",
+  "emoji": "🤔"
+ },
+ "scenes": [
+  {
+   "type": "hook",
+   "style": "SERIOUS",
+   "vo": "आपके कंप्यूटर का, आई पी एड्रेस क्या है? [SHORT PAUSE] [CONFIDENT] आई टी वाले पूछें, तो दस सेकंड में बताइए।",
+   "line1": "IP?",
+   "line2": "आपका IP Address क्या है?",
+   "line3": "ज़्यादातर लोग नहीं जानते",
+   "emoji": "🌐"
+  },
+  {
+   "type": "text",
+   "style": "CONFIDENT",
+   "vo": "और आख़िर में, एक सीक्रेट ट्रिक भी बताऊँगा।",
+   "bg": "#ffffff",
+   "big": "आख़िर तक देखिए 👀",
+   "small": "🤫 Public IP भी 1 Command में",
+   "size": 120
+  },
+  {
+   "type": "run",
+   "style": "CALM",
+   "vo": "विंडोज़ की और आर दबाइए, सी एम डी लिखिए, और ओके।",
+   "head": "स्टेप 1 · Win + R → cmd",
+   "cmd": "cmd"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "लिखिए, आई पी कॉन्फ़िग। आई पी वी फ़ोर एड्रेस, आपके कंप्यूटर का पता है, और डिफ़ॉल्ट गेटवे, आपके राउटर का।",
+   "head": "स्टेप 2 · ipconfig",
+   "shell": "cmd",
+   "lines": [
+    [
+     "ipconfig",
+     "Wireless LAN adapter Wi-Fi:\n\n   IPv4 Address. . . . . . . . : 192.168.1.7\n   Subnet Mask . . . . . . . . : 255.255.255.0\n   Default Gateway . . . . . . : 192.168.1.1"
+    ]
+   ],
+   "hl": "192.168.1.7",
+   "zoom": "💻 192.168.1.7",
+   "h": 560
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "पूरी जानकारी चाहिए, तो आई पी कॉन्फ़िग, स्लैश ऑल। यहाँ मैक एड्रेस, यानी फ़िज़िकल एड्रेस, और डी एन एस सर्वर भी दिखेगा।",
+   "head": "स्टेप 3 · पूरी Detail",
+   "shell": "cmd",
+   "lines": [
+    [
+     "ipconfig /all",
+     "   Physical Address. . . . . . : A4-5E-60-12-34-56\n   DHCP Enabled. . . . . . . . : Yes\n   DHCP Server . . . . . . . . : 192.168.1.1\n   DNS Servers . . . . . . . . : 192.168.1.1"
+    ]
+   ],
+   "hl": "A4-5E-60-12-34-56",
+   "h": 560
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "और सीक्रेट! इंटरनेट पर आपका, पब्लिक आई पी जानना है? बस लिखिए, कर्ल, आई एफ़ कॉन्फ़िग डॉट मी।",
+   "head": "🤫 Secret · Public IP",
+   "shell": "cmd",
+   "lines": [
+    [
+     "curl ifconfig.me",
+     "203.0.113.25"
+    ]
+   ],
+   "zoom": "🌍 203.0.113.25",
+   "h": 460
+  },
+  {
+   "type": "engage",
+   "style": "CONFIDENT",
+   "vo": "इसे सेव कीजिए, और उस दोस्त को भेजिए। कमेंट में लिखिए, आई पी।",
+   "word": "IP"
+  },
+  {
+   "type": "closing",
+   "style": "CONFIDENT",
+   "vo": "मैं हूँ आर जे नेहरा। फ़ॉलो कीजिए, कल, एक और टास्क।",
+   "line": "रोज़ 1 टास्क · 1 नया हुनर"
+  }
+ ],
+ "show": [
+  [
+   "कर्ल, आई एफ़ कॉन्फ़िग डॉट मी",
+   "curl ifconfig.me"
+  ],
+  [
+   "आई पी कॉन्फ़िग, स्लैश ऑल",
+   "ipconfig /all"
+  ],
+  [
+   "आई पी वी फ़ोर एड्रेस",
+   "IPv4 address"
+  ],
+  [
+   "विंडोज़ की और आर",
+   "Win + R"
+  ],
+  [
+   "फ़िज़िकल एड्रेस",
+   "physical address"
+  ],
+  [
+   "आई पी कॉन्फ़िग",
+   "ipconfig"
+  ],
+  [
+   "डिफ़ॉल्ट गेटवे",
+   "default gateway"
+  ],
+  [
+   "डी एन एस सर्वर",
+   "DNS server"
+  ],
+  [
+   "आई पी एड्रेस",
+   "IP address"
+  ],
+  [
+   "पब्लिक आई पी",
+   "public IP"
+  ],
+  [
+   "आर जे नेहरा",
+   "RJ Nehra"
+  ],
+  [
+   "मैक एड्रेस",
+   "MAC address"
+  ],
+  [
+   "सी एम डी",
+   "cmd"
+  ],
+  [
+   "आई पी",
+   "IP"
+  ],
+  [
+   "ओके",
+   "OK"
+  ]
+ ]
+}

@@ -1,0 +1,162 @@
+{
+ "ep": 22,
+ "series": "RJ NEHRA | DAILY IT TASK",
+ "label": "TASK",
+ "pov": true,
+ "title": "Naya User 1 Command Me",
+ "tagline": "बच्चों / Guest के लिए अलग Account",
+ "source": "Windows 10 / 11 · Admin CMD · Password मज़बूत रखें · हर किसी को Administrator न बनाएँ",
+ "accent": "#e11d2e",
+ "music": "drive",
+ "next": "Password भूल गए? Reset करो",
+ "thumb": {
+  "layout": "it",
+  "usb": false,
+  "words": [
+   "NEW USER",
+   "1 Command में नया Account"
+  ],
+  "sub": "net user /add 👤",
+  "screen": "👤 USER ADDED",
+  "icon": "👤",
+  "emoji": "🤓"
+ },
+ "scenes": [
+  {
+   "type": "hook",
+   "style": "SERIOUS",
+   "vo": "बच्चे, या मेहमान, आपके ही अकाउंट से, कंप्यूटर चलाते हैं? [SHORT PAUSE] [CONFIDENT] उनकी गलती, आपकी फ़ाइलें मिटा सकती है। सबका, अलग यूज़र बनाइए।",
+   "line1": "NEW USER",
+   "line2": "अपना Account सबको मत दो",
+   "line3": "सबका अलग User बनाओ",
+   "emoji": "👤"
+  },
+  {
+   "type": "text",
+   "style": "CONFIDENT",
+   "vo": "और आख़िर में, एक सीक्रेट ट्रिक भी बताऊँगा।",
+   "bg": "#ffffff",
+   "big": "आख़िर तक देखिए 👀",
+   "small": "🤫 Account बिना Delete किए बंद",
+   "size": 120
+  },
+  {
+   "type": "start",
+   "style": "CALM",
+   "vo": "स्टार्ट में, सी एम डी सर्च कीजिए। रन ऐज़ एडमिनिस्ट्रेटर, और यस।",
+   "head": "स्टेप 1 · Admin CMD",
+   "app": "Command Prompt",
+   "query": "cmd"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "लिखिए, नेट यूज़र, नाम, पासवर्ड, और ऐड। बस, नया यूज़र तैयार।",
+   "head": "स्टेप 2 · net user /add 👤",
+   "shell": "cmd",
+   "lines": [
+    [
+     "net user Ravi Ravi@2026 /add",
+     "The command completed successfully."
+    ]
+   ],
+   "hl": "completed successfully",
+   "h": 460
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "एडमिन बनाना हो, तो नेट लोकल ग्रुप, एडमिनिस्ट्रेटर्स। पर ध्यान रहे, बच्चों को, एडमिन मत बनाइए।",
+   "head": "स्टेप 3 · Admin बनाना हो तो",
+   "shell": "cmd",
+   "lines": [
+    [
+     "net localgroup administrators Ravi /add",
+     "The command completed successfully."
+    ],
+    [
+     "net user",
+     "User accounts for \\\\RAHUL-PC\n----------------------------------------\nAdministrator   Guest   Rahul   Ravi"
+    ]
+   ],
+   "h": 600
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "और सीक्रेट! एक्टिव, नो। अकाउंट डिलीट नहीं होगा, बस बंद हो जाएगा। वापस चालू करना हो, तो एक्टिव, यस।",
+   "head": "🤫 Secret · Account बंद",
+   "shell": "cmd",
+   "lines": [
+    [
+     "net user Ravi /active:no",
+     "The command completed successfully."
+    ]
+   ],
+   "zoom": "🔒 /active:no",
+   "h": 460
+  },
+  {
+   "type": "engage",
+   "style": "CONFIDENT",
+   "vo": "इसे सेव कीजिए, और उस दोस्त को भेजिए। कमेंट में लिखिए, यूज़र।",
+   "word": "USER"
+  },
+  {
+   "type": "closing",
+   "style": "CONFIDENT",
+   "vo": "मैं हूँ आर जे नेहरा। फ़ॉलो कीजिए, कल, एक और टास्क।",
+   "line": "रोज़ 1 टास्क · 1 नया हुनर"
+  }
+ ],
+ "show": [
+  [
+   "नेट लोकल ग्रुप, एडमिनिस्ट्रेटर्स",
+   "net localgroup administrators"
+  ],
+  [
+   "रन ऐज़ एडमिनिस्ट्रेटर",
+   "Run as administrator"
+  ],
+  [
+   "आर जे नेहरा",
+   "RJ Nehra"
+  ],
+  [
+   "एक्टिव, नो",
+   "active no"
+  ],
+  [
+   "एक्टिव, यस",
+   "active yes"
+  ],
+  [
+   "नेट यूज़र",
+   "net user"
+  ],
+  [
+   "सी एम डी",
+   "cmd"
+  ],
+  [
+   "स्टार्ट",
+   "Start"
+  ],
+  [
+   "अकाउंट",
+   "account"
+  ],
+  [
+   "यूज़र",
+   "USER"
+  ],
+  [
+   "यस",
+   "Yes"
+  ],
+  [
+   "ऐड",
+   "add"
+  ]
+ ]
+}

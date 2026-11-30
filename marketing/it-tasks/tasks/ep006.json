@@ -1,0 +1,164 @@
+{
+ "ep": 6,
+ "series": "RJ NEHRA | DAILY IT TASK",
+ "label": "TASK",
+ "pov": true,
+ "title": "Laptop Ki Puri Kundli",
+ "tagline": "RAM, Windows, Boot Time — 1 Command",
+ "source": "Windows 10 / 11 · Second-hand Laptop खरीदने से पहले भी काम आता है",
+ "accent": "#e11d2e",
+ "music": "drive",
+ "next": "Laptop का Serial Number 5 सेकंड में",
+ "thumb": {
+  "layout": "it",
+  "usb": false,
+  "words": [
+   "KUNDLI",
+   "Laptop की पूरी जानकारी"
+  ],
+  "sub": "खरीदने से पहले ज़रूर देखें 🔍",
+  "screen": "🧾 SYSTEM INFO",
+  "icon": "💻",
+  "emoji": "🧐"
+ },
+ "scenes": [
+  {
+   "type": "laptop",
+   "style": "SERIOUS",
+   "vo": "सेकंड हैंड लैपटॉप खरीदने जा रहे हैं? बेचने वाला कहता है, सोलह जी बी रैम? [SHORT PAUSE] [CONFIDENT] एक कमांड से, पूरी कुंडली खुद देखिए।",
+   "mode": "screen",
+   "head": "Second-hand Laptop<br><span style=\"color:#ff3b4e\">खरीदने जा रहे हो? 🧐</span>",
+   "screen": "<div style=\"position:absolute;inset:26px 36px;background:#fff;border-radius:14px;padding:22px 28px;color:#1b1f2a\"><div style=\"font:800 32px Mukta\">💻 Seller कहता है</div><div style=\"font:600 22px Mukta;color:#556\">OLX · Used Laptop</div><div style=\"display:flex;justify-content:space-between;gap:14px;margin-top:12px;font:600 24px Mukta\"><span style=\"color:#556\">RAM</span><b>16 GB ✅</b></div><div style=\"display:flex;justify-content:space-between;gap:14px;margin-top:12px;font:600 24px Mukta\"><span style=\"color:#556\">Windows</span><b>11 Pro ✅</b></div><div class=\"rv\" style=\"margin-top:18px;display:inline-block;padding:8px 22px;border-radius:10px;background:#e11d2e;color:#fff;font:800 32px Mukta\">❓ सच क्या है?</div></div>",
+   "bg": "#0b0f1a"
+  },
+  {
+   "type": "text",
+   "style": "CONFIDENT",
+   "vo": "और आख़िर में, एक सीक्रेट ट्रिक भी बताऊँगा।",
+   "bg": "#ffffff",
+   "big": "आख़िर तक देखिए 👀",
+   "small": "🤫 सिर्फ़ ज़रूरी 3 Lines",
+   "size": 120
+  },
+  {
+   "type": "run",
+   "style": "CALM",
+   "vo": "विंडोज़ की और आर, सी एम डी, और ओके।",
+   "head": "स्टेप 1 · Win + R → cmd",
+   "cmd": "cmd"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "लिखिए, सिस्टम इन्फ़ो। विंडोज़ वर्ज़न, कंपनी, मॉडल, और रैम, सब सामने। यहाँ, रैम आठ जी बी है, सोलह नहीं!",
+   "head": "स्टेप 2 · systeminfo",
+   "shell": "cmd",
+   "lines": [
+    [
+     "systeminfo",
+     "Host Name:                 RAHUL-PC\nOS Name:                   Microsoft Windows 11 Pro\nOS Version:                10.0.22631 Build 22631\nSystem Manufacturer:       Dell Inc.\nSystem Model:              Inspiron 15 3520\nTotal Physical Memory:     8,018 MB\nSystem Boot Time:          30-11-2026, 09:12:44"
+    ]
+   ],
+   "hl": "8,018 MB",
+   "zoom": "🧠 RAM = 8 GB",
+   "h": 720,
+   "fs": 24
+  },
+  {
+   "type": "run",
+   "style": "CALM",
+   "vo": "ग्राफ़िकल रूप में देखना है? रन में लिखिए, एम एस इन्फ़ो बत्तीस।",
+   "head": "स्टेप 3 · msinfo32 🖥️",
+   "cmd": "msinfo32"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "और सीक्रेट! फ़ाइंड स्ट्रिंग जोड़िए, और सिर्फ़ काम की, तीन लाइनें देखिए।",
+   "head": "🤫 Secret · सिर्फ़ 3 Lines",
+   "shell": "cmd",
+   "lines": [
+    [
+     "systeminfo | findstr /C:\"OS Name\" /C:\"Total Physical Memory\" /C:\"System Boot Time\"",
+     "OS Name:                   Microsoft Windows 11 Pro\nTotal Physical Memory:     8,018 MB\nSystem Boot Time:          30-11-2026, 09:12:44"
+    ]
+   ],
+   "h": 560,
+   "fs": 25
+  },
+  {
+   "type": "engage",
+   "style": "CONFIDENT",
+   "vo": "इसे सेव कीजिए, और लैपटॉप खरीदने वाले दोस्त को भेजिए। कमेंट में लिखिए, कुंडली।",
+   "word": "KUNDLI"
+  },
+  {
+   "type": "closing",
+   "style": "CONFIDENT",
+   "vo": "मैं हूँ आर जे नेहरा। फ़ॉलो कीजिए, कल, एक और टास्क।",
+   "line": "रोज़ 1 टास्क · 1 नया हुनर"
+  }
+ ],
+ "show": [
+  [
+   "एम एस इन्फ़ो बत्तीस",
+   "msinfo32"
+  ],
+  [
+   "सेकंड हैंड लैपटॉप",
+   "second hand laptop"
+  ],
+  [
+   "विंडोज़ की और आर",
+   "Win + R"
+  ],
+  [
+   "फ़ाइंड स्ट्रिंग",
+   "findstr"
+  ],
+  [
+   "विंडोज़ वर्ज़न",
+   "Windows version"
+  ],
+  [
+   "सिस्टम इन्फ़ो",
+   "systeminfo"
+  ],
+  [
+   "आर जे नेहरा",
+   "RJ Nehra"
+  ],
+  [
+   "जी बी रैम",
+   "GB RAM"
+  ],
+  [
+   "सी एम डी",
+   "cmd"
+  ],
+  [
+   "कुंडली",
+   "KUNDLI"
+  ],
+  [
+   "कमांड",
+   "command"
+  ],
+  [
+   "जी बी",
+   "GB"
+  ],
+  [
+   "ओके",
+   "OK"
+  ],
+  [
+   "रैम",
+   "RAM"
+  ],
+  [
+   "रन",
+   "Run"
+  ]
+ ]
+}

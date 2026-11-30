@@ -1,0 +1,154 @@
+{
+ "ep": 23,
+ "series": "RJ NEHRA | DAILY IT TASK",
+ "label": "TASK",
+ "pov": true,
+ "title": "Local Password Reset",
+ "tagline": "User का Password Reset करो",
+ "source": "Windows 10 / 11 · Admin account से · सिर्फ़ अपने / Office के PC पर, permission के साथ",
+ "accent": "#e11d2e",
+ "music": "drive",
+ "next": "Python/Java चलाने वाला PATH",
+ "thumb": {
+  "layout": "it",
+  "usb": false,
+  "words": [
+   "RESET",
+   "User Password Reset"
+  ],
+  "sub": "net user * 🔑",
+  "screen": "🔑 RESET ✅",
+  "icon": "🔑",
+  "emoji": "😅"
+ },
+ "scenes": [
+  {
+   "type": "hook",
+   "style": "SERIOUS",
+   "vo": "ऑफ़िस में किसी ने, अपना विंडोज़ पासवर्ड भूल गया? [SHORT PAUSE] [CONFIDENT] एडमिन, दस सेकंड में, नया पासवर्ड सेट कर सकता है।",
+   "line1": "RESET",
+   "line2": "Staff ने Password भूल गया?",
+   "line3": "Admin 10 सेकंड में Reset करे",
+   "emoji": "🔑"
+  },
+  {
+   "type": "text",
+   "style": "CONFIDENT",
+   "vo": "और आख़िर में, एक सीक्रेट ट्रिक भी बताऊँगा।",
+   "bg": "#ffffff",
+   "big": "आख़िर तक देखिए 👀",
+   "small": "🤫 अगली Login पर खुद बदलवाओ",
+   "size": 120
+  },
+  {
+   "type": "start",
+   "style": "CALM",
+   "vo": "स्टार्ट में, सी एम डी सर्च कीजिए। रन ऐज़ एडमिनिस्ट्रेटर, और यस।",
+   "head": "स्टेप 1 · Admin CMD",
+   "app": "Command Prompt",
+   "query": "cmd"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "लिखिए, नेट यूज़र, यूज़र का नाम, और स्टार। नया पासवर्ड, दो बार डालिए। स्क्रीन पर दिखेगा नहीं, यही सुरक्षित तरीका है।",
+   "head": "स्टेप 2 · net user * 🔑",
+   "shell": "cmd",
+   "lines": [
+    [
+     "net user Ravi *",
+     "Type a password for the user: ********\nRetype the password to confirm: ********\nThe command completed successfully."
+    ]
+   ],
+   "hl": "completed successfully",
+   "h": 520
+  },
+  {
+   "type": "run",
+   "style": "CALM",
+   "vo": "माउस से करना है? रन में, एल यू एस आर एम जी आर डॉट एम एस सी, यूज़र पर राइट क्लिक, और सेट पासवर्ड।",
+   "head": "स्टेप 3 · lusrmgr (Pro)",
+   "cmd": "lusrmgr.msc"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "और सीक्रेट! लॉग ऑन पासवर्ड चेंज, यस। अगली बार लॉग इन करते ही, यूज़र से, खुद नया पासवर्ड बनवाएगा। तो एडमिन को, पासवर्ड पता ही नहीं रहेगा।",
+   "head": "🤫 Secret · खुद बदलवाओ",
+   "shell": "cmd",
+   "lines": [
+    [
+     "net user Ravi /logonpasswordchg:yes",
+     "The command completed successfully."
+    ]
+   ],
+   "h": 460
+  },
+  {
+   "type": "engage",
+   "style": "CONFIDENT",
+   "vo": "इसे सेव कीजिए, और आई टी वाले दोस्त को भेजिए। कमेंट में लिखिए, रीसेट।",
+   "word": "RESET"
+  },
+  {
+   "type": "closing",
+   "style": "CONFIDENT",
+   "vo": "मैं हूँ आर जे नेहरा। फ़ॉलो कीजिए, कल, एक और टास्क।",
+   "line": "रोज़ 1 टास्क · 1 नया हुनर"
+  }
+ ],
+ "show": [
+  [
+   "एल यू एस आर एम जी आर डॉट एम एस सी",
+   "lusrmgr.msc"
+  ],
+  [
+   "लॉग ऑन पासवर्ड चेंज, यस",
+   "logonpasswordchg yes"
+  ],
+  [
+   "रन ऐज़ एडमिनिस्ट्रेटर",
+   "Run as administrator"
+  ],
+  [
+   "विंडोज़ पासवर्ड",
+   "Windows password"
+  ],
+  [
+   "सेट पासवर्ड",
+   "Set Password"
+  ],
+  [
+   "आर जे नेहरा",
+   "RJ Nehra"
+  ],
+  [
+   "नेट यूज़र",
+   "net user"
+  ],
+  [
+   "सी एम डी",
+   "cmd"
+  ],
+  [
+   "स्टार्ट",
+   "Start"
+  ],
+  [
+   "स्टार",
+   "star"
+  ],
+  [
+   "रीसेट",
+   "RESET"
+  ],
+  [
+   "यस",
+   "Yes"
+  ],
+  [
+   "रन",
+   "Run"
+  ]
+ ]
+}

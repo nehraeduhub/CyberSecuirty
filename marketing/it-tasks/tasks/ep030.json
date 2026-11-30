@@ -1,0 +1,202 @@
+{
+ "ep": 30,
+ "series": "RJ NEHRA | DAILY IT TASK",
+ "label": "TASK",
+ "pov": true,
+ "title": "C Drive Se Nayi D Drive",
+ "tagline": "Disk Management · New Partition",
+ "source": "Windows 10 / 11 · पहले Backup लें · C: को Windows के लिए कम से कम 60–80 GB खाली छोड़ें",
+ "accent": "#e11d2e",
+ "music": "drive",
+ "next": "ख़राब Pen Drive वापस ज़िंदा",
+ "thumb": {
+  "layout": "it",
+  "usb": false,
+  "words": [
+   "D: DRIVE",
+   "C: से नई Drive बनाओ"
+  ],
+  "sub": "Shrink + New Volume 💽",
+  "screen": "💽 D: READY",
+  "icon": "💽",
+  "emoji": "🤩"
+ },
+ "scenes": [
+  {
+   "type": "hook",
+   "style": "SERIOUS",
+   "vo": "सारी फ़ाइलें, सिर्फ़ सी ड्राइव में? विंडोज़ ख़राब हुआ, तो डेटा भी जाएगा। [SHORT PAUSE] [CONFIDENT] बिना फ़ॉर्मेट, सी में से, नई डी ड्राइव बनाइए।",
+   "line1": "1 → 2",
+   "line2": "पूरा Data सिर्फ़ C: Drive में?",
+   "line3": "Windows ख़राब, Data भी गया",
+   "emoji": "💽"
+  },
+  {
+   "type": "text",
+   "style": "CONFIDENT",
+   "vo": "और आख़िर में, एक सीक्रेट ट्रिक भी बताऊँगा।",
+   "bg": "#ffffff",
+   "big": "आख़िर तक देखिए 👀",
+   "small": "🤫 Disks की पूरी Detail",
+   "size": 120
+  },
+  {
+   "type": "run",
+   "style": "CALM",
+   "vo": "रन में लिखिए, डिस्क एम जी एम टी डॉट एम एस सी।",
+   "head": "स्टेप 1 · Disk Management",
+   "cmd": "diskmgmt.msc"
+  },
+  {
+   "type": "window",
+   "style": "CALM",
+   "vo": "सी ड्राइव पर राइट क्लिक, श्रिंक वॉल्यूम। जितनी जगह चाहिए, एम बी में लिखिए, जैसे दो लाख, यानी करीब दो सौ जी बी।",
+   "head": "स्टेप 2 · Shrink ✂️",
+   "title": "Shrink C:",
+   "rows": [
+    {
+     "t": "Total size before shrink",
+     "k": "field",
+     "v": "476,000 MB"
+    },
+    {
+     "t": "Amount of space to shrink in MB",
+     "k": "field",
+     "v": "",
+     "to": "200000"
+    },
+    {
+     "t": "Shrink",
+     "k": "btn"
+    }
+   ],
+   "icon": "💽"
+  },
+  {
+   "type": "window",
+   "style": "CALM",
+   "vo": "अब अनएलोकेटेड जगह पर राइट क्लिक, न्यू सिंपल वॉल्यूम। लेटर डी चुनिए, नाम दीजिए, और फ़िनिश।",
+   "head": "स्टेप 3 · New Volume ➕",
+   "title": "New Simple Volume Wizard",
+   "rows": [
+    {
+     "t": "Assign drive letter",
+     "k": "select",
+     "v": "E",
+     "to": "D"
+    },
+    {
+     "t": "File system",
+     "k": "select",
+     "v": "NTFS"
+    },
+    {
+     "t": "Volume label",
+     "k": "field",
+     "v": "",
+     "to": "Data"
+    },
+    {
+     "t": "Finish",
+     "k": "btn"
+    }
+   ],
+   "icon": "💽"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "और सीक्रेट! एडमिन सी एम डी में, डिस्क पार्ट, और लिस्ट वॉल्यूम। हर ड्राइव, उसका साइज़, और हेल्थ, एक लिस्ट में।",
+   "head": "🤫 Secret · diskpart",
+   "shell": "cmd",
+   "lines": [
+    [
+     "diskpart",
+     "Microsoft DiskPart version 10.0.22621.1\n\nDISKPART>"
+    ],
+    [
+     "list volume",
+     "  Volume ###  Ltr  Label   Fs     Type       Size     Status\n  ----------  ---  ------  -----  ---------  -------  -------\n  Volume 0     C   Windows NTFS   Partition   276 GB  Healthy\n  Volume 1     D   Data    NTFS   Partition   195 GB  Healthy",
+     "DISKPART> "
+    ]
+   ],
+   "hl": "Healthy",
+   "h": 640,
+   "fs": 22
+  },
+  {
+   "type": "engage",
+   "style": "CONFIDENT",
+   "vo": "इसे सेव कीजिए, और उस दोस्त को भेजिए। कमेंट में लिखिए, ड्राइव।",
+   "word": "DRIVE"
+  },
+  {
+   "type": "closing",
+   "style": "CONFIDENT",
+   "vo": "मैं हूँ आर जे नेहरा। फ़ॉलो कीजिए, कल, एक और टास्क।",
+   "line": "रोज़ 1 टास्क · 1 नया हुनर"
+  }
+ ],
+ "show": [
+  [
+   "डिस्क एम जी एम टी डॉट एम एस सी",
+   "diskmgmt.msc"
+  ],
+  [
+   "न्यू सिंपल वॉल्यूम",
+   "New Simple Volume"
+  ],
+  [
+   "श्रिंक वॉल्यूम",
+   "Shrink Volume"
+  ],
+  [
+   "लिस्ट वॉल्यूम",
+   "list volume"
+  ],
+  [
+   "डिस्क पार्ट",
+   "diskpart"
+  ],
+  [
+   "आर जे नेहरा",
+   "RJ Nehra"
+  ],
+  [
+   "अनएलोकेटेड",
+   "Unallocated"
+  ],
+  [
+   "सी ड्राइव",
+   "C drive"
+  ],
+  [
+   "डी ड्राइव",
+   "D drive"
+  ],
+  [
+   "सी एम डी",
+   "cmd"
+  ],
+  [
+   "फ़िनिश",
+   "Finish"
+  ],
+  [
+   "ड्राइव",
+   "DRIVE"
+  ],
+  [
+   "एम बी",
+   "MB"
+  ],
+  [
+   "जी बी",
+   "GB"
+  ],
+  [
+   "रन",
+   "Run"
+  ]
+ ]
+}

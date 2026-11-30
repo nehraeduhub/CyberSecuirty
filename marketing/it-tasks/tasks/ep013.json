@@ -1,0 +1,165 @@
+{
+ "ep": 13,
+ "series": "RJ NEHRA | DAILY IT TASK",
+ "label": "TASK",
+ "pov": true,
+ "title": "Hang App 1 Command Se Band",
+ "tagline": "Not Responding? Force Close",
+ "source": "Windows 10 / 11 · Force Close से उस App का unsaved काम जा सकता है",
+ "accent": "#e11d2e",
+ "music": "drive",
+ "next": "Movie देखते-देखते Laptop खुद बंद हो",
+ "thumb": {
+  "layout": "it",
+  "usb": false,
+  "words": [
+   "HANG?",
+   "Not Responding App बंद!"
+  ],
+  "sub": "taskkill · 1 Command 🔪",
+  "screen": "✅ CLOSED",
+  "icon": "🧊",
+  "emoji": "😤"
+ },
+ "scenes": [
+  {
+   "type": "laptop",
+   "style": "SERIOUS",
+   "vo": "कोई ऐप, नॉट रिस्पॉन्डिंग पर अटका है, और क्रॉस भी काम नहीं कर रहा? [SHORT PAUSE] [CONFIDENT] एक कमांड, और ज़बरदस्ती बंद।",
+   "mode": "screen",
+   "head": "Not Responding…<br><span style=\"color:#ff3b4e\">क्लिक करते रह गए? 😤</span>",
+   "screen": "<div style=\"position:absolute;inset:26px 36px;background:#fff;border-radius:14px;padding:22px 28px;color:#1b1f2a\"><div style=\"font:800 32px Mukta\">🧊 Google Chrome</div><div style=\"font:600 22px Mukta;color:#556\">(Not Responding)</div><div style=\"display:flex;justify-content:space-between;gap:14px;margin-top:12px;font:600 24px Mukta\"><span style=\"color:#556\">Tabs</span><b>47</b></div><div style=\"display:flex;justify-content:space-between;gap:14px;margin-top:12px;font:600 24px Mukta\"><span style=\"color:#556\">CPU</span><b>98%</b></div><div class=\"rv\" style=\"margin-top:18px;display:inline-block;padding:8px 22px;border-radius:10px;background:#e11d2e;color:#fff;font:800 32px Mukta\">🧊 HANG!</div></div>",
+   "bg": "#0b0f1a"
+  },
+  {
+   "type": "text",
+   "style": "CONFIDENT",
+   "vo": "और आख़िर में, एक सीक्रेट ट्रिक भी बताऊँगा।",
+   "bg": "#ffffff",
+   "big": "आख़िर तक देखिए 👀",
+   "small": "🤫 सारे Hang Apps एक साथ बंद",
+   "size": 120
+  },
+  {
+   "type": "run",
+   "style": "CALM",
+   "vo": "विंडोज़ की और आर, सी एम डी, और ओके।",
+   "head": "स्टेप 1 · Win + R → cmd",
+   "cmd": "cmd"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "पहले देखिए, क्या चल रहा है, टास्क लिस्ट। फ़ाइंड स्ट्रिंग से, सिर्फ़ क्रोम ढूँढिए।",
+   "head": "स्टेप 2 · कौन चल रहा है 🔍",
+   "shell": "cmd",
+   "lines": [
+    [
+     "tasklist | findstr chrome",
+     "chrome.exe                   11240 Console      1    412,880 K\nchrome.exe                    9876 Console      1    128,004 K"
+    ]
+   ],
+   "h": 520
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "अब, टास्क किल, आई एम, क्रोम डॉट ई एक्स ई, स्लैश एफ़। एफ़ यानी, फ़ोर्स। बंद!",
+   "head": "स्टेप 3 · taskkill 🔪",
+   "shell": "cmd",
+   "lines": [
+    [
+     "taskkill /im chrome.exe /f",
+     "SUCCESS: The process \"chrome.exe\" with PID 11240 has been terminated.\nSUCCESS: The process \"chrome.exe\" with PID 9876 has been terminated."
+    ]
+   ],
+   "hl": "SUCCESS",
+   "h": 520
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "और सीक्रेट! ये फ़िल्टर, हर वो ऐप बंद करेगा, जो नॉट रिस्पॉन्डिंग है, एक साथ!",
+   "head": "🤫 Secret · सारे Hang Apps",
+   "shell": "cmd",
+   "lines": [
+    [
+     "taskkill /f /fi \"status eq not responding\"",
+     "SUCCESS: The process with PID 5532 has been terminated.\nSUCCESS: The process with PID 7708 has been terminated."
+    ]
+   ],
+   "hl": "SUCCESS",
+   "h": 520
+  },
+  {
+   "type": "engage",
+   "style": "CONFIDENT",
+   "vo": "इसे सेव कीजिए, और उस दोस्त को भेजिए। कमेंट में लिखिए, हैंग।",
+   "word": "HANG"
+  },
+  {
+   "type": "closing",
+   "style": "CONFIDENT",
+   "vo": "मैं हूँ आर जे नेहरा। फ़ॉलो कीजिए, कल, एक और टास्क।",
+   "line": "रोज़ 1 टास्क · 1 नया हुनर"
+  }
+ ],
+ "show": [
+  [
+   "टास्क किल, आई एम, क्रोम डॉट ई एक्स ई, स्लैश एफ़",
+   "taskkill /im chrome.exe /f"
+  ],
+  [
+   "नॉट रिस्पॉन्डिंग",
+   "not responding"
+  ],
+  [
+   "विंडोज़ की और आर",
+   "Win + R"
+  ],
+  [
+   "फ़ाइंड स्ट्रिंग",
+   "findstr"
+  ],
+  [
+   "टास्क लिस्ट",
+   "tasklist"
+  ],
+  [
+   "आर जे नेहरा",
+   "RJ Nehra"
+  ],
+  [
+   "सी एम डी",
+   "cmd"
+  ],
+  [
+   "फ़िल्टर",
+   "filter"
+  ],
+  [
+   "फ़ोर्स",
+   "force"
+  ],
+  [
+   "कमांड",
+   "command"
+  ],
+  [
+   "हैंग",
+   "HANG"
+  ],
+  [
+   "ओके",
+   "OK"
+  ],
+  [
+   "एफ़",
+   "f"
+  ],
+  [
+   "ऐप",
+   "app"
+  ]
+ ]
+}

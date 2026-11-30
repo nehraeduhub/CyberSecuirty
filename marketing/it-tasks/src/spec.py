@@ -44,3 +44,10 @@ def reel(ep, title, tagline, thumb, source, hook, loop, steps, word, friend, nxt
     json.dump(J, open(p, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     _pairs.clear()
     return p
+
+def scr(title, sub, rows, reveal, color='#16a34a', icon='💻'):
+    """White panel for a laptop hook screen: title, rows [label, value], and a badge revealed later."""
+    r = ''.join(f'<div style="display:flex;justify-content:space-between;gap:14px;margin-top:12px;font:600 24px Mukta"><span style="color:#556">{a}</span><b>{b}</b></div>' for a, b in rows)
+    return (f'<div style="position:absolute;inset:26px 36px;background:#fff;border-radius:14px;padding:22px 28px;color:#1b1f2a">'
+            f'<div style="font:800 32px Mukta">{icon} {title}</div><div style="font:600 22px Mukta;color:#556">{sub}</div>{r}'
+            f'<div class="rv" style="margin-top:18px;display:inline-block;padding:8px 22px;border-radius:10px;background:{color};color:#fff;font:800 32px Mukta">{reveal}</div></div>')

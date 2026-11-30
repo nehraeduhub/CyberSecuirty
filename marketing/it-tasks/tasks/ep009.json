@@ -1,0 +1,161 @@
+{
+ "ep": 9,
+ "series": "RJ NEHRA | DAILY IT TASK",
+ "label": "TASK",
+ "pov": true,
+ "title": "DISM Windows Image Repair",
+ "tagline": "जब sfc भी फेल हो जाए",
+ "source": "Windows 10 / 11 · Admin CMD · Internet चालू रखें (Windows Update से files आती हैं) · 15–30 मिनट",
+ "accent": "#e11d2e",
+ "music": "drive",
+ "next": "Hard Disk ख़राब तो नहीं? 1 Command",
+ "thumb": {
+  "layout": "it",
+  "usb": false,
+  "words": [
+   "DISM",
+   "sfc फेल? ये चलाओ!"
+  ],
+  "sub": "Windows Image Repair 🧰",
+  "screen": "🧰 HEALTHY",
+  "icon": "🪟",
+  "emoji": "🤯"
+ },
+ "scenes": [
+  {
+   "type": "hook",
+   "style": "SERIOUS",
+   "vo": "एस एफ़ सी चलाया, और लिखा आया, कुछ फ़ाइलें ठीक नहीं हो पाईं? [SHORT PAUSE] [CONFIDENT] घबराइए मत। अब बारी है, डिज़्म की।",
+   "line1": "sfc FAIL?",
+   "line2": "Windows ने कहा: Repair नहीं हो पाया",
+   "line3": "घबराओ मत, DISM है",
+   "emoji": "🧰"
+  },
+  {
+   "type": "text",
+   "style": "CONFIDENT",
+   "vo": "और आख़िर में, एक सीक्रेट ट्रिक भी बताऊँगा।",
+   "bg": "#ffffff",
+   "big": "आख़िर तक देखिए 👀",
+   "small": "🤫 सही Order में 1 Line",
+   "size": 120
+  },
+  {
+   "type": "start",
+   "style": "CALM",
+   "vo": "स्टार्ट में, सी एम डी सर्च कीजिए। रन ऐज़ एडमिनिस्ट्रेटर, और यस।",
+   "head": "स्टेप 1 · Admin CMD",
+   "app": "Command Prompt",
+   "query": "cmd"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "पहले, चेक हेल्थ, और स्कैन हेल्थ। ये बताते हैं, कि विंडोज़ की इमेज में, गड़बड़ी है या नहीं।",
+   "head": "स्टेप 2 · Check करो 🔍",
+   "shell": "cmd",
+   "lines": [
+    [
+     "DISM /Online /Cleanup-Image /CheckHealth",
+     "No component store corruption detected.\nThe operation completed successfully."
+    ],
+    [
+     "DISM /Online /Cleanup-Image /ScanHealth",
+     "[==========================100.0%==========================]\nThe component store is repairable."
+    ]
+   ],
+   "h": 700,
+   "fs": 25
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "अब, रिस्टोर हेल्थ। ये, विंडोज़ अपडेट से, सही फ़ाइलें लाकर, इमेज रिपेयर करता है।",
+   "head": "स्टेप 3 · RestoreHealth 🧰",
+   "shell": "cmd",
+   "lines": [
+    [
+     "DISM /Online /Cleanup-Image /RestoreHealth",
+     "[==========================100.0%==========================]\nThe restore operation completed successfully.\nThe operation completed successfully."
+    ]
+   ],
+   "hl": "completed successfully",
+   "h": 560,
+   "fs": 25
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "और सीक्रेट! सही क्रम है, पहले डिज़्म, फिर एस एफ़ सी। ये एक लाइन, दोनों को, एक के बाद एक चला देगी।",
+   "head": "🤫 Secret · DISM + sfc",
+   "shell": "cmd",
+   "lines": [
+    [
+     "DISM /Online /Cleanup-Image /RestoreHealth && sfc /scannow",
+     "...\nThe restore operation completed successfully.\n\nWindows Resource Protection found corrupt files and successfully repaired them."
+    ]
+   ],
+   "hl": "successfully repaired",
+   "h": 560,
+   "fs": 25
+  },
+  {
+   "type": "engage",
+   "style": "CONFIDENT",
+   "vo": "इसे सेव कीजिए, और उस दोस्त को भेजिए। कमेंट में लिखिए, डिज़्म।",
+   "word": "DISM"
+  },
+  {
+   "type": "closing",
+   "style": "CONFIDENT",
+   "vo": "मैं हूँ आर जे नेहरा। फ़ॉलो कीजिए, कल, एक और टास्क।",
+   "line": "रोज़ 1 टास्क · 1 नया हुनर"
+  }
+ ],
+ "show": [
+  [
+   "रन ऐज़ एडमिनिस्ट्रेटर",
+   "Run as administrator"
+  ],
+  [
+   "रिस्टोर हेल्थ",
+   "RestoreHealth"
+  ],
+  [
+   "विंडोज़ अपडेट",
+   "Windows Update"
+  ],
+  [
+   "स्कैन हेल्थ",
+   "ScanHealth"
+  ],
+  [
+   "आर जे नेहरा",
+   "RJ Nehra"
+  ],
+  [
+   "चेक हेल्थ",
+   "CheckHealth"
+  ],
+  [
+   "सी एम डी",
+   "cmd"
+  ],
+  [
+   "स्टार्ट",
+   "Start"
+  ],
+  [
+   "डिज़्म",
+   "DISM"
+  ],
+  [
+   "इमेज",
+   "image"
+  ],
+  [
+   "यस",
+   "Yes"
+  ]
+ ]
+}

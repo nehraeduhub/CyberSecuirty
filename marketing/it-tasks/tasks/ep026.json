@@ -1,0 +1,187 @@
+{
+ "ep": 26,
+ "series": "RJ NEHRA | DAILY IT TASK",
+ "label": "TASK",
+ "pov": true,
+ "title": "Free Antivirus Already Hai",
+ "tagline": "Windows Defender Scan 1 Command",
+ "source": "Windows 10 / 11 · Admin PowerShell · Microsoft Defender चालू होना चाहिए (दूसरा Antivirus होने पर नहीं)",
+ "accent": "#e11d2e",
+ "music": "drive",
+ "next": "Laptop चोरी हुआ तो Data Safe?",
+ "thumb": {
+  "layout": "it",
+  "usb": false,
+  "words": [
+   "FREE",
+   "Antivirus पहले से है!"
+  ],
+  "sub": "Defender Scan · PowerShell 🛡️",
+  "screen": "🛡️ NO THREATS",
+  "icon": "🛡️",
+  "emoji": "😲"
+ },
+ "scenes": [
+  {
+   "type": "hook",
+   "style": "SERIOUS",
+   "vo": "एंटीवायरस खरीदने की सोच रहे हैं? [SHORT PAUSE] [CONFIDENT] रुकिए! विंडोज़ में, माइक्रोसॉफ़्ट डिफ़ेंडर, पहले से है। और ये, एक कमांड से चलता है।",
+   "line1": "FREE",
+   "line2": "Antivirus खरीदने से पहले रुको",
+   "line3": "Windows में पहले से है",
+   "emoji": "🛡️"
+  },
+  {
+   "type": "text",
+   "style": "CONFIDENT",
+   "vo": "और आख़िर में, एक सीक्रेट ट्रिक भी बताऊँगा।",
+   "bg": "#ffffff",
+   "big": "आख़िर तक देखिए 👀",
+   "small": "🤫 Pen Drive अलग से Scan",
+   "size": 120
+  },
+  {
+   "type": "start",
+   "style": "CALM",
+   "vo": "स्टार्ट में, पावरशेल सर्च कीजिए। रन ऐज़ एडमिनिस्ट्रेटर, और यस।",
+   "head": "स्टेप 1 · Admin PowerShell",
+   "app": "Windows PowerShell",
+   "query": "powershell",
+   "uacApp": "Windows PowerShell"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "पहले, अपडेट, एम पी सिग्नेचर, ताकि नए वायरस की जानकारी आ जाए। फिर, स्टार्ट, एम पी स्कैन, क्विक स्कैन।",
+   "head": "स्टेप 2 · Update + Scan 🛡️",
+   "shell": "ps",
+   "lines": [
+    [
+     "Update-MpSignature",
+     ""
+    ],
+    [
+     "Start-MpScan -ScanType QuickScan",
+     ""
+    ]
+   ],
+   "title": "Administrator: Windows PowerShell",
+   "h": 520
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "कुछ मिला? गेट, एम पी थ्रेट डिटेक्शन। ख़ाली आए, तो सब साफ़। और ये देखिए, रियल टाइम प्रोटेक्शन, ट्रू।",
+   "head": "स्टेप 3 · Status ✅",
+   "shell": "ps",
+   "lines": [
+    [
+     "Get-MpThreatDetection",
+     ""
+    ],
+    [
+     "Get-MpComputerStatus | Select-Object AntivirusEnabled,RealTimeProtectionEnabled",
+     "\nAntivirusEnabled RealTimeProtectionEnabled\n---------------- -------------------------\n            True                      True"
+    ]
+   ],
+   "title": "Administrator: Windows PowerShell",
+   "hl": "True",
+   "h": 600,
+   "fs": 24
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "और सीक्रेट! अनजान पेन ड्राइव लगाई? कस्टम स्कैन, और स्कैन पाथ, ई। सिर्फ़ पेन ड्राइव, अलग से स्कैन।",
+   "head": "🤫 Secret · Pen Drive Scan",
+   "shell": "ps",
+   "lines": [
+    [
+     "Start-MpScan -ScanType CustomScan -ScanPath E:\\",
+     ""
+    ]
+   ],
+   "title": "Administrator: Windows PowerShell",
+   "zoom": "🛡️ E:\\ Scan",
+   "h": 460
+  },
+  {
+   "type": "engage",
+   "style": "CONFIDENT",
+   "vo": "इसे सेव कीजिए, और उस दोस्त को भेजिए। कमेंट में लिखिए, स्कैन।",
+   "word": "SCAN"
+  },
+  {
+   "type": "closing",
+   "style": "CONFIDENT",
+   "vo": "मैं हूँ आर जे नेहरा। फ़ॉलो कीजिए, कल, एक और टास्क।",
+   "line": "रोज़ 1 टास्क · 1 नया हुनर"
+  }
+ ],
+ "show": [
+  [
+   "गेट, एम पी थ्रेट डिटेक्शन",
+   "Get-MpThreatDetection"
+  ],
+  [
+   "माइक्रोसॉफ़्ट डिफ़ेंडर",
+   "Microsoft Defender"
+  ],
+  [
+   "रन ऐज़ एडमिनिस्ट्रेटर",
+   "Run as administrator"
+  ],
+  [
+   "अपडेट, एम पी सिग्नेचर",
+   "Update-MpSignature"
+  ],
+  [
+   "स्टार्ट, एम पी स्कैन",
+   "Start-MpScan"
+  ],
+  [
+   "रियल टाइम प्रोटेक्शन",
+   "real time protection"
+  ],
+  [
+   "स्कैन पाथ, ई",
+   "ScanPath E"
+  ],
+  [
+   "क्विक स्कैन",
+   "QuickScan"
+  ],
+  [
+   "कस्टम स्कैन",
+   "CustomScan"
+  ],
+  [
+   "आर जे नेहरा",
+   "RJ Nehra"
+  ],
+  [
+   "पेन ड्राइव",
+   "pen drive"
+  ],
+  [
+   "विंडोज़",
+   "Windows"
+  ],
+  [
+   "स्टार्ट",
+   "Start"
+  ],
+  [
+   "पावरशेल",
+   "PowerShell"
+  ],
+  [
+   "स्कैन",
+   "SCAN"
+  ],
+  [
+   "यस",
+   "Yes"
+  ]
+ ]
+}

@@ -1,0 +1,168 @@
+{
+ "ep": 10,
+ "series": "RJ NEHRA | DAILY IT TASK",
+ "label": "TASK",
+ "pov": true,
+ "title": "Hard Disk Health Check",
+ "tagline": "Hard Disk / SSD ख़राब तो नहीं?",
+ "source": "Windows 10 / 11 · Admin CMD · ज़रूरी Data का Backup पहले लें · C: की Repair Restart पर होती है",
+ "accent": "#e11d2e",
+ "music": "drive",
+ "next": "Temp Files साफ़, Laptop Fast",
+ "thumb": {
+  "layout": "it",
+  "usb": false,
+  "words": [
+   "DISK OK?",
+   "Hard Disk की Health देखो"
+  ],
+  "sub": "chkdsk + 1 Secret Command 💾",
+  "screen": "💾 HEALTHY",
+  "icon": "💾",
+  "emoji": "😨"
+ },
+ "scenes": [
+  {
+   "type": "laptop",
+   "style": "SERIOUS",
+   "vo": "फ़ाइलें अचानक ग़ायब, या खुल ही नहीं रहीं? लैपटॉप, बहुत धीमा? [SHORT PAUSE] [CONFIDENT] हो सकता है, हार्ड डिस्क में, गड़बड़ी हो। चलिए, जाँचते हैं।",
+   "mode": "screen",
+   "head": "Laptop Slow,<br><span style=\"color:#ff3b4e\">Files ग़ायब? 😨</span>",
+   "screen": "<div style=\"position:absolute;inset:26px 36px;background:#fff;border-radius:14px;padding:22px 28px;color:#1b1f2a\"><div style=\"font:800 32px Mukta\">💾 Local Disk (C:)</div><div style=\"font:600 22px Mukta;color:#556\">Drive</div><div style=\"display:flex;justify-content:space-between;gap:14px;margin-top:12px;font:600 24px Mukta\"><span style=\"color:#556\">Files</span><b>Not responding</b></div><div style=\"display:flex;justify-content:space-between;gap:14px;margin-top:12px;font:600 24px Mukta\"><span style=\"color:#556\">Disk</span><b>100% usage</b></div><div class=\"rv\" style=\"margin-top:18px;display:inline-block;padding:8px 22px;border-radius:10px;background:#e11d2e;color:#fff;font:800 32px Mukta\">💾 Check: chkdsk</div></div>",
+   "bg": "#0b0f1a"
+  },
+  {
+   "type": "text",
+   "style": "CONFIDENT",
+   "vo": "और आख़िर में, एक सीक्रेट ट्रिक भी बताऊँगा।",
+   "bg": "#ffffff",
+   "big": "आख़िर तक देखिए 👀",
+   "small": "🤫 Disk की Health 1 Line में",
+   "size": 120
+  },
+  {
+   "type": "start",
+   "style": "CALM",
+   "vo": "स्टार्ट में, सी एम डी सर्च कीजिए। रन ऐज़ एडमिनिस्ट्रेटर, और यस।",
+   "head": "स्टेप 1 · Admin CMD",
+   "app": "Command Prompt",
+   "query": "cmd"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "पहले, सिर्फ़ जाँच, चेक डिस्क, सी। अगर लिखा आए, नो प्रॉब्लम्स, तो सब ठीक।",
+   "head": "स्टेप 2 · सिर्फ़ Check 🔍",
+   "shell": "cmd",
+   "lines": [
+    [
+     "chkdsk C:",
+     "The type of the file system is NTFS.\nStage 1: Examining basic file system structure ...\n...\nWindows has scanned the file system and found no problems.\nNo further action is required."
+    ]
+   ],
+   "hl": "found no problems",
+   "h": 600
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "गड़बड़ी मिली, तो चेक डिस्क, सी, स्लैश एफ़। सी ड्राइव चल रही है, इसलिए पूछेगा, वाई दबाइए। अगले रीस्टार्ट पर, रिपेयर होगा।",
+   "head": "स्टेप 3 · Repair 🛠️",
+   "shell": "cmd",
+   "lines": [
+    [
+     "chkdsk C: /f",
+     "Chkdsk cannot run because the volume is in use by another\nprocess.  Would you like to schedule this volume to be\nchecked the next time the system restarts? (Y/N) Y\n\nThis volume will be checked the next time the system restarts."
+    ]
+   ],
+   "hl": "next time the system restarts",
+   "h": 600
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "और सीक्रेट! पावरशेल में, गेट फ़िज़िकल डिस्क। अगर हेल्दी लिखा है, तो डिस्क ठीक है। वर्ना, तुरंत बैकअप लीजिए।",
+   "head": "🤫 Secret · Disk Health",
+   "shell": "ps",
+   "lines": [
+    [
+     "Get-PhysicalDisk | Select-Object FriendlyName,MediaType,HealthStatus",
+     "\nFriendlyName        MediaType HealthStatus\n------------        --------- ------------\nNVMe SSD 512GB      SSD       Healthy"
+    ]
+   ],
+   "hl": "Healthy",
+   "zoom": "💾 Healthy ✅",
+   "h": 560
+  },
+  {
+   "type": "engage",
+   "style": "CONFIDENT",
+   "vo": "इसे सेव कीजिए, और उस दोस्त को भेजिए। कमेंट में लिखिए, डिस्क।",
+   "word": "DISK"
+  },
+  {
+   "type": "closing",
+   "style": "CONFIDENT",
+   "vo": "मैं हूँ आर जे नेहरा। फ़ॉलो कीजिए, कल, एक और टास्क।",
+   "line": "रोज़ 1 टास्क · 1 नया हुनर"
+  }
+ ],
+ "show": [
+  [
+   "चेक डिस्क, सी, स्लैश एफ़",
+   "chkdsk C: /f"
+  ],
+  [
+   "रन ऐज़ एडमिनिस्ट्रेटर",
+   "Run as administrator"
+  ],
+  [
+   "गेट फ़िज़िकल डिस्क",
+   "Get-PhysicalDisk"
+  ],
+  [
+   "चेक डिस्क, सी",
+   "chkdsk C:"
+  ],
+  [
+   "नो प्रॉब्लम्स",
+   "no problems"
+  ],
+  [
+   "हार्ड डिस्क",
+   "hard disk"
+  ],
+  [
+   "आर जे नेहरा",
+   "RJ Nehra"
+  ],
+  [
+   "रीस्टार्ट",
+   "restart"
+  ],
+  [
+   "सी एम डी",
+   "cmd"
+  ],
+  [
+   "स्टार्ट",
+   "Start"
+  ],
+  [
+   "हेल्दी",
+   "Healthy"
+  ],
+  [
+   "डिस्क",
+   "DISK"
+  ],
+  [
+   "वाई",
+   "Y"
+  ],
+  [
+   "यस",
+   "Yes"
+  ]
+ ]
+}

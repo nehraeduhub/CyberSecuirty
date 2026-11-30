@@ -1,0 +1,158 @@
+{
+ "ep": 7,
+ "series": "RJ NEHRA | DAILY IT TASK",
+ "label": "TASK",
+ "pov": true,
+ "title": "Laptop Serial Number 5 Second",
+ "tagline": "Serial Number और Model बिना पलटे",
+ "source": "Windows 10 / 11 · PowerShell · Warranty / Service के लिए काम आता है",
+ "accent": "#e11d2e",
+ "music": "drive",
+ "next": "Windows Files ख़राब? sfc से Repair",
+ "thumb": {
+  "layout": "it",
+  "usb": false,
+  "words": [
+   "SERIAL NO.",
+   "Laptop पलटने की ज़रूरत नहीं"
+  ],
+  "sub": "1 PowerShell Command ⚡",
+  "screen": "🔢 5CD1234XYZ",
+  "icon": "💻",
+  "emoji": "😮"
+ },
+ "scenes": [
+  {
+   "type": "hook",
+   "style": "SERIOUS",
+   "vo": "सर्विस सेंटर ने, सीरियल नंबर माँगा, और लैपटॉप के नीचे का स्टिकर मिट चुका है? [SHORT PAUSE] [CONFIDENT] पाँच सेकंड में, स्क्रीन पर निकालिए।",
+   "line1": "5 SEC",
+   "line2": "Serial Number के लिए Laptop मत पलटो",
+   "line3": "Sticker मिट गया? कोई बात नहीं",
+   "emoji": "🔢"
+  },
+  {
+   "type": "text",
+   "style": "CONFIDENT",
+   "vo": "और आख़िर में, एक सीक्रेट ट्रिक भी बताऊँगा।",
+   "bg": "#ffffff",
+   "big": "आख़िर तक देखिए 👀",
+   "small": "🤫 Brand + Model + Serial एक साथ",
+   "size": 120
+  },
+  {
+   "type": "keys",
+   "style": "CALM",
+   "vo": "विंडोज़ की, और एक्स दबाइए, और टर्मिनल चुनिए।",
+   "head": "स्टेप 1",
+   "keys": [
+    "⊞ Win",
+    "X"
+   ],
+   "label": "Terminal चुनें"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "लिखिए, गेट सिम इंस्टेंस, विन बत्तीस बायोस, और सीरियल नंबर चुनिए। ये रहा, आपका सीरियल नंबर।",
+   "head": "स्टेप 2 · Serial Number",
+   "shell": "ps",
+   "lines": [
+    [
+     "Get-CimInstance Win32_BIOS | Select-Object SerialNumber",
+     "\nSerialNumber\n------------\n5CD1234XYZ"
+    ]
+   ],
+   "title": "Windows PowerShell",
+   "hl": "5CD1234XYZ",
+   "zoom": "🔢 5CD1234XYZ",
+   "h": 560
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "और कंपनी, और मॉडल के लिए, विन बत्तीस कंप्यूटर सिस्टम।",
+   "head": "स्टेप 3 · Brand + Model",
+   "shell": "ps",
+   "lines": [
+    [
+     "Get-CimInstance Win32_ComputerSystem | Select-Object Manufacturer,Model",
+     "\nManufacturer Model\n------------ -----\nHP           HP Laptop 15s-fq5xxx"
+    ]
+   ],
+   "title": "Windows PowerShell",
+   "h": 560
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "और सीक्रेट! विन बत्तीस, कंप्यूटर सिस्टम प्रोडक्ट। कंपनी, मॉडल, और सीरियल, तीनों एक साथ!",
+   "head": "🤫 Secret · तीनों एक साथ",
+   "shell": "ps",
+   "lines": [
+    [
+     "Get-CimInstance Win32_ComputerSystemProduct | Select-Object Vendor,Name,IdentifyingNumber",
+     "\nVendor Name                 IdentifyingNumber\n------ ----                 -----------------\nHP     HP Laptop 15s-fq5xxx 5CD1234XYZ"
+    ]
+   ],
+   "title": "Windows PowerShell",
+   "hl": "5CD1234XYZ",
+   "h": 560,
+   "fs": 24
+  },
+  {
+   "type": "engage",
+   "style": "CONFIDENT",
+   "vo": "इसे सेव कीजिए, और उस दोस्त को भेजिए। कमेंट में लिखिए, सीरियल।",
+   "word": "SERIAL"
+  },
+  {
+   "type": "closing",
+   "style": "CONFIDENT",
+   "vo": "मैं हूँ आर जे नेहरा। फ़ॉलो कीजिए, कल, एक और टास्क।",
+   "line": "रोज़ 1 टास्क · 1 नया हुनर"
+  }
+ ],
+ "show": [
+  [
+   "विन बत्तीस, कंप्यूटर सिस्टम प्रोडक्ट",
+   "Win32_ComputerSystemProduct"
+  ],
+  [
+   "गेट सिम इंस्टेंस, विन बत्तीस बायोस",
+   "Get-CimInstance Win32_BIOS"
+  ],
+  [
+   "विन बत्तीस कंप्यूटर सिस्टम",
+   "Win32_ComputerSystem"
+  ],
+  [
+   "सीरियल नंबर",
+   "SerialNumber"
+  ],
+  [
+   "आर जे नेहरा",
+   "RJ Nehra"
+  ],
+  [
+   "विंडोज़ की",
+   "Windows key"
+  ],
+  [
+   "टर्मिनल",
+   "Terminal"
+  ],
+  [
+   "स्टिकर",
+   "sticker"
+  ],
+  [
+   "सीरियल",
+   "SERIAL"
+  ],
+  [
+   "एक्स",
+   "X"
+  ]
+ ]
+}

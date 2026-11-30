@@ -1,0 +1,190 @@
+{
+ "ep": 21,
+ "series": "RJ NEHRA | DAILY IT TASK",
+ "label": "TASK",
+ "pov": true,
+ "title": "Ghar Baithe Office PC Chalao",
+ "tagline": "Remote Desktop ON + Connect",
+ "source": "Windows 10 / 11 Pro/Enterprise पर ही RDP चालू होता है · Office VPN से जुड़ें · RDP को सीधा Internet पर Open न करें",
+ "accent": "#e11d2e",
+ "music": "drive",
+ "next": "नया User Account 1 Command में",
+ "thumb": {
+  "layout": "it",
+  "usb": false,
+  "words": [
+   "REMOTE",
+   "घर बैठे Office PC"
+  ],
+  "sub": "Remote Desktop · mstsc 🖥️",
+  "screen": "🖥️ CONNECTED",
+  "icon": "🖥️",
+  "emoji": "😎"
+ },
+ "scenes": [
+  {
+   "type": "hook",
+   "style": "SERIOUS",
+   "vo": "ऑफ़िस की फ़ाइल, ऑफ़िस के कंप्यूटर में रह गई? [SHORT PAUSE] [CONFIDENT] विंडोज़ का अपना रिमोट डेस्कटॉप, आपको घर बैठे, वही कंप्यूटर चलाने देता है।",
+   "line1": "REMOTE",
+   "line2": "घर बैठे Office का PC चलाओ",
+   "line3": "Windows का अपना Tool",
+   "emoji": "🖥️"
+  },
+  {
+   "type": "text",
+   "style": "CONFIDENT",
+   "vo": "और आख़िर में, एक सीक्रेट ट्रिक भी बताऊँगा।",
+   "bg": "#ffffff",
+   "big": "आख़िर तक देखिए 👀",
+   "small": "🤫 सीधा Full Screen Connect",
+   "size": 120
+  },
+  {
+   "type": "window",
+   "style": "CALM",
+   "vo": "ऑफ़िस के कंप्यूटर में, सेटिंग्स, सिस्टम, रिमोट डेस्कटॉप, और इसे ऑन कीजिए। कंप्यूटर का नाम, नोट कर लीजिए।",
+   "head": "स्टेप 1 · Office PC पर ON",
+   "title": "Settings",
+   "rows": [
+    {
+     "k": "h",
+     "t": "System › Remote Desktop"
+    },
+    {
+     "t": "Remote Desktop",
+     "sub": "Connect and use this PC from another device",
+     "k": "toggle",
+     "v": false,
+     "to": true
+    },
+    {
+     "t": "PC name",
+     "k": "field",
+     "v": "OFFICE-PC-07"
+    }
+   ],
+   "icon": "⚙️",
+   "side": [
+    "Home",
+    "System",
+    "Bluetooth & devices",
+    "Network & internet"
+   ],
+   "sideSel": 1
+  },
+  {
+   "type": "run",
+   "style": "CALM",
+   "vo": "घर वाले कंप्यूटर पर, विंडोज़ की और आर, और लिखिए, एम एस टी एस सी।",
+   "head": "स्टेप 2 · घर से mstsc",
+   "cmd": "mstsc"
+  },
+  {
+   "type": "window",
+   "style": "CALM",
+   "vo": "कंप्यूटर का नाम, या आई पी डालिए, और कनेक्ट। ऑफ़िस वाला पासवर्ड डालते ही, पूरा डेस्कटॉप, आपके सामने!",
+   "head": "स्टेप 3 · Connect 🔗",
+   "title": "Remote Desktop Connection",
+   "rows": [
+    {
+     "t": "Computer",
+     "k": "field",
+     "v": "",
+     "to": "OFFICE-PC-07"
+    },
+    {
+     "t": "User name",
+     "k": "field",
+     "v": "COMPANY\\rahul"
+    },
+    {
+     "t": "Connect",
+     "k": "btn"
+    }
+   ],
+   "icon": "🖥️"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "और सीक्रेट! एम एस टी एस सी, स्लैश वी, और कंप्यूटर का नाम, फिर एफ़, यानी सीधा फ़ुल स्क्रीन। इसका शॉर्टकट बना लीजिए!",
+   "head": "🤫 Secret · सीधा Connect",
+   "shell": "cmd",
+   "lines": [
+    [
+     "mstsc /v:OFFICE-PC-07 /f",
+     ""
+    ]
+   ],
+   "zoom": "🖥️ Full Screen Connect",
+   "h": 460
+  },
+  {
+   "type": "engage",
+   "style": "CONFIDENT",
+   "vo": "इसे सेव कीजिए, और ऑफ़िस वाले दोस्त को भेजिए। कमेंट में लिखिए, रिमोट।",
+   "word": "REMOTE"
+  },
+  {
+   "type": "closing",
+   "style": "CONFIDENT",
+   "vo": "मैं हूँ आर जे नेहरा। फ़ॉलो कीजिए, कल, एक और टास्क।",
+   "line": "रोज़ 1 टास्क · 1 नया हुनर"
+  }
+ ],
+ "show": [
+  [
+   "एम एस टी एस सी, स्लैश वी",
+   "mstsc /v"
+  ],
+  [
+   "विंडोज़ की और आर",
+   "Win + R"
+  ],
+  [
+   "रिमोट डेस्कटॉप",
+   "Remote Desktop"
+  ],
+  [
+   "एम एस टी एस सी",
+   "mstsc"
+  ],
+  [
+   "फ़ुल स्क्रीन",
+   "full screen"
+  ],
+  [
+   "आर जे नेहरा",
+   "RJ Nehra"
+  ],
+  [
+   "सेटिंग्स",
+   "Settings"
+  ],
+  [
+   "विंडोज़",
+   "Windows"
+  ],
+  [
+   "सिस्टम",
+   "System"
+  ],
+  [
+   "कनेक्ट",
+   "Connect"
+  ],
+  [
+   "आई पी",
+   "IP"
+  ],
+  [
+   "रिमोट",
+   "REMOTE"
+  ],
+  [
+   "एफ़",
+   "f"
+  ]
+ ]
+}

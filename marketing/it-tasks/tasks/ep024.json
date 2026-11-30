@@ -1,0 +1,174 @@
+{
+ "ep": 24,
+ "series": "RJ NEHRA | DAILY IT TASK",
+ "label": "TASK",
+ "pov": true,
+ "title": "PATH Variable Samjho",
+ "tagline": "not recognized Error Fix",
+ "source": "Windows 10 / 11 · PATH में सिर्फ़ Folder जोड़ें, पुरानी entries न मिटाएँ · बदलाव के बाद नया CMD खोलें",
+ "accent": "#e11d2e",
+ "music": "drive",
+ "next": "कोई भी Website Block करो",
+ "thumb": {
+  "layout": "it",
+  "usb": false,
+  "words": [
+   "PATH",
+   "\"not recognized\" Error Fix"
+  ],
+  "sub": "Environment Variables 🧭",
+  "screen": "🧭 PATH SET",
+  "icon": "🧭",
+  "emoji": "🤯"
+ },
+ "scenes": [
+  {
+   "type": "laptop",
+   "style": "SERIOUS",
+   "vo": "सॉफ़्टवेयर इंस्टॉल किया, फिर भी सी एम डी बोलता है, नॉट रिकग्नाइज़्ड? [SHORT PAUSE] [CONFIDENT] गड़बड़ी है, पाथ में। चलिए, ठीक करते हैं।",
+   "mode": "screen",
+   "head": "python लिखा…<br><span style=\"color:#ff3b4e\">not recognized! 🤯</span>",
+   "screen": "<div style=\"position:absolute;inset:26px 36px;background:#fff;border-radius:14px;padding:22px 28px;color:#1b1f2a\"><div style=\"font:800 32px Mukta\">⬛ Command Prompt</div><div style=\"font:600 22px Mukta;color:#556\">cmd</div><div style=\"display:flex;justify-content:space-between;gap:14px;margin-top:12px;font:600 24px Mukta\"><span style=\"color:#556\">C:\\> python</span><b></b></div><div style=\"display:flex;justify-content:space-between;gap:14px;margin-top:12px;font:600 24px Mukta\"><span style=\"color:#556\">'python' is not recognized</span><b></b></div><div class=\"rv\" style=\"margin-top:18px;display:inline-block;padding:8px 22px;border-radius:10px;background:#e11d2e;color:#fff;font:800 32px Mukta\">🧭 PATH Fix</div></div>",
+   "bg": "#0b0f1a"
+  },
+  {
+   "type": "text",
+   "style": "CONFIDENT",
+   "vo": "और आख़िर में, एक सीक्रेट ट्रिक भी बताऊँगा।",
+   "bg": "#ffffff",
+   "big": "आख़िर तक देखिए 👀",
+   "small": "🤫 कौन सी File चल रही है?",
+   "size": 120
+  },
+  {
+   "type": "run",
+   "style": "CALM",
+   "vo": "रन में लिखिए, सिस डी एम डॉट सी पी एल, फिर एडवांस्ड, और एनवायरनमेंट वेरिएबल्स।",
+   "head": "स्टेप 1 · sysdm.cpl",
+   "cmd": "sysdm.cpl"
+  },
+  {
+   "type": "window",
+   "style": "CALM",
+   "vo": "पाथ चुनिए, एडिट, फिर न्यू, और उस फ़ोल्डर का पता डालिए, जहाँ प्रोग्राम है। फिर ओके।",
+   "head": "स्टेप 2 · New → Folder ➕",
+   "title": "Edit environment variable",
+   "rows": [
+    {
+     "k": "h",
+     "t": "Path"
+    },
+    {
+     "k": "text",
+     "t": "C:\\Windows\\system32"
+    },
+    {
+     "k": "text",
+     "t": "C:\\Windows"
+    },
+    {
+     "t": "New",
+     "k": "field",
+     "v": "",
+     "to": "C:\\Python312"
+    },
+    {
+     "t": "OK",
+     "k": "btn"
+    }
+   ],
+   "icon": "🧭"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "अब, नया सी एम डी खोलिए, और चलाइए। ये रहा, चल गया!",
+   "head": "स्टेप 3 · नया CMD ✅",
+   "shell": "cmd",
+   "lines": [
+    [
+     "python --version",
+     "Python 3.12.4"
+    ]
+   ],
+   "hl": "Python 3.12.4",
+   "h": 460
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "और सीक्रेट! वेयर, और प्रोग्राम का नाम। ये बताएगा, असल में, कौन सी फ़ाइल चल रही है। दो दिखें, तो ऊपर वाली चलेगी।",
+   "head": "🤫 Secret · where",
+   "shell": "cmd",
+   "lines": [
+    [
+     "where python",
+     "C:\\Python312\\python.exe\nC:\\Users\\Rahul\\AppData\\Local\\Microsoft\\WindowsApps\\python.exe"
+    ]
+   ],
+   "h": 460
+  },
+  {
+   "type": "engage",
+   "style": "CONFIDENT",
+   "vo": "इसे सेव कीजिए, और कोडिंग वाले दोस्त को भेजिए। कमेंट में लिखिए, पाथ।",
+   "word": "PATH"
+  },
+  {
+   "type": "closing",
+   "style": "CONFIDENT",
+   "vo": "मैं हूँ आर जे नेहरा। फ़ॉलो कीजिए, कल, एक और टास्क।",
+   "line": "रोज़ 1 टास्क · 1 नया हुनर"
+  }
+ ],
+ "show": [
+  [
+   "सिस डी एम डॉट सी पी एल",
+   "sysdm.cpl"
+  ],
+  [
+   "एनवायरनमेंट वेरिएबल्स",
+   "Environment Variables"
+  ],
+  [
+   "नॉट रिकग्नाइज़्ड",
+   "not recognized"
+  ],
+  [
+   "आर जे नेहरा",
+   "RJ Nehra"
+  ],
+  [
+   "सी एम डी",
+   "cmd"
+  ],
+  [
+   "एडवांस्ड",
+   "Advanced"
+  ],
+  [
+   "एडिट",
+   "Edit"
+  ],
+  [
+   "न्यू",
+   "New"
+  ],
+  [
+   "वेयर",
+   "where"
+  ],
+  [
+   "पाथ",
+   "PATH"
+  ],
+  [
+   "ओके",
+   "OK"
+  ],
+  [
+   "रन",
+   "Run"
+  ]
+ ]
+}

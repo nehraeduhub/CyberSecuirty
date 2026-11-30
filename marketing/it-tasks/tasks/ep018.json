@@ -1,0 +1,159 @@
+{
+ "ep": 18,
+ "series": "RJ NEHRA | DAILY IT TASK",
+ "label": "TASK",
+ "pov": true,
+ "title": "Printer Atka 1 Click Fix",
+ "tagline": "Print Queue अटकी? साफ़ करो",
+ "source": "Windows 10 / 11 · Admin rights ज़रूरी · इससे Queue के सारे Print jobs हट जाएँगे",
+ "accent": "#e11d2e",
+ "music": "drive",
+ "next": "Office Server का Drive अपने PC में",
+ "thumb": {
+  "layout": "it",
+  "usb": false,
+  "words": [
+   "PRINTER",
+   "अटकी Printing 1 Click में"
+  ],
+  "sub": "Spooler Reset 🖨️",
+  "screen": "🖨️ PRINTING ✅",
+  "icon": "🖨️",
+  "emoji": "😤"
+ },
+ "scenes": [
+  {
+   "type": "laptop",
+   "style": "SERIOUS",
+   "vo": "प्रिंट दबाया, और कुछ नहीं निकला? क्यू में, फ़ाइल अटकी है, और डिलीट भी नहीं हो रही? [SHORT PAUSE] [CONFIDENT] प्रिंटर का स्पूलर, रीसेट कीजिए।",
+   "mode": "screen",
+   "head": "Print दबाया…<br><span style=\"color:#ff3b4e\">कुछ नहीं निकला! 🖨️</span>",
+   "screen": "<div style=\"position:absolute;inset:26px 36px;background:#fff;border-radius:14px;padding:22px 28px;color:#1b1f2a\"><div style=\"font:800 32px Mukta\">🖨️ Print queue</div><div style=\"font:600 22px Mukta;color:#556\">HP LaserJet</div><div style=\"display:flex;justify-content:space-between;gap:14px;margin-top:12px;font:600 24px Mukta\"><span style=\"color:#556\">Invoice.pdf</span><b>Error - Printing</b></div><div style=\"display:flex;justify-content:space-between;gap:14px;margin-top:12px;font:600 24px Mukta\"><span style=\"color:#556\">Report.docx</span><b>Waiting</b></div><div class=\"rv\" style=\"margin-top:18px;display:inline-block;padding:8px 22px;border-radius:10px;background:#e11d2e;color:#fff;font:800 32px Mukta\">❌ Queue अटकी</div></div>",
+   "bg": "#0b0f1a"
+  },
+  {
+   "type": "text",
+   "style": "CONFIDENT",
+   "vo": "और आख़िर में, एक सीक्रेट ट्रिक भी बताऊँगा।",
+   "bg": "#ffffff",
+   "big": "आख़िर तक देखिए 👀",
+   "small": "🤫 Office के लिए 1-Click File",
+   "size": 120
+  },
+  {
+   "type": "start",
+   "style": "CALM",
+   "vo": "स्टार्ट में, सी एम डी सर्च कीजिए। रन ऐज़ एडमिनिस्ट्रेटर, और यस।",
+   "head": "स्टेप 1 · Admin CMD",
+   "app": "Command Prompt",
+   "query": "cmd"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "तीन कमांड। स्पूलर रोकिए, प्रिंटर्स फ़ोल्डर की अटकी फ़ाइलें मिटाइए, और स्पूलर, फिर चालू।",
+   "head": "स्टेप 2 · Queue साफ़ 🧹",
+   "shell": "cmd",
+   "lines": [
+    [
+     "net stop spooler",
+     "The Print Spooler service is stopping.\nThe Print Spooler service was stopped successfully."
+    ],
+    [
+     "del /Q /F %systemroot%\\System32\\spool\\PRINTERS\\*",
+     ""
+    ],
+    [
+     "net start spooler",
+     "The Print Spooler service was started successfully."
+    ]
+   ],
+   "h": 700,
+   "fs": 24
+  },
+  {
+   "type": "notepad",
+   "style": "CONFIDENT",
+   "vo": "अब सीक्रेट! नोटपैड में, ये लाइनें लिखिए, और प्रिंट फ़िक्स डॉट बैट नाम से, सेव कीजिए।",
+   "head": "🤫 Secret · 1-Click File",
+   "text": "@echo off\nnet stop spooler\ndel /Q /F %systemroot%\\System32\\spool\\PRINTERS\\*\nnet start spooler\necho Printer queue cleared!\npause",
+   "file": "PrintFix.bat"
+  },
+  {
+   "type": "desk",
+   "style": "CONFIDENT",
+   "vo": "ऑफ़िस में, अगली बार प्रिंटर अटके, बस राइट क्लिक, रन ऐज़ एडमिनिस्ट्रेटर, और प्रिंटिंग चालू!",
+   "head": "अगली बार · बस 1 Click 🖱️",
+   "file": "PrintFix.bat",
+   "run": [
+    "The Print Spooler service was stopped successfully.",
+    "The Print Spooler service was started successfully.",
+    "Printer queue cleared!",
+    "Press any key to continue . . ."
+   ],
+   "done": "Printer तैयार! 🖨️"
+  },
+  {
+   "type": "engage",
+   "style": "CONFIDENT",
+   "vo": "इसे सेव कीजिए, और ऑफ़िस वाले दोस्त को भेजिए। कमेंट में लिखिए, प्रिंट।",
+   "word": "PRINT"
+  },
+  {
+   "type": "closing",
+   "style": "CONFIDENT",
+   "vo": "मैं हूँ आर जे नेहरा। फ़ॉलो कीजिए, कल, एक और टास्क।",
+   "line": "रोज़ 1 टास्क · 1 नया हुनर"
+  }
+ ],
+ "show": [
+  [
+   "रन ऐज़ एडमिनिस्ट्रेटर",
+   "Run as administrator"
+  ],
+  [
+   "प्रिंट फ़िक्स डॉट बैट",
+   "PrintFix.bat"
+  ],
+  [
+   "आर जे नेहरा",
+   "RJ Nehra"
+  ],
+  [
+   "राइट क्लिक",
+   "right click"
+  ],
+  [
+   "प्रिंटर्स",
+   "PRINTERS"
+  ],
+  [
+   "सी एम डी",
+   "cmd"
+  ],
+  [
+   "स्टार्ट",
+   "Start"
+  ],
+  [
+   "स्पूलर",
+   "spooler"
+  ],
+  [
+   "नोटपैड",
+   "Notepad"
+  ],
+  [
+   "प्रिंट",
+   "PRINT"
+  ],
+  [
+   "क्यू",
+   "queue"
+  ],
+  [
+   "यस",
+   "Yes"
+  ]
+ ]
+}

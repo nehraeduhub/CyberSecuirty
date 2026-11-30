@@ -1,0 +1,144 @@
+{
+ "ep": 15,
+ "series": "RJ NEHRA | DAILY IT TASK",
+ "label": "TASK",
+ "pov": true,
+ "title": "Purane Wi-Fi Delete Karo",
+ "tagline": "Saved Wi-Fi की सफ़ाई",
+ "source": "Windows 10 / 11 · Delete के बाद उस Wi-Fi से जुड़ने के लिए Password दोबारा डालना होगा",
+ "accent": "#e11d2e",
+ "music": "drive",
+ "next": "ये Photo नहीं, Virus है!",
+ "thumb": {
+  "layout": "it",
+  "usb": false,
+  "words": [
+   "FORGET",
+   "पुराने Wi-Fi Delete"
+  ],
+  "sub": "netsh wlan delete 📶",
+  "screen": "📶 DELETED",
+  "icon": "📶",
+  "emoji": "🧐"
+ },
+ "scenes": [
+  {
+   "type": "hook",
+   "style": "SERIOUS",
+   "vo": "आपके लैपटॉप में, कितने पुराने वाई फ़ाई सेव हैं? कैफ़े, होटल, स्टेशन? [SHORT PAUSE] [CONFIDENT] अनजान फ़्री वाई फ़ाई से, अपने आप जुड़ना, ख़तरनाक है। इन्हें हटाइए।",
+   "line1": "50 Wi-Fi?",
+   "line2": "Laptop में कितने पुराने Wi-Fi Saved?",
+   "line3": "Cafe, Hotel, Station… सब",
+   "emoji": "📶"
+  },
+  {
+   "type": "text",
+   "style": "CONFIDENT",
+   "vo": "और आख़िर में, एक सीक्रेट ट्रिक भी बताऊँगा।",
+   "bg": "#ffffff",
+   "big": "आख़िर तक देखिए 👀",
+   "small": "🤫 सारे Wi-Fi एक साथ Delete",
+   "size": 120
+  },
+  {
+   "type": "run",
+   "style": "CALM",
+   "vo": "विंडोज़ की और आर, सी एम डी, और ओके।",
+   "head": "स्टेप 1 · Win + R → cmd",
+   "cmd": "cmd"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "लिखिए, नेटश, डब्ल्यू लैन, शो प्रोफ़ाइल्स। सारे सेव्ड वाई फ़ाई, सामने।",
+   "head": "स्टेप 2 · List देखो 📋",
+   "shell": "cmd",
+   "lines": [
+    [
+     "netsh wlan show profiles",
+     "User profiles\n-------------\n    All User Profile     : HomeWiFi_5G\n    All User Profile     : Cafe_Free\n    All User Profile     : Railway_WiFi\n    All User Profile     : Hotel_Guest"
+    ]
+   ],
+   "h": 560
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "अब, डिलीट प्रोफ़ाइल, और नाम। बस, वो वाई फ़ाई, हमेशा के लिए भूल गया।",
+   "head": "स्टेप 3 · Delete 🗑️",
+   "shell": "cmd",
+   "lines": [
+    [
+     "netsh wlan delete profile name=\"Cafe_Free\"",
+     "Profile \"Cafe_Free\" is deleted from interface \"Wi-Fi\"."
+    ]
+   ],
+   "hl": "is deleted",
+   "h": 460
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "और सीक्रेट! नाम की जगह, स्टार लगाइए, और सारे वाई फ़ाई, एक साथ डिलीट। पर ध्यान रहे, घर वाले का पासवर्ड, फिर डालना होगा!",
+   "head": "🤫 Secret · सब एक साथ",
+   "shell": "cmd",
+   "lines": [
+    [
+     "netsh wlan delete profile name=* i=*",
+     "Profile \"HomeWiFi_5G\" is deleted from interface \"Wi-Fi\".\nProfile \"Railway_WiFi\" is deleted from interface \"Wi-Fi\".\nProfile \"Hotel_Guest\" is deleted from interface \"Wi-Fi\"."
+    ]
+   ],
+   "h": 520
+  },
+  {
+   "type": "engage",
+   "style": "CONFIDENT",
+   "vo": "इसे सेव कीजिए, और उस दोस्त को भेजिए। कमेंट में लिखिए, वाई फ़ाई।",
+   "word": "WIFI"
+  },
+  {
+   "type": "closing",
+   "style": "CONFIDENT",
+   "vo": "मैं हूँ आर जे नेहरा। फ़ॉलो कीजिए, कल, एक और टास्क।",
+   "line": "रोज़ 1 टास्क · 1 नया हुनर"
+  }
+ ],
+ "show": [
+  [
+   "नेटश, डब्ल्यू लैन, शो प्रोफ़ाइल्स",
+   "netsh wlan show profiles"
+  ],
+  [
+   "विंडोज़ की और आर",
+   "Win + R"
+  ],
+  [
+   "डिलीट प्रोफ़ाइल",
+   "delete profile"
+  ],
+  [
+   "फ़्री वाई फ़ाई",
+   "free Wi-Fi"
+  ],
+  [
+   "आर जे नेहरा",
+   "RJ Nehra"
+  ],
+  [
+   "वाई फ़ाई",
+   "WIFI"
+  ],
+  [
+   "सी एम डी",
+   "cmd"
+  ],
+  [
+   "स्टार",
+   "star"
+  ],
+  [
+   "ओके",
+   "OK"
+  ]
+ ]
+}

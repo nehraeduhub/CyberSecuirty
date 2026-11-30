@@ -1,0 +1,201 @@
+{
+ "ep": 16,
+ "series": "RJ NEHRA | DAILY IT TASK",
+ "label": "TASK",
+ "pov": true,
+ "title": "Photo Nahi Virus Hai",
+ "tagline": "File Extensions दिखाओ, Virus पकड़ो",
+ "source": "Windows 10 / 11 · अनजान Pen Drive / WhatsApp File पर Double-click से पहले Extension ज़रूर देखें",
+ "accent": "#e11d2e",
+ "music": "tension",
+ "next": "Windows Update अटका? Fix करो",
+ "thumb": {
+  "layout": "it",
+  "usb": false,
+  "words": [
+   ".jpg.exe",
+   "ये Photo नहीं, Virus है!"
+  ],
+  "sub": "Extensions ON करो 👀",
+  "screen": "⚠️ .jpg.exe",
+  "icon": "🖼️",
+  "emoji": "😱"
+ },
+ "scenes": [
+  {
+   "type": "laptop",
+   "style": "SERIOUS",
+   "vo": "दोस्त ने, हॉलिडे पिक्स, डॉट जे पी जी भेजी। आपने डबल क्लिक किया? [SHORT PAUSE] [SERIOUS] रुकिए! ये फ़ोटो नहीं, वायरस हो सकता है। असली नाम है, डॉट जे पी जी, डॉट ई एक्स ई!",
+   "mode": "screen",
+   "head": "ये Photo है…<br><span style=\"color:#ff3b4e\">या Virus? 😱</span>",
+   "screen": "<div style=\"position:absolute;inset:26px 36px;background:#fff;border-radius:14px;padding:22px 28px;color:#1b1f2a\"><div style=\"font:800 32px Mukta\">📁 Downloads</div><div style=\"font:600 22px Mukta;color:#556\">File Explorer</div><div style=\"display:flex;justify-content:space-between;gap:14px;margin-top:12px;font:600 24px Mukta\"><span style=\"color:#556\">🖼️ Holiday_Pics.jpg</span><b>?</b></div><div style=\"display:flex;justify-content:space-between;gap:14px;margin-top:12px;font:600 24px Mukta\"><span style=\"color:#556\">Type</span><b>Application ❗</b></div><div class=\"rv\" style=\"margin-top:18px;display:inline-block;padding:8px 22px;border-radius:10px;background:#e11d2e;color:#fff;font:800 32px Mukta\">⚠️ Holiday_Pics.jpg.exe</div></div>",
+   "bg": "#0b0f1a"
+  },
+  {
+   "type": "text",
+   "style": "CONFIDENT",
+   "vo": "और आख़िर में, एक सीक्रेट ट्रिक भी बताऊँगा।",
+   "bg": "#ffffff",
+   "big": "आख़िर तक देखिए 👀",
+   "small": "🤫 Pen Drive में छुपी Files वापस",
+   "size": 120
+  },
+  {
+   "type": "explorer",
+   "style": "CALM",
+   "vo": "विंडोज़, फ़ाइल एक्सटेंशन छुपाता है, इसलिए धोखा होता है। देखिए, टाइप लिखा है, एप्लिकेशन।",
+   "head": "Extension छुपा है 🙈",
+   "path": "This PC > Downloads",
+   "items": [
+    [
+     "🖼️",
+     "Holiday_Pics",
+     "Application"
+    ],
+    [
+     "📄",
+     "Report",
+     "Microsoft Word"
+    ],
+    [
+     "🎵",
+     "song",
+     "MP3 File"
+    ]
+   ],
+   "hl": 0
+  },
+  {
+   "type": "window",
+   "style": "CALM",
+   "vo": "फ़ाइल एक्सप्लोरर में, व्यू, फिर शो। फ़ाइल नेम एक्सटेंशन्स, और हिडन आइटम्स, दोनों पर टिक कीजिए।",
+   "head": "स्टेप 1 · दोनों ON ✅",
+   "title": "File Explorer",
+   "rows": [
+    {
+     "k": "h",
+     "t": "View › Show"
+    },
+    {
+     "t": "File name extensions",
+     "k": "check",
+     "v": false,
+     "to": true
+    },
+    {
+     "t": "Hidden items",
+     "k": "check",
+     "v": false,
+     "to": true
+    }
+   ],
+   "icon": "📁"
+  },
+  {
+   "type": "explorer",
+   "style": "CALM",
+   "vo": "अब असली नाम दिखेगा, डॉट जे पी जी, डॉट ई एक्स ई। ऐसी फ़ाइल, तुरंत डिलीट कीजिए।",
+   "head": "पकड़ा गया! 🚨",
+   "path": "This PC > Downloads",
+   "items": [
+    [
+     "⚙️",
+     "Holiday_Pics.jpg.exe",
+     "Application"
+    ],
+    [
+     "📄",
+     "Report.docx",
+     "Microsoft Word"
+    ],
+    [
+     "🎵",
+     "song.mp3",
+     "MP3 File"
+    ]
+   ],
+   "hl": 0
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "और सीक्रेट! पेन ड्राइव का वायरस, आपकी फ़ाइलें छुपा देता है? सी एम डी में, ऐट्रिब की ये लाइन, ड्राइव लेटर बदलकर चलाइए, सारी फ़ाइलें वापस!",
+   "head": "🤫 Secret · छुपी Files वापस",
+   "shell": "cmd",
+   "lines": [
+    [
+     "attrib -h -s -r /s /d E:\\*.*",
+     ""
+    ]
+   ],
+   "zoom": "📂 Files वापस दिखेंगी",
+   "h": 460
+  },
+  {
+   "type": "engage",
+   "style": "CONFIDENT",
+   "vo": "इसे सेव कीजिए, और हर उस दोस्त को भेजिए। कमेंट में लिखिए, वायरस।",
+   "word": "VIRUS"
+  },
+  {
+   "type": "closing",
+   "style": "CONFIDENT",
+   "vo": "मैं हूँ आर जे नेहरा। फ़ॉलो कीजिए, कल, एक और टास्क।",
+   "line": "रोज़ 1 टास्क · 1 नया हुनर"
+  }
+ ],
+ "show": [
+  [
+   "हॉलिडे पिक्स, डॉट जे पी जी",
+   "Holiday_Pics.jpg"
+  ],
+  [
+   "डॉट जे पी जी, डॉट ई एक्स ई",
+   "Holiday_Pics.jpg.exe"
+  ],
+  [
+   "फ़ाइल नेम एक्सटेंशन्स",
+   "File name extensions"
+  ],
+  [
+   "फ़ाइल एक्सप्लोरर",
+   "File Explorer"
+  ],
+  [
+   "फ़ाइल एक्सटेंशन",
+   "file extension"
+  ],
+  [
+   "हिडन आइटम्स",
+   "Hidden items"
+  ],
+  [
+   "आर जे नेहरा",
+   "RJ Nehra"
+  ],
+  [
+   "एप्लिकेशन",
+   "Application"
+  ],
+  [
+   "सी एम डी",
+   "cmd"
+  ],
+  [
+   "ऐट्रिब",
+   "attrib"
+  ],
+  [
+   "वायरस",
+   "VIRUS"
+  ],
+  [
+   "व्यू",
+   "View"
+  ],
+  [
+   "शो",
+   "Show"
+  ]
+ ]
+}

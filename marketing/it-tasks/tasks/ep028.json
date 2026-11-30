@@ -1,0 +1,157 @@
+{
+ "ep": 28,
+ "series": "RJ NEHRA | DAILY IT TASK",
+ "label": "TASK",
+ "pov": true,
+ "title": "PC Khud Band Kyun Hua",
+ "tagline": "Event Viewer से असली वजह",
+ "source": "Windows 10 / 11 · Event 41 = अचानक बंद (Power/Heat) · 1074 = किसी App/User ने बंद किया · 6008 = अनपेक्षित Shutdown",
+ "accent": "#e11d2e",
+ "music": "drive",
+ "next": "PC की Health का Graph",
+ "thumb": {
+  "layout": "it",
+  "usb": false,
+  "words": [
+   "WHY OFF?",
+   "PC खुद बंद क्यों हुआ?"
+  ],
+  "sub": "Event ID 41 · 1074 · 6008 🕵️",
+  "screen": "🕵️ EVENT 41",
+  "icon": "🕵️",
+  "emoji": "🤔"
+ },
+ "scenes": [
+  {
+   "type": "hook",
+   "style": "SERIOUS",
+   "vo": "कंप्यूटर, काम करते करते, अपने आप बंद, या रीस्टार्ट हो गया? [SHORT PAUSE] [CONFIDENT] विंडोज़, हर बात, अपनी डायरी में लिखता है। चलिए, पढ़ते हैं।",
+   "line1": "WHY?",
+   "line2": "PC अपने आप बंद हुआ?",
+   "line3": "Windows सब लिखकर रखता है",
+   "emoji": "🕵️"
+  },
+  {
+   "type": "text",
+   "style": "CONFIDENT",
+   "vo": "और आख़िर में, एक सीक्रेट ट्रिक भी बताऊँगा।",
+   "bg": "#ffffff",
+   "big": "आख़िर तक देखिए 👀",
+   "small": "🤫 1 Command से पूरी History",
+   "size": 120
+  },
+  {
+   "type": "run",
+   "style": "CALM",
+   "vo": "रन में लिखिए, इवेंट वी डब्ल्यू आर डॉट एम एस सी।",
+   "head": "स्टेप 1 · Event Viewer",
+   "cmd": "eventvwr.msc"
+  },
+  {
+   "type": "window",
+   "style": "CALM",
+   "vo": "विंडोज़ लॉग्स, सिस्टम, और फ़िल्टर करंट लॉग। इवेंट आई डी में, इकतालीस, दस चौहत्तर, और साठ आठ, डालिए।",
+   "head": "स्टेप 2 · Filter 🔍",
+   "title": "Event Viewer",
+   "rows": [
+    {
+     "k": "h",
+     "t": "Windows Logs › System › Filter Current Log"
+    },
+    {
+     "t": "Event IDs",
+     "k": "field",
+     "v": "",
+     "to": "41,1074,6008"
+    },
+    {
+     "t": "OK",
+     "k": "btn"
+    }
+   ],
+   "icon": "🕵️",
+   "side": [
+    "Custom Views",
+    "Windows Logs",
+    "Application",
+    "System"
+   ],
+   "sideSel": 3
+  },
+  {
+   "type": "cards",
+   "style": "CALM",
+   "vo": "इकतालीस, यानी अचानक बिजली गई, या ज़्यादा गर्मी। दस चौहत्तर, यानी किसी ऐप ने, या किसी ने, बंद किया। और साठ आठ, यानी अनपेक्षित शटडाउन।",
+   "head": "स्टेप 3 · मतलब समझो",
+   "emoji": "🕵️",
+   "title": "ID का मतलब",
+   "lines": [
+    "41 → अचानक बंद (Power / Heat)",
+    "1074 → किसी App/User ने बंद किया",
+    "6008 → Unexpected Shutdown"
+   ],
+   "bg": "#ffffff"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "और सीक्रेट! पावरशेल में ये एक लाइन, आख़िरी तीन बार की, पूरी हिस्ट्री, तारीख़ और समय के साथ!",
+   "head": "🤫 Secret · पूरी History",
+   "shell": "ps",
+   "lines": [
+    [
+     "Get-WinEvent -FilterHashtable @{LogName='System';Id=41,1074,6008} -MaxEvents 3 | Format-Table TimeCreated,Id -AutoSize",
+     "\nTimeCreated           Id\n-----------           --\n30-11-2026 08:41:12 1074\n29-11-2026 22:10:05   41\n29-11-2026 22:10:03 6008"
+    ]
+   ],
+   "h": 600,
+   "fs": 23
+  },
+  {
+   "type": "engage",
+   "style": "CONFIDENT",
+   "vo": "इसे सेव कीजिए, और उस दोस्त को भेजिए। कमेंट में लिखिए, वाई।",
+   "word": "WHY"
+  },
+  {
+   "type": "closing",
+   "style": "CONFIDENT",
+   "vo": "मैं हूँ आर जे नेहरा। फ़ॉलो कीजिए, कल, एक और टास्क।",
+   "line": "रोज़ 1 टास्क · 1 नया हुनर"
+  }
+ ],
+ "show": [
+  [
+   "इवेंट वी डब्ल्यू आर डॉट एम एस सी",
+   "eventvwr.msc"
+  ],
+  [
+   "फ़िल्टर करंट लॉग",
+   "Filter Current Log"
+  ],
+  [
+   "विंडोज़ लॉग्स",
+   "Windows Logs"
+  ],
+  [
+   "आर जे नेहरा",
+   "RJ Nehra"
+  ],
+  [
+   "विंडोज़",
+   "Windows"
+  ],
+  [
+   "सिस्टम",
+   "System"
+  ],
+  [
+   "वाई",
+   "WHY"
+  ],
+  [
+   "रन",
+   "Run"
+  ]
+ ]
+}

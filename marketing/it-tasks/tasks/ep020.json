@@ -1,0 +1,165 @@
+{
+ "ep": 20,
+ "series": "RJ NEHRA | DAILY IT TASK",
+ "label": "TASK",
+ "pov": true,
+ "title": "Folder Share Karo Network Me",
+ "tagline": "पूरे Office में 1 Folder Share",
+ "source": "Windows 10 / 11 · Admin CMD · Everyone को सिर्फ़ READ दें, ज़रूरत हो तभी CHANGE",
+ "accent": "#e11d2e",
+ "music": "drive",
+ "next": "घर बैठे Office PC चलाओ",
+ "thumb": {
+  "layout": "it",
+  "usb": false,
+  "words": [
+   "SHARE",
+   "Folder Share 1 Command"
+  ],
+  "sub": "net share 📂",
+  "screen": "📂 SHARED",
+  "icon": "📂",
+  "emoji": "🤝"
+ },
+ "scenes": [
+  {
+   "type": "hook",
+   "style": "SERIOUS",
+   "vo": "हर बार, पेन ड्राइव में फ़ाइल डालकर, दूसरे कंप्यूटर तक ले जाते हैं? [SHORT PAUSE] [CONFIDENT] फ़ोल्डर को, नेटवर्क पर शेयर कीजिए।",
+   "line1": "SHARE",
+   "line2": "Pen Drive से File देना बंद",
+   "line3": "Network पर Share करो",
+   "emoji": "📂"
+  },
+  {
+   "type": "text",
+   "style": "CONFIDENT",
+   "vo": "और आख़िर में, एक सीक्रेट ट्रिक भी बताऊँगा।",
+   "bg": "#ffffff",
+   "big": "आख़िर तक देखिए 👀",
+   "small": "🤫 PC के छुपे Shares देखो",
+   "size": 120
+  },
+  {
+   "type": "start",
+   "style": "CALM",
+   "vo": "स्टार्ट में, सी एम डी सर्च कीजिए। रन ऐज़ एडमिनिस्ट्रेटर, और यस।",
+   "head": "स्टेप 1 · Admin CMD",
+   "app": "Command Prompt",
+   "query": "cmd"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "लिखिए, नेट शेयर, शेयर का नाम, बराबर, फ़ोल्डर का पाथ, और ग्रांट, एवरीवन, रीड। यानी, सब देख सकेंगे, बदल नहीं सकेंगे।",
+   "head": "स्टेप 2 · net share 📂",
+   "shell": "cmd",
+   "lines": [
+    [
+     "net share Accounts=D:\\Accounts /grant:Everyone,READ",
+     "Accounts was shared successfully."
+    ]
+   ],
+   "hl": "shared successfully",
+   "h": 460
+  },
+  {
+   "type": "explorer",
+   "style": "CALM",
+   "vo": "दूसरे कंप्यूटर से, रन में, दो बैकस्लैश, और आपके कंप्यूटर का नाम। ये रहा, शेयर्ड फ़ोल्डर।",
+   "head": "स्टेप 3 · दूसरे PC से खोलो",
+   "path": "\\\\RAHUL-PC",
+   "items": [
+    [
+     "📂",
+     "Accounts",
+     "Shared folder"
+    ],
+    [
+     "🖨️",
+     "HP LaserJet",
+     "Printer"
+    ]
+   ],
+   "hl": 0
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "और सीक्रेट! सिर्फ़ नेट शेयर लिखिए। देखिए, सी डॉलर, और एडमिन डॉलर जैसे, छुपे एडमिन शेयर्स भी दिखेंगे।",
+   "head": "🤫 Secret · छुपे Shares",
+   "shell": "cmd",
+   "lines": [
+    [
+     "net share",
+     "Share name   Resource                        Remark\n-----------------------------------------------------\nC$           C:\\                             Default share\nIPC$                                         Remote IPC\nADMIN$       C:\\Windows                      Remote Admin\nAccounts     D:\\Accounts"
+    ]
+   ],
+   "hl": "C$",
+   "h": 600,
+   "fs": 24
+  },
+  {
+   "type": "engage",
+   "style": "CONFIDENT",
+   "vo": "इसे सेव कीजिए, और ऑफ़िस वाले दोस्त को भेजिए। कमेंट में लिखिए, शेयर।",
+   "word": "SHARE"
+  },
+  {
+   "type": "closing",
+   "style": "CONFIDENT",
+   "vo": "मैं हूँ आर जे नेहरा। फ़ॉलो कीजिए, कल, एक और टास्क।",
+   "line": "रोज़ 1 टास्क · 1 नया हुनर"
+  }
+ ],
+ "show": [
+  [
+   "रन ऐज़ एडमिनिस्ट्रेटर",
+   "Run as administrator"
+  ],
+  [
+   "ग्रांट, एवरीवन, रीड",
+   "grant Everyone READ"
+  ],
+  [
+   "एडमिन शेयर्स",
+   "admin shares"
+  ],
+  [
+   "आर जे नेहरा",
+   "RJ Nehra"
+  ],
+  [
+   "एडमिन डॉलर",
+   "ADMIN dollar"
+  ],
+  [
+   "सी एम डी",
+   "cmd"
+  ],
+  [
+   "नेट शेयर",
+   "net share"
+  ],
+  [
+   "स्टार्ट",
+   "Start"
+  ],
+  [
+   "सी डॉलर",
+   "C dollar"
+  ],
+  [
+   "शेयर",
+   "SHARE"
+  ],
+  [
+   "यस",
+   "Yes"
+  ],
+  [
+   "रन",
+   "Run"
+  ]
+ ]
+}

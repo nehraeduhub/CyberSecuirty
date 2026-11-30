@@ -1,0 +1,176 @@
+{
+ "ep": 19,
+ "series": "RJ NEHRA | DAILY IT TASK",
+ "label": "TASK",
+ "pov": true,
+ "title": "Network Drive Map Karo",
+ "tagline": "Server Folder अपने PC में Z: Drive",
+ "source": "Windows 10 / 11 · Office Network में · Server का नाम और Share आपके IT Admin से लें",
+ "accent": "#e11d2e",
+ "music": "drive",
+ "next": "Folder Share करो पूरे Office में",
+ "thumb": {
+  "layout": "it",
+  "usb": false,
+  "words": [
+   "Z: DRIVE",
+   "Server Folder अपने PC में"
+  ],
+  "sub": "net use · Map Drive 🗂️",
+  "screen": "🗂️ Z: CONNECTED",
+  "icon": "🗄️",
+  "emoji": "😎"
+ },
+ "scenes": [
+  {
+   "type": "hook",
+   "style": "SERIOUS",
+   "vo": "ऑफ़िस के सर्वर का फ़ोल्डर, हर बार, नेटवर्क में ढूँढते हैं? [SHORT PAUSE] [CONFIDENT] उसे, अपने कंप्यूटर में, ज़ेड ड्राइव बना लीजिए।",
+   "line1": "Z:",
+   "line2": "Office Server का Folder",
+   "line3": "हर बार ढूँढना बंद",
+   "emoji": "🗂️"
+  },
+  {
+   "type": "text",
+   "style": "CONFIDENT",
+   "vo": "और आख़िर में, एक सीक्रेट ट्रिक भी बताऊँगा।",
+   "bg": "#ffffff",
+   "big": "आख़िर तक देखिए 👀",
+   "small": "🤫 सारे Mapped Drives की List",
+   "size": 120
+  },
+  {
+   "type": "run",
+   "style": "CALM",
+   "vo": "विंडोज़ की और आर, सी एम डी, और ओके।",
+   "head": "स्टेप 1 · Win + R → cmd",
+   "cmd": "cmd"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "लिखिए, नेट यूज़, ज़ेड, फिर, दो बैकस्लैश, सर्वर का नाम, और शेयर का नाम। पर्सिस्टेंट यस, यानी, रीस्टार्ट के बाद भी, बना रहेगा।",
+   "head": "स्टेप 2 · net use 🔗",
+   "shell": "cmd",
+   "lines": [
+    [
+     "net use Z: \\\\FILESERVER\\Accounts /persistent:yes",
+     "The command completed successfully."
+    ]
+   ],
+   "hl": "completed successfully",
+   "h": 460
+  },
+  {
+   "type": "explorer",
+   "style": "CALM",
+   "vo": "दिस पीसी खोलिए। ये रहा, ज़ेड ड्राइव, सीधा सर्वर से जुड़ा।",
+   "head": "स्टेप 3 · Z: तैयार ✅",
+   "path": "This PC",
+   "items": [
+    [
+     "💽",
+     "Local Disk (C:)",
+     "120 GB free"
+    ],
+    [
+     "💽",
+     "New Volume (D:)",
+     "310 GB free"
+    ],
+    [
+     "🗂️",
+     "Accounts (\\\\FILESERVER) (Z:)",
+     "Network"
+    ]
+   ],
+   "hl": 2
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "और सीक्रेट! सिर्फ़ नेट यूज़ लिखिए, सारे जुड़े ड्राइव्स की लिस्ट। और हटाना हो, तो डिलीट।",
+   "head": "🤫 Secret · List + Delete",
+   "shell": "cmd",
+   "lines": [
+    [
+     "net use",
+     "Status       Local     Remote                    Network\n-------------------------------------------------------\nOK           Z:        \\\\FILESERVER\\Accounts     Microsoft Windows Network"
+    ],
+    [
+     "net use Z: /delete",
+     "Z: was deleted successfully."
+    ]
+   ],
+   "h": 600,
+   "fs": 24
+  },
+  {
+   "type": "engage",
+   "style": "CONFIDENT",
+   "vo": "इसे सेव कीजिए, और ऑफ़िस वाले दोस्त को भेजिए। कमेंट में लिखिए, ड्राइव।",
+   "word": "DRIVE"
+  },
+  {
+   "type": "closing",
+   "style": "CONFIDENT",
+   "vo": "मैं हूँ आर जे नेहरा। फ़ॉलो कीजिए, कल, एक और टास्क।",
+   "line": "रोज़ 1 टास्क · 1 नया हुनर"
+  }
+ ],
+ "show": [
+  [
+   "विंडोज़ की और आर",
+   "Win + R"
+  ],
+  [
+   "नेट यूज़, ज़ेड",
+   "net use Z:"
+  ],
+  [
+   "पर्सिस्टेंट यस",
+   "persistent yes"
+  ],
+  [
+   "ज़ेड ड्राइव",
+   "Z drive"
+  ],
+  [
+   "आर जे नेहरा",
+   "RJ Nehra"
+  ],
+  [
+   "सी एम डी",
+   "cmd"
+  ],
+  [
+   "दिस पीसी",
+   "This PC"
+  ],
+  [
+   "नेट यूज़",
+   "net use"
+  ],
+  [
+   "ड्राइव",
+   "DRIVE"
+  ],
+  [
+   "सर्वर",
+   "server"
+  ],
+  [
+   "डिलीट",
+   "delete"
+  ],
+  [
+   "शेयर",
+   "share"
+  ],
+  [
+   "ओके",
+   "OK"
+  ]
+ ]
+}

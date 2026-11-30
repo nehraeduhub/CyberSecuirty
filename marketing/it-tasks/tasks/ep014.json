@@ -1,0 +1,166 @@
+{
+ "ep": 14,
+ "series": "RJ NEHRA | DAILY IT TASK",
+ "label": "TASK",
+ "pov": true,
+ "title": "Laptop Auto Shutdown Timer",
+ "tagline": "Movie देखते सो गए? Laptop खुद बंद",
+ "source": "Windows 10 / 11 · Timer से पहले सारा काम Save करें · Cancel: shutdown /a",
+ "accent": "#e11d2e",
+ "music": "drive",
+ "next": "पुराने Wi-Fi Networks Delete",
+ "thumb": {
+  "layout": "it",
+  "usb": false,
+  "words": [
+   "AUTO OFF",
+   "Laptop खुद बंद होगा"
+  ],
+  "sub": "shutdown /s /t ⏲️",
+  "screen": "⏲️ 60 MIN",
+  "icon": "⏲️",
+  "emoji": "😴"
+ },
+ "scenes": [
+  {
+   "type": "hook",
+   "style": "SERIOUS",
+   "vo": "रात को फ़िल्म देखते देखते, सो जाते हैं, और लैपटॉप, सारी रात चलता रहता है? [SHORT PAUSE] [CONFIDENT] एक टाइमर लगाइए, लैपटॉप, खुद बंद हो जाएगा।",
+   "line1": "AUTO OFF",
+   "line2": "Movie देखते-देखते सो गए?",
+   "line3": "Laptop खुद बंद हो जाएगा",
+   "emoji": "😴"
+  },
+  {
+   "type": "text",
+   "style": "CONFIDENT",
+   "vo": "और आख़िर में, एक सीक्रेट ट्रिक भी बताऊँगा।",
+   "bg": "#ffffff",
+   "big": "आख़िर तक देखिए 👀",
+   "small": "🤫 सीधा BIOS में Restart",
+   "size": 120
+  },
+  {
+   "type": "run",
+   "style": "CALM",
+   "vo": "विंडोज़ की और आर, सी एम डी, और ओके।",
+   "head": "स्टेप 1 · Win + R → cmd",
+   "cmd": "cmd"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "लिखिए, शटडाउन, स्लैश एस, स्लैश टी, छत्तीस सौ। एस यानी शटडाउन, और छत्तीस सौ सेकंड, यानी एक घंटा।",
+   "head": "स्टेप 2 · 1 घंटे का Timer ⏲️",
+   "shell": "cmd",
+   "lines": [
+    [
+     "shutdown /s /t 3600",
+     ""
+    ]
+   ],
+   "zoom": "⏲️ 3600 sec = 60 min",
+   "h": 460
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "प्लान बदल गया? शटडाउन, स्लैश ए। ए यानी, अबॉर्ट, टाइमर कैंसल।",
+   "head": "स्टेप 3 · Cancel ❌",
+   "shell": "cmd",
+   "lines": [
+    [
+     "shutdown /a",
+     ""
+    ]
+   ],
+   "zoom": "❌ Timer Cancelled",
+   "h": 460
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "और सीक्रेट! शटडाउन, स्लैश आर, स्लैश एफ़ डब्ल्यू, स्लैश टी, ज़ीरो। लैपटॉप, सीधा बायोस यानी यू ई एफ़ आई सेटिंग्स में खुलेगा। बार बार एफ़ टू दबाने की ज़रूरत नहीं!",
+   "head": "🤫 Secret · सीधा BIOS",
+   "shell": "cmd",
+   "lines": [
+    [
+     "shutdown /r /fw /t 0",
+     ""
+    ]
+   ],
+   "zoom": "🧬 Restart → UEFI",
+   "h": 460
+  },
+  {
+   "type": "engage",
+   "style": "CONFIDENT",
+   "vo": "इसे सेव कीजिए, और रात को फ़िल्म देखने वाले दोस्त को भेजिए। कमेंट में लिखिए, टाइमर।",
+   "word": "TIMER"
+  },
+  {
+   "type": "closing",
+   "style": "CONFIDENT",
+   "vo": "मैं हूँ आर जे नेहरा। फ़ॉलो कीजिए, कल, एक और टास्क।",
+   "line": "रोज़ 1 टास्क · 1 नया हुनर"
+  }
+ ],
+ "show": [
+  [
+   "शटडाउन, स्लैश आर, स्लैश एफ़ डब्ल्यू, स्लैश टी, ज़ीरो",
+   "shutdown /r /fw /t 0"
+  ],
+  [
+   "शटडाउन, स्लैश एस, स्लैश टी, छत्तीस सौ",
+   "shutdown /s /t 3600"
+  ],
+  [
+   "विंडोज़ की और आर",
+   "Win + R"
+  ],
+  [
+   "शटडाउन, स्लैश ए",
+   "shutdown /a"
+  ],
+  [
+   "यू ई एफ़ आई",
+   "UEFI"
+  ],
+  [
+   "आर जे नेहरा",
+   "RJ Nehra"
+  ],
+  [
+   "सी एम डी",
+   "cmd"
+  ],
+  [
+   "अबॉर्ट",
+   "abort"
+  ],
+  [
+   "एफ़ टू",
+   "F2"
+  ],
+  [
+   "टाइमर",
+   "TIMER"
+  ],
+  [
+   "बायोस",
+   "BIOS"
+  ],
+  [
+   "ओके",
+   "OK"
+  ],
+  [
+   "एस",
+   "s"
+  ],
+  [
+   "ए",
+   "a"
+  ]
+ ]
+}

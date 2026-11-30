@@ -1,0 +1,194 @@
+{
+ "ep": 4,
+ "series": "RJ NEHRA | DAILY IT TASK",
+ "label": "TASK",
+ "pov": true,
+ "title": "Laptop Battery Health Check",
+ "tagline": "Battery की असली Health 1 Command में",
+ "source": "Windows 10 / 11 · Laptop पर · Report में Design vs Full Charge Capacity देखें",
+ "accent": "#e11d2e",
+ "music": "pulse",
+ "next": "आपका IP Address क्या है?",
+ "thumb": {
+  "layout": "it",
+  "usb": false,
+  "words": [
+   "BATTERY",
+   "असली Health देखो!"
+  ],
+  "sub": "1 Command · Report 🔋",
+  "screen": "🔋 76% HEALTH",
+  "icon": "🔋",
+  "emoji": "😱"
+ },
+ "scenes": [
+  {
+   "type": "laptop",
+   "style": "SERIOUS",
+   "vo": "बैटरी सौ प्रतिशत, फिर भी, दो घंटे में ख़त्म? [SHORT PAUSE] [CONFIDENT] असली गड़बड़ी, बैटरी हेल्थ में है। एक कमांड से, पूरी रिपोर्ट निकालिए।",
+   "mode": "screen",
+   "head": "100% Charge… फिर भी<br><span style=\"color:#ff3b4e\">2 घंटे में ख़त्म? 🔋</span>",
+   "screen": "<div style=\"position:absolute;inset:26px 36px;background:#fff;border-radius:14px;padding:22px 28px;color:#1b1f2a\"><div style=\"font:800 32px Mukta\">🔋 Battery</div><div style=\"font:600 22px Mukta;color:#556\">Laptop · Plugged in</div><div style=\"display:flex;justify-content:space-between;gap:14px;margin-top:12px;font:600 24px Mukta\"><span style=\"color:#556\">Charge</span><b>100%</b></div><div style=\"display:flex;justify-content:space-between;gap:14px;margin-top:12px;font:600 24px Mukta\"><span style=\"color:#556\">Backup</span><b>⏱ 2 hr ?</b></div><div class=\"rv\" style=\"margin-top:18px;display:inline-block;padding:8px 22px;border-radius:10px;background:#e11d2e;color:#fff;font:800 32px Mukta\">⚠ Health: 76%</div></div>",
+   "bg": "#0b0f1a"
+  },
+  {
+   "type": "text",
+   "style": "CONFIDENT",
+   "vo": "और आख़िर में, एक सीक्रेट ट्रिक भी बताऊँगा।",
+   "bg": "#ffffff",
+   "big": "आख़िर तक देखिए 👀",
+   "small": "🤫 Report सीधे Desktop पर",
+   "size": 120
+  },
+  {
+   "type": "run",
+   "style": "CALM",
+   "vo": "विंडोज़ की और आर दबाइए, सी एम डी लिखिए, और ओके।",
+   "head": "स्टेप 1 · Win + R → cmd",
+   "cmd": "cmd"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "अब लिखिए, पावर सी एफ़ जी, बैटरी रिपोर्ट। रिपोर्ट, एक एच टी एम एल फ़ाइल में सेव हो जाती है।",
+   "head": "स्टेप 2 · Report बनाओ 📄",
+   "shell": "cmd",
+   "lines": [
+    [
+     "powercfg /batteryreport",
+     "Battery life report saved to file path C:\\Users\\Rahul\\battery-report.html."
+    ]
+   ],
+   "hl": "battery-report.html",
+   "h": 520
+  },
+  {
+   "type": "window",
+   "style": "CALM",
+   "vo": "फ़ाइल खोलिए। डिज़ाइन कैपेसिटी, यानी नई बैटरी, और फ़ुल चार्ज कैपेसिटी, यानी आज की बैटरी। दूसरे को, पहले से भाग दीजिए, यही है, असली हेल्थ।",
+   "head": "स्टेप 3 · Health समझो 🔍",
+   "title": "battery-report.html",
+   "rows": [
+    {
+     "k": "h",
+     "t": "Installed batteries"
+    },
+    {
+     "t": "DESIGN CAPACITY",
+     "k": "field",
+     "v": "50,000 mWh"
+    },
+    {
+     "t": "FULL CHARGE CAPACITY",
+     "k": "field",
+     "v": "38,000 mWh"
+    },
+    {
+     "t": "CYCLE COUNT",
+     "k": "field",
+     "v": "412"
+    },
+    {
+     "k": "text",
+     "t": "Health ≈ 38,000 ÷ 50,000 = 76%"
+    }
+   ],
+   "icon": "🌐",
+   "url": "file:///C:/Users/Rahul/battery-report.html"
+  },
+  {
+   "type": "cards",
+   "style": "CALM",
+   "vo": "अगर हेल्थ, अस्सी प्रतिशत से कम है, तो बैकअप जल्दी गिरेगा। सर्विस सेंटर पर, बैटरी चेक कराइए।",
+   "head": "मतलब क्या?",
+   "emoji": "🔋",
+   "title": "Health 80% से कम?",
+   "lines": [
+    "Backup जल्दी गिरेगा",
+    "Service Center से Battery check कराएँ"
+   ],
+   "bg": "#fff7e3"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "और सीक्रेट! आख़िर में, आउटपुट देकर, डेस्कटॉप का पाथ लिखिए। रिपोर्ट, सीधे डेस्कटॉप पर।",
+   "head": "🤫 Secret · सीधे Desktop पर",
+   "shell": "cmd",
+   "lines": [
+    [
+     "powercfg /batteryreport /output \"%USERPROFILE%\\Desktop\\battery.html\"",
+     "Battery life report saved to file path C:\\Users\\Rahul\\Desktop\\battery.html."
+    ]
+   ],
+   "hl": "Desktop\\battery.html",
+   "h": 520
+  },
+  {
+   "type": "engage",
+   "style": "CONFIDENT",
+   "vo": "इसे सेव कीजिए, और उस दोस्त को भेजिए। कमेंट में लिखिए, बैटरी।",
+   "word": "BATTERY"
+  },
+  {
+   "type": "closing",
+   "style": "CONFIDENT",
+   "vo": "मैं हूँ आर जे नेहरा। फ़ॉलो कीजिए, कल, एक और टास्क।",
+   "line": "रोज़ 1 टास्क · 1 नया हुनर"
+  }
+ ],
+ "show": [
+  [
+   "पावर सी एफ़ जी, बैटरी रिपोर्ट",
+   "powercfg /batteryreport"
+  ],
+  [
+   "फ़ुल चार्ज कैपेसिटी",
+   "full charge capacity"
+  ],
+  [
+   "एच टी एम एल फ़ाइल",
+   "HTML file"
+  ],
+  [
+   "विंडोज़ की और आर",
+   "Win + R"
+  ],
+  [
+   "डिज़ाइन कैपेसिटी",
+   "design capacity"
+  ],
+  [
+   "बैटरी हेल्थ",
+   "battery health"
+  ],
+  [
+   "आर जे नेहरा",
+   "RJ Nehra"
+  ],
+  [
+   "सी एम डी",
+   "cmd"
+  ],
+  [
+   "डेस्कटॉप",
+   "Desktop"
+  ],
+  [
+   "आउटपुट",
+   "output"
+  ],
+  [
+   "बैटरी",
+   "BATTERY"
+  ],
+  [
+   "कमांड",
+   "command"
+  ],
+  [
+   "ओके",
+   "OK"
+  ]
+ ]
+}

@@ -1,0 +1,175 @@
+{
+ "ep": 17,
+ "series": "RJ NEHRA | DAILY IT TASK",
+ "label": "TASK",
+ "pov": true,
+ "title": "Windows Update Atka Fix",
+ "tagline": "Update 0% पर अटका? Reset करो",
+ "source": "Windows 10 / 11 · Admin CMD · पहले Settings → Troubleshoot → Windows Update भी आज़माएँ",
+ "accent": "#e11d2e",
+ "music": "drive",
+ "next": "Printer अटका? 1 Click Fix",
+ "thumb": {
+  "layout": "it",
+  "usb": false,
+  "words": [
+   "UPDATE STUCK",
+   "Windows Update Fix"
+  ],
+  "sub": "SoftwareDistribution Reset 🔄",
+  "screen": "🔄 0% → 100%",
+  "icon": "🪟",
+  "emoji": "😩"
+ },
+ "scenes": [
+  {
+   "type": "laptop",
+   "style": "SERIOUS",
+   "vo": "विंडोज़ अपडेट, शून्य प्रतिशत पर अटका है? या बार बार, एरर आ रहा है? [SHORT PAUSE] [CONFIDENT] अपडेट की कैश फ़ाइलें, ख़राब हो गई हैं। इन्हें, रीसेट कीजिए।",
+   "mode": "screen",
+   "head": "Update 0% पर…<br><span style=\"color:#ff3b4e\">3 दिन से! 😩</span>",
+   "screen": "<div style=\"position:absolute;inset:26px 36px;background:#fff;border-radius:14px;padding:22px 28px;color:#1b1f2a\"><div style=\"font:800 32px Mukta\">🪟 Windows Update</div><div style=\"font:600 22px Mukta;color:#556\">Settings</div><div style=\"display:flex;justify-content:space-between;gap:14px;margin-top:12px;font:600 24px Mukta\"><span style=\"color:#556\">2026-11 Cumulative Update</span><b>Downloading 0%</b></div><div style=\"display:flex;justify-content:space-between;gap:14px;margin-top:12px;font:600 24px Mukta\"><span style=\"color:#556\">Error</span><b>0x80070002</b></div><div class=\"rv\" style=\"margin-top:18px;display:inline-block;padding:8px 22px;border-radius:10px;background:#e11d2e;color:#fff;font:800 32px Mukta\">🔄 Reset करो</div></div>",
+   "bg": "#0b0f1a"
+  },
+  {
+   "type": "text",
+   "style": "CONFIDENT",
+   "vo": "और आख़िर में, एक सीक्रेट ट्रिक भी बताऊँगा।",
+   "bg": "#ffffff",
+   "big": "आख़िर तक देखिए 👀",
+   "small": "🤫 पूरा Reset 1 Line में",
+   "size": 120
+  },
+  {
+   "type": "start",
+   "style": "CALM",
+   "vo": "स्टार्ट में, सी एम डी सर्च कीजिए। रन ऐज़ एडमिनिस्ट्रेटर, और यस।",
+   "head": "स्टेप 1 · Admin CMD",
+   "app": "Command Prompt",
+   "query": "cmd"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "पहले, अपडेट की सर्विसेज़ रोकिए, नेट स्टॉप, डब्ल्यू यू ए यू सर्व, और बिट्स।",
+   "head": "स्टेप 2 · Services रोको ⏸️",
+   "shell": "cmd",
+   "lines": [
+    [
+     "net stop wuauserv",
+     "The Windows Update service is stopping.\nThe Windows Update service was stopped successfully."
+    ],
+    [
+     "net stop bits",
+     "The Background Intelligent Transfer Service service was stopped successfully."
+    ]
+   ],
+   "h": 600,
+   "fs": 25
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "अब, सॉफ़्टवेयर डिस्ट्रीब्यूशन फ़ोल्डर का नाम बदलिए, और सर्विसेज़, फिर चालू कीजिए। विंडोज़, नया फ़ोल्डर बना लेगा।",
+   "head": "स्टेप 3 · Cache Reset 🔄",
+   "shell": "cmd",
+   "lines": [
+    [
+     "ren C:\\Windows\\SoftwareDistribution SoftwareDistribution.old",
+     ""
+    ],
+    [
+     "net start wuauserv",
+     "The Windows Update service was started successfully."
+    ],
+    [
+     "net start bits",
+     "The Background Intelligent Transfer Service service was started successfully."
+    ]
+   ],
+   "h": 640,
+   "fs": 24
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "और सीक्रेट! कैट रूट टू भी रीसेट कीजिए। ये एक लाइन, सब कुछ, एक बार में। फिर, चेक फ़ॉर अपडेट्स।",
+   "head": "🤫 Secret · पूरा Reset",
+   "shell": "cmd",
+   "lines": [
+    [
+     "net stop wuauserv & net stop bits & net stop cryptsvc & ren %windir%\\SoftwareDistribution SD.old & ren %windir%\\System32\\catroot2 catroot2.old & net start wuauserv & net start bits & net start cryptsvc",
+     "The Windows Update service was started successfully.\nThe Cryptographic Services service was started successfully."
+    ]
+   ],
+   "h": 640,
+   "fs": 23
+  },
+  {
+   "type": "engage",
+   "style": "CONFIDENT",
+   "vo": "इसे सेव कीजिए, और उस दोस्त को भेजिए। कमेंट में लिखिए, अपडेट।",
+   "word": "UPDATE"
+  },
+  {
+   "type": "closing",
+   "style": "CONFIDENT",
+   "vo": "मैं हूँ आर जे नेहरा। फ़ॉलो कीजिए, कल, एक और टास्क।",
+   "line": "रोज़ 1 टास्क · 1 नया हुनर"
+  }
+ ],
+ "show": [
+  [
+   "नेट स्टॉप, डब्ल्यू यू ए यू सर्व",
+   "net stop wuauserv"
+  ],
+  [
+   "सॉफ़्टवेयर डिस्ट्रीब्यूशन",
+   "SoftwareDistribution"
+  ],
+  [
+   "रन ऐज़ एडमिनिस्ट्रेटर",
+   "Run as administrator"
+  ],
+  [
+   "चेक फ़ॉर अपडेट्स",
+   "Check for updates"
+  ],
+  [
+   "विंडोज़ अपडेट",
+   "Windows Update"
+  ],
+  [
+   "आर जे नेहरा",
+   "RJ Nehra"
+  ],
+  [
+   "कैट रूट टू",
+   "catroot2"
+  ],
+  [
+   "सर्विसेज़",
+   "services"
+  ],
+  [
+   "सी एम डी",
+   "cmd"
+  ],
+  [
+   "स्टार्ट",
+   "Start"
+  ],
+  [
+   "बिट्स",
+   "bits"
+  ],
+  [
+   "अपडेट",
+   "UPDATE"
+  ],
+  [
+   "यस",
+   "Yes"
+  ]
+ ]
+}

@@ -1,0 +1,146 @@
+{
+ "ep": 29,
+ "series": "RJ NEHRA | DAILY IT TASK",
+ "label": "TASK",
+ "pov": true,
+ "title": "PC Health Ka Graph",
+ "tagline": "Reliability Monitor · Crash History",
+ "source": "Windows 10 / 11 · हर लाल ❌ पर Click करके \"View technical details\" देखें",
+ "accent": "#e11d2e",
+ "music": "drive",
+ "next": "C: Drive से नई D: Drive बनाओ",
+ "thumb": {
+  "layout": "it",
+  "usb": false,
+  "words": [
+   "HEALTH",
+   "PC की Health का Graph"
+  ],
+  "sub": "perfmon /rel 📉",
+  "screen": "📉 7/10",
+  "icon": "📈",
+  "emoji": "😮"
+ },
+ "scenes": [
+  {
+   "type": "hook",
+   "style": "SERIOUS",
+   "vo": "आपका कंप्यूटर, कितना स्टेबल है? कौन सा ऐप, कब क्रैश हुआ? [SHORT PAUSE] [CONFIDENT] विंडोज़ में, एक छुपा हुआ ग्राफ़ है, जो सब बताता है।",
+   "line1": "📉",
+   "line2": "आपका PC कितना Stable?",
+   "line3": "1 से 10 तक Score",
+   "emoji": "📉"
+  },
+  {
+   "type": "text",
+   "style": "CONFIDENT",
+   "vo": "और आख़िर में, एक सीक्रेट ट्रिक भी बताऊँगा।",
+   "bg": "#ffffff",
+   "big": "आख़िर तक देखिए 👀",
+   "small": "🤫 60 सेकंड की पूरी Report",
+   "size": 120
+  },
+  {
+   "type": "run",
+   "style": "CALM",
+   "vo": "रन में लिखिए, पर्फ़ मॉन, स्लैश रेल।",
+   "head": "स्टेप 1 · perfmon /rel",
+   "cmd": "perfmon /rel"
+  },
+  {
+   "type": "window",
+   "style": "CALM",
+   "vo": "ये रहा, स्टेबिलिटी इंडेक्स, एक से दस। लाल क्रॉस, यानी क्रैश। उस पर क्लिक करके, वजह देखिए।",
+   "head": "स्टेप 2 · Graph पढ़ो 📉",
+   "title": "Reliability Monitor",
+   "rows": [
+    {
+     "k": "h",
+     "t": "Stability index: 7.1 / 10"
+    },
+    {
+     "t": "❌ Critical: Chrome stopped working",
+     "sub": "29-11-2026",
+     "k": "btn",
+     "align": "left",
+     "color": "#e11d2e"
+    },
+    {
+     "t": "⚠️ Warning: Update failed",
+     "sub": "28-11-2026"
+    },
+    {
+     "t": "ℹ️ Driver installed",
+     "sub": "27-11-2026"
+    }
+   ],
+   "icon": "📈"
+  },
+  {
+   "type": "cards",
+   "style": "CALM",
+   "vo": "अगर बार बार, वही ऐप क्रैश हो, तो उसे अपडेट, या दोबारा इंस्टॉल कीजिए। विंडोज़ ही क्रैश हो, तो टास्क आठ, और नौ, देखिए।",
+   "head": "स्टेप 3 · Fix",
+   "emoji": "🧠",
+   "title": "क्या करें?",
+   "lines": [
+    "बार-बार वही App ❌ → Update / Reinstall",
+    "Windows ❌ → sfc + DISM (Task 8, 9)"
+   ],
+   "bg": "#ffffff"
+  },
+  {
+   "type": "run",
+   "style": "CALM",
+   "vo": "और सीक्रेट! पर्फ़ मॉन, स्लैश रिपोर्ट। साठ सेकंड में, पूरे सिस्टम की, डॉक्टर वाली रिपोर्ट तैयार!",
+   "head": "🤫 Secret · 60 sec Report",
+   "cmd": "perfmon /report"
+  },
+  {
+   "type": "engage",
+   "style": "CONFIDENT",
+   "vo": "इसे सेव कीजिए, और उस दोस्त को भेजिए। कमेंट में लिखिए, हेल्थ।",
+   "word": "HEALTH"
+  },
+  {
+   "type": "closing",
+   "style": "CONFIDENT",
+   "vo": "मैं हूँ आर जे नेहरा। फ़ॉलो कीजिए, कल, एक और टास्क।",
+   "line": "रोज़ 1 टास्क · 1 नया हुनर"
+  }
+ ],
+ "show": [
+  [
+   "पर्फ़ मॉन, स्लैश रिपोर्ट",
+   "perfmon /report"
+  ],
+  [
+   "पर्फ़ मॉन, स्लैश रेल",
+   "perfmon /rel"
+  ],
+  [
+   "स्टेबिलिटी इंडेक्स",
+   "stability index"
+  ],
+  [
+   "आर जे नेहरा",
+   "RJ Nehra"
+  ],
+  [
+   "स्टेबल",
+   "stable"
+  ],
+  [
+   "ग्राफ़",
+   "graph"
+  ],
+  [
+   "हेल्थ",
+   "HEALTH"
+  ],
+  [
+   "रन",
+   "Run"
+  ]
+ ]
+}

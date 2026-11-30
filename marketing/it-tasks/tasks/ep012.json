@@ -1,0 +1,198 @@
+{
+ "ep": 12,
+ "series": "RJ NEHRA | DAILY IT TASK",
+ "label": "TASK",
+ "pov": true,
+ "title": "Laptop Fast Start Karo",
+ "tagline": "Startup Apps बंद, Boot Fast",
+ "source": "Windows 10 / 11 · Antivirus / Touchpad / Audio Driver वाले Apps बंद न करें",
+ "accent": "#e11d2e",
+ "music": "drive",
+ "next": "App Hang? 1 Command से बंद",
+ "thumb": {
+  "layout": "it",
+  "usb": false,
+  "words": [
+   "FAST BOOT",
+   "Laptop 2x जल्दी Start"
+  ],
+  "sub": "Startup Apps बंद करो ⚡",
+  "screen": "⚡ FAST START",
+  "icon": "🚀",
+  "emoji": "😍"
+ },
+ "scenes": [
+  {
+   "type": "laptop",
+   "style": "SERIOUS",
+   "vo": "लैपटॉप ऑन किया, और पाँच मिनट तक, कुछ खुलता ही नहीं? [SHORT PAUSE] [CONFIDENT] वजह है, वो ऐप्स, जो चुपचाप, साथ में चालू हो जाते हैं। इन्हें बंद कीजिए।",
+   "mode": "screen",
+   "head": "Laptop Start होने में<br><span style=\"color:#ff3b4e\">5 मिनट? 😴</span>",
+   "screen": "<div style=\"position:absolute;inset:26px 36px;background:#fff;border-radius:14px;padding:22px 28px;color:#1b1f2a\"><div style=\"font:800 32px Mukta\">⏳ Startup</div><div style=\"font:600 22px Mukta;color:#556\">Windows</div><div style=\"display:flex;justify-content:space-between;gap:14px;margin-top:12px;font:600 24px Mukta\"><span style=\"color:#556\">Spotify</span><b>High impact</b></div><div style=\"display:flex;justify-content:space-between;gap:14px;margin-top:12px;font:600 24px Mukta\"><span style=\"color:#556\">Teams</span><b>High impact</b></div><div style=\"display:flex;justify-content:space-between;gap:14px;margin-top:12px;font:600 24px Mukta\"><span style=\"color:#556\">OneDrive</span><b>Medium</b></div><div class=\"rv\" style=\"margin-top:18px;display:inline-block;padding:8px 22px;border-radius:10px;background:#e11d2e;color:#fff;font:800 32px Mukta\">⚡ 9 Apps साथ में चालू!</div></div>",
+   "bg": "#0b0f1a"
+  },
+  {
+   "type": "text",
+   "style": "CONFIDENT",
+   "vo": "और आख़िर में, एक सीक्रेट ट्रिक भी बताऊँगा।",
+   "bg": "#ffffff",
+   "big": "आख़िर तक देखिए 👀",
+   "small": "🤫 छुपा हुआ Startup Folder",
+   "size": 120
+  },
+  {
+   "type": "keys",
+   "style": "CALM",
+   "vo": "कंट्रोल, शिफ़्ट, और एस्केप, एक साथ दबाइए।",
+   "head": "स्टेप 1",
+   "keys": [
+    "Ctrl",
+    "Shift",
+    "Esc"
+   ],
+   "label": "Task Manager खुलेगा"
+  },
+  {
+   "type": "window",
+   "style": "CALM",
+   "vo": "स्टार्टअप ऐप्स में जाइए। जिनका इम्पैक्ट, हाई है, और रोज़ ज़रूरत नहीं, उन पर राइट क्लिक, और डिसेबल।",
+   "head": "स्टेप 2 · Disable करो 🚫",
+   "title": "Task Manager",
+   "rows": [
+    {
+     "k": "h",
+     "t": "Startup apps"
+    },
+    {
+     "t": "Spotify",
+     "sub": "Startup impact: High",
+     "k": "select",
+     "v": "Enabled",
+     "to": "Disabled"
+    },
+    {
+     "t": "Microsoft Teams",
+     "sub": "Startup impact: High",
+     "k": "select",
+     "v": "Enabled",
+     "to": "Disabled"
+    },
+    {
+     "t": "Windows Security notification",
+     "sub": "Startup impact: Low",
+     "k": "select",
+     "v": "Enabled"
+    }
+   ],
+   "icon": "📊",
+   "side": [
+    "Processes",
+    "Performance",
+    "App history",
+    "Startup apps",
+    "Users",
+    "Details",
+    "Services"
+   ],
+   "sideSel": 3
+  },
+  {
+   "type": "cards",
+   "style": "CALM",
+   "vo": "लेकिन, एंटीवायरस, टचपैड, और ऑडियो वाले ऐप्स, बंद मत कीजिए।",
+   "head": "ध्यान रहे",
+   "emoji": "⚠️",
+   "title": "ये बंद मत करना",
+   "lines": [
+    "🛡️ Antivirus / Windows Security",
+    "🖱️ Touchpad · 🔊 Audio Driver"
+   ],
+   "bg": "#fff7e3"
+  },
+  {
+   "type": "run",
+   "style": "CALM",
+   "vo": "और सीक्रेट! रन में लिखिए, शेल, स्टार्टअप। यहाँ छुपे शॉर्टकट्स भी, हर बार साथ चलते हैं। बेकार वाले, हटा दीजिए।",
+   "head": "🤫 Secret · छुपा Folder",
+   "cmd": "shell:startup"
+  },
+  {
+   "type": "engage",
+   "style": "CONFIDENT",
+   "vo": "इसे सेव कीजिए, और उस दोस्त को भेजिए। कमेंट में लिखिए, फ़ास्ट।",
+   "word": "FAST"
+  },
+  {
+   "type": "closing",
+   "style": "CONFIDENT",
+   "vo": "मैं हूँ आर जे नेहरा। फ़ॉलो कीजिए, कल, एक और टास्क।",
+   "line": "रोज़ 1 टास्क · 1 नया हुनर"
+  }
+ ],
+ "show": [
+  [
+   "स्टार्टअप ऐप्स",
+   "Startup apps"
+  ],
+  [
+   "शेल, स्टार्टअप",
+   "shell:startup"
+  ],
+  [
+   "आर जे नेहरा",
+   "RJ Nehra"
+  ],
+  [
+   "राइट क्लिक",
+   "right click"
+  ],
+  [
+   "एंटीवायरस",
+   "antivirus"
+  ],
+  [
+   "शॉर्टकट्स",
+   "shortcuts"
+  ],
+  [
+   "इम्पैक्ट",
+   "impact"
+  ],
+  [
+   "कंट्रोल",
+   "Ctrl"
+  ],
+  [
+   "शिफ़्ट",
+   "Shift"
+  ],
+  [
+   "एस्केप",
+   "Esc"
+  ],
+  [
+   "डिसेबल",
+   "Disable"
+  ],
+  [
+   "फ़ास्ट",
+   "FAST"
+  ],
+  [
+   "टचपैड",
+   "touchpad"
+  ],
+  [
+   "ऐप्स",
+   "apps"
+  ],
+  [
+   "हाई",
+   "High"
+  ],
+  [
+   "रन",
+   "Run"
+  ]
+ ]
+}

@@ -1,0 +1,174 @@
+{
+ "ep": 11,
+ "series": "RJ NEHRA | DAILY IT TASK",
+ "label": "TASK",
+ "pov": true,
+ "title": "Temp Files Saaf Laptop Fast",
+ "tagline": "GBs का कचरा 30 सेकंड में साफ़",
+ "source": "Windows 10 / 11 · जो Files इस्तेमाल में हैं, वो Skip होंगी — Skip दबाएँ · Personal Files Temp में न रखें",
+ "accent": "#e11d2e",
+ "music": "pulse",
+ "next": "Laptop Start होने में 5 मिनट? ये बंद करो",
+ "thumb": {
+  "layout": "it",
+  "usb": false,
+  "words": [
+   "CLEAN",
+   "GBs का कचरा साफ़!"
+  ],
+  "sub": "%temp% · temp · cleanmgr 🧹",
+  "screen": "🧹 5.2 GB FREE",
+  "icon": "🗑️",
+  "emoji": "🤩"
+ },
+ "scenes": [
+  {
+   "type": "laptop",
+   "style": "SERIOUS",
+   "vo": "सी ड्राइव लाल, और लैपटॉप, कछुए की तरह धीमा? [SHORT PAUSE] [CONFIDENT] इसमें, कई जी बी, बेकार की टेम्प फ़ाइलें पड़ी हैं। तीस सेकंड में, साफ़ कीजिए।",
+   "mode": "screen",
+   "head": "C: Drive Full,<br><span style=\"color:#ff3b4e\">Laptop Slow? 🐢</span>",
+   "screen": "<div style=\"position:absolute;inset:26px 36px;background:#fff;border-radius:14px;padding:22px 28px;color:#1b1f2a\"><div style=\"font:800 32px Mukta\">💽 Local Disk (C:)</div><div style=\"font:600 22px Mukta;color:#556\">This PC</div><div style=\"display:flex;justify-content:space-between;gap:14px;margin-top:12px;font:600 24px Mukta\"><span style=\"color:#556\">Free space</span><b>1.2 GB of 237 GB</b></div><div style=\"display:flex;justify-content:space-between;gap:14px;margin-top:12px;font:600 24px Mukta\"><span style=\"color:#556\">Status</span><b>🔴 Almost full</b></div><div class=\"rv\" style=\"margin-top:18px;display:inline-block;padding:8px 22px;border-radius:10px;background:#e11d2e;color:#fff;font:800 32px Mukta\">🧹 कचरा: 5.2 GB</div></div>",
+   "bg": "#0b0f1a"
+  },
+  {
+   "type": "text",
+   "style": "CONFIDENT",
+   "vo": "और आख़िर में, एक सीक्रेट ट्रिक भी बताऊँगा।",
+   "bg": "#ffffff",
+   "big": "आख़िर तक देखिए 👀",
+   "small": "🤫 1 Command से सारा Temp साफ़",
+   "size": 120
+  },
+  {
+   "type": "run",
+   "style": "CALM",
+   "vo": "विंडोज़ की और आर दबाइए, और लिखिए, परसेंट टेम्प परसेंट।",
+   "head": "स्टेप 1 · Win + R → %temp%",
+   "cmd": "%temp%"
+  },
+  {
+   "type": "explorer",
+   "style": "CALM",
+   "vo": "यहाँ सारी फ़ाइलें चुनिए, कंट्रोल ए, और डिलीट। जो फ़ाइल इस्तेमाल में है, उसे स्किप कर दीजिए।",
+   "head": "स्टेप 2 · Ctrl + A → Delete 🗑️",
+   "path": "C:\\Users\\Rahul\\AppData\\Local\\Temp",
+   "items": [
+    [
+     "📁",
+     "A1B2-temp",
+     ""
+    ],
+    [
+     "📄",
+     "setup_log.txt",
+     "12 MB"
+    ],
+    [
+     "📄",
+     "chrome_installer.log",
+     "4 MB"
+    ],
+    [
+     "🗜️",
+     "update_cache.tmp",
+     "1.8 GB"
+    ],
+    [
+     "📁",
+     "WinGet",
+     ""
+    ]
+   ],
+   "hl": 3
+  },
+  {
+   "type": "run",
+   "style": "CALM",
+   "vo": "फिर रन में लिखिए, क्लीन एम जी आर। डिस्क क्लीनअप खुलेगा, सब चुनकर, ओके।",
+   "head": "स्टेप 3 · Disk Cleanup 🧹",
+   "cmd": "cleanmgr"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "और सीक्रेट! सी एम डी में ये एक लाइन, पूरा टेम्प फ़ोल्डर, एक बार में साफ़। जो फ़ाइल चल रही है, वो अपने आप छूट जाएगी।",
+   "head": "🤫 Secret · 1 Command",
+   "shell": "cmd",
+   "lines": [
+    [
+     "del /q /f /s %temp%\\*",
+     "Deleted file - C:\\Users\\Rahul\\AppData\\Local\\Temp\\setup_log.txt\nDeleted file - C:\\Users\\Rahul\\AppData\\Local\\Temp\\update_cache.tmp\nThe process cannot access the file because it is being used by another process.\nDeleted file - C:\\Users\\Rahul\\AppData\\Local\\Temp\\chrome_installer.log"
+    ]
+   ],
+   "h": 600,
+   "fs": 24
+  },
+  {
+   "type": "engage",
+   "style": "CONFIDENT",
+   "vo": "इसे सेव कीजिए, और उस दोस्त को भेजिए। कमेंट में लिखिए, क्लीन।",
+   "word": "CLEAN"
+  },
+  {
+   "type": "closing",
+   "style": "CONFIDENT",
+   "vo": "मैं हूँ आर जे नेहरा। फ़ॉलो कीजिए, कल, एक और टास्क।",
+   "line": "रोज़ 1 टास्क · 1 नया हुनर"
+  }
+ ],
+ "show": [
+  [
+   "परसेंट टेम्प परसेंट",
+   "%temp%"
+  ],
+  [
+   "विंडोज़ की और आर",
+   "Win + R"
+  ],
+  [
+   "क्लीन एम जी आर",
+   "cleanmgr"
+  ],
+  [
+   "टेम्प फ़ाइलें",
+   "temp files"
+  ],
+  [
+   "डिस्क क्लीनअप",
+   "Disk Cleanup"
+  ],
+  [
+   "आर जे नेहरा",
+   "RJ Nehra"
+  ],
+  [
+   "कंट्रोल ए",
+   "Ctrl + A"
+  ],
+  [
+   "सी एम डी",
+   "cmd"
+  ],
+  [
+   "डिलीट",
+   "Delete"
+  ],
+  [
+   "स्किप",
+   "skip"
+  ],
+  [
+   "क्लीन",
+   "CLEAN"
+  ],
+  [
+   "ओके",
+   "OK"
+  ],
+  [
+   "रन",
+   "Run"
+  ]
+ ]
+}
