@@ -14,6 +14,7 @@ const FPS = 30, SRC = __dirname;
   await p.goto('file://' + path.join(SRC, 'task.html'));
   await p.evaluate(() => { T = window.__T; window.ready(); });
   await p.evaluate(() => document.fonts.ready);
+  await p.evaluate(async () => { if (window.fitHeads) await window.fitHeads(); });
   fs.mkdirSync(OUT, { recursive: true });
   if (arg === 'cover') {
     await p.evaluate(() => window.renderCover()); await p.waitForTimeout(200);

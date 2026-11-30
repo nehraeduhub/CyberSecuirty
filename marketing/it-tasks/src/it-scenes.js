@@ -68,13 +68,14 @@ term:{html:s=>{const K={cmd:['#0c0c0c','#cccccc','⬛','Administrator: Command P
    cisco:['#000000','#e8e8e8','🖧',s.title||'Switch — Console (PuTTY)'],forti:['#101418','#d7e3ee','🛡️',s.title||'FortiGate — CLI Console'],ssh:['#0d1117','#e6edf3','🔐',s.title||'SSH']}[s.shell||'cmd'];
   return `<div class="head">${s.head}</div>
   <div class="win wn" style="left:36px;right:36px;top:${s.h&&s.h<700?520:440}px;height:${s.h||790}px;background:${K[0]};border-color:#3a3f4b">${tbar(K[2],s.title||K[3],1)}
-   <div class="tx mono" style="height:${(s.h||790)-64}px;overflow:hidden;padding:18px 22px;color:${K[1]};font-size:${s.fs||27}px;line-height:1.42;white-space:pre-wrap;word-break:break-all"></div></div>`},
+   <div class="tx mono" style="height:${(s.h||790)-64}px;overflow:hidden;padding:18px 22px;color:${K[1]};font-size:${s.fs||27}px;line-height:1.42;white-space:pre-wrap;word-break:break-all"></div></div>${s.zoom?`<div class="abs zm" style="left:60px;right:60px;top:${s.zoomTop||1110}px;text-align:center;opacity:0;z-index:6"><span class="mono" style="display:inline-block;padding:14px 34px;border-radius:18px;background:#0b1426;border:4px solid var(--acc);color:#fff;font-size:44px;box-shadow:0 20px 60px #000a">${s.zoom}</span></div>`:''}`},
  anim(e,t,d){const s=T.cur,P0={cmd:'C:\\Windows\\system32>',ps:'PS C:\\Windows\\system32> ',bash:'user@ubuntu:~$ ',cisco:'Switch#',forti:'FortiGate # ',ssh:'$ '}[s.shell||'cmd'],n=s.lines.length;pop(e,'.wn',t,0);
   let h=s.banner?`<span style="opacity:.75">${esc(s.banner)}</span>\n`:'';
   for(let i=0;i<n;i++){const [c,o,pr]=s.lines[i],a=.4+i*(d*.8)/n;if(t<a&&i)break;const [x,done,te]=typed(c,t,a,1.8),pp=pr!=null?pr:P0;
    h+=`<span style="color:${s.shell=='bash'?'#8ae234':s.shell=='ps'?'#eeedf0':'inherit'}">${esc(pp)}</span><b style="color:#fff">${esc(x)}</b>`+(done?'':caret(t))+'\n';
-   if(done&&o&&t>=te+.25)h+=`<span class="o">${esc(o)}</span>\n`;if(!done)break}
+   if(done&&o&&t>=te+.25){let oo=esc(o);if(s.hl&&i==n-1&&t>=te+.9)oo=oo.split(esc(s.hl)).join(`<b style="background:#ffd166;color:#111;padding:0 6px">${esc(s.hl)}</b>`);h+=`<span class="o">${oo}</span>\n`}if(!done)break}
   if(t>.4)h+=done_prompt(s,t,d,P0);const tx=$('.tx',e);tx.innerHTML=h;tx.scrollTop=tx.scrollHeight;
+  const z=$('.zm',e);if(z){const l=s.lines[n-1],te=.4+(n-1)*(d*.8)/n+l[0].length*TY(l[0].length,1.8),a=ob(P(t,te+1,te+1.4));z.style.opacity=cl(a*2);z.style.transform=`scale(${.7+.3*a})`}
   function done_prompt(s,t,d,P0){const l=s.lines[n-1],a=.4+(n-1)*(d*.8)/n,te=a+l[0].length*TY(l[0].length,1.8);return t>=te+.6?esc(s.endp!=null?s.endp:P0)+caret(t):''}}},
 
 explorer:{html:s=>`<div class="head">${s.head}</div>
