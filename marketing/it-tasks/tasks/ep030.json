@@ -122,7 +122,8 @@
    ],
    "hl": "Healthy",
    "h": 640,
-   "fs": 22
+   "fs": 22,
+   "endp": "DISKPART> "
   },
   {
    "type": "engage",

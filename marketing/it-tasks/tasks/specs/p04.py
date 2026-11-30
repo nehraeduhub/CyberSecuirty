@@ -80,7 +80,7 @@ reel(25, 'Koi Bhi Website Block Karo', 'Hosts File से Site Block',
    'ये लाइन, {hosts|होस्ट्स} फ़ाइल में जोड़िए। {127.0.0.1|एक सौ सत्ताईस, शून्य, शून्य, एक}, यानी, खुद का कंप्यूटर। साइट का रास्ता, यहीं ख़त्म!', 'स्टेप 2 · hosts में जोड़ो ✍️', h=600, fs=24),
   term([['ipconfig /flushdns', 'Successfully flushed the DNS Resolver Cache.']],
    'फिर, {ipconfig /flushdns|आई पी कॉन्फ़िग, फ़्लश डी एन एस}, ताकि पुराना रास्ता भी, मिट जाए।', 'स्टेप 3 · flushdns 🧹', h=460),
-  browser('Site खोलो… 🚫', 'अब साइट खोलिए। नहीं खुलेगी!', mode='fail', url='www.instagram.com', tab='Instagram'),
+  browser('Site खोलो… 🚫', 'अब साइट खोलिए। नहीं खुलेगी!', mode='fail', url='www.instagram.com', tab='Instagram', msg='www.instagram.com refused to connect.', code='ERR_CONNECTION_REFUSED'),
   run('notepad C:\\Windows\\System32\\drivers\\etc\\hosts', 'और सीक्रेट! ब्लॉक हटाना है? {Notepad|नोटपैड} को एडमिन से खोलकर, होस्ट्स फ़ाइल में, वो लाइन मिटा दीजिए। बस!', head='🤫 Secret · Block हटाओ', admin=True)],
  ('BLOCK', '{BLOCK|ब्लॉक}'), 'हर पेरेंट', 'Free Antivirus जो पहले से है')
 
@@ -157,6 +157,6 @@ reel(30, 'C Drive Se Nayi D Drive', 'Disk Management · New Partition',
   win('New Simple Volume Wizard', [{'t': 'Assign drive letter', 'k': 'select', 'v': 'E', 'to': 'D'}, {'t': 'File system', 'k': 'select', 'v': 'NTFS'}, {'t': 'Volume label', 'k': 'field', 'v': '', 'to': 'Data'}, {'t': 'Finish', 'k': 'btn'}],
    'अब {Unallocated|अनएलोकेटेड} जगह पर राइट क्लिक, {New Simple Volume|न्यू सिंपल वॉल्यूम}। लेटर डी चुनिए, नाम दीजिए, और {Finish|फ़िनिश}।', 'स्टेप 3 · New Volume ➕', icon='💽'),
   term([['diskpart', 'Microsoft DiskPart version 10.0.22621.1\n\nDISKPART>'], ['list volume', '  Volume ###  Ltr  Label   Fs     Type       Size     Status\n  ----------  ---  ------  -----  ---------  -------  -------\n  Volume 0     C   Windows NTFS   Partition   276 GB  Healthy\n  Volume 1     D   Data    NTFS   Partition   195 GB  Healthy', 'DISKPART> ']],
-   'और सीक्रेट! एडमिन {cmd|सी एम डी} में, {diskpart|डिस्क पार्ट}, और {list volume|लिस्ट वॉल्यूम}। हर ड्राइव, उसका साइज़, और हेल्थ, एक लिस्ट में।', '🤫 Secret · diskpart', hl='Healthy', h=640, fs=22)],
+   'और सीक्रेट! एडमिन {cmd|सी एम डी} में, {diskpart|डिस्क पार्ट}, और {list volume|लिस्ट वॉल्यूम}। हर ड्राइव, उसका साइज़, और हेल्थ, एक लिस्ट में।', '🤫 Secret · diskpart', hl='Healthy', h=640, fs=22, endp='DISKPART> ')],
  ('DRIVE', '{DRIVE|ड्राइव}'), 'उस दोस्त', 'ख़राब Pen Drive वापस ज़िंदा')
 print('ok')

@@ -1,0 +1,152 @@
+{
+ "ep": 69,
+ "series": "RJ NEHRA | DAILY IT TASK",
+ "label": "TASK",
+ "pov": true,
+ "title": "AD Me Naya User",
+ "tagline": "New-ADUser + CSV से 100 Users",
+ "source": "Windows Server 2019 / 2022 · Domain Admin · पहले Lab (VM) में Practice करें · CSV में Passwords Plain Text होते हैं — काम के बाद File मिटा दें",
+ "accent": "#e11d2e",
+ "music": "drive",
+ "next": "User Locked? Password Reset + Unlock",
+ "thumb": {
+  "layout": "it",
+  "usb": false,
+  "words": [
+   "100 USERS",
+   "1 Command में 100 Users"
+  ],
+  "sub": "New-ADUser + CSV 👥",
+  "screen": "👥 100 CREATED",
+  "icon": "👥",
+  "emoji": "🤯"
+ },
+ "scenes": [
+  {
+   "type": "hook",
+   "style": "SERIOUS",
+   "vo": "कंपनी में, सौ नए लोग आए, और आपको, सौ यूज़र बनाने हैं? [SHORT PAUSE] [CONFIDENT] हाथ से नहीं! एक कमांड, और सौ यूज़र।",
+   "line1": "100",
+   "line2": "नए 100 Employees आए",
+   "line3": "हाथ से 100 Users बनाओगे?",
+   "emoji": "👥"
+  },
+  {
+   "type": "text",
+   "style": "CONFIDENT",
+   "vo": "और आख़िर में, एक सीक्रेट ट्रिक भी बताऊँगा।",
+   "bg": "#ffffff",
+   "big": "आख़िर तक देखिए 👀",
+   "small": "🤫 CSV से 100 Users",
+   "size": 120
+  },
+  {
+   "type": "run",
+   "style": "CALM",
+   "vo": "माउस से, एक यूज़र बनाना है? रन में, डी एस ए डॉट एम एस सी, यानी एक्टिव डायरेक्टरी यूज़र्स एंड कंप्यूटर्स।",
+   "head": "स्टेप 1 · ADUC",
+   "cmd": "dsa.msc"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "पावरशेल में, न्यू ए डी यूज़र। नाम, लॉग इन नाम, पासवर्ड, और इनेबल्ड, ट्रू। हो गया!",
+   "head": "स्टेप 2 · New-ADUser 👤",
+   "shell": "ps",
+   "lines": [
+    [
+     "New-ADUser -Name \"Ravi Kumar\" -SamAccountName ravi -UserPrincipalName ravi@company.local -AccountPassword (Read-Host -AsSecureString \"Password\") -Enabled $true",
+     "Password: **********"
+    ]
+   ],
+   "title": "Administrator: Windows PowerShell",
+   "h": 520,
+   "fs": 21
+  },
+  {
+   "type": "cards",
+   "style": "CALM",
+   "vo": "अब, सौ लोगों की लिस्ट, एक सी एस वी फ़ाइल में बनाइए। नाम, लॉग इन, और पासवर्ड।",
+   "head": "स्टेप 3 · CSV बनाओ",
+   "emoji": "📄",
+   "title": "users.csv",
+   "lines": [
+    "Name,Sam,Pass",
+    "Priya Sharma,priya,Welcome@2026",
+    "Amit Verma,amit,Welcome@2026"
+   ],
+   "bg": "#ffffff"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "और सीक्रेट! इम्पोर्ट सी एस वी, और फ़ॉर ईच ऑब्जेक्ट। ये एक लाइन, लिस्ट के हर इंसान का, यूज़र बना देगी। और पहली बार लॉग इन पर, पासवर्ड बदलवाएगी।",
+   "head": "🤫 Secret · CSV Import",
+   "shell": "ps",
+   "lines": [
+    [
+     "Import-Csv C:\\users.csv | ForEach-Object { New-ADUser -Name $_.Name -SamAccountName $_.Sam -AccountPassword (ConvertTo-SecureString $_.Pass -AsPlainText -Force) -Enabled $true -ChangePasswordAtLogon $true }",
+     ""
+    ]
+   ],
+   "title": "Administrator: Windows PowerShell",
+   "zoom": "👥 100 Users Created",
+   "h": 560,
+   "fs": 21
+  },
+  {
+   "type": "engage",
+   "style": "CONFIDENT",
+   "vo": "इसे सेव कीजिए, और आई टी वाले दोस्त को भेजिए। कमेंट में लिखिए, ए डी।",
+   "word": "AD"
+  },
+  {
+   "type": "closing",
+   "style": "CONFIDENT",
+   "vo": "मैं हूँ आर जे नेहरा। फ़ॉलो कीजिए, कल, एक और टास्क।",
+   "line": "रोज़ 1 टास्क · 1 नया हुनर"
+  }
+ ],
+ "show": [
+  [
+   "एक्टिव डायरेक्टरी यूज़र्स एंड कंप्यूटर्स",
+   "Active Directory Users and Computers"
+  ],
+  [
+   "डी एस ए डॉट एम एस सी",
+   "dsa.msc"
+  ],
+  [
+   "इम्पोर्ट सी एस वी",
+   "Import-Csv"
+  ],
+  [
+   "फ़ॉर ईच ऑब्जेक्ट",
+   "ForEach-Object"
+  ],
+  [
+   "न्यू ए डी यूज़र",
+   "New-ADUser"
+  ],
+  [
+   "इनेबल्ड, ट्रू",
+   "Enabled true"
+  ],
+  [
+   "आर जे नेहरा",
+   "RJ Nehra"
+  ],
+  [
+   "सी एस वी",
+   "CSV"
+  ],
+  [
+   "ए डी",
+   "AD"
+  ],
+  [
+   "रन",
+   "Run"
+  ]
+ ]
+}

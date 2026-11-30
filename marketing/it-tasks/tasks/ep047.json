@@ -1,0 +1,164 @@
+{
+ "ep": 47,
+ "series": "RJ NEHRA | DAILY IT TASK",
+ "label": "TASK",
+ "pov": true,
+ "title": "Fixed IP 1 Command Me",
+ "tagline": "Static IP सेट करो / वापस DHCP",
+ "source": "Windows 10 / 11 · Admin CMD · ऐसा IP चुनें जो Router की DHCP Range से बाहर हो · Adapter का नाम \"Wi-Fi\" / \"Ethernet\" जाँचें",
+ "accent": "#e11d2e",
+ "music": "drive",
+ "next": "DNS बदलो, Browsing Fast",
+ "thumb": {
+  "layout": "it",
+  "usb": false,
+  "words": [
+   "STATIC IP",
+   "IP बार-बार बदले नहीं"
+  ],
+  "sub": "netsh set address 📌",
+  "screen": "📌 192.168.1.50",
+  "icon": "📌",
+  "emoji": "😎"
+ },
+ "scenes": [
+  {
+   "type": "hook",
+   "style": "SERIOUS",
+   "vo": "प्रिंटर, या कैमरा, रोज़ नया आई पी ले लेता है, और कनेक्शन टूट जाता है? [SHORT PAUSE] [CONFIDENT] स्टैटिक आई पी, यानी पक्का पता, सेट कीजिए।",
+   "line1": "FIXED",
+   "line2": "Printer/Camera का IP बदल जाता है?",
+   "line3": "Static IP दो",
+   "emoji": "📌"
+  },
+  {
+   "type": "text",
+   "style": "CONFIDENT",
+   "vo": "और आख़िर में, एक सीक्रेट ट्रिक भी बताऊँगा।",
+   "bg": "#ffffff",
+   "big": "आख़िर तक देखिए 👀",
+   "small": "🤫 1 Line में वापस Automatic",
+   "size": 120
+  },
+  {
+   "type": "start",
+   "style": "CALM",
+   "vo": "स्टार्ट में, सी एम डी सर्च कीजिए। रन ऐज़ एडमिनिस्ट्रेटर, और यस।",
+   "head": "स्टेप 1 · Admin CMD",
+   "app": "Command Prompt",
+   "query": "cmd"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "लिखिए, नेटश इंटरफ़ेस, आई पी, सेट एड्रेस, एडैप्टर का नाम, स्टैटिक, फिर आई पी, सबनेट मास्क, और गेटवे।",
+   "head": "स्टेप 2 · Static सेट 📌",
+   "shell": "cmd",
+   "lines": [
+    [
+     "netsh interface ip set address name=\"Wi-Fi\" static 192.168.1.50 255.255.255.0 192.168.1.1",
+     ""
+    ]
+   ],
+   "zoom": "📌 192.168.1.50",
+   "h": 460,
+   "fs": 23
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "जाँचिए, आई पी कॉन्फ़िग। ये रहा, आपका पक्का पता। ध्यान रहे, ये आई पी, राउटर की डी एच सी पी रेंज से बाहर हो।",
+   "head": "स्टेप 3 · Check ✅",
+   "shell": "cmd",
+   "lines": [
+    [
+     "ipconfig",
+     "Wireless LAN adapter Wi-Fi:\n   IPv4 Address. . . . . . . . : 192.168.1.50\n   Subnet Mask . . . . . . . . : 255.255.255.0\n   Default Gateway . . . . . . : 192.168.1.1"
+    ]
+   ],
+   "hl": "192.168.1.50",
+   "h": 520
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "और सीक्रेट! वापस ऑटोमैटिक करना है? बस आख़िर में, डी एच सी पी। राउटर फिर से, आई पी देने लगेगा।",
+   "head": "🤫 Secret · वापस DHCP",
+   "shell": "cmd",
+   "lines": [
+    [
+     "netsh interface ip set address name=\"Wi-Fi\" dhcp",
+     ""
+    ]
+   ],
+   "zoom": "🔄 Back to Automatic",
+   "h": 460
+  },
+  {
+   "type": "engage",
+   "style": "CONFIDENT",
+   "vo": "इसे सेव कीजिए, और नेटवर्किंग वाले दोस्त को भेजिए। कमेंट में लिखिए, आई पी।",
+   "word": "IP"
+  },
+  {
+   "type": "closing",
+   "style": "CONFIDENT",
+   "vo": "मैं हूँ आर जे नेहरा। फ़ॉलो कीजिए, कल, एक और टास्क।",
+   "line": "रोज़ 1 टास्क · 1 नया हुनर"
+  }
+ ],
+ "show": [
+  [
+   "नेटश इंटरफ़ेस, आई पी, सेट एड्रेस",
+   "netsh interface ip set address"
+  ],
+  [
+   "रन ऐज़ एडमिनिस्ट्रेटर",
+   "Run as administrator"
+  ],
+  [
+   "डी एच सी पी रेंज",
+   "DHCP range"
+  ],
+  [
+   "आई पी कॉन्फ़िग",
+   "ipconfig"
+  ],
+  [
+   "स्टैटिक आई पी",
+   "static IP"
+  ],
+  [
+   "सबनेट मास्क",
+   "subnet mask"
+  ],
+  [
+   "डी एच सी पी",
+   "dhcp"
+  ],
+  [
+   "आर जे नेहरा",
+   "RJ Nehra"
+  ],
+  [
+   "सी एम डी",
+   "cmd"
+  ],
+  [
+   "स्टार्ट",
+   "Start"
+  ],
+  [
+   "स्टैटिक",
+   "static"
+  ],
+  [
+   "आई पी",
+   "IP"
+  ],
+  [
+   "यस",
+   "Yes"
+  ]
+ ]
+}

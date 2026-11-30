@@ -1,0 +1,162 @@
+{
+ "ep": 68,
+ "series": "RJ NEHRA | DAILY IT TASK",
+ "label": "TASK",
+ "pov": true,
+ "title": "PC Ko Domain Me Jodo",
+ "tagline": "Add-Computer · Domain Join",
+ "source": "Windows 10/11 Pro · DNS में DC का IP होना ज़रूरी · Domain Admin Credentials",
+ "accent": "#e11d2e",
+ "music": "drive",
+ "next": "AD में नया User बनाओ",
+ "thumb": {
+  "layout": "it",
+  "usb": false,
+  "words": [
+   "JOIN",
+   "PC को Domain में जोड़ो"
+  ],
+  "sub": "Add-Computer 🔗",
+  "screen": "🔗 JOINED",
+  "icon": "🔗",
+  "emoji": "🤝"
+ },
+ "scenes": [
+  {
+   "type": "hook",
+   "style": "SERIOUS",
+   "vo": "कंप्यूटर को डोमेन में जोड़ा, और एरर, डोमेन कुड नॉट बी कॉन्टैक्टेड? [SHORT PAUSE] [CONFIDENT] ज़्यादातर, वजह होती है, डी एन एस। सही तरीका देखिए।",
+   "line1": "JOIN",
+   "line2": "\"Domain could not be contacted\"?",
+   "line3": "90% बार वजह: DNS",
+   "emoji": "🔗"
+  },
+  {
+   "type": "text",
+   "style": "CONFIDENT",
+   "vo": "और आख़िर में, एक सीक्रेट ट्रिक भी बताऊँगा।",
+   "bg": "#ffffff",
+   "big": "आख़िर तक देखिए 👀",
+   "small": "🤫 Domain का भरोसा Check",
+   "size": 120
+  },
+  {
+   "type": "cards",
+   "style": "CALM",
+   "vo": "सबसे पहले, क्लाइंट कंप्यूटर का डी एन एस, डोमेन कंट्रोलर का आई पी रखिए। गूगल वाला नहीं!",
+   "head": "स्टेप 1 · DNS सही करो",
+   "emoji": "🧭",
+   "title": "पहले DNS",
+   "lines": [
+    "Client PC का DNS = DC का IP",
+    "जैसे 192.168.1.10",
+    "Google DNS नहीं!"
+   ],
+   "bg": "#ffffff"
+  },
+  {
+   "type": "start",
+   "style": "CALM",
+   "vo": "क्लाइंट पर, पावरशेल सर्च कीजिए। रन ऐज़ एडमिनिस्ट्रेटर, और यस।",
+   "head": "स्टेप 2 · Admin PowerShell",
+   "app": "Windows PowerShell",
+   "query": "powershell",
+   "uacApp": "Windows PowerShell"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "लिखिए, ऐड कंप्यूटर, डोमेन का नाम, एडमिन का अकाउंट, और रीस्टार्ट। पासवर्ड डालते ही, कंप्यूटर, डोमेन में!",
+   "head": "स्टेप 3 · Add-Computer 🔗",
+   "shell": "ps",
+   "lines": [
+    [
+     "Add-Computer -DomainName company.local -Credential COMPANY\\Administrator -Restart",
+     "\nWindows PowerShell credential request\nEnter your credentials.\nPassword for user COMPANY\\Administrator: ********"
+    ]
+   ],
+   "title": "Administrator: Windows PowerShell",
+   "h": 560,
+   "fs": 22
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "और सीक्रेट! कभी एरर आए, ट्रस्ट रिलेशनशिप फ़ेल्ड? टेस्ट कंप्यूटर सिक्योर चैनल। ट्रू, यानी रिश्ता ठीक है। फ़ॉल्स हो, तो रिपेयर जोड़कर चलाइए।",
+   "head": "🤫 Secret · Trust Check",
+   "shell": "ps",
+   "lines": [
+    [
+     "Test-ComputerSecureChannel",
+     "True"
+    ]
+   ],
+   "title": "Administrator: Windows PowerShell",
+   "hl": "True",
+   "h": 460,
+   "fs": 24
+  },
+  {
+   "type": "engage",
+   "style": "CONFIDENT",
+   "vo": "इसे सेव कीजिए, और आई टी वाले दोस्त को भेजिए। कमेंट में लिखिए, जॉइन।",
+   "word": "JOIN"
+  },
+  {
+   "type": "closing",
+   "style": "CONFIDENT",
+   "vo": "मैं हूँ आर जे नेहरा। फ़ॉलो कीजिए, कल, एक और टास्क।",
+   "line": "रोज़ 1 टास्क · 1 नया हुनर"
+  }
+ ],
+ "show": [
+  [
+   "डोमेन कुड नॉट बी कॉन्टैक्टेड",
+   "domain could not be contacted"
+  ],
+  [
+   "टेस्ट कंप्यूटर सिक्योर चैनल",
+   "Test-ComputerSecureChannel"
+  ],
+  [
+   "ट्रस्ट रिलेशनशिप फ़ेल्ड",
+   "trust relationship failed"
+  ],
+  [
+   "रन ऐज़ एडमिनिस्ट्रेटर",
+   "Run as administrator"
+  ],
+  [
+   "ऐड कंप्यूटर",
+   "Add-Computer"
+  ],
+  [
+   "आर जे नेहरा",
+   "RJ Nehra"
+  ],
+  [
+   "रीस्टार्ट",
+   "Restart"
+  ],
+  [
+   "डी एन एस",
+   "DNS"
+  ],
+  [
+   "पावरशेल",
+   "PowerShell"
+  ],
+  [
+   "रिपेयर",
+   "Repair"
+  ],
+  [
+   "जॉइन",
+   "JOIN"
+  ],
+  [
+   "यस",
+   "Yes"
+  ]
+ ]
+}

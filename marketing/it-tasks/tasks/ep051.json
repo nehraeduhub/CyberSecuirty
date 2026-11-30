@@ -1,0 +1,159 @@
+{
+ "ep": 51,
+ "series": "RJ NEHRA | DAILY IT TASK",
+ "label": "TASK",
+ "pov": true,
+ "title": "Wi-Fi Adapter Off On",
+ "tagline": "netsh set interface · Adapter Restart",
+ "source": "Windows 10 / 11 · Admin CMD · Remote Desktop पर हैं तो Adapter Disable न करें — Connection टूट जाएगा",
+ "accent": "#e11d2e",
+ "music": "drive",
+ "next": "कौन सा App Internet खा रहा है?",
+ "thumb": {
+  "layout": "it",
+  "usb": false,
+  "words": [
+   "OFF / ON",
+   "Adapter Restart 1 Command"
+  ],
+  "sub": "netsh set interface 🔁",
+  "screen": "🔁 ENABLED",
+  "icon": "🔁",
+  "emoji": "😃"
+ },
+ "scenes": [
+  {
+   "type": "hook",
+   "style": "SERIOUS",
+   "vo": "वाई फ़ाई जुड़ा दिखता है, पर कुछ नहीं चलता? पूरा लैपटॉप रीस्टार्ट करने की ज़रूरत नहीं। [SHORT PAUSE] [CONFIDENT] सिर्फ़, एडैप्टर रीस्टार्ट कीजिए।",
+   "line1": "RESTART",
+   "line2": "Wi-Fi जुड़ा है पर चल नहीं रहा?",
+   "line3": "Adapter को Restart करो",
+   "emoji": "🔁"
+  },
+  {
+   "type": "text",
+   "style": "CONFIDENT",
+   "vo": "और आख़िर में, एक सीक्रेट ट्रिक भी बताऊँगा।",
+   "bg": "#ffffff",
+   "big": "आख़िर तक देखिए 👀",
+   "small": "🤫 सारे Adapters की Window",
+   "size": 120
+  },
+  {
+   "type": "start",
+   "style": "CALM",
+   "vo": "स्टार्ट में, सी एम डी सर्च कीजिए। रन ऐज़ एडमिनिस्ट्रेटर, और यस।",
+   "head": "स्टेप 1 · Admin CMD",
+   "app": "Command Prompt",
+   "query": "cmd"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "लिखिए, नेटश इंटरफ़ेस, शो इंटरफ़ेस। एडैप्टर्स के नाम देखिए।",
+   "head": "स्टेप 2 · नाम देखो 📋",
+   "shell": "cmd",
+   "lines": [
+    [
+     "netsh interface show interface",
+     "Admin State    State          Type             Interface Name\n-------------------------------------------------------------------------\nEnabled        Connected      Dedicated        Wi-Fi\nEnabled        Disconnected   Dedicated        Ethernet"
+    ]
+   ],
+   "h": 560,
+   "fs": 22
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "अब, सेट इंटरफ़ेस, वाई फ़ाई, डिसेबल, फिर इनेबल। कुछ सेकंड, और वाई फ़ाई, ताज़ा।",
+   "head": "स्टेप 3 · Off → On 🔁",
+   "shell": "cmd",
+   "lines": [
+    [
+     "netsh interface set interface \"Wi-Fi\" disable",
+     ""
+    ],
+    [
+     "netsh interface set interface \"Wi-Fi\" enable",
+     ""
+    ]
+   ],
+   "h": 520,
+   "fs": 24
+  },
+  {
+   "type": "run",
+   "style": "CALM",
+   "vo": "और सीक्रेट! रन में, एन सी पी ए डॉट सी पी एल। सारे नेटवर्क एडैप्टर्स, पुरानी वाली खिड़की में, जहाँ से सब सेटिंग्स बदलती हैं।",
+   "head": "🤫 Secret · ncpa.cpl",
+   "cmd": "ncpa.cpl"
+  },
+  {
+   "type": "engage",
+   "style": "CONFIDENT",
+   "vo": "इसे सेव कीजिए, और उस दोस्त को भेजिए। कमेंट में लिखिए, वाई फ़ाई।",
+   "word": "WIFI"
+  },
+  {
+   "type": "closing",
+   "style": "CONFIDENT",
+   "vo": "मैं हूँ आर जे नेहरा। फ़ॉलो कीजिए, कल, एक और टास्क।",
+   "line": "रोज़ 1 टास्क · 1 नया हुनर"
+  }
+ ],
+ "show": [
+  [
+   "नेटश इंटरफ़ेस, शो इंटरफ़ेस",
+   "netsh interface show interface"
+  ],
+  [
+   "एन सी पी ए डॉट सी पी एल",
+   "ncpa.cpl"
+  ],
+  [
+   "रन ऐज़ एडमिनिस्ट्रेटर",
+   "Run as administrator"
+  ],
+  [
+   "सेट इंटरफ़ेस",
+   "set interface"
+  ],
+  [
+   "आर जे नेहरा",
+   "RJ Nehra"
+  ],
+  [
+   "वाई फ़ाई",
+   "WIFI"
+  ],
+  [
+   "सी एम डी",
+   "cmd"
+  ],
+  [
+   "एडैप्टर",
+   "adapter"
+  ],
+  [
+   "स्टार्ट",
+   "Start"
+  ],
+  [
+   "डिसेबल",
+   "disable"
+  ],
+  [
+   "इनेबल",
+   "enable"
+  ],
+  [
+   "यस",
+   "Yes"
+  ],
+  [
+   "रन",
+   "Run"
+  ]
+ ]
+}

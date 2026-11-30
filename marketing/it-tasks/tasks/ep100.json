@@ -1,0 +1,199 @@
+{
+ "ep": 100,
+ "series": "RJ NEHRA | DAILY IT TASK",
+ "label": "TASK",
+ "pov": true,
+ "title": "Kaun Sa PC Kis Port Par",
+ "tagline": "show mac address-table",
+ "source": "Cisco Catalyst (IOS) · Packet Tracer / GNS3 में Practice करें · Live Network पर Change Window में ही",
+ "accent": "#e11d2e",
+ "music": "drive",
+ "next": "अनजान Laptop लगाया तो Port बंद",
+ "thumb": {
+  "layout": "it",
+  "usb": false,
+  "words": [
+   "WHICH PORT?",
+   "कौन सा PC, किस Port पर?"
+  ],
+  "sub": "mac address-table 🔍",
+  "screen": "🔍 Fa0/7",
+  "icon": "🔍",
+  "emoji": "🧐"
+ },
+ "scenes": [
+  {
+   "type": "hook",
+   "style": "SERIOUS",
+   "vo": "अड़तालीस केबल, और पता नहीं, कौन सी केबल, किस कंप्यूटर की? [SHORT PAUSE] [CONFIDENT] स्विच की, मैक एड्रेस टेबल, सब जानती है।",
+   "line1": "PORT?",
+   "line2": "48 Cables, कौन सी किसकी?",
+   "line3": "MAC Table से पकड़ो",
+   "emoji": "🔍"
+  },
+  {
+   "type": "text",
+   "style": "CONFIDENT",
+   "vo": "और आख़िर में, एक सीक्रेट ट्रिक भी बताऊँगा।",
+   "bg": "#ffffff",
+   "big": "आख़िर तक देखिए 👀",
+   "small": "🤫 सीधा MAC से Port",
+   "size": 120
+  },
+  {
+   "type": "window",
+   "style": "CALM",
+   "vo": "कंसोल केबल लगाइए, पुटी खोलिए, सीरियल चुनिए, कॉम पोर्ट, और स्पीड, छियानवे सौ। फिर, ओपन।",
+   "head": "स्टेप 1 · Console Login 🔌",
+   "title": "PuTTY Configuration",
+   "rows": [
+    {
+     "k": "h",
+     "t": "Session › Connection type: Serial"
+    },
+    {
+     "t": "Serial line",
+     "k": "field",
+     "v": "",
+     "to": "COM3"
+    },
+    {
+     "t": "Speed",
+     "k": "field",
+     "v": "9600"
+    },
+    {
+     "t": "Open",
+     "k": "btn"
+    }
+   ],
+   "icon": "🖥️"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "पहले, शो इंटरफ़ेसेज़ स्टेटस। कौन से पोर्ट, कनेक्टेड हैं, कौन से ख़ाली।",
+   "head": "स्टेप 2 · Ports Status 📋",
+   "shell": "cisco",
+   "lines": [
+    [
+     "show interfaces status",
+     "Port      Name               Status       Vlan       Duplex  Speed Type\nFa0/1     Sales-PC1          connected    10         a-full  a-100 10/100BaseTX\nFa0/7                        connected    10         a-full  a-100 10/100BaseTX\nFa0/12                       notconnect   1            auto   auto 10/100BaseTX",
+     "SW-FLOOR1#"
+    ]
+   ],
+   "title": "SW-FLOOR1 — PuTTY (Console)",
+   "h": 560,
+   "fs": 21,
+   "endp": "SW-FLOOR1#"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "अब, शो मैक एड्रेस टेबल। हर मैक एड्रेस, और उसका पोर्ट।",
+   "head": "स्टेप 3 · MAC Table 🔍",
+   "shell": "cisco",
+   "lines": [
+    [
+     "show mac address-table",
+     "          Mac Address Table\n-------------------------------------------\nVlan    Mac Address       Type        Ports\n----    -----------       --------    -----\n  10    a45e.6012.3456    DYNAMIC     Fa0/7\n  10    54e1.ad98.7654    DYNAMIC     Fa0/1",
+     "SW-FLOOR1#"
+    ]
+   ],
+   "title": "SW-FLOOR1 — PuTTY (Console)",
+   "h": 600,
+   "fs": 21,
+   "endp": "SW-FLOOR1#"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "और सीक्रेट! कंप्यूटर पर, गेट मैक से मैक निकालिए, और यहाँ, एड्रेस के साथ डालिए। सीधा जवाब, पोर्ट सात!",
+   "head": "🤫 Secret · सीधा Port",
+   "shell": "cisco",
+   "lines": [
+    [
+     "show mac address-table address a45e.6012.3456",
+     "Vlan    Mac Address       Type        Ports\n----    -----------       --------    -----\n  10    a45e.6012.3456    DYNAMIC     Fa0/7",
+     "SW-FLOOR1#"
+    ]
+   ],
+   "title": "SW-FLOOR1 — PuTTY (Console)",
+   "hl": "Fa0/7",
+   "zoom": "🎯 Port Fa0/7",
+   "h": 520,
+   "fs": 22,
+   "endp": "SW-FLOOR1#"
+  },
+  {
+   "type": "engage",
+   "style": "CONFIDENT",
+   "vo": "इसे सेव कीजिए, और नेटवर्किंग वाले दोस्त को भेजिए। कमेंट में लिखिए, पोर्ट।",
+   "word": "PORT"
+  },
+  {
+   "type": "closing",
+   "style": "CONFIDENT",
+   "vo": "मैं हूँ आर जे नेहरा। फ़ॉलो कीजिए, कल, एक और टास्क।",
+   "line": "रोज़ 1 टास्क · 1 नया हुनर"
+  }
+ ],
+ "show": [
+  [
+   "शो इंटरफ़ेसेज़ स्टेटस",
+   "show interfaces status"
+  ],
+  [
+   "शो मैक एड्रेस टेबल",
+   "show mac address-table"
+  ],
+  [
+   "मैक एड्रेस टेबल",
+   "MAC address table"
+  ],
+  [
+   "आर जे नेहरा",
+   "RJ Nehra"
+  ],
+  [
+   "कंसोल केबल",
+   "Console cable"
+  ],
+  [
+   "छियानवे सौ",
+   "9600"
+  ],
+  [
+   "कॉम पोर्ट",
+   "COM port"
+  ],
+  [
+   "कनेक्टेड",
+   "connected"
+  ],
+  [
+   "गेट मैक",
+   "getmac"
+  ],
+  [
+   "सीरियल",
+   "Serial"
+  ],
+  [
+   "एड्रेस",
+   "address"
+  ],
+  [
+   "पोर्ट",
+   "PORT"
+  ],
+  [
+   "पुटी",
+   "PuTTY"
+  ],
+  [
+   "ओपन",
+   "Open"
+  ]
+ ]
+}

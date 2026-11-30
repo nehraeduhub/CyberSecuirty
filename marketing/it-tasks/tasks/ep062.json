@@ -1,0 +1,180 @@
+{
+ "ep": 62,
+ "series": "RJ NEHRA | DAILY IT TASK",
+ "label": "TASK",
+ "pov": true,
+ "title": "Chhupa Virus Offline Scan",
+ "tagline": "Microsoft Defender Offline Scan",
+ "source": "Windows 10 / 11 · PC Restart होगा, लगभग 15 मिनट · पहले सारा काम Save करें",
+ "accent": "#e11d2e",
+ "music": "drive",
+ "next": "Download असली है या नकली? Hash",
+ "thumb": {
+  "layout": "it",
+  "usb": false,
+  "words": [
+   "OFFLINE",
+   "छुपा हुआ Virus पकड़ो"
+  ],
+  "sub": "Defender Offline Scan 🛡️",
+  "screen": "🛡️ ROOTKIT?",
+  "icon": "🛡️",
+  "emoji": "😨"
+ },
+ "scenes": [
+  {
+   "type": "hook",
+   "style": "SERIOUS",
+   "vo": "कुछ ख़तरनाक वायरस, जैसे रूटकिट, विंडोज़ के अंदर, ख़ुद को छुपा लेते हैं। चालू विंडोज़ में, स्कैन उन्हें, पकड़ ही नहीं पाता। [SHORT PAUSE] [CONFIDENT] इलाज है, ऑफ़लाइन स्कैन।",
+   "line1": "ROOTKIT",
+   "line2": "कुछ Virus Windows में छुप जाते हैं",
+   "line3": "Windows के बाहर से Scan",
+   "emoji": "🛡️"
+  },
+  {
+   "type": "text",
+   "style": "CONFIDENT",
+   "vo": "और आख़िर में, एक सीक्रेट ट्रिक भी बताऊँगा।",
+   "bg": "#ffffff",
+   "big": "आख़िर तक देखिए 👀",
+   "small": "🤫 1 Command से Offline Scan",
+   "size": 120
+  },
+  {
+   "type": "window",
+   "style": "CALM",
+   "vo": "विंडोज़ सिक्योरिटी, वायरस एंड थ्रेट प्रोटेक्शन, स्कैन ऑप्शन्स, और आख़िरी वाला, ऑफ़लाइन स्कैन। फिर, स्कैन नाउ।",
+   "head": "स्टेप 1 · Offline चुनो 🛡️",
+   "title": "Windows Security",
+   "rows": [
+    {
+     "k": "h",
+     "t": "Virus & threat protection › Scan options"
+    },
+    {
+     "t": "Microsoft Defender Antivirus (offline scan)",
+     "k": "radio",
+     "opts": [
+      "Quick scan",
+      "Full scan",
+      "Custom scan",
+      "Microsoft Defender Antivirus (offline scan)"
+     ],
+     "v": 0,
+     "to": 3
+    },
+    {
+     "t": "Scan now",
+     "k": "btn",
+     "align": "left"
+    }
+   ],
+   "icon": "🛡️"
+  },
+  {
+   "type": "cards",
+   "style": "CALM",
+   "vo": "कंप्यूटर रीस्टार्ट होगा, और विंडोज़ चालू होने से पहले ही, करीब पंद्रह मिनट, स्कैन चलेगा। फिर, सामान्य विंडोज़।",
+   "head": "स्टेप 2 · Restart",
+   "emoji": "🔄",
+   "title": "क्या होगा?",
+   "lines": [
+    "PC Restart होगा",
+    "Windows चालू होने से पहले Scan (~15 मिनट)",
+    "फिर Normal Windows"
+   ],
+   "bg": "#ffffff"
+  },
+  {
+   "type": "start",
+   "style": "CALM",
+   "vo": "स्टार्ट में, पावरशेल सर्च कीजिए। रन ऐज़ एडमिनिस्ट्रेटर, और यस।",
+   "head": "स्टेप 1 · Admin PowerShell",
+   "app": "Windows PowerShell",
+   "query": "powershell",
+   "uacApp": "Windows PowerShell"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "और सीक्रेट! एडमिन पावरशेल में, बस स्टार्ट, एम पी डब्ल्यू डी ओ स्कैन। सीधा, ऑफ़लाइन स्कैन शुरू!",
+   "head": "🤫 Secret · Start-MpWDOScan",
+   "shell": "ps",
+   "lines": [
+    [
+     "Start-MpWDOScan",
+     ""
+    ]
+   ],
+   "title": "Administrator: Windows PowerShell",
+   "zoom": "🛡️ Restarting for Offline Scan",
+   "h": 460
+  },
+  {
+   "type": "engage",
+   "style": "CONFIDENT",
+   "vo": "इसे सेव कीजिए, और उस दोस्त को भेजिए। कमेंट में लिखिए, स्कैन।",
+   "word": "SCAN"
+  },
+  {
+   "type": "closing",
+   "style": "CONFIDENT",
+   "vo": "मैं हूँ आर जे नेहरा। फ़ॉलो कीजिए, कल, एक और टास्क।",
+   "line": "रोज़ 1 टास्क · 1 नया हुनर"
+  }
+ ],
+ "show": [
+  [
+   "स्टार्ट, एम पी डब्ल्यू डी ओ स्कैन",
+   "Start-MpWDOScan"
+  ],
+  [
+   "वायरस एंड थ्रेट प्रोटेक्शन",
+   "Virus and threat protection"
+  ],
+  [
+   "रन ऐज़ एडमिनिस्ट्रेटर",
+   "Run as administrator"
+  ],
+  [
+   "विंडोज़ सिक्योरिटी",
+   "Windows Security"
+  ],
+  [
+   "ऑफ़लाइन स्कैन",
+   "offline scan"
+  ],
+  [
+   "स्कैन ऑप्शन्स",
+   "Scan options"
+  ],
+  [
+   "आर जे नेहरा",
+   "RJ Nehra"
+  ],
+  [
+   "स्कैन नाउ",
+   "Scan now"
+  ],
+  [
+   "स्टार्ट",
+   "Start"
+  ],
+  [
+   "पावरशेल",
+   "PowerShell"
+  ],
+  [
+   "रूटकिट",
+   "rootkit"
+  ],
+  [
+   "स्कैन",
+   "SCAN"
+  ],
+  [
+   "यस",
+   "Yes"
+  ]
+ ]
+}

@@ -1,0 +1,194 @@
+{
+ "ep": 55,
+ "series": "RJ NEHRA | DAILY IT TASK",
+ "label": "TASK",
+ "pov": true,
+ "title": "Laptop Se Hotspot Chalao",
+ "tagline": "Laptop को Wi-Fi Router बनाओ",
+ "source": "Windows 10 / 11 · मज़बूत Password रखें · ज़रूरत न हो तो Hotspot बंद रखें",
+ "accent": "#e11d2e",
+ "music": "drive",
+ "next": "आपका PC किससे बात कर रहा है?",
+ "thumb": {
+  "layout": "it",
+  "usb": false,
+  "words": [
+   "HOTSPOT",
+   "Laptop = Wi-Fi Router"
+  ],
+  "sub": "Mobile hotspot 📡",
+  "screen": "📡 2 DEVICES",
+  "icon": "📡",
+  "emoji": "🤩"
+ },
+ "scenes": [
+  {
+   "type": "hook",
+   "style": "SERIOUS",
+   "vo": "होटल में, सिर्फ़ एक लैन केबल, और फ़ोन में, नेट नहीं? [SHORT PAUSE] [CONFIDENT] लैपटॉप को ही, वाई फ़ाई राउटर बना दीजिए।",
+   "line1": "HOTSPOT",
+   "line2": "Hotel में सिर्फ़ 1 LAN Cable?",
+   "line3": "Laptop से Wi-Fi बाँटो",
+   "emoji": "📡"
+  },
+  {
+   "type": "text",
+   "style": "CONFIDENT",
+   "vo": "और आख़िर में, एक सीक्रेट ट्रिक भी बताऊँगा।",
+   "bg": "#ffffff",
+   "big": "आख़िर तक देखिए 👀",
+   "small": "🤫 Battery बचाने वाली Setting",
+   "size": 120
+  },
+  {
+   "type": "window",
+   "style": "CALM",
+   "vo": "सेटिंग्स, नेटवर्क एंड इंटरनेट, मोबाइल हॉटस्पॉट। ऊपर का बटन ऑन कीजिए। इंटरनेट कहाँ से बाँटना है, वो चुनिए।",
+   "head": "स्टेप 1 · Hotspot ON 📡",
+   "title": "Settings",
+   "rows": [
+    {
+     "k": "h",
+     "t": "Network & internet › Mobile hotspot"
+    },
+    {
+     "t": "Mobile hotspot",
+     "k": "toggle",
+     "v": false,
+     "to": true
+    },
+    {
+     "t": "Share my internet connection from",
+     "k": "select",
+     "v": "Ethernet"
+    },
+    {
+     "t": "Network name",
+     "k": "field",
+     "v": "RAHUL-LAPTOP"
+    }
+   ],
+   "icon": "⚙️",
+   "side": [
+    "Home",
+    "System",
+    "Bluetooth & devices",
+    "Network & internet"
+   ],
+   "sideSel": 3
+  },
+  {
+   "type": "window",
+   "style": "CALM",
+   "vo": "एडिट में, नाम, और एक मज़बूत पासवर्ड रखिए, फिर सेव।",
+   "head": "स्टेप 2 · नाम + Password 🔑",
+   "title": "Edit network info",
+   "rows": [
+    {
+     "t": "Network name",
+     "k": "field",
+     "v": "RAHUL-LAPTOP",
+     "to": "Rahul_Hotspot"
+    },
+    {
+     "t": "Network password",
+     "k": "field",
+     "v": "",
+     "to": "Strong@Pass26"
+    },
+    {
+     "t": "Save",
+     "k": "btn"
+    }
+   ],
+   "icon": "📡"
+  },
+  {
+   "type": "cards",
+   "style": "CALM",
+   "vo": "अब फ़ोन में, ये वाई फ़ाई जोड़िए। सेटिंग्स में, जुड़े हुए डिवाइस भी दिखेंगे।",
+   "head": "स्टेप 3 · Connect",
+   "emoji": "📱",
+   "title": "जोड़ो",
+   "lines": [
+    "फ़ोन में Wi-Fi → Rahul_Hotspot",
+    "Settings में दिखेगा: Devices connected 1 of 8"
+   ],
+   "bg": "#ffffff"
+  },
+  {
+   "type": "window",
+   "style": "CALM",
+   "vo": "और सीक्रेट! पावर सेविंग ऑन कीजिए। कोई जुड़ा नहीं, तो हॉटस्पॉट, खुद बंद। बैटरी भी बचेगी, और सुरक्षा भी।",
+   "head": "🤫 Secret · Auto Off",
+   "title": "Settings",
+   "rows": [
+    {
+     "k": "h",
+     "t": "Mobile hotspot › Power saving"
+    },
+    {
+     "t": "When no devices are connected, automatically turn off mobile hotspot",
+     "k": "toggle",
+     "v": false,
+     "to": true
+    }
+   ],
+   "icon": "⚙️"
+  },
+  {
+   "type": "engage",
+   "style": "CONFIDENT",
+   "vo": "इसे सेव कीजिए, और घूमने वाले दोस्त को भेजिए। कमेंट में लिखिए, हॉटस्पॉट।",
+   "word": "HOTSPOT"
+  },
+  {
+   "type": "closing",
+   "style": "CONFIDENT",
+   "vo": "मैं हूँ आर जे नेहरा। फ़ॉलो कीजिए, कल, एक और टास्क।",
+   "line": "रोज़ 1 टास्क · 1 नया हुनर"
+  }
+ ],
+ "show": [
+  [
+   "नेटवर्क एंड इंटरनेट",
+   "Network and internet"
+  ],
+  [
+   "मोबाइल हॉटस्पॉट",
+   "Mobile hotspot"
+  ],
+  [
+   "वाई फ़ाई राउटर",
+   "Wi-Fi router"
+  ],
+  [
+   "पावर सेविंग",
+   "Power saving"
+  ],
+  [
+   "आर जे नेहरा",
+   "RJ Nehra"
+  ],
+  [
+   "लैन केबल",
+   "LAN cable"
+  ],
+  [
+   "सेटिंग्स",
+   "Settings"
+  ],
+  [
+   "हॉटस्पॉट",
+   "HOTSPOT"
+  ],
+  [
+   "एडिट",
+   "Edit"
+  ],
+  [
+   "सेव",
+   "Save"
+  ]
+ ]
+}

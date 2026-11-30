@@ -1,0 +1,189 @@
+{
+ "ep": 120,
+ "series": "RJ NEHRA | DAILY IT TASK",
+ "label": "TASK",
+ "pov": true,
+ "title": "Firewall Backup Firmware",
+ "tagline": "Config Backup · Firmware Check",
+ "source": "FortiGate (FortiOS 7.x) · Menu के नाम Version के हिसाब से थोड़े बदल सकते हैं · Lab / Change Window में Practice करें · Firmware Upgrade से पहले Backup + Release Notes का Upgrade Path ज़रूर देखें",
+ "accent": "#e11d2e",
+ "music": "drive",
+ "next": "Series पूरी! 120 Tasks",
+ "thumb": {
+  "layout": "it",
+  "usb": false,
+  "words": [
+   "BACKUP",
+   "Firewall मरा, Config ज़िंदा"
+  ],
+  "sub": "Backup + Firmware 💾",
+  "screen": "💾 BACKUP OK",
+  "icon": "💾",
+  "emoji": "😅"
+ },
+ "scenes": [
+  {
+   "type": "hook",
+   "style": "SERIOUS",
+   "vo": "फ़ायरवॉल ख़राब हुआ, और बैकअप नहीं? दो सौ पॉलिसीज़, वी पी एन, सब, फिर से बनानी पड़ेंगी! [SHORT PAUSE] [CONFIDENT] आज ही, बैकअप लीजिए।",
+   "line1": "BACKUP",
+   "line2": "Firewall ख़राब हुआ… Backup नहीं?",
+   "line3": "200 Policies फिर से? 😱",
+   "emoji": "💾"
+  },
+  {
+   "type": "text",
+   "style": "CONFIDENT",
+   "vo": "और आख़िर में, एक सीक्रेट ट्रिक भी बताऊँगा।",
+   "bg": "#ffffff",
+   "big": "आख़िर तक देखिए 👀",
+   "small": "🤫 Password वाला Backup",
+   "size": 120
+  },
+  {
+   "type": "window",
+   "style": "CALM",
+   "vo": "ऊपर दाएँ, एडमिन मेन्यू, कॉन्फ़िगरेशन, बैकअप। एन्क्रिप्शन ऑन, और पासवर्ड। कॉन्फ़िग फ़ाइल, आपके कंप्यूटर पर।",
+   "head": "स्टेप 1 · GUI Backup 💾",
+   "title": "FortiGate",
+   "rows": [
+    {
+     "k": "h",
+     "t": "admin › Configuration › Backup"
+    },
+    {
+     "t": "Backup to",
+     "k": "select",
+     "v": "Local PC"
+    },
+    {
+     "t": "Encryption",
+     "k": "toggle",
+     "v": false,
+     "to": true
+    },
+    {
+     "t": "Password",
+     "k": "field",
+     "v": "",
+     "to": "••••••••"
+    },
+    {
+     "t": "OK",
+     "k": "btn"
+    }
+   ],
+   "icon": "🛡️",
+   "url": "https://192.168.1.99",
+   "side": [
+    "Dashboard",
+    "Network",
+    "Policy & Objects",
+    "Security Profiles",
+    "VPN",
+    "User & Authentication",
+    "Log & Report"
+   ],
+   "sideBg": "#1b2a3a",
+   "sideSel": 0
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "फिर, फ़र्मवेयर जाँचिए। गेट सिस्टम स्टेटस। पुराना वर्ज़न, यानी, सुरक्षा की कमज़ोरियाँ। फ़ोर्टीनेट की वेबसाइट पर, नया वर्ज़न, और अपग्रेड का रास्ता देखिए।",
+   "head": "स्टेप 2 · Firmware Check 🔍",
+   "shell": "forti",
+   "lines": [
+    [
+     "get system status | grep Version",
+     "Version: FortiGate-60F v7.2.8,build1639,240313 (GA.M)"
+    ]
+   ],
+   "title": "FortiGate — CLI Console",
+   "hl": "v7.2.8",
+   "h": 460,
+   "fs": 22
+  },
+  {
+   "type": "cards",
+   "style": "CALM",
+   "vo": "अपग्रेड से पहले, बैकअप, रिलीज़ नोट्स में, अपग्रेड का रास्ता, और ऑफ़िस बंद होने के बाद, ही।",
+   "head": "स्टेप 3 · सावधानी",
+   "emoji": "⚠️",
+   "title": "Upgrade से पहले",
+   "lines": [
+    "पहले Backup",
+    "Release Notes में Upgrade Path",
+    "Maintenance Window में ही"
+   ],
+   "bg": "#fff7e3"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "और सीक्रेट! सी एल आई से, एक्ज़िक्यूट बैकअप कॉन्फ़िग, टी एफ़ टी पी, फ़ाइल का नाम, सर्वर, और आख़िर में, पासवर्ड। एन्क्रिप्टेड बैकअप, सीधे, सर्वर पर।",
+   "head": "🤫 Secret · Encrypted Backup",
+   "shell": "forti",
+   "lines": [
+    [
+     "execute backup config tftp fgt-backup.conf 192.168.10.5 MyB@ckupPass",
+     "Please wait...\n\nConnect to tftp server 192.168.10.5 ...\n#\nSend config file to tftp server OK."
+    ]
+   ],
+   "title": "FortiGate — CLI Console",
+   "hl": "OK.",
+   "h": 520,
+   "fs": 22
+  },
+  {
+   "type": "engage",
+   "style": "CONFIDENT",
+   "vo": "इसे सेव कीजिए, और हर आई टी वाले दोस्त को भेजिए। कमेंट में लिखिए, बैकअप।",
+   "word": "BACKUP"
+  },
+  {
+   "type": "closing",
+   "style": "CONFIDENT",
+   "vo": "मैं हूँ आर जे नेहरा। फ़ॉलो कीजिए, कल, एक और टास्क।",
+   "line": "रोज़ 1 टास्क · 1 नया हुनर"
+  }
+ ],
+ "show": [
+  [
+   "एक्ज़िक्यूट बैकअप कॉन्फ़िग, टी एफ़ टी पी",
+   "execute backup config tftp"
+  ],
+  [
+   "गेट सिस्टम स्टेटस",
+   "get system status"
+  ],
+  [
+   "कॉन्फ़िगरेशन",
+   "Configuration"
+  ],
+  [
+   "रिलीज़ नोट्स",
+   "release notes"
+  ],
+  [
+   "एन्क्रिप्शन",
+   "Encryption"
+  ],
+  [
+   "आर जे नेहरा",
+   "RJ Nehra"
+  ],
+  [
+   "फ़र्मवेयर",
+   "firmware"
+  ],
+  [
+   "एडमिन",
+   "admin"
+  ],
+  [
+   "बैकअप",
+   "BACKUP"
+  ]
+ ]
+}

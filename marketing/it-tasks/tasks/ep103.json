@@ -1,0 +1,195 @@
+{
+ "ep": 103,
+ "series": "RJ NEHRA | DAILY IT TASK",
+ "label": "TASK",
+ "pov": true,
+ "title": "Switch Config Save Backup",
+ "tagline": "copy run start · TFTP Backup",
+ "source": "Cisco Catalyst (IOS) · Packet Tracer / GNS3 में Practice करें · Live Network पर Change Window में ही · TFTP Server (जैसे Tftpd64) Network पर चालू हो",
+ "accent": "#e11d2e",
+ "music": "drive",
+ "next": "PC जल्दी Network से जुड़े: PortFast",
+ "thumb": {
+  "layout": "it",
+  "usb": false,
+  "words": [
+   "SAVE!",
+   "Restart हुआ, Config गया?"
+  ],
+  "sub": "copy run start 💾",
+  "screen": "💾 [OK]",
+  "icon": "💾",
+  "emoji": "😱"
+ },
+ "scenes": [
+  {
+   "type": "hook",
+   "style": "SERIOUS",
+   "vo": "घंटों मेहनत से, स्विच कॉन्फ़िगर किया, बिजली गई, और सब, ग़ायब! [SHORT PAUSE] [CONFIDENT] क्योंकि, आपने सेव ही नहीं किया।",
+   "line1": "GONE",
+   "line2": "घंटों Config किया… बिजली गई",
+   "line3": "सब गायब! 😱",
+   "emoji": "💾"
+  },
+  {
+   "type": "text",
+   "style": "CONFIDENT",
+   "vo": "और आख़िर में, एक सीक्रेट ट्रिक भी बताऊँगा।",
+   "bg": "#ffffff",
+   "big": "आख़िर तक देखिए 👀",
+   "small": "🤫 सबसे छोटा Save",
+   "size": 120
+  },
+  {
+   "type": "window",
+   "style": "CALM",
+   "vo": "कंसोल केबल लगाइए, पुटी खोलिए, सीरियल चुनिए, कॉम पोर्ट, और स्पीड, छियानवे सौ। फिर, ओपन।",
+   "head": "स्टेप 1 · Console Login 🔌",
+   "title": "PuTTY Configuration",
+   "rows": [
+    {
+     "k": "h",
+     "t": "Session › Connection type: Serial"
+    },
+    {
+     "t": "Serial line",
+     "k": "field",
+     "v": "",
+     "to": "COM3"
+    },
+    {
+     "t": "Speed",
+     "k": "field",
+     "v": "9600"
+    },
+    {
+     "t": "Open",
+     "k": "btn"
+    }
+   ],
+   "icon": "🖥️"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "रनिंग कॉन्फ़िग, यानी अभी की मेमोरी, जो बिजली जाते ही मिट जाती है। कॉपी रनिंग कॉन्फ़िग, स्टार्टअप कॉन्फ़िग। अब, पक्का सेव।",
+   "head": "स्टेप 2 · Save 💾",
+   "shell": "cisco",
+   "lines": [
+    [
+     "copy running-config startup-config",
+     "Destination filename [startup-config]? \nBuilding configuration...\n[OK]",
+     "SW-FLOOR1#"
+    ]
+   ],
+   "title": "SW-FLOOR1 — PuTTY (Console)",
+   "hl": "[OK]",
+   "h": 520,
+   "fs": 23,
+   "endp": "SW-FLOOR1#"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "स्विच ही ख़राब हो जाए, तो? कॉपी रनिंग कॉन्फ़िग, टी एफ़ टी पी। कॉन्फ़िग की कॉपी, आपके कंप्यूटर पर।",
+   "head": "स्टेप 3 · TFTP Backup 🗄️",
+   "shell": "cisco",
+   "lines": [
+    [
+     "copy running-config tftp:",
+     "Address or name of remote host []? 192.168.1.10\nDestination filename [sw-floor1-confg]? \n!!\n3412 bytes copied in 0.512 secs (6664 bytes/sec)",
+     "SW-FLOOR1#"
+    ]
+   ],
+   "title": "SW-FLOOR1 — PuTTY (Console)",
+   "hl": "bytes copied",
+   "h": 560,
+   "fs": 22,
+   "endp": "SW-FLOOR1#"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "और सीक्रेट! इतना लंबा नहीं लिखना? बस, डब्ल्यू आर, यानी राइट मेमोरी। वही काम, दो अक्षर में!",
+   "head": "🤫 Secret · wr",
+   "shell": "cisco",
+   "lines": [
+    [
+     "wr",
+     "Building configuration...\n[OK]",
+     "SW-FLOOR1#"
+    ]
+   ],
+   "title": "SW-FLOOR1 — PuTTY (Console)",
+   "hl": "[OK]",
+   "h": 460,
+   "endp": "SW-FLOOR1#"
+  },
+  {
+   "type": "engage",
+   "style": "CONFIDENT",
+   "vo": "इसे सेव कीजिए, और नेटवर्किंग वाले दोस्त को भेजिए। कमेंट में लिखिए, सेव।",
+   "word": "SAVE"
+  },
+  {
+   "type": "closing",
+   "style": "CONFIDENT",
+   "vo": "मैं हूँ आर जे नेहरा। फ़ॉलो कीजिए, कल, एक और टास्क।",
+   "line": "रोज़ 1 टास्क · 1 नया हुनर"
+  }
+ ],
+ "show": [
+  [
+   "कॉपी रनिंग कॉन्फ़िग, स्टार्टअप कॉन्फ़िग",
+   "copy running-config startup-config"
+  ],
+  [
+   "कॉपी रनिंग कॉन्फ़िग, टी एफ़ टी पी",
+   "copy running-config tftp"
+  ],
+  [
+   "रनिंग कॉन्फ़िग",
+   "running config"
+  ],
+  [
+   "राइट मेमोरी",
+   "write memory"
+  ],
+  [
+   "आर जे नेहरा",
+   "RJ Nehra"
+  ],
+  [
+   "कंसोल केबल",
+   "Console cable"
+  ],
+  [
+   "छियानवे सौ",
+   "9600"
+  ],
+  [
+   "डब्ल्यू आर",
+   "wr"
+  ],
+  [
+   "कॉम पोर्ट",
+   "COM port"
+  ],
+  [
+   "सीरियल",
+   "Serial"
+  ],
+  [
+   "पुटी",
+   "PuTTY"
+  ],
+  [
+   "ओपन",
+   "Open"
+  ],
+  [
+   "सेव",
+   "SAVE"
+  ]
+ ]
+}

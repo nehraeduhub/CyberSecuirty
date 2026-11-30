@@ -1,0 +1,204 @@
+{
+ "ep": 99,
+ "series": "RJ NEHRA | DAILY IT TASK",
+ "label": "TASK",
+ "pov": true,
+ "title": "Trunk Port Do Switch",
+ "tagline": "switchport mode trunk",
+ "source": "Cisco Catalyst (IOS) · Packet Tracer / GNS3 में Practice करें · Live Network पर Change Window में ही",
+ "accent": "#e11d2e",
+ "music": "drive",
+ "next": "कौन सा PC, किस Port पर?",
+ "thumb": {
+  "layout": "it",
+  "usb": false,
+  "words": [
+   "TRUNK",
+   "दो Switches, सारे VLAN"
+  ],
+  "sub": "mode trunk · allowed vlan 🛣️",
+  "screen": "🛣️ TRUNKING",
+  "icon": "🛣️",
+  "emoji": "😎"
+ },
+ "scenes": [
+  {
+   "type": "hook",
+   "style": "SERIOUS",
+   "vo": "दूसरी मंज़िल के स्विच पर भी, सेल्स, और एच आर, वी लैन चाहिए? [SHORT PAUSE] [CONFIDENT] दोनों स्विच के बीच, ट्रंक बनाइए। सारे वी लैन का, हाईवे।",
+   "line1": "TRUNK",
+   "line2": "दूसरी Floor पर भी Sales VLAN चाहिए?",
+   "line3": "Trunk = VLANs का Highway",
+   "emoji": "🛣️"
+  },
+  {
+   "type": "text",
+   "style": "CONFIDENT",
+   "vo": "और आख़िर में, एक सीक्रेट ट्रिक भी बताऊँगा।",
+   "bg": "#ffffff",
+   "big": "आख़िर तक देखिए 👀",
+   "small": "🤫 Native VLAN बदलो",
+   "size": 120
+  },
+  {
+   "type": "window",
+   "style": "CALM",
+   "vo": "कंसोल केबल लगाइए, पुटी खोलिए, सीरियल चुनिए, कॉम पोर्ट, और स्पीड, छियानवे सौ। फिर, ओपन।",
+   "head": "स्टेप 1 · Console Login 🔌",
+   "title": "PuTTY Configuration",
+   "rows": [
+    {
+     "k": "h",
+     "t": "Session › Connection type: Serial"
+    },
+    {
+     "t": "Serial line",
+     "k": "field",
+     "v": "",
+     "to": "COM3"
+    },
+    {
+     "t": "Speed",
+     "k": "field",
+     "v": "9600"
+    },
+    {
+     "t": "Open",
+     "k": "btn"
+    }
+   ],
+   "icon": "🖥️"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "जो पोर्ट, दूसरे स्विच से जुड़ा है, इंटरफ़ेस जी आई ज़ीरो स्लैश वन। मोड ट्रंक, और सिर्फ़ ज़रूरी वी लैन, दस और बीस।",
+   "head": "स्टेप 2 · Trunk 🛣️",
+   "shell": "cisco",
+   "lines": [
+    [
+     "interface gi0/1",
+     "",
+     "SW-FLOOR1(config)#"
+    ],
+    [
+     "switchport mode trunk",
+     "",
+     "SW-FLOOR1(config-if)#"
+    ],
+    [
+     "switchport trunk allowed vlan 10,20",
+     "",
+     "SW-FLOOR1(config-if)#"
+    ]
+   ],
+   "title": "SW-FLOOR1 — PuTTY (Console)",
+   "h": 520,
+   "fs": 23,
+   "endp": "SW-FLOOR1(config-if)#"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "जाँचिए, शो इंटरफ़ेसेज़ ट्रंक। ट्रंकिंग, और वी लैन, दस, बीस।",
+   "head": "स्टेप 3 · Check ✅",
+   "shell": "cisco",
+   "lines": [
+    [
+     "do show interfaces trunk",
+     "Port        Mode             Encapsulation  Status        Native vlan\nGi0/1       on               802.1q         trunking      1\n\nPort        Vlans allowed on trunk\nGi0/1       10,20",
+     "SW-FLOOR1(config-if)#"
+    ]
+   ],
+   "title": "SW-FLOOR1 — PuTTY (Console)",
+   "hl": "trunking",
+   "h": 560,
+   "fs": 21,
+   "endp": "SW-FLOOR1(config-if)#"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "और सीक्रेट! नेटिव वी लैन, डिफ़ॉल्ट, एक होता है, जिसका हैकर्स फ़ायदा उठा सकते हैं। इसे, एक बेकार वी लैन, जैसे नौ सौ निन्यानवे पर रखिए। दोनों तरफ़, एक जैसा।",
+   "head": "🤫 Secret · Native 999",
+   "shell": "cisco",
+   "lines": [
+    [
+     "switchport trunk native vlan 999",
+     "",
+     "SW-FLOOR1(config-if)#"
+    ]
+   ],
+   "title": "SW-FLOOR1 — PuTTY (Console)",
+   "zoom": "🛡️ Native VLAN 999",
+   "h": 460,
+   "endp": "SW-FLOOR1(config-if)#"
+  },
+  {
+   "type": "engage",
+   "style": "CONFIDENT",
+   "vo": "इसे सेव कीजिए, और नेटवर्किंग वाले दोस्त को भेजिए। कमेंट में लिखिए, ट्रंक।",
+   "word": "TRUNK"
+  },
+  {
+   "type": "closing",
+   "style": "CONFIDENT",
+   "vo": "मैं हूँ आर जे नेहरा। फ़ॉलो कीजिए, कल, एक और टास्क।",
+   "line": "रोज़ 1 टास्क · 1 नया हुनर"
+  }
+ ],
+ "show": [
+  [
+   "इंटरफ़ेस जी आई ज़ीरो स्लैश वन",
+   "interface gi0/1"
+  ],
+  [
+   "शो इंटरफ़ेसेज़ ट्रंक",
+   "show interfaces trunk"
+  ],
+  [
+   "नेटिव वी लैन",
+   "native vlan"
+  ],
+  [
+   "आर जे नेहरा",
+   "RJ Nehra"
+  ],
+  [
+   "कंसोल केबल",
+   "Console cable"
+  ],
+  [
+   "छियानवे सौ",
+   "9600"
+  ],
+  [
+   "कॉम पोर्ट",
+   "COM port"
+  ],
+  [
+   "मोड ट्रंक",
+   "mode trunk"
+  ],
+  [
+   "ट्रंकिंग",
+   "trunking"
+  ],
+  [
+   "सीरियल",
+   "Serial"
+  ],
+  [
+   "ट्रंक",
+   "TRUNK"
+  ],
+  [
+   "पुटी",
+   "PuTTY"
+  ],
+  [
+   "ओपन",
+   "Open"
+  ]
+ ]
+}

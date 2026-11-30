@@ -1,0 +1,170 @@
+{
+ "ep": 93,
+ "series": "RJ NEHRA | DAILY IT TASK",
+ "label": "TASK",
+ "pov": true,
+ "title": "Linux Logs Padho",
+ "tagline": "grep · journalctl · Failed password",
+ "source": "Ubuntu 22.04 / 24.04 · sudo वाले User से · Server पर बदलाव से पहले Backup / Snapshot लें · अनजान IP बार-बार दिखे तो ufw / fail2ban से Block करें",
+ "accent": "#e11d2e",
+ "music": "tension",
+ "os": "ubuntu",
+ "next": "Backup बनाओ और दूसरे Server पर भेजो",
+ "thumb": {
+  "layout": "it",
+  "usb": false,
+  "words": [
+   "ATTACK?",
+   "कौन Login Try कर रहा?"
+  ],
+  "sub": "grep auth.log 🕵️",
+  "screen": "🕵️ 1,284 FAILED",
+  "icon": "🕵️",
+  "emoji": "😨"
+ },
+ "scenes": [
+  {
+   "type": "hook",
+   "style": "SERIOUS",
+   "vo": "क्या आप जानते हैं, आपके सर्वर पर, कल रात, हज़ार से ज़्यादा बार, कोई अंदर घुसने की कोशिश कर रहा था? [SHORT PAUSE] [CONFIDENT] लॉग्स में, सबूत है।",
+   "line1": "1284",
+   "line2": "आपके Server पर कल 1284 Failed Logins!",
+   "line3": "Logs में सबूत है",
+   "emoji": "🕵️"
+  },
+  {
+   "type": "text",
+   "style": "CONFIDENT",
+   "vo": "और आख़िर में, एक सीक्रेट ट्रिक भी बताऊँगा।",
+   "bg": "#ffffff",
+   "big": "आख़िर तक देखिए 👀",
+   "small": "🤫 कौन से IP सबसे ज़्यादा?",
+   "size": 120
+  },
+  {
+   "type": "keys",
+   "style": "CALM",
+   "vo": "उबुंटू में, कंट्रोल, ऑल्ट, और टी। टर्मिनल खुल गया।",
+   "head": "स्टेप 1 · Terminal",
+   "keys": [
+    "Ctrl",
+    "Alt",
+    "T"
+   ],
+   "label": "Terminal खुलेगा"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "लिखिए, ग्रेप, फ़ेल्ड पासवर्ड, ऑथ डॉट लॉग में, और आख़िरी तीन लाइनें। देखिए, रात दो बजे, रूट बनकर, कोई घुसने की कोशिश!",
+   "head": "स्टेप 2 · grep 🔍",
+   "shell": "bash",
+   "lines": [
+    [
+     "sudo grep \"Failed password\" /var/log/auth.log | tail -3",
+     "Nov 30 02:14:51 ubuntu sshd[3021]: Failed password for root from 203.0.113.77 port 51122 ssh2\nNov 30 02:14:53 ubuntu sshd[3021]: Failed password for root from 203.0.113.77 port 51122 ssh2\nNov 30 02:14:58 ubuntu sshd[3024]: Failed password for invalid user admin from 198.51.100.9 port 40210 ssh2"
+    ]
+   ],
+   "title": "ravi@ubuntu: ~",
+   "hl": "Failed password",
+   "h": 600,
+   "fs": 21
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "और जर्नल सी टी एल, यू, एस एस एच, पिछले एक घंटे का। एक्सेप्टेड, यानी सही लॉग इन।",
+   "head": "स्टेप 3 · journalctl 📜",
+   "shell": "bash",
+   "lines": [
+    [
+     "journalctl -u ssh --since \"1 hour ago\" | tail -3",
+     "Nov 30 10:02:11 ubuntu sshd[4410]: Accepted publickey for ravi from 192.168.1.7 port 52211\nNov 30 10:05:40 ubuntu sshd[4471]: Connection closed by 198.51.100.9 port 40991"
+    ]
+   ],
+   "title": "ravi@ubuntu: ~",
+   "hl": "Accepted publickey",
+   "h": 520,
+   "fs": 21
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "और सीक्रेट! ये एक लाइन, बताएगी, किस आई पी ने, कितनी बार, कोशिश की। सबसे ऊपर, नौ सौ बारह बार! अब, इसे, फ़ायरवॉल में ब्लॉक कीजिए।",
+   "head": "🤫 Secret · Top Attackers",
+   "shell": "bash",
+   "lines": [
+    [
+     "sudo grep \"Failed password\" /var/log/auth.log | grep -oE \"from [0-9.]+\" | sort | uniq -c | sort -rn | head -3",
+     "    912 from 203.0.113.77\n    301 from 198.51.100.9\n     71 from 192.0.2.44"
+    ]
+   ],
+   "title": "ravi@ubuntu: ~",
+   "hl": "912",
+   "h": 560,
+   "fs": 21
+  },
+  {
+   "type": "engage",
+   "style": "CONFIDENT",
+   "vo": "इसे सेव कीजिए, और लिनक्स वाले दोस्त को भेजिए। कमेंट में लिखिए, लॉग्स।",
+   "word": "LOGS"
+  },
+  {
+   "type": "closing",
+   "style": "CONFIDENT",
+   "vo": "मैं हूँ आर जे नेहरा। फ़ॉलो कीजिए, कल, एक और टास्क।",
+   "line": "रोज़ 1 टास्क · 1 नया हुनर"
+  }
+ ],
+ "show": [
+  [
+   "जर्नल सी टी एल, यू, एस एस एच",
+   "journalctl -u ssh"
+  ],
+  [
+   "फ़ेल्ड पासवर्ड",
+   "Failed password"
+  ],
+  [
+   "आर जे नेहरा",
+   "RJ Nehra"
+  ],
+  [
+   "ऑथ डॉट लॉग",
+   "auth.log"
+  ],
+  [
+   "एक्सेप्टेड",
+   "Accepted"
+  ],
+  [
+   "कंट्रोल",
+   "Ctrl"
+  ],
+  [
+   "उबुंटू",
+   "Ubuntu"
+  ],
+  [
+   "लॉग्स",
+   "LOGS"
+  ],
+  [
+   "ग्रेप",
+   "grep"
+  ],
+  [
+   "ऑल्ट",
+   "Alt"
+  ],
+  [
+   "रूट",
+   "root"
+  ],
+  [
+   "टी",
+   "T"
+  ]
+ ]
+}

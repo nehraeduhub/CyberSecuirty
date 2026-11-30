@@ -1,0 +1,164 @@
+{
+ "ep": 78,
+ "series": "RJ NEHRA | DAILY IT TASK",
+ "label": "TASK",
+ "pov": true,
+ "title": "Purane Band Computers",
+ "tagline": "Search-ADAccount -AccountInactive",
+ "source": "Windows Server 2019 / 2022 · Domain Admin · पहले Lab (VM) में Practice करें · Delete से पहले Disable करें और कुछ दिन रुकें · पहले -WhatIf से जाँचें",
+ "accent": "#e11d2e",
+ "music": "drive",
+ "next": "Printer को नाम से खोलो: DNS Record",
+ "thumb": {
+  "layout": "it",
+  "usb": false,
+  "words": [
+   "90 DAYS",
+   "बंद पड़े Computers ढूँढो"
+  ],
+  "sub": "AD की सफ़ाई 🧹",
+  "screen": "🧹 12 FOUND",
+  "icon": "🧹",
+  "emoji": "🧐"
+ },
+ "scenes": [
+  {
+   "type": "hook",
+   "style": "SERIOUS",
+   "vo": "आपके एक्टिव डायरेक्टरी में, ऐसे कंप्यूटर्स हैं, जो सालों पहले कबाड़ में गए? ये, सुरक्षा के लिए ख़तरा हैं। [SHORT PAUSE] [CONFIDENT] चलिए, ढूँढते हैं।",
+   "line1": "GHOST",
+   "line2": "AD में 50 \"भूत\" Computers?",
+   "line3": "जो सालों से बंद हैं",
+   "emoji": "👻"
+  },
+  {
+   "type": "text",
+   "style": "CONFIDENT",
+   "vo": "और आख़िर में, एक सीक्रेट ट्रिक भी बताऊँगा।",
+   "bg": "#ffffff",
+   "big": "आख़िर तक देखिए 👀",
+   "small": "🤫 पहले -WhatIf",
+   "size": 120
+  },
+  {
+   "type": "start",
+   "style": "CALM",
+   "vo": "सर्वर पर, पावरशेल सर्च कीजिए। रन ऐज़ एडमिनिस्ट्रेटर, और यस।",
+   "head": "स्टेप 1 · Admin PowerShell",
+   "app": "Windows PowerShell",
+   "query": "powershell",
+   "uacApp": "Windows PowerShell"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "लिखिए, सर्च ए डी अकाउंट, अकाउंट इनएक्टिव, कंप्यूटर्स ओनली, और नब्बे दिन। जो नब्बे दिन से, लॉग इन नहीं हुए, सब सामने।",
+   "head": "स्टेप 2 · ढूँढो 🔍",
+   "shell": "ps",
+   "lines": [
+    [
+     "Search-ADAccount -AccountInactive -ComputersOnly -TimeSpan 90.00:00:00 | Select-Object Name,LastLogonDate",
+     "\nName          LastLogonDate\n----          -------------\nOLD-PC-07     12-03-2026 10:15:02\nACCT-PC-02    04-01-2026 09:44:51\nTEST-VM-11    18-08-2025 16:20:33"
+    ]
+   ],
+   "title": "Administrator: Windows PowerShell",
+   "h": 600,
+   "fs": 22
+  },
+  {
+   "type": "cards",
+   "style": "CALM",
+   "vo": "सीधे डिलीट मत कीजिए। पहले, डिसेबल, फिर तीस दिन रुकिए।",
+   "head": "स्टेप 3 · सावधानी",
+   "emoji": "⚠️",
+   "title": "सीधे Delete मत करो",
+   "lines": [
+    "पहले Disable करें",
+    "30 दिन रुकें, कोई शिकायत न आए तो Delete"
+   ],
+   "bg": "#fff7e3"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "और सीक्रेट! डिसेबल ए डी अकाउंट, पर पहले, व्हाट इफ़। ये, असल में कुछ नहीं बदलेगा, सिर्फ़ बताएगा, क्या होगा। सही लगे, तो व्हाट इफ़ हटाइए।",
+   "head": "🤫 Secret · -WhatIf",
+   "shell": "ps",
+   "lines": [
+    [
+     "Search-ADAccount -AccountInactive -ComputersOnly -TimeSpan 90.00:00:00 | Disable-ADAccount -WhatIf",
+     "What if: Performing the operation \"Set\" on target \"CN=OLD-PC-07,CN=Computers,DC=company,DC=local\".\nWhat if: Performing the operation \"Set\" on target \"CN=ACCT-PC-02,CN=Computers,DC=company,DC=local\"."
+    ]
+   ],
+   "title": "Administrator: Windows PowerShell",
+   "h": 600,
+   "fs": 21
+  },
+  {
+   "type": "engage",
+   "style": "CONFIDENT",
+   "vo": "इसे सेव कीजिए, और आई टी वाले दोस्त को भेजिए। कमेंट में लिखिए, क्लीन।",
+   "word": "CLEAN"
+  },
+  {
+   "type": "closing",
+   "style": "CONFIDENT",
+   "vo": "मैं हूँ आर जे नेहरा। फ़ॉलो कीजिए, कल, एक और टास्क।",
+   "line": "रोज़ 1 टास्क · 1 नया हुनर"
+  }
+ ],
+ "show": [
+  [
+   "रन ऐज़ एडमिनिस्ट्रेटर",
+   "Run as administrator"
+  ],
+  [
+   "डिसेबल ए डी अकाउंट",
+   "Disable-ADAccount"
+  ],
+  [
+   "एक्टिव डायरेक्टरी",
+   "Active Directory"
+  ],
+  [
+   "सर्च ए डी अकाउंट",
+   "Search-ADAccount"
+  ],
+  [
+   "अकाउंट इनएक्टिव",
+   "AccountInactive"
+  ],
+  [
+   "कंप्यूटर्स ओनली",
+   "ComputersOnly"
+  ],
+  [
+   "आर जे नेहरा",
+   "RJ Nehra"
+  ],
+  [
+   "व्हाट इफ़",
+   "WhatIf"
+  ],
+  [
+   "पावरशेल",
+   "PowerShell"
+  ],
+  [
+   "डिसेबल",
+   "disable"
+  ],
+  [
+   "सर्वर",
+   "Server"
+  ],
+  [
+   "क्लीन",
+   "CLEAN"
+  ],
+  [
+   "यस",
+   "Yes"
+  ]
+ ]
+}

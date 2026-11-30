@@ -1,0 +1,203 @@
+{
+ "ep": 104,
+ "series": "RJ NEHRA | DAILY IT TASK",
+ "label": "TASK",
+ "pov": true,
+ "title": "PortFast BPDU Guard",
+ "tagline": "PC 30 सेकंड इंतज़ार क्यों?",
+ "source": "Cisco Catalyst (IOS) · Packet Tracer / GNS3 में Practice करें · Live Network पर Change Window में ही · PortFast सिर्फ़ PC/Printer वाले Access Ports पर, Switch-to-Switch पर कभी नहीं",
+ "accent": "#e11d2e",
+ "music": "drive",
+ "next": "हर Port पर नाम लिखो",
+ "thumb": {
+  "layout": "it",
+  "usb": false,
+  "words": [
+   "PORTFAST",
+   "30 सेकंड का इंतज़ार ख़त्म"
+  ],
+  "sub": "PortFast + BPDU Guard ⚡",
+  "screen": "⚡ FORWARDING",
+  "icon": "⚡",
+  "emoji": "🤩"
+ },
+ "scenes": [
+  {
+   "type": "hook",
+   "style": "SERIOUS",
+   "vo": "केबल लगाई, और तीस सेकंड तक, नेटवर्क नहीं? कई बार, कंप्यूटर को, आई पी ही नहीं मिलता! [SHORT PAUSE] [CONFIDENT] वजह है, स्पैनिंग ट्री। इलाज है, पोर्ट फ़ास्ट।",
+   "line1": "30 SEC",
+   "line2": "Cable लगाई… 30 सेकंड Network नहीं?",
+   "line3": "PortFast चालू करो",
+   "emoji": "⚡"
+  },
+  {
+   "type": "text",
+   "style": "CONFIDENT",
+   "vo": "और आख़िर में, एक सीक्रेट ट्रिक भी बताऊँगा।",
+   "bg": "#ffffff",
+   "big": "आख़िर तक देखिए 👀",
+   "small": "🤫 एक बार में पूरे Switch पर",
+   "size": 120
+  },
+  {
+   "type": "window",
+   "style": "CALM",
+   "vo": "कंसोल केबल लगाइए, पुटी खोलिए, सीरियल चुनिए, कॉम पोर्ट, और स्पीड, छियानवे सौ। फिर, ओपन।",
+   "head": "स्टेप 1 · Console Login 🔌",
+   "title": "PuTTY Configuration",
+   "rows": [
+    {
+     "k": "h",
+     "t": "Session › Connection type: Serial"
+    },
+    {
+     "t": "Serial line",
+     "k": "field",
+     "v": "",
+     "to": "COM3"
+    },
+    {
+     "t": "Speed",
+     "k": "field",
+     "v": "9600"
+    },
+    {
+     "t": "Open",
+     "k": "btn"
+    }
+   ],
+   "icon": "🖥️"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "कंप्यूटर्स वाले पोर्ट्स पर, स्पैनिंग ट्री, पोर्ट फ़ास्ट। देखिए, स्विच खुद चेतावनी देता है, सिर्फ़ कंप्यूटर वाले पोर्ट पर।",
+   "head": "स्टेप 2 · PortFast ⚡",
+   "shell": "cisco",
+   "lines": [
+    [
+     "interface range fa0/1 - 24",
+     "",
+     "SW-FLOOR1(config)#"
+    ],
+    [
+     "spanning-tree portfast",
+     "%Warning: portfast should only be enabled on ports connected to a single\n host. Connecting hubs, concentrators, switches, bridges, etc... to this\n interface  when portfast is enabled, can cause temporary bridging loops.",
+     "SW-FLOOR1(config-if-range)#"
+    ]
+   ],
+   "title": "SW-FLOOR1 — PuTTY (Console)",
+   "h": 600,
+   "fs": 21,
+   "endp": "SW-FLOOR1(config-if-range)#"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "साथ में, बी पी डी यू गार्ड। कोई, इन पोर्ट्स पर, दूसरा स्विच लगाए, तो पोर्ट, तुरंत बंद। लूप से, नेटवर्क बचेगा।",
+   "head": "स्टेप 3 · BPDU Guard 🛡️",
+   "shell": "cisco",
+   "lines": [
+    [
+     "spanning-tree bpduguard enable",
+     "",
+     "SW-FLOOR1(config-if-range)#"
+    ]
+   ],
+   "title": "SW-FLOOR1 — PuTTY (Console)",
+   "zoom": "🛡️ bpduguard enabled",
+   "h": 460,
+   "endp": "SW-FLOOR1(config-if-range)#"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "और सीक्रेट! ग्लोबल मोड में, डिफ़ॉल्ट। सारे एक्सेस पोर्ट्स पर, पोर्ट फ़ास्ट, और बी पी डी यू गार्ड, एक साथ।",
+   "head": "🤫 Secret · default",
+   "shell": "cisco",
+   "lines": [
+    [
+     "spanning-tree portfast default",
+     "",
+     "SW-FLOOR1(config)#"
+    ],
+    [
+     "spanning-tree portfast bpduguard default",
+     "",
+     "SW-FLOOR1(config)#"
+    ]
+   ],
+   "title": "SW-FLOOR1 — PuTTY (Console)",
+   "h": 520,
+   "fs": 23,
+   "endp": "SW-FLOOR1(config)#"
+  },
+  {
+   "type": "engage",
+   "style": "CONFIDENT",
+   "vo": "इसे सेव कीजिए, और नेटवर्किंग वाले दोस्त को भेजिए। कमेंट में लिखिए, फ़ास्ट।",
+   "word": "FAST"
+  },
+  {
+   "type": "closing",
+   "style": "CONFIDENT",
+   "vo": "मैं हूँ आर जे नेहरा। फ़ॉलो कीजिए, कल, एक और टास्क।",
+   "line": "रोज़ 1 टास्क · 1 नया हुनर"
+  }
+ ],
+ "show": [
+  [
+   "स्पैनिंग ट्री, पोर्ट फ़ास्ट",
+   "spanning-tree portfast"
+  ],
+  [
+   "बी पी डी यू गार्ड",
+   "bpduguard"
+  ],
+  [
+   "स्पैनिंग ट्री",
+   "spanning tree"
+  ],
+  [
+   "पोर्ट फ़ास्ट",
+   "PortFast"
+  ],
+  [
+   "आर जे नेहरा",
+   "RJ Nehra"
+  ],
+  [
+   "कंसोल केबल",
+   "Console cable"
+  ],
+  [
+   "छियानवे सौ",
+   "9600"
+  ],
+  [
+   "कॉम पोर्ट",
+   "COM port"
+  ],
+  [
+   "डिफ़ॉल्ट",
+   "default"
+  ],
+  [
+   "सीरियल",
+   "Serial"
+  ],
+  [
+   "फ़ास्ट",
+   "FAST"
+  ],
+  [
+   "पुटी",
+   "PuTTY"
+  ],
+  [
+   "ओपन",
+   "Open"
+  ]
+ ]
+}

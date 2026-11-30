@@ -1,0 +1,162 @@
+{
+ "ep": 84,
+ "series": "RJ NEHRA | DAILY IT TASK",
+ "label": "TASK",
+ "pov": true,
+ "title": "User Ko Sudo Power",
+ "tagline": "usermod -aG sudo",
+ "source": "Ubuntu 22.04 / 24.04 · sudo वाले User से · Server पर बदलाव से पहले Backup / Snapshot लें · -aG में \"a\" ज़रूर लगाएँ, वरना User बाकी Groups से हट जाएगा",
+ "accent": "#e11d2e",
+ "music": "drive",
+ "os": "ubuntu",
+ "next": "Software Install: apt",
+ "thumb": {
+  "layout": "it",
+  "usb": false,
+  "words": [
+   "SUDO",
+   "User को Admin Power"
+  ],
+  "sub": "usermod -aG sudo ⚡",
+  "screen": "⚡ sudo ✅",
+  "icon": "⚡",
+  "emoji": "🦸"
+ },
+ "scenes": [
+  {
+   "type": "hook",
+   "style": "SERIOUS",
+   "vo": "नए यूज़र ने, सूडो लगाया, और जवाब आया, नॉट इन द सूडोअर्स फ़ाइल? [SHORT PAUSE] [CONFIDENT] उसे, एडमिन की ताक़त, सही तरीके से दीजिए।",
+   "line1": "SUDO",
+   "line2": "\"amit is not in the sudoers file\"?",
+   "line3": "Admin Power दो",
+   "emoji": "⚡"
+  },
+  {
+   "type": "text",
+   "style": "CONFIDENT",
+   "vo": "और आख़िर में, एक सीक्रेट ट्रिक भी बताऊँगा।",
+   "bg": "#ffffff",
+   "big": "आख़िर तक देखिए 👀",
+   "small": "🤫 मेरे पास कौन सी Power?",
+   "size": 120
+  },
+  {
+   "type": "keys",
+   "style": "CALM",
+   "vo": "उबुंटू में, कंट्रोल, ऑल्ट, और टी। टर्मिनल खुल गया।",
+   "head": "स्टेप 1 · Terminal",
+   "keys": [
+    "Ctrl",
+    "Alt",
+    "T"
+   ],
+   "label": "Terminal खुलेगा"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "लिखिए, सूडो यूज़र मॉड, ए जी, सूडो, अमित। ध्यान रहे, ए ज़रूर, वरना, अमित, बाकी सारे ग्रुप्स से, बाहर हो जाएगा!",
+   "head": "स्टेप 2 · -aG sudo ⚡",
+   "shell": "bash",
+   "lines": [
+    [
+     "sudo usermod -aG sudo amit",
+     ""
+    ],
+    [
+     "groups amit",
+     "amit : amit sudo"
+    ]
+   ],
+   "title": "ravi@ubuntu: ~",
+   "hl": "sudo",
+   "h": 520,
+   "fs": 23
+  },
+  {
+   "type": "cards",
+   "style": "CALM",
+   "vo": "अमित, एक बार लॉग आउट करके, फिर लॉग इन करे। अब, सूडो, चल जाएगा।",
+   "head": "स्टेप 3 · फिर Login",
+   "emoji": "🔄",
+   "title": "Logout → Login",
+   "lines": [
+    "Group बदलाव नए Login पर लागू",
+    "अब amit: sudo apt update ✅"
+   ],
+   "bg": "#ffffff"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "और सीक्रेट! सूडो, एल। आपको, कौन कौन सी कमांड, एडमिन बनकर, चलाने की इजाज़त है, पूरी लिस्ट।",
+   "head": "🤫 Secret · sudo -l",
+   "shell": "bash",
+   "lines": [
+    [
+     "sudo -l",
+     "User amit may run the following commands on ubuntu:\n    (ALL : ALL) ALL"
+    ]
+   ],
+   "title": "amit@ubuntu: ~",
+   "h": 460,
+   "fs": 24,
+   "endp": "amit@ubuntu:~$ "
+  },
+  {
+   "type": "engage",
+   "style": "CONFIDENT",
+   "vo": "इसे सेव कीजिए, और लिनक्स सीखने वाले दोस्त को भेजिए। कमेंट में लिखिए, सूडो।",
+   "word": "SUDO"
+  },
+  {
+   "type": "closing",
+   "style": "CONFIDENT",
+   "vo": "मैं हूँ आर जे नेहरा। फ़ॉलो कीजिए, कल, एक और टास्क।",
+   "line": "रोज़ 1 टास्क · 1 नया हुनर"
+  }
+ ],
+ "show": [
+  [
+   "सूडो यूज़र मॉड, ए जी, सूडो, अमित",
+   "sudo usermod -aG sudo amit"
+  ],
+  [
+   "नॉट इन द सूडोअर्स फ़ाइल",
+   "not in the sudoers file"
+  ],
+  [
+   "आर जे नेहरा",
+   "RJ Nehra"
+  ],
+  [
+   "सूडो, एल",
+   "sudo -l"
+  ],
+  [
+   "कंट्रोल",
+   "Ctrl"
+  ],
+  [
+   "उबुंटू",
+   "Ubuntu"
+  ],
+  [
+   "सूडो",
+   "SUDO"
+  ],
+  [
+   "ऑल्ट",
+   "Alt"
+  ],
+  [
+   "टी",
+   "T"
+  ],
+  [
+   "ए",
+   "a"
+  ]
+ ]
+}

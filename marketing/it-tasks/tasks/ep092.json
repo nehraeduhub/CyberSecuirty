@@ -1,0 +1,184 @@
+{
+ "ep": 92,
+ "series": "RJ NEHRA | DAILY IT TASK",
+ "label": "TASK",
+ "pov": true,
+ "title": "Linux Process Kill",
+ "tagline": "top · ps --sort · kill",
+ "source": "Ubuntu 22.04 / 24.04 · sudo वाले User से · Server पर बदलाव से पहले Backup / Snapshot लें · kill -9 आख़िरी उपाय — पहले सामान्य kill से बंद करें",
+ "accent": "#e11d2e",
+ "music": "drive",
+ "os": "ubuntu",
+ "next": "Hacker ने Login की कोशिश की? Logs पढ़ो",
+ "thumb": {
+  "layout": "it",
+  "usb": false,
+  "words": [
+   "RAM 99%",
+   "कौन Process खा रहा?"
+  ],
+  "sub": "ps · kill 🔪",
+  "screen": "🔪 KILLED",
+  "icon": "🔪",
+  "emoji": "😤"
+ },
+ "scenes": [
+  {
+   "type": "hook",
+   "style": "SERIOUS",
+   "vo": "सर्वर अचानक, बहुत धीमा? कोई प्रोसेस, सारी रैम खा रहा है। [SHORT PAUSE] [CONFIDENT] पकड़िए, और बंद कीजिए।",
+   "line1": "SLOW",
+   "line2": "Server अचानक बहुत Slow?",
+   "line3": "भारी Process पकड़ो",
+   "emoji": "🔪"
+  },
+  {
+   "type": "text",
+   "style": "CONFIDENT",
+   "vo": "और आख़िर में, एक सीक्रेट ट्रिक भी बताऊँगा।",
+   "bg": "#ffffff",
+   "big": "आख़िर तक देखिए 👀",
+   "small": "🤫 Top 5 RAM खाने वाले",
+   "size": 120
+  },
+  {
+   "type": "keys",
+   "style": "CALM",
+   "vo": "उबुंटू में, कंट्रोल, ऑल्ट, और टी। टर्मिनल खुल गया।",
+   "head": "स्टेप 1 · Terminal",
+   "keys": [
+    "Ctrl",
+    "Alt",
+    "T"
+   ],
+   "label": "Terminal खुलेगा"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "टॉप, यानी, लाइव टास्क मैनेजर। ओ, मेम, यानी, रैम के हिसाब से। सबसे ऊपर, पी आई डी बाईस इकतालीस, इकहत्तर प्रतिशत रैम!",
+   "head": "स्टेप 2 · top 📊",
+   "shell": "bash",
+   "lines": [
+    [
+     "top -o %MEM",
+     "top - 10:12:01 up 12 days,  load average: 4.21, 3.90, 3.10\n    PID USER      %CPU  %MEM COMMAND\n   2241 www-data  96.0  71.2 php-fpm\n    944 mysql      4.1   9.8 mysqld"
+    ]
+   ],
+   "title": "ravi@ubuntu: ~",
+   "hl": "71.2",
+   "h": 520,
+   "fs": 22
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "क्यू से बाहर आइए, और किल, बाईस इकतालीस। ये, प्रोसेस को, आराम से बंद होने को कहता है। न माने, तब, किल, नाइन।",
+   "head": "स्टेप 3 · kill 🔪",
+   "shell": "bash",
+   "lines": [
+    [
+     "kill 2241",
+     ""
+    ],
+    [
+     "ps -p 2241",
+     "    PID TTY          TIME CMD"
+    ]
+   ],
+   "title": "ravi@ubuntu: ~",
+   "h": 460,
+   "fs": 23
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "और सीक्रेट! पी एस, ए यू एक्स, सॉर्ट, माइनस मेम, और हेड, पाँच। सबसे ज़्यादा रैम खाने वाले, टॉप पाँच, एक झटके में।",
+   "head": "🤫 Secret · Top 5",
+   "shell": "bash",
+   "lines": [
+    [
+     "ps aux --sort=-%mem | head -5",
+     "USER       PID %CPU %MEM    VSZ   RSS COMMAND\nwww-data  2241 96.0 71.2 4.1G  2.8G php-fpm: pool www\nmysql      944  4.1  9.8 1.9G  390M /usr/sbin/mysqld\nroot       812  0.0  0.3  15M   12M sshd: /usr/sbin/sshd"
+    ]
+   ],
+   "title": "ravi@ubuntu: ~",
+   "h": 560,
+   "fs": 21
+  },
+  {
+   "type": "engage",
+   "style": "CONFIDENT",
+   "vo": "इसे सेव कीजिए, और लिनक्स वाले दोस्त को भेजिए। कमेंट में लिखिए, किल।",
+   "word": "KILL"
+  },
+  {
+   "type": "closing",
+   "style": "CONFIDENT",
+   "vo": "मैं हूँ आर जे नेहरा। फ़ॉलो कीजिए, कल, एक और टास्क।",
+   "line": "रोज़ 1 टास्क · 1 नया हुनर"
+  }
+ ],
+ "show": [
+  [
+   "पी एस, ए यू एक्स, सॉर्ट, माइनस मेम",
+   "ps aux --sort=-%mem"
+  ],
+  [
+   "किल, बाईस इकतालीस",
+   "kill 2241"
+  ],
+  [
+   "आर जे नेहरा",
+   "RJ Nehra"
+  ],
+  [
+   "किल, नाइन",
+   "kill -9"
+  ],
+  [
+   "हेड, पाँच",
+   "head -5"
+  ],
+  [
+   "पी आई डी",
+   "PID"
+  ],
+  [
+   "कंट्रोल",
+   "Ctrl"
+  ],
+  [
+   "उबुंटू",
+   "Ubuntu"
+  ],
+  [
+   "ओ, मेम",
+   "o MEM"
+  ],
+  [
+   "ऑल्ट",
+   "Alt"
+  ],
+  [
+   "क्यू",
+   "q"
+  ],
+  [
+   "रैम",
+   "RAM"
+  ],
+  [
+   "टॉप",
+   "top"
+  ],
+  [
+   "किल",
+   "KILL"
+  ],
+  [
+   "टी",
+   "T"
+  ]
+ ]
+}

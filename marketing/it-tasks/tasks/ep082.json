@@ -1,0 +1,170 @@
+{
+ "ep": 82,
+ "series": "RJ NEHRA | DAILY IT TASK",
+ "label": "TASK",
+ "pov": true,
+ "title": "Permission Denied Fix",
+ "tagline": "chmod · rwx · 755 का मतलब",
+ "source": "Ubuntu 22.04 / 24.04 · sudo वाले User से · Server पर बदलाव से पहले Backup / Snapshot लें · chmod 777 कभी न करें — सबको सब कुछ दे देता है",
+ "accent": "#e11d2e",
+ "music": "drive",
+ "os": "ubuntu",
+ "next": "Linux में नया User बनाओ",
+ "thumb": {
+  "layout": "it",
+  "usb": false,
+  "words": [
+   "chmod",
+   "\"Permission denied\" Fix"
+  ],
+  "sub": "rwx = 7 · 755 🔢",
+  "screen": "🔢 755",
+  "icon": "🔑",
+  "emoji": "😤"
+ },
+ "scenes": [
+  {
+   "type": "hook",
+   "style": "SERIOUS",
+   "vo": "अपनी ही स्क्रिप्ट चलाई, और लिनक्स बोला, परमिशन डिनाइड? [SHORT PAUSE] [CONFIDENT] चैमॉड का खेल समझिए।",
+   "line1": "DENIED",
+   "line2": "Script चलाई: Permission denied",
+   "line3": "chmod का खेल समझो",
+   "emoji": "🔑"
+  },
+  {
+   "type": "text",
+   "style": "CONFIDENT",
+   "vo": "और आख़िर में, एक सीक्रेट ट्रिक भी बताऊँगा।",
+   "bg": "#ffffff",
+   "big": "आख़िर तक देखिए 👀",
+   "small": "🤫 Numbers में Permission",
+   "size": 120
+  },
+  {
+   "type": "keys",
+   "style": "CALM",
+   "vo": "उबुंटू में, कंट्रोल, ऑल्ट, और टी। टर्मिनल खुल गया।",
+   "head": "स्टेप 1 · Terminal",
+   "keys": [
+    "Ctrl",
+    "Alt",
+    "T"
+   ],
+   "label": "Terminal खुलेगा"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "देखिए, आर डब्ल्यू, यानी, पढ़ो और लिखो। पर एक्स नहीं, यानी, चलाने की इजाज़त नहीं।",
+   "head": "स्टेप 2 · x नहीं है ❌",
+   "shell": "bash",
+   "lines": [
+    [
+     "ls -l backup.sh",
+     "-rw-r--r-- 1 ravi ravi 120 Nov 30 09:20 backup.sh"
+    ],
+    [
+     "./backup.sh",
+     "bash: ./backup.sh: Permission denied"
+    ]
+   ],
+   "title": "ravi@ubuntu: ~",
+   "hl": "Permission denied",
+   "h": 520,
+   "fs": 23
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "लिखिए, चैमॉड, प्लस एक्स। अब, चल गया!",
+   "head": "स्टेप 3 · chmod +x ✅",
+   "shell": "bash",
+   "lines": [
+    [
+     "chmod +x backup.sh",
+     ""
+    ],
+    [
+     "./backup.sh",
+     "Backup started... done ✅"
+    ]
+   ],
+   "title": "ravi@ubuntu: ~",
+   "h": 460,
+   "fs": 24
+  },
+  {
+   "type": "cards",
+   "style": "CALM",
+   "vo": "और सीक्रेट! नंबर वाला फ़ॉर्मूला। आर चार, डब्ल्यू दो, एक्स एक। सात, यानी सब कुछ। पाँच, पढ़ो और चलाओ। तो, चैमॉड, सात पाँच पाँच। मालिक को सब, बाकियों को, पढ़ने और चलाने की इजाज़त। पर सात सात सात, कभी नहीं!",
+   "head": "🤫 Secret · 755 Formula",
+   "emoji": "🔢",
+   "title": "Numbers का Formula",
+   "lines": [
+    "r = 4 · w = 2 · x = 1",
+    "7 = rwx · 5 = r-x · 4 = r--",
+    "755 = Owner सब · बाकी पढ़ें + चलाएँ"
+   ],
+   "bg": "#ffffff"
+  },
+  {
+   "type": "engage",
+   "style": "CONFIDENT",
+   "vo": "इसे सेव कीजिए, और लिनक्स सीखने वाले दोस्त को भेजिए। कमेंट में लिखिए, चैमॉड।",
+   "word": "CHMOD"
+  },
+  {
+   "type": "closing",
+   "style": "CONFIDENT",
+   "vo": "मैं हूँ आर जे नेहरा। फ़ॉलो कीजिए, कल, एक और टास्क।",
+   "line": "रोज़ 1 टास्क · 1 नया हुनर"
+  }
+ ],
+ "show": [
+  [
+   "चैमॉड, सात पाँच पाँच",
+   "chmod 755"
+  ],
+  [
+   "चैमॉड, प्लस एक्स",
+   "chmod +x"
+  ],
+  [
+   "परमिशन डिनाइड",
+   "Permission denied"
+  ],
+  [
+   "आर जे नेहरा",
+   "RJ Nehra"
+  ],
+  [
+   "आर डब्ल्यू",
+   "rw"
+  ],
+  [
+   "कंट्रोल",
+   "Ctrl"
+  ],
+  [
+   "उबुंटू",
+   "Ubuntu"
+  ],
+  [
+   "चैमॉड",
+   "CHMOD"
+  ],
+  [
+   "ऑल्ट",
+   "Alt"
+  ],
+  [
+   "एक्स",
+   "x"
+  ],
+  [
+   "टी",
+   "T"
+  ]
+ ]
+}

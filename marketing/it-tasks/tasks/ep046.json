@@ -1,0 +1,153 @@
+{
+ "ep": 46,
+ "series": "RJ NEHRA | DAILY IT TASK",
+ "label": "TASK",
+ "pov": true,
+ "title": "Network Me Kaun Kaun Hai",
+ "tagline": "arp -a · IP और MAC की List",
+ "source": "Windows 10 / 11 · ARP सिर्फ़ उन Devices को दिखाता है जिनसे हाल में बात हुई · पूरी List Router के Admin Page में",
+ "accent": "#e11d2e",
+ "music": "drive",
+ "next": "Fixed IP 1 Command में",
+ "thumb": {
+  "layout": "it",
+  "usb": false,
+  "words": [
+   "WHO?",
+   "आपके Wi-Fi पर कौन-कौन?"
+  ],
+  "sub": "arp -a 👀",
+  "screen": "👀 5 DEVICES",
+  "icon": "👀",
+  "emoji": "😳"
+ },
+ "scenes": [
+  {
+   "type": "hook",
+   "style": "SERIOUS",
+   "vo": "आपके वाई फ़ाई पर, कौन कौन से डिवाइस जुड़े हैं? पड़ोसी तो नहीं? [SHORT PAUSE] [CONFIDENT] ए आर पी, से झाँकिए।",
+   "line1": "WHO?",
+   "line2": "आपके Wi-Fi पर कौन-कौन जुड़ा है?",
+   "line3": "arp से झाँको",
+   "emoji": "👀"
+  },
+  {
+   "type": "text",
+   "style": "CONFIDENT",
+   "vo": "और आख़िर में, एक सीक्रेट ट्रिक भी बताऊँगा।",
+   "bg": "#ffffff",
+   "big": "आख़िर तक देखिए 👀",
+   "small": "🤫 पुरानी List साफ़ करो",
+   "size": 120
+  },
+  {
+   "type": "run",
+   "style": "CALM",
+   "vo": "विंडोज़ की और आर, सी एम डी, और ओके।",
+   "head": "स्टेप 1 · Win + R → cmd",
+   "cmd": "cmd"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "लिखिए, ए आर पी, ए। हर लाइन, एक डिवाइस। बाएँ, उसका आई पी, और बीच में, उसका मैक एड्रेस।",
+   "head": "स्टेप 2 · arp -a 👀",
+   "shell": "cmd",
+   "lines": [
+    [
+     "arp -a",
+     "Interface: 192.168.1.7 --- 0x12\n  Internet Address      Physical Address      Type\n  192.168.1.1           a4-2b-b0-11-22-33     dynamic\n  192.168.1.5           d8-3c-69-44-55-66     dynamic\n  192.168.1.9           5c-cf-7f-77-88-99     dynamic\n  192.168.1.255         ff-ff-ff-ff-ff-ff     static"
+    ]
+   ],
+   "h": 640,
+   "fs": 22
+  },
+  {
+   "type": "cards",
+   "style": "CALM",
+   "vo": "पहला, आपका राउटर। अनजान डिवाइस दिखे, तो राउटर के एडमिन पेज पर, उसका नाम देखिए। ज़रूरत हो, तो वाई फ़ाई पासवर्ड बदलिए।",
+   "head": "स्टेप 3 · अनजान कौन?",
+   "emoji": "🕵️",
+   "title": "पहचानो",
+   "lines": [
+    ".1 = Router",
+    "अनजान MAC? Router Admin Page में नाम देखें",
+    "Wi-Fi Password बदलें"
+   ],
+   "bg": "#ffffff"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "और सीक्रेट! एडमिन सी एम डी में, ए आर पी, डी, स्टार। पुरानी लिस्ट साफ़, फिर नई लिस्ट, ताज़ा जानकारी के साथ।",
+   "head": "🤫 Secret · arp -d *",
+   "shell": "cmd",
+   "lines": [
+    [
+     "arp -d *",
+     ""
+    ]
+   ],
+   "zoom": "🧹 ARP Cache Clear",
+   "h": 460
+  },
+  {
+   "type": "engage",
+   "style": "CONFIDENT",
+   "vo": "इसे सेव कीजिए, और उस दोस्त को भेजिए। कमेंट में लिखिए, हू।",
+   "word": "WHO"
+  },
+  {
+   "type": "closing",
+   "style": "CONFIDENT",
+   "vo": "मैं हूँ आर जे नेहरा। फ़ॉलो कीजिए, कल, एक और टास्क।",
+   "line": "रोज़ 1 टास्क · 1 नया हुनर"
+  }
+ ],
+ "show": [
+  [
+   "ए आर पी, डी, स्टार",
+   "arp -d star"
+  ],
+  [
+   "विंडोज़ की और आर",
+   "Win + R"
+  ],
+  [
+   "आर जे नेहरा",
+   "RJ Nehra"
+  ],
+  [
+   "ए आर पी, ए",
+   "arp -a"
+  ],
+  [
+   "मैक एड्रेस",
+   "MAC address"
+  ],
+  [
+   "वाई फ़ाई",
+   "Wi-Fi"
+  ],
+  [
+   "सी एम डी",
+   "cmd"
+  ],
+  [
+   "ए आर पी",
+   "arp"
+  ],
+  [
+   "आई पी",
+   "IP"
+  ],
+  [
+   "ओके",
+   "OK"
+  ],
+  [
+   "हू",
+   "WHO"
+  ]
+ ]
+}

@@ -1,0 +1,170 @@
+{
+ "ep": 91,
+ "series": "RJ NEHRA | DAILY IT TASK",
+ "label": "TASK",
+ "pov": true,
+ "title": "Disk Full Kaun Bhari",
+ "tagline": "df -h · du -sh | sort -h",
+ "source": "Ubuntu 22.04 / 24.04 · sudo वाले User से · Server पर बदलाव से पहले Backup / Snapshot लें · Logs मिटाने से पहले देखें — journalctl --vacuum-time से सुरक्षित सफ़ाई",
+ "accent": "#e11d2e",
+ "music": "drive",
+ "os": "ubuntu",
+ "next": "कौन सा Process RAM खा रहा है?",
+ "thumb": {
+  "layout": "it",
+  "usb": false,
+  "words": [
+   "DISK 100%",
+   "कौन सा Folder भारी?"
+  ],
+  "sub": "df · du · sort 💽",
+  "screen": "💽 /var/log 18G",
+  "icon": "💽",
+  "emoji": "😱"
+ },
+ "scenes": [
+  {
+   "type": "hook",
+   "style": "SERIOUS",
+   "vo": "सर्वर पर एरर, नो स्पेस लेफ़्ट ऑन डिवाइस। डिस्क, सौ प्रतिशत भरी! [SHORT PAUSE] [CONFIDENT] चोर फ़ोल्डर, कैसे पकड़ें?",
+   "line1": "100%",
+   "line2": "Server: No space left on device",
+   "line3": "कौन सा Folder भारी?",
+   "emoji": "💽"
+  },
+  {
+   "type": "text",
+   "style": "CONFIDENT",
+   "vo": "और आख़िर में, एक सीक्रेट ट्रिक भी बताऊँगा।",
+   "bg": "#ffffff",
+   "big": "आख़िर तक देखिए 👀",
+   "small": "🤫 Top 5 भारी Folders",
+   "size": 120
+  },
+  {
+   "type": "keys",
+   "style": "CALM",
+   "vo": "उबुंटू में, कंट्रोल, ऑल्ट, और टी। टर्मिनल खुल गया।",
+   "head": "स्टेप 1 · Terminal",
+   "keys": [
+    "Ctrl",
+    "Alt",
+    "T"
+   ],
+   "label": "Terminal खुलेगा"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "पहले, डी एफ़, एच। कौन सी डिस्क, कितनी भरी। यहाँ, रूट, अट्ठानवे प्रतिशत!",
+   "head": "स्टेप 2 · df -h 💽",
+   "shell": "bash",
+   "lines": [
+    [
+     "df -h",
+     "Filesystem      Size  Used Avail Use% Mounted on\n/dev/sda2        50G   49G  1.0G  98% /\ntmpfs           2.0G     0  2.0G   0% /dev/shm"
+    ]
+   ],
+   "title": "ravi@ubuntu: ~",
+   "hl": "98%",
+   "h": 460,
+   "fs": 23
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "अब, डी यू, एस एच, और सॉर्ट, एच। हर फ़ोल्डर का साइज़, छोटे से बड़ा। सबसे नीचे, असली चोर, वार लॉग, अठारह जी बी!",
+   "head": "स्टेप 3 · du + sort 🔍",
+   "shell": "bash",
+   "lines": [
+    [
+     "sudo du -sh /var/* | sort -h",
+     "4.0K\t/var/mail\n1.2G\t/var/cache\n2.1G\t/var/lib\n18G\t/var/log"
+    ]
+   ],
+   "title": "ravi@ubuntu: ~",
+   "hl": "18G",
+   "h": 520,
+   "fs": 23
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "और सीक्रेट! जर्नल सी टी एल, वैक्यूम टाइम, सात डी। सात दिन से पुराने लॉग्स, सुरक्षित तरीके से साफ़। चौदह जी बी, वापस!",
+   "head": "🤫 Secret · Log Vacuum",
+   "shell": "bash",
+   "lines": [
+    [
+     "sudo journalctl --vacuum-time=7d",
+     "Vacuuming done, freed 14.2G of archived journals from /var/log/journal."
+    ]
+   ],
+   "title": "ravi@ubuntu: ~",
+   "hl": "freed 14.2G",
+   "h": 460,
+   "fs": 23
+  },
+  {
+   "type": "engage",
+   "style": "CONFIDENT",
+   "vo": "इसे सेव कीजिए, और लिनक्स वाले दोस्त को भेजिए। कमेंट में लिखिए, डिस्क।",
+   "word": "DISK"
+  },
+  {
+   "type": "closing",
+   "style": "CONFIDENT",
+   "vo": "मैं हूँ आर जे नेहरा। फ़ॉलो कीजिए, कल, एक और टास्क।",
+   "line": "रोज़ 1 टास्क · 1 नया हुनर"
+  }
+ ],
+ "show": [
+  [
+   "जर्नल सी टी एल, वैक्यूम टाइम, सात डी",
+   "journalctl --vacuum-time=7d"
+  ],
+  [
+   "नो स्पेस लेफ़्ट ऑन डिवाइस",
+   "No space left on device"
+  ],
+  [
+   "डी यू, एस एच",
+   "du -sh"
+  ],
+  [
+   "आर जे नेहरा",
+   "RJ Nehra"
+  ],
+  [
+   "डी एफ़, एच",
+   "df -h"
+  ],
+  [
+   "सॉर्ट, एच",
+   "sort -h"
+  ],
+  [
+   "कंट्रोल",
+   "Ctrl"
+  ],
+  [
+   "वार लॉग",
+   "var log"
+  ],
+  [
+   "उबुंटू",
+   "Ubuntu"
+  ],
+  [
+   "डिस्क",
+   "DISK"
+  ],
+  [
+   "ऑल्ट",
+   "Alt"
+  ],
+  [
+   "टी",
+   "T"
+  ]
+ ]
+}

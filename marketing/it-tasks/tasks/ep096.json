@@ -1,0 +1,219 @@
+{
+ "ep": 96,
+ "series": "RJ NEHRA | DAILY IT TASK",
+ "label": "TASK",
+ "pov": true,
+ "title": "Cisco Switch Pehla Login",
+ "tagline": "Console + IOS Modes: > # (config)#",
+ "source": "Cisco Catalyst (IOS) · Packet Tracer / GNS3 में Practice करें · Live Network पर Change Window में ही",
+ "accent": "#e11d2e",
+ "music": "drive",
+ "next": "Switch पर नाम और Password",
+ "thumb": {
+  "layout": "it",
+  "usb": false,
+  "words": [
+   "CISCO",
+   "Switch का पहला Login"
+  ],
+  "sub": "> · # · (config)# 🔌",
+  "screen": "🔌 Switch#",
+  "icon": "🔌",
+  "emoji": "🤓"
+ },
+ "scenes": [
+  {
+   "type": "hook",
+   "style": "SERIOUS",
+   "vo": "नेटवर्क इंजीनियर बनना है? तो पहला कदम, सिस्को स्विच में, लॉग इन करना। [SHORT PAUSE] [CONFIDENT] और तीन मोड्स समझना।",
+   "line1": "CCNA",
+   "line2": "Network Engineer बनना है?",
+   "line3": "Cisco Switch से शुरू",
+   "emoji": "🔌"
+  },
+  {
+   "type": "text",
+   "style": "CONFIDENT",
+   "vo": "और आख़िर में, एक सीक्रेट ट्रिक भी बताऊँगा।",
+   "bg": "#ffffff",
+   "big": "आख़िर तक देखिए 👀",
+   "small": "🤫 Config Mode से show",
+   "size": 120
+  },
+  {
+   "type": "window",
+   "style": "CALM",
+   "vo": "कंसोल केबल लगाइए, पुटी खोलिए, सीरियल चुनिए, कॉम पोर्ट, और स्पीड, छियानवे सौ। फिर, ओपन।",
+   "head": "स्टेप 1 · Console Login 🔌",
+   "title": "PuTTY Configuration",
+   "rows": [
+    {
+     "k": "h",
+     "t": "Session › Connection type: Serial"
+    },
+    {
+     "t": "Serial line",
+     "k": "field",
+     "v": "",
+     "to": "COM3"
+    },
+    {
+     "t": "Speed",
+     "k": "field",
+     "v": "9600"
+    },
+    {
+     "t": "Open",
+     "k": "btn"
+    }
+   ],
+   "icon": "🖥️"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "तीन मोड। ग्रेटर दैन, यानी, सिर्फ़ देखो। इनेबल लिखिए, अब हैश, यानी एडमिन। और कॉन्फ़िगर टर्मिनल, यानी, बदलाव वाला मोड।",
+   "head": "स्टेप 2 · 3 Modes 🪜",
+   "shell": "cisco",
+   "lines": [
+    [
+     "",
+     "Switch>",
+     ""
+    ],
+    [
+     "enable",
+     "",
+     "Switch>"
+    ],
+    [
+     "configure terminal",
+     "Enter configuration commands, one per line.  End with CNTL/Z.",
+     "Switch#"
+    ]
+   ],
+   "title": "Switch — PuTTY (Console)",
+   "h": 520,
+   "fs": 24,
+   "endp": "Switch(config)#"
+  },
+  {
+   "type": "cards",
+   "style": "CALM",
+   "vo": "याद रखिए। ग्रेटर दैन, यूज़र। हैश, एडमिन। और कॉन्फ़िग, बदलाव।",
+   "head": "स्टेप 3 · समझो",
+   "emoji": "🪜",
+   "title": "याद रखो",
+   "lines": [
+    "Switch>  → User (सिर्फ़ देखना)",
+    "Switch#  → Privileged (Admin)",
+    "Switch(config)#  → Configuration"
+   ],
+   "bg": "#ffffff"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "और सीक्रेट! कॉन्फ़िग मोड में, शो नहीं चलता। आगे डू लगाइए, डू शो आई पी इंटरफ़ेस ब्रीफ़। बाहर निकलने की ज़रूरत नहीं!",
+   "head": "🤫 Secret · do",
+   "shell": "cisco",
+   "lines": [
+    [
+     "do show ip interface brief",
+     "Interface              IP-Address      OK? Method Status                Protocol\nVlan1                  unassigned      YES unset  administratively down down\nFastEthernet0/1        unassigned      YES unset  up                    up\nFastEthernet0/2        unassigned      YES unset  down                  down",
+     "Switch(config)#"
+    ]
+   ],
+   "title": "Switch — PuTTY (Console)",
+   "h": 560,
+   "fs": 21,
+   "endp": "Switch(config)#"
+  },
+  {
+   "type": "engage",
+   "style": "CONFIDENT",
+   "vo": "इसे सेव कीजिए, और नेटवर्किंग सीखने वाले दोस्त को भेजिए। कमेंट में लिखिए, सिस्को।",
+   "word": "CISCO"
+  },
+  {
+   "type": "closing",
+   "style": "CONFIDENT",
+   "vo": "मैं हूँ आर जे नेहरा। फ़ॉलो कीजिए, कल, एक और टास्क।",
+   "line": "रोज़ 1 टास्क · 1 नया हुनर"
+  }
+ ],
+ "show": [
+  [
+   "डू शो आई पी इंटरफ़ेस ब्रीफ़",
+   "do show ip interface brief"
+  ],
+  [
+   "कॉन्फ़िगर टर्मिनल",
+   "configure terminal"
+  ],
+  [
+   "नेटवर्क इंजीनियर",
+   "network engineer"
+  ],
+  [
+   "सिस्को स्विच",
+   "Cisco switch"
+  ],
+  [
+   "आर जे नेहरा",
+   "RJ Nehra"
+  ],
+  [
+   "कंसोल केबल",
+   "Console cable"
+  ],
+  [
+   "छियानवे सौ",
+   "9600"
+  ],
+  [
+   "ग्रेटर दैन",
+   "greater than"
+  ],
+  [
+   "कॉम पोर्ट",
+   "COM port"
+  ],
+  [
+   "सीरियल",
+   "Serial"
+  ],
+  [
+   "सिस्को",
+   "CISCO"
+  ],
+  [
+   "मोड्स",
+   "modes"
+  ],
+  [
+   "इनेबल",
+   "enable"
+  ],
+  [
+   "पुटी",
+   "PuTTY"
+  ],
+  [
+   "ओपन",
+   "Open"
+  ],
+  [
+   "हैश",
+   "hash"
+  ],
+  [
+   "शो",
+   "show"
+  ],
+  [
+   "डू",
+   "do"
+  ]
+ ]
+}

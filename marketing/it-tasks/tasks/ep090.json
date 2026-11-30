@@ -1,0 +1,169 @@
+{
+ "ep": 90,
+ "series": "RJ NEHRA | DAILY IT TASK",
+ "label": "TASK",
+ "pov": true,
+ "title": "SSH Bina Password",
+ "tagline": "ssh-keygen · ssh-copy-id",
+ "source": "Ubuntu 22.04 / 24.04 · sudo वाले User से · Server पर बदलाव से पहले Backup / Snapshot लें · Private Key (id_ed25519) किसी को न दें · Password Login बंद करने से पहले Key Login टेस्ट करें",
+ "accent": "#e11d2e",
+ "music": "drive",
+ "os": "ubuntu",
+ "next": "Disk Full! कौन सा Folder भारी?",
+ "thumb": {
+  "layout": "it",
+  "usb": false,
+  "words": [
+   "SSH KEY",
+   "Password के बिना Login"
+  ],
+  "sub": "ssh-keygen 🔐",
+  "screen": "🔐 KEY LOGIN",
+  "icon": "🔐",
+  "emoji": "🤯"
+ },
+ "scenes": [
+  {
+   "type": "hook",
+   "style": "SERIOUS",
+   "vo": "इंटरनेट पर खुले सर्वर्स पर, रोज़ हज़ारों बार, पासवर्ड गेस होते हैं। [SHORT PAUSE] [CONFIDENT] पासवर्ड छोड़िए, एस एस एच की से लॉग इन कीजिए। ज़्यादा सुरक्षित, और आसान।",
+   "line1": "NO PASS",
+   "line2": "Hackers रोज़ SSH Password Guess करते हैं",
+   "line3": "Key से Login करो",
+   "emoji": "🔐"
+  },
+  {
+   "type": "text",
+   "style": "CONFIDENT",
+   "vo": "और आख़िर में, एक सीक्रेट ट्रिक भी बताऊँगा।",
+   "bg": "#ffffff",
+   "big": "आख़िर तक देखिए 👀",
+   "small": "🤫 Password Login बंद",
+   "size": 120
+  },
+  {
+   "type": "keys",
+   "style": "CALM",
+   "vo": "उबुंटू में, कंट्रोल, ऑल्ट, और टी। टर्मिनल खुल गया।",
+   "head": "स्टेप 1 · Terminal",
+   "keys": [
+    "Ctrl",
+    "Alt",
+    "T"
+   ],
+   "label": "Terminal खुलेगा"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "अपने कंप्यूटर पर, एस एस एच की जेन, टी, ई डी पच्चीस पाँच एक नौ। दो चाबियाँ बनीं। प्राइवेट, आपके पास, और पब्लिक, सर्वर के लिए।",
+   "head": "स्टेप 2 · Key बनाओ 🔑",
+   "shell": "bash",
+   "lines": [
+    [
+     "ssh-keygen -t ed25519",
+     "Generating public/private ed25519 key pair.\nEnter file in which to save the key (/home/ravi/.ssh/id_ed25519):\nYour identification has been saved in /home/ravi/.ssh/id_ed25519\nYour public key has been saved in /home/ravi/.ssh/id_ed25519.pub"
+    ]
+   ],
+   "title": "ravi@ubuntu: ~",
+   "h": 600,
+   "fs": 22
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "अब, एस एस एच कॉपी आई डी, और सर्वर। आख़िरी बार पासवर्ड, फिर, एस एस एच लिखते ही, सीधा अंदर!",
+   "head": "स्टेप 3 · Copy + Login ✅",
+   "shell": "bash",
+   "lines": [
+    [
+     "ssh-copy-id ravi@192.168.1.50",
+     "Number of key(s) added: 1\n\nNow try logging into the machine, with:   \"ssh 'ravi@192.168.1.50'\""
+    ],
+    [
+     "ssh ravi@192.168.1.50",
+     "Welcome to Ubuntu 24.04 LTS"
+    ]
+   ],
+   "title": "ravi@ubuntu: ~",
+   "hl": "Welcome to Ubuntu",
+   "h": 600,
+   "fs": 22
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "और सीक्रेट! सर्वर पर, पासवर्ड ऑथेंटिकेशन, नो, और एस एस एच रीस्टार्ट। अब, पासवर्ड से कोई घुस ही नहीं सकता। पर पहले, की वाला लॉग इन, ज़रूर टेस्ट कर लीजिए!",
+   "head": "🤫 Secret · Password Off",
+   "shell": "bash",
+   "lines": [
+    [
+     "sudo sed -i 's/^#\\?PasswordAuthentication.*/PasswordAuthentication no/' /etc/ssh/sshd_config",
+     ""
+    ],
+    [
+     "sudo systemctl restart ssh",
+     ""
+    ]
+   ],
+   "title": "ravi@server: ~",
+   "h": 520,
+   "fs": 22,
+   "endp": "ravi@server:~$ "
+  },
+  {
+   "type": "engage",
+   "style": "CONFIDENT",
+   "vo": "इसे सेव कीजिए, और लिनक्स वाले दोस्त को भेजिए। कमेंट में लिखिए, एस एस एच।",
+   "word": "SSH"
+  },
+  {
+   "type": "closing",
+   "style": "CONFIDENT",
+   "vo": "मैं हूँ आर जे नेहरा। फ़ॉलो कीजिए, कल, एक और टास्क।",
+   "line": "रोज़ 1 टास्क · 1 नया हुनर"
+  }
+ ],
+ "show": [
+  [
+   "एस एस एच की जेन, टी, ई डी पच्चीस पाँच एक नौ",
+   "ssh-keygen -t ed25519"
+  ],
+  [
+   "पासवर्ड ऑथेंटिकेशन, नो",
+   "PasswordAuthentication no"
+  ],
+  [
+   "एस एस एच कॉपी आई डी",
+   "ssh-copy-id"
+  ],
+  [
+   "एस एस एच की",
+   "SSH key"
+  ],
+  [
+   "आर जे नेहरा",
+   "RJ Nehra"
+  ],
+  [
+   "एस एस एच",
+   "SSH"
+  ],
+  [
+   "कंट्रोल",
+   "Ctrl"
+  ],
+  [
+   "उबुंटू",
+   "Ubuntu"
+  ],
+  [
+   "ऑल्ट",
+   "Alt"
+  ],
+  [
+   "टी",
+   "T"
+  ]
+ ]
+}

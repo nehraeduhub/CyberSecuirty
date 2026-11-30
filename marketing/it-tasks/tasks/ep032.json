@@ -1,0 +1,174 @@
+{
+ "ep": 32,
+ "series": "RJ NEHRA | DAILY IT TASK",
+ "label": "TASK",
+ "pov": true,
+ "title": "Safe Mode Me Kaise Jaayein",
+ "tagline": "Virus / Driver Problem में Safe Mode",
+ "source": "Windows 10 / 11 · Safe Mode से निकलने के लिए msconfig में Safe boot का टिक हटाना न भूलें",
+ "accent": "#e11d2e",
+ "music": "drive",
+ "next": "Control Panel पर ताला",
+ "thumb": {
+  "layout": "it",
+  "usb": false,
+  "words": [
+   "SAFE MODE",
+   "Windows का Emergency Room"
+  ],
+  "sub": "msconfig · shutdown /o 🩺",
+  "screen": "🩺 SAFE MODE",
+  "icon": "🩺",
+  "emoji": "😮"
+ },
+ "scenes": [
+  {
+   "type": "hook",
+   "style": "SERIOUS",
+   "vo": "नया ड्राइवर, या कोई वायरस, और विंडोज़, खुलते ही अटक जाता है? [SHORT PAUSE] [CONFIDENT] सेफ़ मोड, विंडोज़ का, इमरजेंसी रूम है। चलिए, अंदर चलते हैं।",
+   "line1": "SAFE MODE",
+   "line2": "Windows खुलते ही Hang?",
+   "line3": "Safe Mode = Emergency Room",
+   "emoji": "🩺"
+  },
+  {
+   "type": "text",
+   "style": "CONFIDENT",
+   "vo": "और आख़िर में, एक सीक्रेट ट्रिक भी बताऊँगा।",
+   "bg": "#ffffff",
+   "big": "आख़िर तक देखिए 👀",
+   "small": "🤫 सीधा Advanced Startup Menu",
+   "size": 120
+  },
+  {
+   "type": "run",
+   "style": "CALM",
+   "vo": "रन में लिखिए, एम एस कॉन्फ़िग।",
+   "head": "स्टेप 1 · msconfig",
+   "cmd": "msconfig"
+  },
+  {
+   "type": "window",
+   "style": "CALM",
+   "vo": "बूट टैब में, सेफ़ बूट पर टिक, मिनिमल चुनिए, और ओके। फिर रीस्टार्ट।",
+   "head": "स्टेप 2 · Safe boot ✅",
+   "title": "System Configuration",
+   "rows": [
+    {
+     "k": "h",
+     "t": "Boot › Boot options"
+    },
+    {
+     "t": "Safe boot",
+     "k": "check",
+     "v": false,
+     "to": true
+    },
+    {
+     "t": "Minimal",
+     "k": "radio",
+     "opts": [
+      "Minimal",
+      "Network"
+     ],
+     "v": 0
+    },
+    {
+     "t": "OK",
+     "k": "btn"
+    }
+   ],
+   "icon": "🛠️"
+  },
+  {
+   "type": "cards",
+   "style": "CALM",
+   "vo": "काम होने के बाद, फिर एम एस कॉन्फ़िग खोलिए, और सेफ़ बूट का टिक हटाइए। वरना, हर बार, सेफ़ मोड में ही खुलेगा।",
+   "head": "स्टेप 3 · बाहर निकलना",
+   "emoji": "⚠️",
+   "title": "Safe Mode से बाहर कैसे?",
+   "lines": [
+    "msconfig → Boot → Safe boot का ✓ हटाएँ",
+    "वरना हर बार Safe Mode में ही खुलेगा"
+   ],
+   "bg": "#fff7e3"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "और सीक्रेट! शटडाउन, स्लैश आर, स्लैश ओ, स्लैश टी, ज़ीरो। सीधा, एडवांस्ड स्टार्टअप मेन्यू, जहाँ सेफ़ मोड, सिस्टम रिस्टोर, सब मिलेगा।",
+   "head": "🤫 Secret · Advanced Startup",
+   "shell": "cmd",
+   "lines": [
+    [
+     "shutdown /r /o /t 0",
+     ""
+    ]
+   ],
+   "zoom": "🩺 Restart → Recovery Menu",
+   "h": 460
+  },
+  {
+   "type": "engage",
+   "style": "CONFIDENT",
+   "vo": "इसे सेव कीजिए, और उस दोस्त को भेजिए। कमेंट में लिखिए, सेफ़।",
+   "word": "SAFE"
+  },
+  {
+   "type": "closing",
+   "style": "CONFIDENT",
+   "vo": "मैं हूँ आर जे नेहरा। फ़ॉलो कीजिए, कल, एक और टास्क।",
+   "line": "रोज़ 1 टास्क · 1 नया हुनर"
+  }
+ ],
+ "show": [
+  [
+   "शटडाउन, स्लैश आर, स्लैश ओ, स्लैश टी, ज़ीरो",
+   "shutdown /r /o /t 0"
+  ],
+  [
+   "एडवांस्ड स्टार्टअप",
+   "Advanced Startup"
+  ],
+  [
+   "एम एस कॉन्फ़िग",
+   "msconfig"
+  ],
+  [
+   "आर जे नेहरा",
+   "RJ Nehra"
+  ],
+  [
+   "सेफ़ मोड",
+   "Safe Mode"
+  ],
+  [
+   "सेफ़ बूट",
+   "Safe boot"
+  ],
+  [
+   "ड्राइवर",
+   "driver"
+  ],
+  [
+   "मिनिमल",
+   "Minimal"
+  ],
+  [
+   "सेफ़",
+   "SAFE"
+  ],
+  [
+   "बूट",
+   "Boot"
+  ],
+  [
+   "ओके",
+   "OK"
+  ],
+  [
+   "रन",
+   "Run"
+  ]
+ ]
+}

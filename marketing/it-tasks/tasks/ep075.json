@@ -1,0 +1,174 @@
+{
+ "ep": 75,
+ "series": "RJ NEHRA | DAILY IT TASK",
+ "label": "TASK",
+ "pov": true,
+ "title": "Poori Company Me USB Block",
+ "tagline": "GPO · Removable Storage Access",
+ "source": "Windows Server 2019 / 2022 · Domain Admin · पहले Lab (VM) में Practice करें · Exceptions के लिए अलग OU / Group रखें · Task 1 का Domain-wide तरीका",
+ "accent": "#e11d2e",
+ "music": "drive",
+ "next": "सबके PC में अपने आप Z: Drive",
+ "thumb": {
+  "layout": "it",
+  "usb": false,
+  "words": [
+   "USB BLOCK",
+   "पूरी Company में 1 बार में"
+  ],
+  "sub": "GPO · Deny all access 🚫",
+  "screen": "🚫 USB DENIED",
+  "icon": "💾",
+  "emoji": "😈"
+ },
+ "scenes": [
+  {
+   "type": "hook",
+   "style": "SERIOUS",
+   "vo": "टास्क एक में, एक कंप्यूटर पर, यू एस बी बंद किया था। [SHORT PAUSE] [CONFIDENT] अब, पूरी कंपनी के, पाँच सौ कंप्यूटर्स पर, एक साथ!",
+   "line1": "500 PCs",
+   "line2": "Task 1 में 1 PC पर USB बंद किया",
+   "line3": "अब 500 PCs पर एक साथ",
+   "emoji": "🚫"
+  },
+  {
+   "type": "text",
+   "style": "CONFIDENT",
+   "vo": "और आख़िर में, एक सीक्रेट ट्रिक भी बताऊँगा।",
+   "bg": "#ffffff",
+   "big": "आख़िर तक देखिए 👀",
+   "small": "🤫 पढ़ सकें, Copy न कर सकें",
+   "size": 120
+  },
+  {
+   "type": "run",
+   "style": "CALM",
+   "vo": "रन में, जी पी एम सी डॉट एम एस सी, और एक नया जी पी ओ, कंप्यूटर्स वाले ओ यू पर।",
+   "head": "स्टेप 1 · नया GPO",
+   "cmd": "gpmc.msc"
+  },
+  {
+   "type": "window",
+   "style": "CALM",
+   "vo": "कंप्यूटर कॉन्फ़िगरेशन, सिस्टम, रिमूवेबल स्टोरेज एक्सेस, और ऑल रिमूवेबल स्टोरेज क्लासेज़, डिनाय ऑल एक्सेस, इनेबल।",
+   "head": "स्टेप 2 · Deny all 🚫",
+   "title": "Group Policy Management Editor",
+   "rows": [
+    {
+     "k": "h",
+     "t": "Computer Configuration › Policies › Administrative Templates › System › Removable Storage Access"
+    },
+    {
+     "t": "All Removable Storage classes: Deny all access",
+     "k": "radio",
+     "opts": [
+      "Not Configured",
+      "Enabled"
+     ],
+     "v": 0,
+     "to": 1
+    },
+    {
+     "t": "OK",
+     "k": "btn"
+    }
+   ],
+   "icon": "📜"
+  },
+  {
+   "type": "cards",
+   "style": "CALM",
+   "vo": "अब, पेन ड्राइव लगाते ही, एक्सेस इज़ डिनाइड। कीबोर्ड, माउस, सब चलेंगे।",
+   "head": "स्टेप 3 · Result",
+   "emoji": "🚫",
+   "title": "Result",
+   "lines": [
+    "Pen Drive लगाओ → \"Access is denied\"",
+    "Keyboard / Mouse चलते रहेंगे"
+   ],
+   "bg": "#fff1f2"
+  },
+  {
+   "type": "window",
+   "style": "CALM",
+   "vo": "और सीक्रेट! पूरा बंद नहीं करना? रिमूवेबल डिस्क्स, डिनाय राइट एक्सेस। पेन ड्राइव पढ़ सकेंगे, पर कंपनी का डेटा, उसमें कॉपी नहीं होगा!",
+   "head": "🤫 Secret · सिर्फ़ Write बंद",
+   "title": "Group Policy Management Editor",
+   "rows": [
+    {
+     "k": "h",
+     "t": "Removable Storage Access"
+    },
+    {
+     "t": "Removable Disks: Deny write access",
+     "k": "radio",
+     "opts": [
+      "Not Configured",
+      "Enabled"
+     ],
+     "v": 0,
+     "to": 1
+    }
+   ],
+   "icon": "📜"
+  },
+  {
+   "type": "engage",
+   "style": "CONFIDENT",
+   "vo": "इसे सेव कीजिए, और आई टी वाले दोस्त को भेजिए। कमेंट में लिखिए, यू एस बी।",
+   "word": "USB"
+  },
+  {
+   "type": "closing",
+   "style": "CONFIDENT",
+   "vo": "मैं हूँ आर जे नेहरा। फ़ॉलो कीजिए, कल, एक और टास्क।",
+   "line": "रोज़ 1 टास्क · 1 नया हुनर"
+  }
+ ],
+ "show": [
+  [
+   "ऑल रिमूवेबल स्टोरेज क्लासेज़, डिनाय ऑल एक्सेस",
+   "All Removable Storage classes Deny all access"
+  ],
+  [
+   "रिमूवेबल डिस्क्स, डिनाय राइट एक्सेस",
+   "Removable Disks Deny write access"
+  ],
+  [
+   "जी पी एम सी डॉट एम एस सी",
+   "gpmc.msc"
+  ],
+  [
+   "रिमूवेबल स्टोरेज एक्सेस",
+   "Removable Storage Access"
+  ],
+  [
+   "कंप्यूटर कॉन्फ़िगरेशन",
+   "Computer Configuration"
+  ],
+  [
+   "एक्सेस इज़ डिनाइड",
+   "Access is denied"
+  ],
+  [
+   "आर जे नेहरा",
+   "RJ Nehra"
+  ],
+  [
+   "यू एस बी",
+   "USB"
+  ],
+  [
+   "जी पी ओ",
+   "GPO"
+  ],
+  [
+   "सिस्टम",
+   "System"
+  ],
+  [
+   "रन",
+   "Run"
+  ]
+ ]
+}

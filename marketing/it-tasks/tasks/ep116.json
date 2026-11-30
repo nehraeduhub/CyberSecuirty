@@ -1,0 +1,247 @@
+{
+ "ep": 116,
+ "series": "RJ NEHRA | DAILY IT TASK",
+ "label": "TASK",
+ "pov": true,
+ "title": "Office Me Social Media Block",
+ "tagline": "Web Filter · FortiGuard Category",
+ "source": "FortiGate (FortiOS 7.x) · Menu के नाम Version के हिसाब से थोड़े बदल सकते हैं · Lab / Change Window में Practice करें · Web Filter के लिए FortiGuard License · HTTPS के लिए SSL Inspection (certificate-inspection) Profile",
+ "accent": "#e11d2e",
+ "music": "drive",
+ "next": "Torrent और गलत Apps Block",
+ "thumb": {
+  "layout": "it",
+  "usb": false,
+  "words": [
+   "WEB FILTER",
+   "Office में Social Media बंद"
+  ],
+  "sub": "FortiGuard Categories 🚫",
+  "screen": "🚫 BLOCKED",
+  "icon": "🌐",
+  "emoji": "😏"
+ },
+ "scenes": [
+  {
+   "type": "hook",
+   "style": "SERIOUS",
+   "vo": "ऑफ़िस में, स्टाफ़, दिन भर, सोशल मीडिया पर? एक एक साइट ब्लॉक करना, नामुमकिन। [SHORT PAUSE] [CONFIDENT] फ़ोर्टी गेट में, पूरी कैटेगरी, एक क्लिक में ब्लॉक।",
+   "line1": "BLOCK",
+   "line2": "Staff दिन भर Reels देखता है?",
+   "line3": "Category से पूरा Block",
+   "emoji": "🚫"
+  },
+  {
+   "type": "text",
+   "style": "CONFIDENT",
+   "vo": "और आख़िर में, एक सीक्रेट ट्रिक भी बताऊँगा।",
+   "bg": "#ffffff",
+   "big": "आख़िर तक देखिए 👀",
+   "small": "🤫 एक Specific Site",
+   "size": 120
+  },
+  {
+   "type": "window",
+   "style": "CALM",
+   "vo": "सिक्योरिटी प्रोफ़ाइल्स, वेब फ़िल्टर। सोशल नेटवर्किंग पर, ब्लॉक। स्ट्रीमिंग पर, मॉनिटर, यानी, चलेगा, पर लॉग बनेगा।",
+   "head": "स्टेप 1 · Category Block 🚫",
+   "title": "FortiGate",
+   "rows": [
+    {
+     "k": "h",
+     "t": "Security Profiles › Web Filter › FortiGuard Category Based Filter"
+    },
+    {
+     "t": "Social Networking",
+     "k": "select",
+     "v": "Allow",
+     "to": "Block"
+    },
+    {
+     "t": "Streaming Media and Download",
+     "k": "select",
+     "v": "Allow",
+     "to": "Monitor"
+    },
+    {
+     "t": "Malicious Websites",
+     "k": "select",
+     "v": "Block"
+    },
+    {
+     "t": "OK",
+     "k": "btn"
+    }
+   ],
+   "icon": "🛡️",
+   "url": "https://192.168.1.99",
+   "side": [
+    "Dashboard",
+    "Network",
+    "Policy & Objects",
+    "Security Profiles",
+    "VPN",
+    "User & Authentication",
+    "Log & Report"
+   ],
+   "sideBg": "#1b2a3a",
+   "sideSel": 3
+  },
+  {
+   "type": "window",
+   "style": "CALM",
+   "vo": "अब, लैन टू इंटरनेट पॉलिसी में, वेब फ़िल्टर ऑन कीजिए, और एस एस एल इंस्पेक्शन में, सर्टिफ़िकेट इंस्पेक्शन।",
+   "head": "स्टेप 2 · Policy में लगाओ 🧱",
+   "title": "FortiGate",
+   "rows": [
+    {
+     "k": "h",
+     "t": "Firewall Policy › LAN-to-Internet › Security Profiles"
+    },
+    {
+     "t": "Web Filter",
+     "k": "toggle",
+     "v": false,
+     "to": true
+    },
+    {
+     "t": "SSL Inspection",
+     "k": "select",
+     "v": "no-inspection",
+     "to": "certificate-inspection"
+    },
+    {
+     "t": "OK",
+     "k": "btn"
+    }
+   ],
+   "icon": "🛡️",
+   "url": "https://192.168.1.99",
+   "side": [
+    "Dashboard",
+    "Network",
+    "Policy & Objects",
+    "Security Profiles",
+    "VPN",
+    "User & Authentication",
+    "Log & Report"
+   ],
+   "sideBg": "#1b2a3a",
+   "sideSel": 2
+  },
+  {
+   "type": "browser2",
+   "style": "CALM",
+   "vo": "अब, कोई भी, सोशल मीडिया खोलेगा, तो फ़ोर्टी गेट का, ब्लॉक पेज दिखेगा।",
+   "head": "Staff Site खोले… 🚫",
+   "mode": "block",
+   "url": "www.social-site.com",
+   "tab": "Web Page Blocked!",
+   "category": "Social Networking"
+  },
+  {
+   "type": "window",
+   "style": "CALM",
+   "vo": "और सीक्रेट! कोई एक ख़ास साइट? स्टैटिक यू आर एल फ़िल्टर, और वाइल्डकार्ड के साथ, स्टार डॉट। उसकी हर सब साइट भी, ब्लॉक।",
+   "head": "🤫 Secret · URL Filter",
+   "title": "FortiGate",
+   "rows": [
+    {
+     "k": "h",
+     "t": "Web Filter › Static URL Filter › Create"
+    },
+    {
+     "t": "URL",
+     "k": "field",
+     "v": "",
+     "to": "*.games-site.com"
+    },
+    {
+     "t": "Type",
+     "k": "select",
+     "v": "Wildcard"
+    },
+    {
+     "t": "Action",
+     "k": "select",
+     "v": "Block"
+    }
+   ],
+   "icon": "🛡️",
+   "url": "https://192.168.1.99",
+   "side": [
+    "Dashboard",
+    "Network",
+    "Policy & Objects",
+    "Security Profiles",
+    "VPN",
+    "User & Authentication",
+    "Log & Report"
+   ],
+   "sideBg": "#1b2a3a",
+   "sideSel": 3
+  },
+  {
+   "type": "engage",
+   "style": "CONFIDENT",
+   "vo": "इसे सेव कीजिए, और ऑफ़िस वाले आई टी दोस्त को भेजिए। कमेंट में लिखिए, फ़िल्टर।",
+   "word": "FILTER"
+  },
+  {
+   "type": "closing",
+   "style": "CONFIDENT",
+   "vo": "मैं हूँ आर जे नेहरा। फ़ॉलो कीजिए, कल, एक और टास्क।",
+   "line": "रोज़ 1 टास्क · 1 नया हुनर"
+  }
+ ],
+ "show": [
+  [
+   "स्टैटिक यू आर एल फ़िल्टर",
+   "Static URL Filter"
+  ],
+  [
+   "सिक्योरिटी प्रोफ़ाइल्स",
+   "Security Profiles"
+  ],
+  [
+   "सर्टिफ़िकेट इंस्पेक्शन",
+   "certificate inspection"
+  ],
+  [
+   "एस एस एल इंस्पेक्शन",
+   "SSL inspection"
+  ],
+  [
+   "सोशल नेटवर्किंग",
+   "Social Networking"
+  ],
+  [
+   "वेब फ़िल्टर",
+   "Web Filter"
+  ],
+  [
+   "वाइल्डकार्ड",
+   "wildcard"
+  ],
+  [
+   "आर जे नेहरा",
+   "RJ Nehra"
+  ],
+  [
+   "कैटेगरी",
+   "category"
+  ],
+  [
+   "फ़िल्टर",
+   "FILTER"
+  ],
+  [
+   "मॉनिटर",
+   "Monitor"
+  ],
+  [
+   "ब्लॉक",
+   "Block"
+  ]
+ ]
+}

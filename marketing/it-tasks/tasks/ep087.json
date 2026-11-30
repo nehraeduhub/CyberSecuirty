@@ -1,0 +1,177 @@
+{
+ "ep": 87,
+ "series": "RJ NEHRA | DAILY IT TASK",
+ "label": "TASK",
+ "pov": true,
+ "title": "Linux Me IP Dekho",
+ "tagline": "ip a · ip route · ss -tulpn",
+ "source": "Ubuntu 22.04 / 24.04 · sudo वाले User से · Server पर बदलाव से पहले Backup / Snapshot लें",
+ "accent": "#e11d2e",
+ "music": "drive",
+ "os": "ubuntu",
+ "next": "Linux Server का Static IP",
+ "thumb": {
+  "layout": "it",
+  "usb": false,
+  "words": [
+   "ip a",
+   "ifconfig गया, ip आया"
+  ],
+  "sub": "ip a · ss -tulpn 🌐",
+  "screen": "🌐 192.168.1.50",
+  "icon": "🌐",
+  "emoji": "🤓"
+ },
+ "scenes": [
+  {
+   "type": "hook",
+   "style": "SERIOUS",
+   "vo": "लिनक्स में, इफ़ कॉन्फ़िग लिखा, और जवाब, कमांड नॉट फ़ाउंड? [SHORT PAUSE] [CONFIDENT] नए लिनक्स में, आई पी कमांड है।",
+   "line1": "ifconfig?",
+   "line2": "\"ifconfig: command not found\"?",
+   "line3": "नया तरीका: ip",
+   "emoji": "🌐"
+  },
+  {
+   "type": "text",
+   "style": "CONFIDENT",
+   "vo": "और आख़िर में, एक सीक्रेट ट्रिक भी बताऊँगा।",
+   "bg": "#ffffff",
+   "big": "आख़िर तक देखिए 👀",
+   "small": "🤫 कौन सा Port खुला है?",
+   "size": 120
+  },
+  {
+   "type": "keys",
+   "style": "CALM",
+   "vo": "उबुंटू में, कंट्रोल, ऑल्ट, और टी। टर्मिनल खुल गया।",
+   "head": "स्टेप 1 · Terminal",
+   "keys": [
+    "Ctrl",
+    "Alt",
+    "T"
+   ],
+   "label": "Terminal खुलेगा"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "लिखिए, आई पी, बी आर, ए। बी आर, यानी, छोटा और साफ़। ये रहा, आपका आई पी, एक नौ दो, एक छह आठ, एक, पचास।",
+   "head": "स्टेप 2 · ip a 🌐",
+   "shell": "bash",
+   "lines": [
+    [
+     "ip -br a",
+     "lo               UNKNOWN        127.0.0.1/8 ::1/128\nens33            UP             192.168.1.50/24 fe80::20c:29ff:fe4a:1b2c/64"
+    ]
+   ],
+   "title": "ravi@ubuntu: ~",
+   "hl": "192.168.1.50/24",
+   "h": 460,
+   "fs": 22
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "और आई पी रूट। डिफ़ॉल्ट वाया, यानी, आपका गेटवे।",
+   "head": "स्टेप 3 · Gateway 🧭",
+   "shell": "bash",
+   "lines": [
+    [
+     "ip route",
+     "default via 192.168.1.1 dev ens33 proto static\n192.168.1.0/24 dev ens33 proto kernel scope link src 192.168.1.50"
+    ]
+   ],
+   "title": "ravi@ubuntu: ~",
+   "hl": "default via 192.168.1.1",
+   "h": 460,
+   "fs": 22
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "और सीक्रेट! सूडो, एस एस, टी यू एल पी एन। सर्वर पर, कौन सा पोर्ट खुला है, और कौन सा प्रोग्राम, उसे खोले बैठा है।",
+   "head": "🤫 Secret · ss -tulpn",
+   "shell": "bash",
+   "lines": [
+    [
+     "sudo ss -tulpn",
+     "Netid State  Local Address:Port  Process\ntcp   LISTEN 0.0.0.0:22          users:((\"sshd\",pid=812))\ntcp   LISTEN 0.0.0.0:80          users:((\"nginx\",pid=1290))\ntcp   LISTEN 127.0.0.1:3306      users:((\"mysqld\",pid=944))"
+    ]
+   ],
+   "title": "ravi@ubuntu: ~",
+   "h": 560,
+   "fs": 21
+  },
+  {
+   "type": "engage",
+   "style": "CONFIDENT",
+   "vo": "इसे सेव कीजिए, और लिनक्स सीखने वाले दोस्त को भेजिए। कमेंट में लिखिए, आई पी।",
+   "word": "IP"
+  },
+  {
+   "type": "closing",
+   "style": "CONFIDENT",
+   "vo": "मैं हूँ आर जे नेहरा। फ़ॉलो कीजिए, कल, एक और टास्क।",
+   "line": "रोज़ 1 टास्क · 1 नया हुनर"
+  }
+ ],
+ "show": [
+  [
+   "एक नौ दो, एक छह आठ, एक, पचास",
+   "192.168.1.50"
+  ],
+  [
+   "सूडो, एस एस, टी यू एल पी एन",
+   "sudo ss -tulpn"
+  ],
+  [
+   "कमांड नॉट फ़ाउंड",
+   "command not found"
+  ],
+  [
+   "आई पी, बी आर, ए",
+   "ip -br a"
+  ],
+  [
+   "डिफ़ॉल्ट वाया",
+   "default via"
+  ],
+  [
+   "इफ़ कॉन्फ़िग",
+   "ifconfig"
+  ],
+  [
+   "आर जे नेहरा",
+   "RJ Nehra"
+  ],
+  [
+   "आई पी रूट",
+   "ip route"
+  ],
+  [
+   "कंट्रोल",
+   "Ctrl"
+  ],
+  [
+   "उबुंटू",
+   "Ubuntu"
+  ],
+  [
+   "आई पी",
+   "IP"
+  ],
+  [
+   "बी आर",
+   "br"
+  ],
+  [
+   "ऑल्ट",
+   "Alt"
+  ],
+  [
+   "टी",
+   "T"
+  ]
+ ]
+}

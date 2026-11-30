@@ -1,0 +1,204 @@
+{
+ "ep": 111,
+ "series": "RJ NEHRA | DAILY IT TASK",
+ "label": "TASK",
+ "pov": true,
+ "title": "ACL Ek PC Block",
+ "tagline": "access-list · ip access-group",
+ "source": "Cisco ISR Router (IOS) · Packet Tracer / GNS3 में Practice करें · Live Network पर Change Window में ही · ACL के आख़िर में छुपा \"deny any\" होता है — permit any ज़रूर जोड़ें",
+ "accent": "#e11d2e",
+ "music": "drive",
+ "next": "Routers खुद रास्ते सीखें: OSPF",
+ "thumb": {
+  "layout": "it",
+  "usb": false,
+  "words": [
+   "ACL",
+   "Router से 1 PC Block"
+  ],
+  "sub": "access-list 110 🚫",
+  "screen": "🚫 DENY",
+  "icon": "🚫",
+  "emoji": "😏"
+ },
+ "scenes": [
+  {
+   "type": "hook",
+   "style": "SERIOUS",
+   "vo": "नेटवर्क का एक कंप्यूटर, वायरस फैला रहा है, या गड़बड़ कर रहा है? [SHORT PAUSE] [CONFIDENT] राउटर पर ही, ए सी एल से, रोक दीजिए।",
+   "line1": "ACL",
+   "line2": "एक PC से गड़बड़ी हो रही है",
+   "line3": "Router पर ही रोक दो",
+   "emoji": "🚫"
+  },
+  {
+   "type": "text",
+   "style": "CONFIDENT",
+   "vo": "और आख़िर में, एक सीक्रेट ट्रिक भी बताऊँगा।",
+   "bg": "#ffffff",
+   "big": "आख़िर तक देखिए 👀",
+   "small": "🤫 कितना Traffic रुका?",
+   "size": 120
+  },
+  {
+   "type": "window",
+   "style": "CALM",
+   "vo": "कंसोल केबल लगाइए, पुटी खोलिए, सीरियल चुनिए, कॉम पोर्ट, और स्पीड, छियानवे सौ। फिर, ओपन।",
+   "head": "स्टेप 1 · Console Login 🔌",
+   "title": "PuTTY Configuration",
+   "rows": [
+    {
+     "k": "h",
+     "t": "Session › Connection type: Serial"
+    },
+    {
+     "t": "Serial line",
+     "k": "field",
+     "v": "",
+     "to": "COM3"
+    },
+    {
+     "t": "Speed",
+     "k": "field",
+     "v": "9600"
+    },
+    {
+     "t": "Open",
+     "k": "btn"
+    }
+   ],
+   "icon": "🖥️"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "ऐक्सेस लिस्ट एक सौ दस, डिनाय, उस एक कंप्यूटर का आई पी। और फिर, सबसे ज़रूरी, परमिट आई पी, एनी एनी। वरना, बाकी सब भी, बंद हो जाएँगे!",
+   "head": "स्टेप 2 · deny + permit ⚠️",
+   "shell": "cisco",
+   "lines": [
+    [
+     "access-list 110 deny ip host 192.168.1.66 any",
+     "",
+     "R1(config)#"
+    ],
+    [
+     "access-list 110 permit ip any any",
+     "",
+     "R1(config)#"
+    ]
+   ],
+   "title": "R1 — PuTTY (Console)",
+   "h": 520,
+   "fs": 23,
+   "endp": "R1(config)#"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "अब, अंदर वाले पोर्ट पर, आई पी ऐक्सेस ग्रुप, एक सौ दस, इन। लागू!",
+   "head": "स्टेप 3 · Apply 🚫",
+   "shell": "cisco",
+   "lines": [
+    [
+     "interface gi0/0",
+     "",
+     "R1(config)#"
+    ],
+    [
+     "ip access-group 110 in",
+     "",
+     "R1(config-if)#"
+    ]
+   ],
+   "title": "R1 — PuTTY (Console)",
+   "zoom": "🚫 192.168.1.66 Blocked",
+   "h": 460,
+   "endp": "R1(config-if)#"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "और सीक्रेट! शो ऐक्सेस लिस्ट्स। हर लाइन ने, कितने पैकेट पकड़े, मैचेज़ में। यहाँ, बारह सौ चौरासी पैकेट, रोके गए!",
+   "head": "🤫 Secret · matches",
+   "shell": "cisco",
+   "lines": [
+    [
+     "do show access-lists 110",
+     "Extended IP access list 110\n    10 deny ip host 192.168.1.66 any (1284 matches)\n    20 permit ip any any (95211 matches)",
+     "R1(config-if)#"
+    ]
+   ],
+   "title": "R1 — PuTTY (Console)",
+   "hl": "1284 matches",
+   "h": 520,
+   "fs": 22,
+   "endp": "R1(config-if)#"
+  },
+  {
+   "type": "engage",
+   "style": "CONFIDENT",
+   "vo": "इसे सेव कीजिए, और नेटवर्किंग वाले दोस्त को भेजिए। कमेंट में लिखिए, ए सी एल।",
+   "word": "ACL"
+  },
+  {
+   "type": "closing",
+   "style": "CONFIDENT",
+   "vo": "मैं हूँ आर जे नेहरा। फ़ॉलो कीजिए, कल, एक और टास्क।",
+   "line": "रोज़ 1 टास्क · 1 नया हुनर"
+  }
+ ],
+ "show": [
+  [
+   "आई पी ऐक्सेस ग्रुप, एक सौ दस, इन",
+   "ip access-group 110 in"
+  ],
+  [
+   "ऐक्सेस लिस्ट एक सौ दस, डिनाय",
+   "access-list 110 deny"
+  ],
+  [
+   "परमिट आई पी, एनी एनी",
+   "permit ip any any"
+  ],
+  [
+   "शो ऐक्सेस लिस्ट्स",
+   "show access-lists"
+  ],
+  [
+   "आर जे नेहरा",
+   "RJ Nehra"
+  ],
+  [
+   "कंसोल केबल",
+   "Console cable"
+  ],
+  [
+   "छियानवे सौ",
+   "9600"
+  ],
+  [
+   "कॉम पोर्ट",
+   "COM port"
+  ],
+  [
+   "ए सी एल",
+   "ACL"
+  ],
+  [
+   "सीरियल",
+   "Serial"
+  ],
+  [
+   "मैचेज़",
+   "matches"
+  ],
+  [
+   "पुटी",
+   "PuTTY"
+  ],
+  [
+   "ओपन",
+   "Open"
+  ]
+ ]
+}

@@ -1,0 +1,213 @@
+{
+ "ep": 105,
+ "series": "RJ NEHRA | DAILY IT TASK",
+ "label": "TASK",
+ "pov": true,
+ "title": "Har Port Par Naam Likho",
+ "tagline": "description · shutdown · notconnect",
+ "source": "Cisco Catalyst (IOS) · Packet Tracer / GNS3 में Practice करें · Live Network पर Change Window में ही",
+ "accent": "#e11d2e",
+ "music": "drive",
+ "next": "Router: पहला IP Address",
+ "thumb": {
+  "layout": "it",
+  "usb": false,
+  "words": [
+   "LABEL",
+   "हर Port का नाम"
+  ],
+  "sub": "description · unused ports 🏷️",
+  "screen": "🏷️ HR-Printer",
+  "icon": "🏷️",
+  "emoji": "😌"
+ },
+ "scenes": [
+  {
+   "type": "hook",
+   "style": "SERIOUS",
+   "vo": "छह महीने बाद, कोई पूछे, पोर्ट बारह पर, क्या जुड़ा है? और आपको, याद ही नहीं? [SHORT PAUSE] [CONFIDENT] हर पोर्ट पर, नाम लिखिए। और ख़ाली पोर्ट, बंद कीजिए।",
+   "line1": "LABEL",
+   "line2": "6 महीने बाद: ये Port किसका था?",
+   "line3": "आज ही नाम लिखो",
+   "emoji": "🏷️"
+  },
+  {
+   "type": "text",
+   "style": "CONFIDENT",
+   "vo": "और आख़िर में, एक सीक्रेट ट्रिक भी बताऊँगा।",
+   "bg": "#ffffff",
+   "big": "आख़िर तक देखिए 👀",
+   "small": "🤫 ख़ाली Ports एक झटके में",
+   "size": 120
+  },
+  {
+   "type": "window",
+   "style": "CALM",
+   "vo": "कंसोल केबल लगाइए, पुटी खोलिए, सीरियल चुनिए, कॉम पोर्ट, और स्पीड, छियानवे सौ। फिर, ओपन।",
+   "head": "स्टेप 1 · Console Login 🔌",
+   "title": "PuTTY Configuration",
+   "rows": [
+    {
+     "k": "h",
+     "t": "Session › Connection type: Serial"
+    },
+    {
+     "t": "Serial line",
+     "k": "field",
+     "v": "",
+     "to": "COM3"
+    },
+    {
+     "t": "Speed",
+     "k": "field",
+     "v": "9600"
+    },
+    {
+     "t": "Open",
+     "k": "btn"
+    }
+   ],
+   "icon": "🖥️"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "डिस्क्रिप्शन, एच आर प्रिंटर। अब, शो इंटरफ़ेसेज़ डिस्क्रिप्शन में, हर पोर्ट का नाम।",
+   "head": "स्टेप 2 · नाम लिखो 🏷️",
+   "shell": "cisco",
+   "lines": [
+    [
+     "interface fa0/12",
+     "",
+     "SW-FLOOR1(config)#"
+    ],
+    [
+     "description HR-Printer",
+     "",
+     "SW-FLOOR1(config-if)#"
+    ],
+    [
+     "do show interfaces description",
+     "Interface   Status         Protocol Description\nFa0/1       up             up       Sales-PC1\nFa0/12      up             up       HR-Printer\nFa0/20      down           down",
+     "SW-FLOOR1(config-if)#"
+    ]
+   ],
+   "title": "SW-FLOOR1 — PuTTY (Console)",
+   "h": 600,
+   "fs": 22,
+   "endp": "SW-FLOOR1(config-if)#"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "ख़ाली पोर्ट्स पर, अनयूज़्ड लिखिए, और शटडाउन। कोई, चुपके से केबल लगाए, तो भी, कुछ नहीं होगा।",
+   "head": "स्टेप 3 · ख़ाली = बंद 🔒",
+   "shell": "cisco",
+   "lines": [
+    [
+     "interface range fa0/20 - 24",
+     "",
+     "SW-FLOOR1(config)#"
+    ],
+    [
+     "description UNUSED",
+     "",
+     "SW-FLOOR1(config-if-range)#"
+    ],
+    [
+     "shutdown",
+     "",
+     "SW-FLOOR1(config-if-range)#"
+    ]
+   ],
+   "title": "SW-FLOOR1 — PuTTY (Console)",
+   "h": 520,
+   "fs": 23,
+   "endp": "SW-FLOOR1(config-if-range)#"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "और सीक्रेट! इन्क्लूड, नॉट कनेक्ट। सारे ख़ाली पोर्ट्स की लिस्ट, एक झटके में।",
+   "head": "🤫 Secret · notconnect",
+   "shell": "cisco",
+   "lines": [
+    [
+     "show interfaces status | include notconnect",
+     "Fa0/13                       notconnect   1            auto   auto 10/100BaseTX\nFa0/16                       notconnect   1            auto   auto 10/100BaseTX",
+     "SW-FLOOR1#"
+    ]
+   ],
+   "title": "SW-FLOOR1 — PuTTY (Console)",
+   "h": 520,
+   "fs": 21,
+   "endp": "SW-FLOOR1#"
+  },
+  {
+   "type": "engage",
+   "style": "CONFIDENT",
+   "vo": "इसे सेव कीजिए, और नेटवर्किंग वाले दोस्त को भेजिए। कमेंट में लिखिए, लेबल।",
+   "word": "LABEL"
+  },
+  {
+   "type": "closing",
+   "style": "CONFIDENT",
+   "vo": "मैं हूँ आर जे नेहरा। फ़ॉलो कीजिए, कल, एक और टास्क।",
+   "line": "रोज़ 1 टास्क · 1 नया हुनर"
+  }
+ ],
+ "show": [
+  [
+   "डिस्क्रिप्शन, एच आर प्रिंटर",
+   "description HR-Printer"
+  ],
+  [
+   "शो इंटरफ़ेसेज़ डिस्क्रिप्शन",
+   "show interfaces description"
+  ],
+  [
+   "इन्क्लूड, नॉट कनेक्ट",
+   "include notconnect"
+  ],
+  [
+   "आर जे नेहरा",
+   "RJ Nehra"
+  ],
+  [
+   "कंसोल केबल",
+   "Console cable"
+  ],
+  [
+   "छियानवे सौ",
+   "9600"
+  ],
+  [
+   "कॉम पोर्ट",
+   "COM port"
+  ],
+  [
+   "अनयूज़्ड",
+   "UNUSED"
+  ],
+  [
+   "सीरियल",
+   "Serial"
+  ],
+  [
+   "शटडाउन",
+   "shutdown"
+  ],
+  [
+   "पुटी",
+   "PuTTY"
+  ],
+  [
+   "लेबल",
+   "LABEL"
+  ],
+  [
+   "ओपन",
+   "Open"
+  ]
+ ]
+}

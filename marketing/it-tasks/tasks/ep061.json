@@ -1,0 +1,177 @@
+{
+ "ep": 61,
+ "series": "RJ NEHRA | DAILY IT TASK",
+ "label": "TASK",
+ "pov": true,
+ "title": "SMBv1 Band Karo",
+ "tagline": "WannaCry वाला दरवाज़ा बंद",
+ "source": "Windows 10 / 11 · Admin PowerShell · बहुत पुराने NAS / Printer SMBv1 पर चल सकते हैं — पहले IT से पूछें · Restart ज़रूरी",
+ "accent": "#e11d2e",
+ "music": "tension",
+ "next": "Antivirus से छुपा Virus? Offline Scan",
+ "thumb": {
+  "layout": "it",
+  "usb": false,
+  "words": [
+   "SMBv1",
+   "WannaCry वाला दरवाज़ा"
+  ],
+  "sub": "बंद है या खुला? 🚪",
+  "screen": "🚪 DISABLED",
+  "icon": "🚪",
+  "emoji": "😱"
+ },
+ "scenes": [
+  {
+   "type": "hook",
+   "style": "SERIOUS",
+   "vo": "दो हज़ार सत्रह में, वाना क्राई रैनसमवेयर, एक पुराने दरवाज़े से, लाखों कंप्यूटर्स में घुसा। उस दरवाज़े का नाम, एस एम बी वन। [SHORT PAUSE] [CONFIDENT] आपके कंप्यूटर में, खुला तो नहीं?",
+   "line1": "2017",
+   "line2": "WannaCry ने लाखों PCs Lock किए",
+   "line3": "पुराना दरवाज़ा अब भी खुला?",
+   "emoji": "🚪"
+  },
+  {
+   "type": "text",
+   "style": "CONFIDENT",
+   "vo": "और आख़िर में, एक सीक्रेट ट्रिक भी बताऊँगा।",
+   "bg": "#ffffff",
+   "big": "आख़िर तक देखिए 👀",
+   "small": "🤫 Server Side भी जाँचो",
+   "size": 120
+  },
+  {
+   "type": "start",
+   "style": "CALM",
+   "vo": "स्टार्ट में, पावरशेल सर्च कीजिए। रन ऐज़ एडमिनिस्ट्रेटर, और यस।",
+   "head": "स्टेप 1 · Admin PowerShell",
+   "app": "Windows PowerShell",
+   "query": "powershell",
+   "uacApp": "Windows PowerShell"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "लिखिए, गेट विंडोज़ ऑप्शनल फ़ीचर, एस एम बी वन प्रोटोकॉल। स्टेट इनेबल्ड? यानी, दरवाज़ा खुला है!",
+   "head": "स्टेप 2 · Check 🔍",
+   "shell": "ps",
+   "lines": [
+    [
+     "Get-WindowsOptionalFeature -Online -FeatureName SMB1Protocol",
+     "\nFeatureName : SMB1Protocol\nDisplayName : SMB 1.0/CIFS File Sharing Support\nState       : Enabled"
+    ]
+   ],
+   "title": "Administrator: Windows PowerShell",
+   "hl": "Enabled",
+   "h": 560,
+   "fs": 23
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "बंद कीजिए, डिसेबल विंडोज़ ऑप्शनल फ़ीचर। फिर, रीस्टार्ट।",
+   "head": "स्टेप 3 · Disable 🚪",
+   "shell": "ps",
+   "lines": [
+    [
+     "Disable-WindowsOptionalFeature -Online -FeatureName SMB1Protocol",
+     "\nDo you want to restart the computer to complete this operation now?\n[Y] Yes  [N] No  [?] Help (default is \"Y\"): Y"
+    ]
+   ],
+   "title": "Administrator: Windows PowerShell",
+   "h": 560,
+   "fs": 23
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "और सीक्रेट! गेट एस एम बी सर्वर कॉन्फ़िगरेशन। एस एम बी वन, फ़ॉल्स, और एस एम बी टू, ट्रू। यही सही, और सुरक्षित, हालत है।",
+   "head": "🤫 Secret · Final Check",
+   "shell": "ps",
+   "lines": [
+    [
+     "Get-SmbServerConfiguration | Select-Object EnableSMB1Protocol,EnableSMB2Protocol",
+     "\nEnableSMB1Protocol EnableSMB2Protocol\n------------------ ------------------\n             False               True"
+    ]
+   ],
+   "title": "Administrator: Windows PowerShell",
+   "hl": "False",
+   "h": 560,
+   "fs": 22
+  },
+  {
+   "type": "engage",
+   "style": "CONFIDENT",
+   "vo": "इसे सेव कीजिए, और आई टी वाले दोस्त को भेजिए। कमेंट में लिखिए, एस एम बी।",
+   "word": "SMB"
+  },
+  {
+   "type": "closing",
+   "style": "CONFIDENT",
+   "vo": "मैं हूँ आर जे नेहरा। फ़ॉलो कीजिए, कल, एक और टास्क।",
+   "line": "रोज़ 1 टास्क · 1 नया हुनर"
+  }
+ ],
+ "show": [
+  [
+   "गेट एस एम बी सर्वर कॉन्फ़िगरेशन",
+   "Get-SmbServerConfiguration"
+  ],
+  [
+   "डिसेबल विंडोज़ ऑप्शनल फ़ीचर",
+   "Disable-WindowsOptionalFeature"
+  ],
+  [
+   "गेट विंडोज़ ऑप्शनल फ़ीचर",
+   "Get-WindowsOptionalFeature"
+  ],
+  [
+   "रन ऐज़ एडमिनिस्ट्रेटर",
+   "Run as administrator"
+  ],
+  [
+   "एस एम बी वन प्रोटोकॉल",
+   "SMB1Protocol"
+  ],
+  [
+   "स्टेट इनेबल्ड",
+   "State Enabled"
+  ],
+  [
+   "एस एम बी वन",
+   "SMBv1"
+  ],
+  [
+   "आर जे नेहरा",
+   "RJ Nehra"
+  ],
+  [
+   "वाना क्राई",
+   "WannaCry"
+  ],
+  [
+   "एस एम बी",
+   "SMB"
+  ],
+  [
+   "स्टार्ट",
+   "Start"
+  ],
+  [
+   "पावरशेल",
+   "PowerShell"
+  ],
+  [
+   "फ़ॉल्स",
+   "False"
+  ],
+  [
+   "ट्रू",
+   "True"
+  ],
+  [
+   "यस",
+   "Yes"
+  ]
+ ]
+}

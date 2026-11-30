@@ -1,0 +1,147 @@
+{
+ "ep": 44,
+ "series": "RJ NEHRA | DAILY IT TASK",
+ "label": "TASK",
+ "pov": true,
+ "title": "Packet Loss Kahan Ho Raha",
+ "tagline": "pathping · Loss हर Hop पर",
+ "source": "Windows 10 / 11 · pathping को पूरा होने में कुछ मिनट लगते हैं",
+ "accent": "#e11d2e",
+ "music": "drive",
+ "next": "Port खुला है या बंद? 1 Command",
+ "thumb": {
+  "layout": "it",
+  "usb": false,
+  "words": [
+   "LOSS %",
+   "Packet Loss पकड़ो"
+  ],
+  "sub": "pathping 📉",
+  "screen": "📉 Hop 2: 30%",
+  "icon": "📉",
+  "emoji": "😤"
+ },
+ "scenes": [
+  {
+   "type": "hook",
+   "style": "SERIOUS",
+   "vo": "गेम में लैग, वीडियो कॉल में, आवाज़ टूटती है? [SHORT PAUSE] [CONFIDENT] शायद, पैकेट लॉस है। पाथ पिंग, बताएगा, कहाँ।",
+   "line1": "LAG",
+   "line2": "Game में Lag, Call में आवाज़ कटती?",
+   "line3": "Packet Loss पकड़ो",
+   "emoji": "🎮"
+  },
+  {
+   "type": "text",
+   "style": "CONFIDENT",
+   "vo": "और आख़िर में, एक सीक्रेट ट्रिक भी बताऊँगा।",
+   "bg": "#ffffff",
+   "big": "आख़िर तक देखिए 👀",
+   "small": "🤫 जल्दी Result",
+   "size": 120
+  },
+  {
+   "type": "run",
+   "style": "CALM",
+   "vo": "विंडोज़ की और आर, सी एम डी, और ओके।",
+   "head": "स्टेप 1 · Win + R → cmd",
+   "cmd": "cmd"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "लिखिए, पाथ पिंग, आठ आठ आठ आठ। पहले, ये रास्ता ढूँढता है, फिर, हर हॉप पर, पैकेट गिनता है।",
+   "head": "स्टेप 2 · pathping 📉",
+   "shell": "cmd",
+   "lines": [
+    [
+     "pathping 8.8.8.8",
+     "Tracing route to dns.google [8.8.8.8]\n  0  RAHUL-PC [192.168.1.7]\n  1  192.168.1.1\n  2  10.45.0.1\n  3  dns.google [8.8.8.8]\n\nComputing statistics for 75 seconds..."
+    ]
+   ],
+   "h": 600,
+   "fs": 23
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "देखिए, हॉप दो पर, तीस प्रतिशत लॉस। यानी, गड़बड़ी, इंटरनेट कंपनी की तरफ़ है। अब, सबूत के साथ, शिकायत कीजिए!",
+   "head": "स्टेप 3 · Loss पकड़ा 🎯",
+   "shell": "cmd",
+   "lines": [
+    [
+     "",
+     "Hop  RTT    Source to Here   This Node/Link\n                Lost/Sent = Pct  Lost/Sent = Pct  Address\n  1    2ms     0/ 100 =  0%     0/ 100 =  0%  192.168.1.1\n  2   18ms    30/ 100 = 30%    30/ 100 = 30%  10.45.0.1\n  3   21ms    30/ 100 = 30%     0/ 100 =  0%  dns.google"
+    ]
+   ],
+   "hl": "30%",
+   "h": 560,
+   "fs": 21,
+   "endp": ""
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "और सीक्रेट! क्यू बीस। सौ की जगह, बीस पैकेट। रिज़ल्ट, बहुत जल्दी।",
+   "head": "🤫 Secret · -q 20",
+   "shell": "cmd",
+   "lines": [
+    [
+     "pathping -q 20 8.8.8.8",
+     "Computing statistics for 15 seconds..."
+    ]
+   ],
+   "h": 460
+  },
+  {
+   "type": "engage",
+   "style": "CONFIDENT",
+   "vo": "इसे सेव कीजिए, और गेमिंग वाले दोस्त को भेजिए। कमेंट में लिखिए, लैग।",
+   "word": "LAG"
+  },
+  {
+   "type": "closing",
+   "style": "CONFIDENT",
+   "vo": "मैं हूँ आर जे नेहरा। फ़ॉलो कीजिए, कल, एक और टास्क।",
+   "line": "रोज़ 1 टास्क · 1 नया हुनर"
+  }
+ ],
+ "show": [
+  [
+   "पाथ पिंग, आठ आठ आठ आठ",
+   "pathping 8.8.8.8"
+  ],
+  [
+   "विंडोज़ की और आर",
+   "Win + R"
+  ],
+  [
+   "आर जे नेहरा",
+   "RJ Nehra"
+  ],
+  [
+   "पैकेट लॉस",
+   "packet loss"
+  ],
+  [
+   "पाथ पिंग",
+   "pathping"
+  ],
+  [
+   "सी एम डी",
+   "cmd"
+  ],
+  [
+   "क्यू बीस",
+   "q 20"
+  ],
+  [
+   "लैग",
+   "LAG"
+  ],
+  [
+   "ओके",
+   "OK"
+  ]
+ ]
+}

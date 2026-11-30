@@ -1,0 +1,195 @@
+{
+ "ep": 54,
+ "series": "RJ NEHRA | DAILY IT TASK",
+ "label": "TASK",
+ "pov": true,
+ "title": "No Internet Secured Fix",
+ "tagline": "\"No internet, secured\" का इलाज",
+ "source": "Windows 10 / 11 · Network Reset से सारे Wi-Fi Passwords और VPN Settings हट जाती हैं · Restart होगा",
+ "accent": "#e11d2e",
+ "music": "drive",
+ "next": "Laptop से Hotspot चलाओ",
+ "thumb": {
+  "layout": "it",
+  "usb": false,
+  "words": [
+   "NO INTERNET",
+   "Secured… पर Internet नहीं?"
+  ],
+  "sub": "4 Fix + Network Reset 🛠️",
+  "screen": "✅ CONNECTED",
+  "icon": "🌐",
+  "emoji": "🤬"
+ },
+ "scenes": [
+  {
+   "type": "hook",
+   "style": "SERIOUS",
+   "vo": "वाई फ़ाई पर लिखा है, नो इंटरनेट, सिक्योर्ड? जुड़ा है, पर कुछ नहीं चलता! [SHORT PAUSE] [CONFIDENT] बाकी डिवाइस पर चल रहा है, तो गड़बड़ी, लैपटॉप में है। ये चार इलाज।",
+   "line1": "SECURED?",
+   "line2": "Wi-Fi: \"No internet, secured\"",
+   "line3": "जुड़ा है, पर चलता नहीं!",
+   "emoji": "🌐"
+  },
+  {
+   "type": "text",
+   "style": "CONFIDENT",
+   "vo": "और आख़िर में, एक सीक्रेट ट्रिक भी बताऊँगा।",
+   "bg": "#ffffff",
+   "big": "आख़िर तक देखिए 👀",
+   "small": "🤫 पूरा Network Reset",
+   "size": 120
+  },
+  {
+   "type": "cards",
+   "style": "CALM",
+   "vo": "पहला, वाई फ़ाई को फ़ॉरगेट कीजिए, और पासवर्ड डालकर, फिर जोड़िए।",
+   "head": "इलाज 1",
+   "emoji": "📶",
+   "title": "Forget → Reconnect",
+   "lines": [
+    "Wi-Fi पर Right-click → Forget",
+    "Password डालकर फिर जोड़ें"
+   ],
+   "bg": "#ffffff"
+  },
+  {
+   "type": "start",
+   "style": "CALM",
+   "vo": "स्टार्ट में, सी एम डी सर्च कीजिए। रन ऐज़ एडमिनिस्ट्रेटर, और यस।",
+   "head": "स्टेप 1 · Admin CMD",
+   "app": "Command Prompt",
+   "query": "cmd"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "दूसरा, रिलीज़, रिन्यू, और फ़्लश डी एन एस, एक लाइन में।",
+   "head": "इलाज 2 · नया IP 🔄",
+   "shell": "cmd",
+   "lines": [
+    [
+     "ipconfig /release & ipconfig /renew & ipconfig /flushdns",
+     "Successfully flushed the DNS Resolver Cache."
+    ]
+   ],
+   "hl": "Successfully flushed",
+   "h": 460,
+   "fs": 24
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "तीसरा, डी एन एस बदलकर देखिए, एक एक एक एक।",
+   "head": "इलाज 3 · DNS बदलो",
+   "shell": "cmd",
+   "lines": [
+    [
+     "netsh interface ip set dns name=\"Wi-Fi\" static 1.1.1.1",
+     ""
+    ]
+   ],
+   "h": 460,
+   "fs": 24
+  },
+  {
+   "type": "window",
+   "style": "CALM",
+   "vo": "और सीक्रेट! कुछ काम न आए, तो सेटिंग्स, एडवांस्ड नेटवर्क सेटिंग्स, नेटवर्क रीसेट। सब कुछ, फ़ैक्ट्री जैसा। बस, वाई फ़ाई पासवर्ड, फिर डालना होगा।",
+   "head": "🤫 Secret · Network Reset",
+   "title": "Settings",
+   "rows": [
+    {
+     "k": "h",
+     "t": "Network & internet › Advanced network settings"
+    },
+    {
+     "t": "Network reset",
+     "sub": "Reset all network adapters to factory settings",
+     "k": "btn",
+     "align": "left",
+     "color": "#e11d2e"
+    },
+    {
+     "k": "text",
+     "t": "Reset now → Restart"
+    }
+   ],
+   "icon": "⚙️"
+  },
+  {
+   "type": "engage",
+   "style": "CONFIDENT",
+   "vo": "इसे सेव कीजिए, और उस दोस्त को भेजिए। कमेंट में लिखिए, फ़िक्स।",
+   "word": "FIX"
+  },
+  {
+   "type": "closing",
+   "style": "CONFIDENT",
+   "vo": "मैं हूँ आर जे नेहरा। फ़ॉलो कीजिए, कल, एक और टास्क।",
+   "line": "रोज़ 1 टास्क · 1 नया हुनर"
+  }
+ ],
+ "show": [
+  [
+   "एडवांस्ड नेटवर्क सेटिंग्स",
+   "Advanced network settings"
+  ],
+  [
+   "नो इंटरनेट, सिक्योर्ड",
+   "No internet, secured"
+  ],
+  [
+   "रन ऐज़ एडमिनिस्ट्रेटर",
+   "Run as administrator"
+  ],
+  [
+   "फ़्लश डी एन एस",
+   "flushdns"
+  ],
+  [
+   "नेटवर्क रीसेट",
+   "Network reset"
+  ],
+  [
+   "एक एक एक एक",
+   "1.1.1.1"
+  ],
+  [
+   "आर जे नेहरा",
+   "RJ Nehra"
+  ],
+  [
+   "सी एम डी",
+   "cmd"
+  ],
+  [
+   "सेटिंग्स",
+   "Settings"
+  ],
+  [
+   "फ़ॉरगेट",
+   "Forget"
+  ],
+  [
+   "स्टार्ट",
+   "Start"
+  ],
+  [
+   "रिलीज़",
+   "release"
+  ],
+  [
+   "रिन्यू",
+   "renew"
+  ],
+  [
+   "फ़िक्स",
+   "FIX"
+  ],
+  [
+   "यस",
+   "Yes"
+  ]
+ ]
+}

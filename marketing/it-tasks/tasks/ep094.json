@@ -1,0 +1,172 @@
+{
+ "ep": 94,
+ "series": "RJ NEHRA | DAILY IT TASK",
+ "label": "TASK",
+ "pov": true,
+ "title": "Linux Backup Aur Copy",
+ "tagline": "tar -czvf · scp · rsync",
+ "source": "Ubuntu 22.04 / 24.04 · sudo वाले User से · Server पर बदलाव से पहले Backup / Snapshot लें",
+ "accent": "#e11d2e",
+ "music": "drive",
+ "os": "ubuntu",
+ "next": "हर रात 2 बजे अपने आप: cron",
+ "thumb": {
+  "layout": "it",
+  "usb": false,
+  "words": [
+   "BACKUP",
+   "Zip बनाओ, Server भेजो"
+  ],
+  "sub": "tar · scp · rsync 📦",
+  "screen": "📦 backup.tar.gz",
+  "icon": "📦",
+  "emoji": "😎"
+ },
+ "scenes": [
+  {
+   "type": "hook",
+   "style": "SERIOUS",
+   "vo": "सर्वर का डेटा, उड़ गया, तो? [SHORT PAUSE] [CONFIDENT] दो कमांड। पहले, एक ज़िप बनाइए, फिर, दूसरे सर्वर पर भेजिए।",
+   "line1": "BACKUP",
+   "line2": "Server का Backup कैसे लें?",
+   "line3": "tar + scp, बस दो Commands",
+   "emoji": "📦"
+  },
+  {
+   "type": "text",
+   "style": "CONFIDENT",
+   "vo": "और आख़िर में, एक सीक्रेट ट्रिक भी बताऊँगा।",
+   "bg": "#ffffff",
+   "big": "आख़िर तक देखिए 👀",
+   "small": "🤫 टूटा Transfer फिर से",
+   "size": 120
+  },
+  {
+   "type": "keys",
+   "style": "CALM",
+   "vo": "उबुंटू में, कंट्रोल, ऑल्ट, और टी। टर्मिनल खुल गया।",
+   "head": "स्टेप 1 · Terminal",
+   "keys": [
+    "Ctrl",
+    "Alt",
+    "T"
+   ],
+   "label": "Terminal खुलेगा"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "लिखिए, टार, सी ज़ेड वी एफ़। सी यानी बनाओ, ज़ेड यानी दबाओ, और फ़ाइल का नाम। पूरा फ़ोल्डर, एक फ़ाइल में।",
+   "head": "स्टेप 2 · tar 📦",
+   "shell": "bash",
+   "lines": [
+    [
+     "tar -czvf backup-2026-11-30.tar.gz /srv/data",
+     "tar: Removing leading `/' from member names\n/srv/data/\n/srv/data/clients.csv\n/srv/data/invoices/"
+    ],
+    [
+     "ls -lh backup-2026-11-30.tar.gz",
+     "-rw-rw-r-- 1 ravi ravi 412M Nov 30 10:20 backup-2026-11-30.tar.gz"
+    ]
+   ],
+   "title": "ravi@ubuntu: ~",
+   "h": 600,
+   "fs": 22
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "अब, एस सी पी, फ़ाइल, और दूसरे सर्वर का पता। चार सेकंड में, पहुँच गई!",
+   "head": "स्टेप 3 · scp 🚀",
+   "shell": "bash",
+   "lines": [
+    [
+     "scp backup-2026-11-30.tar.gz ravi@192.168.1.60:/backups/",
+     "backup-2026-11-30.tar.gz            100%  412MB  98.4MB/s   00:04"
+    ]
+   ],
+   "title": "ravi@ubuntu: ~",
+   "hl": "100%",
+   "h": 460,
+   "fs": 22
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "और सीक्रेट! आर सिंक। ये, सिर्फ़ बदली हुई फ़ाइलें भेजता है, और बीच में टूटे, तो वहीं से शुरू। रोज़ के बैकअप के लिए, सबसे बढ़िया!",
+   "head": "🤫 Secret · rsync",
+   "shell": "bash",
+   "lines": [
+    [
+     "rsync -avz --progress /srv/data/ ravi@192.168.1.60:/backups/data/",
+     "sending incremental file list\ninvoices/nov.pdf\n     2,412,880 100%   18.2MB/s    0:00:00\nsent 2.41M bytes  received 112 bytes\ntotal size is 1.2G  speedup is 498.13"
+    ]
+   ],
+   "title": "ravi@ubuntu: ~",
+   "h": 560,
+   "fs": 21
+  },
+  {
+   "type": "engage",
+   "style": "CONFIDENT",
+   "vo": "इसे सेव कीजिए, और लिनक्स वाले दोस्त को भेजिए। कमेंट में लिखिए, बैकअप।",
+   "word": "BACKUP"
+  },
+  {
+   "type": "closing",
+   "style": "CONFIDENT",
+   "vo": "मैं हूँ आर जे नेहरा। फ़ॉलो कीजिए, कल, एक और टास्क।",
+   "line": "रोज़ 1 टास्क · 1 नया हुनर"
+  }
+ ],
+ "show": [
+  [
+   "टार, सी ज़ेड वी एफ़",
+   "tar -czvf"
+  ],
+  [
+   "आर जे नेहरा",
+   "RJ Nehra"
+  ],
+  [
+   "एस सी पी",
+   "scp"
+  ],
+  [
+   "कंट्रोल",
+   "Ctrl"
+  ],
+  [
+   "आर सिंक",
+   "rsync"
+  ],
+  [
+   "उबुंटू",
+   "Ubuntu"
+  ],
+  [
+   "बैकअप",
+   "BACKUP"
+  ],
+  [
+   "ज़िप",
+   "zip"
+  ],
+  [
+   "ऑल्ट",
+   "Alt"
+  ],
+  [
+   "ज़ेड",
+   "z"
+  ],
+  [
+   "टी",
+   "T"
+  ],
+  [
+   "सी",
+   "c"
+  ]
+ ]
+}

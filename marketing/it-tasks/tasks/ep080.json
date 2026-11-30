@@ -1,0 +1,153 @@
+{
+ "ep": 80,
+ "series": "RJ NEHRA | DAILY IT TASK",
+ "label": "TASK",
+ "pov": true,
+ "title": "DHCP Scope Banao",
+ "tagline": "Add-DhcpServerv4Scope · Reservation",
+ "source": "Windows Server 2019 / 2022 · Domain Admin · पहले Lab (VM) में Practice करें · DHCP Server Role · Domain में DHCP Authorize करें · Router का DHCP बंद रखें (दो DHCP = गड़बड़)",
+ "accent": "#e11d2e",
+ "music": "drive",
+ "next": "Linux सीखो: पहला दिन",
+ "thumb": {
+  "layout": "it",
+  "usb": false,
+  "words": [
+   "DHCP",
+   "अपने आप IP बाँटो"
+  ],
+  "sub": "Scope + Reservation 🎟️",
+  "screen": "🎟️ .100 – .200",
+  "icon": "🎟️",
+  "emoji": "🤓"
+ },
+ "scenes": [
+  {
+   "type": "hook",
+   "style": "SERIOUS",
+   "vo": "नया कंप्यूटर आया, और हर बार, हाथ से आई पी डालते हैं? [SHORT PAUSE] [CONFIDENT] डी एच सी पी सर्वर, खुद बाँटेगा। दो कमांड में।",
+   "line1": "DHCP",
+   "line2": "हर PC में हाथ से IP डालते हो?",
+   "line3": "DHCP Server बनाओ",
+   "emoji": "🎟️"
+  },
+  {
+   "type": "text",
+   "style": "CONFIDENT",
+   "vo": "और आख़िर में, एक सीक्रेट ट्रिक भी बताऊँगा।",
+   "bg": "#ffffff",
+   "big": "आख़िर तक देखिए 👀",
+   "small": "🤫 Printer का पक्का IP",
+   "size": 120
+  },
+  {
+   "type": "start",
+   "style": "CALM",
+   "vo": "सर्वर पर, पावरशेल सर्च कीजिए। रन ऐज़ एडमिनिस्ट्रेटर, और यस।",
+   "head": "स्टेप 1 · Admin PowerShell",
+   "app": "Windows PowerShell",
+   "query": "powershell",
+   "uacApp": "Windows PowerShell"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "लिखिए, ऐड डी एच सी पी सर्वर वी फ़ोर स्कोप। नाम, और रेंज, एक सौ से, दो सौ तक। यानी, सौ आई पी, बाँटने के लिए तैयार।",
+   "head": "स्टेप 2 · Scope 🎟️",
+   "shell": "ps",
+   "lines": [
+    [
+     "Add-DhcpServerv4Scope -Name \"Office LAN\" -StartRange 192.168.1.100 -EndRange 192.168.1.200 -SubnetMask 255.255.255.0 -State Active",
+     ""
+    ]
+   ],
+   "title": "Administrator: Windows PowerShell",
+   "zoom": "🎟️ .100 → .200",
+   "h": 460,
+   "fs": 21
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "फिर, सेट डी एच सी पी सर्वर वी फ़ोर ऑप्शन वैल्यू। गेटवे, यानी राउटर, और डी एन एस, यानी डोमेन कंट्रोलर।",
+   "head": "स्टेप 3 · Gateway + DNS 🧭",
+   "shell": "ps",
+   "lines": [
+    [
+     "Set-DhcpServerv4OptionValue -ScopeId 192.168.1.0 -Router 192.168.1.1 -DnsServer 192.168.1.10",
+     ""
+    ]
+   ],
+   "title": "Administrator: Windows PowerShell",
+   "h": 460,
+   "fs": 21
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "और सीक्रेट! रिज़र्वेशन। प्रिंटर के मैक एड्रेस को, हमेशा, एक ही आई पी मिलेगा। डी एच सी पी भी, और पक्का पता भी!",
+   "head": "🤫 Secret · Reservation",
+   "shell": "ps",
+   "lines": [
+    [
+     "Add-DhcpServerv4Reservation -ScopeId 192.168.1.0 -IPAddress 192.168.1.150 -ClientId \"A4-5E-60-12-34-56\" -Name \"HR-Printer\"",
+     ""
+    ]
+   ],
+   "title": "Administrator: Windows PowerShell",
+   "zoom": "📌 HR-Printer = .150",
+   "h": 460,
+   "fs": 21
+  },
+  {
+   "type": "engage",
+   "style": "CONFIDENT",
+   "vo": "इसे सेव कीजिए, और आई टी वाले दोस्त को भेजिए। कमेंट में लिखिए, डी एच सी पी।",
+   "word": "DHCP"
+  },
+  {
+   "type": "closing",
+   "style": "CONFIDENT",
+   "vo": "मैं हूँ आर जे नेहरा। फ़ॉलो कीजिए, कल, एक और टास्क।",
+   "line": "रोज़ 1 टास्क · 1 नया हुनर"
+  }
+ ],
+ "show": [
+  [
+   "सेट डी एच सी पी सर्वर वी फ़ोर ऑप्शन वैल्यू",
+   "Set-DhcpServerv4OptionValue"
+  ],
+  [
+   "ऐड डी एच सी पी सर्वर वी फ़ोर स्कोप",
+   "Add-DhcpServerv4Scope"
+  ],
+  [
+   "रन ऐज़ एडमिनिस्ट्रेटर",
+   "Run as administrator"
+  ],
+  [
+   "डी एच सी पी",
+   "DHCP"
+  ],
+  [
+   "आर जे नेहरा",
+   "RJ Nehra"
+  ],
+  [
+   "रिज़र्वेशन",
+   "Reservation"
+  ],
+  [
+   "पावरशेल",
+   "PowerShell"
+  ],
+  [
+   "सर्वर",
+   "Server"
+  ],
+  [
+   "यस",
+   "Yes"
+  ]
+ ]
+}

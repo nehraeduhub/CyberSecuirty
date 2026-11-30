@@ -1,0 +1,170 @@
+{
+ "ep": 50,
+ "series": "RJ NEHRA | DAILY IT TASK",
+ "label": "TASK",
+ "pov": true,
+ "title": "MAC Address 2 Second",
+ "tagline": "getmac · Random MAC Privacy",
+ "source": "Windows 10 / 11 · Office में MAC Filtering हो तो Random MAC बंद रखें",
+ "accent": "#e11d2e",
+ "music": "drive",
+ "next": "Wi-Fi Adapter Off/On 1 Command",
+ "thumb": {
+  "layout": "it",
+  "usb": false,
+  "words": [
+   "MAC",
+   "MAC Address 2 सेकंड में"
+  ],
+  "sub": "getmac /v 🏷️",
+  "screen": "🏷️ A4-5E-60-…",
+  "icon": "🏷️",
+  "emoji": "😮"
+ },
+ "scenes": [
+  {
+   "type": "hook",
+   "style": "SERIOUS",
+   "vo": "ऑफ़िस के आई टी ने कहा, अपना मैक एड्रेस भेजिए? [SHORT PAUSE] [CONFIDENT] दो सेकंड में, निकालिए।",
+   "line1": "MAC",
+   "line2": "IT ने MAC Address माँगा?",
+   "line3": "2 सेकंड में दो",
+   "emoji": "🏷️"
+  },
+  {
+   "type": "text",
+   "style": "CONFIDENT",
+   "vo": "और आख़िर में, एक सीक्रेट ट्रिक भी बताऊँगा।",
+   "bg": "#ffffff",
+   "big": "आख़िर तक देखिए 👀",
+   "small": "🤫 Public Wi-Fi पर Privacy",
+   "size": 120
+  },
+  {
+   "type": "run",
+   "style": "CALM",
+   "vo": "विंडोज़ की और आर, सी एम डी, और ओके।",
+   "head": "स्टेप 1 · Win + R → cmd",
+   "cmd": "cmd"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "लिखिए, गेट मैक, स्लैश वी। वाई फ़ाई, और ईथरनेट, दोनों के फ़िज़िकल एड्रेस, यानी मैक, एक साथ।",
+   "head": "स्टेप 2 · getmac /v 🏷️",
+   "shell": "cmd",
+   "lines": [
+    [
+     "getmac /v",
+     "Connection Name Network Adapter Physical Address    Transport Name\n=============== =============== =================== ==========================\nWi-Fi           Intel(R) Wi-Fi  A4-5E-60-12-34-56   \\Device\\Tcpip_{4F1A...}\nEthernet        Realtek PCIe    54-E1-AD-98-76-54   Media disconnected"
+    ]
+   ],
+   "hl": "A4-5E-60-12-34-56",
+   "h": 600,
+   "fs": 20
+  },
+  {
+   "type": "cards",
+   "style": "CALM",
+   "vo": "मैक एड्रेस, हर नेटवर्क कार्ड का, अपना पक्का पता है। राउटर, इसी से, आपके डिवाइस को पहचानता है।",
+   "head": "स्टेप 3 · समझो",
+   "emoji": "🏷️",
+   "title": "MAC क्या है?",
+   "lines": [
+    "हर Network Card का Unique पता",
+    "Router इसी से Device पहचानता है"
+   ],
+   "bg": "#ffffff"
+  },
+  {
+   "type": "window",
+   "style": "CALM",
+   "vo": "और सीक्रेट! सेटिंग्स, वाई फ़ाई में, रैंडम हार्डवेयर एड्रेसेज़ ऑन कीजिए। पब्लिक वाई फ़ाई पर, आपको ट्रैक करना, मुश्किल।",
+   "head": "🤫 Secret · Random MAC",
+   "title": "Settings",
+   "rows": [
+    {
+     "k": "h",
+     "t": "Network & internet › Wi-Fi"
+    },
+    {
+     "t": "Random hardware addresses",
+     "sub": "Makes it harder to track your location",
+     "k": "toggle",
+     "v": false,
+     "to": true
+    }
+   ],
+   "icon": "⚙️",
+   "side": [
+    "Home",
+    "System",
+    "Bluetooth & devices",
+    "Network & internet"
+   ],
+   "sideSel": 3
+  },
+  {
+   "type": "engage",
+   "style": "CONFIDENT",
+   "vo": "इसे सेव कीजिए, और उस दोस्त को भेजिए। कमेंट में लिखिए, मैक।",
+   "word": "MAC"
+  },
+  {
+   "type": "closing",
+   "style": "CONFIDENT",
+   "vo": "मैं हूँ आर जे नेहरा। फ़ॉलो कीजिए, कल, एक और टास्क।",
+   "line": "रोज़ 1 टास्क · 1 नया हुनर"
+  }
+ ],
+ "show": [
+  [
+   "रैंडम हार्डवेयर एड्रेसेज़",
+   "Random hardware addresses"
+  ],
+  [
+   "गेट मैक, स्लैश वी",
+   "getmac /v"
+  ],
+  [
+   "विंडोज़ की और आर",
+   "Win + R"
+  ],
+  [
+   "फ़िज़िकल एड्रेस",
+   "physical address"
+  ],
+  [
+   "आर जे नेहरा",
+   "RJ Nehra"
+  ],
+  [
+   "मैक एड्रेस",
+   "MAC address"
+  ],
+  [
+   "सी एम डी",
+   "cmd"
+  ],
+  [
+   "वाई फ़ाई",
+   "Wi-Fi"
+  ],
+  [
+   "सेटिंग्स",
+   "Settings"
+  ],
+  [
+   "ईथरनेट",
+   "Ethernet"
+  ],
+  [
+   "ओके",
+   "OK"
+  ],
+  [
+   "मैक",
+   "MAC"
+  ]
+ ]
+}

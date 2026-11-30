@@ -1,0 +1,161 @@
+{
+ "ep": 57,
+ "series": "RJ NEHRA | DAILY IT TASK",
+ "label": "TASK",
+ "pov": true,
+ "title": "Firewall ON Hai Ya OFF",
+ "tagline": "Windows Firewall Status 1 Command",
+ "source": "Windows 10 / 11 · Admin CMD · दूसरा Antivirus Firewall हो तो Windows Firewall बंद दिख सकता है",
+ "accent": "#e11d2e",
+ "music": "drive",
+ "next": "कमज़ोर Password पर Rule",
+ "thumb": {
+  "layout": "it",
+  "usb": false,
+  "words": [
+   "FIREWALL",
+   "आपका Firewall ON है?"
+  ],
+  "sub": "netsh advfirewall 🧱",
+  "screen": "🧱 STATE ON",
+  "icon": "🧱",
+  "emoji": "😬"
+ },
+ "scenes": [
+  {
+   "type": "hook",
+   "style": "SERIOUS",
+   "vo": "आपके कंप्यूटर की दीवार, यानी फ़ायरवॉल, चालू है? किसी सॉफ़्टवेयर ने, बंद तो नहीं कर दी? [SHORT PAUSE] [CONFIDENT] दस सेकंड में, जाँचिए।",
+   "line1": "ON?",
+   "line2": "आपका Firewall चालू है?",
+   "line3": "ज़्यादातर लोग चेक नहीं करते",
+   "emoji": "🧱"
+  },
+  {
+   "type": "text",
+   "style": "CONFIDENT",
+   "vo": "और आख़िर में, एक सीक्रेट ट्रिक भी बताऊँगा।",
+   "bg": "#ffffff",
+   "big": "आख़िर तक देखिए 👀",
+   "small": "🤫 Block किया हुआ Traffic देखो",
+   "size": 120
+  },
+  {
+   "type": "start",
+   "style": "CALM",
+   "vo": "स्टार्ट में, सी एम डी सर्च कीजिए। रन ऐज़ एडमिनिस्ट्रेटर, और यस।",
+   "head": "स्टेप 1 · Admin CMD",
+   "app": "Command Prompt",
+   "query": "cmd"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "लिखिए, नेटश, एडव फ़ायरवॉल, शो ऑल प्रोफ़ाइल्स, स्टेट। तीनों प्रोफ़ाइल, ऑन होनी चाहिए। यहाँ, पब्लिक, ऑफ़ है, ख़तरा!",
+   "head": "स्टेप 2 · Status 🔍",
+   "shell": "cmd",
+   "lines": [
+    [
+     "netsh advfirewall show allprofiles state",
+     "Domain Profile Settings:\nState                                 ON\n\nPrivate Profile Settings:\nState                                 ON\n\nPublic Profile Settings:\nState                                 OFF"
+    ]
+   ],
+   "hl": "OFF",
+   "h": 640,
+   "fs": 23
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "चालू कीजिए, सेट ऑल प्रोफ़ाइल्स, स्टेट ऑन। ओके!",
+   "head": "स्टेप 3 · सब ON ✅",
+   "shell": "cmd",
+   "lines": [
+    [
+     "netsh advfirewall set allprofiles state on",
+     "Ok."
+    ]
+   ],
+   "hl": "Ok.",
+   "h": 460
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "और सीक्रेट! लॉगिंग, ड्रॉप्ड कनेक्शन्स, इनेबल। फ़ायरवॉल ने, जो भी कनेक्शन रोका, उसका पूरा रिकॉर्ड, एक लॉग फ़ाइल में।",
+   "head": "🤫 Secret · Block Log",
+   "shell": "cmd",
+   "lines": [
+    [
+     "netsh advfirewall set allprofiles logging droppedconnections enable",
+     "Ok."
+    ]
+   ],
+   "hl": "Ok.",
+   "h": 460,
+   "fs": 23
+  },
+  {
+   "type": "engage",
+   "style": "CONFIDENT",
+   "vo": "इसे सेव कीजिए, और उस दोस्त को भेजिए। कमेंट में लिखिए, फ़ायरवॉल।",
+   "word": "FIREWALL"
+  },
+  {
+   "type": "closing",
+   "style": "CONFIDENT",
+   "vo": "मैं हूँ आर जे नेहरा। फ़ॉलो कीजिए, कल, एक और टास्क।",
+   "line": "रोज़ 1 टास्क · 1 नया हुनर"
+  }
+ ],
+ "show": [
+  [
+   "नेटश, एडव फ़ायरवॉल, शो ऑल प्रोफ़ाइल्स, स्टेट",
+   "netsh advfirewall show allprofiles state"
+  ],
+  [
+   "सेट ऑल प्रोफ़ाइल्स, स्टेट ऑन",
+   "set allprofiles state on"
+  ],
+  [
+   "लॉगिंग, ड्रॉप्ड कनेक्शन्स",
+   "logging droppedconnections"
+  ],
+  [
+   "रन ऐज़ एडमिनिस्ट्रेटर",
+   "Run as administrator"
+  ],
+  [
+   "आर जे नेहरा",
+   "RJ Nehra"
+  ],
+  [
+   "फ़ायरवॉल",
+   "FIREWALL"
+  ],
+  [
+   "सी एम डी",
+   "cmd"
+  ],
+  [
+   "स्टार्ट",
+   "Start"
+  ],
+  [
+   "पब्लिक",
+   "Public"
+  ],
+  [
+   "ऑफ़",
+   "OFF"
+  ],
+  [
+   "यस",
+   "Yes"
+  ],
+  [
+   "ऑन",
+   "ON"
+  ]
+ ]
+}

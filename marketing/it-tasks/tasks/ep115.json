@@ -1,0 +1,255 @@
+{
+ "ep": 115,
+ "series": "RJ NEHRA | DAILY IT TASK",
+ "label": "TASK",
+ "pov": true,
+ "title": "Pehli Firewall Policy",
+ "tagline": "LAN → WAN · Policy + NAT",
+ "source": "FortiGate (FortiOS 7.x) · Menu के नाम Version के हिसाब से थोड़े बदल सकते हैं · Lab / Change Window में Practice करें",
+ "accent": "#e11d2e",
+ "music": "drive",
+ "next": "Office में Social Media Block",
+ "thumb": {
+  "layout": "it",
+  "usb": false,
+  "words": [
+   "POLICY",
+   "LAN से Internet चालू"
+  ],
+  "sub": "Firewall Policy + NAT 🧱",
+  "screen": "🧱 ACCEPT",
+  "icon": "🧱",
+  "emoji": "😃"
+ },
+ "scenes": [
+  {
+   "type": "hook",
+   "style": "SERIOUS",
+   "vo": "फ़ोर्टी गेट लगाया, और पूरे ऑफ़िस का इंटरनेट, बंद! [SHORT PAUSE] [CONFIDENT] फ़ायरवॉल का नियम है, जब तक पॉलिसी नहीं, तब तक कुछ नहीं जाएगा।",
+   "line1": "NO NET",
+   "line2": "FortiGate लगाया… Internet बंद!",
+   "line3": "क्योंकि Policy नहीं है",
+   "emoji": "🧱"
+  },
+  {
+   "type": "text",
+   "style": "CONFIDENT",
+   "vo": "और आख़िर में, एक सीक्रेट ट्रिक भी बताऊँगा।",
+   "bg": "#ffffff",
+   "big": "आख़िर तक देखिए 👀",
+   "small": "🤫 Live Packet देखो",
+   "size": 120
+  },
+  {
+   "type": "window",
+   "style": "CALM",
+   "vo": "पॉलिसी एंड ऑब्जेक्ट्स, फ़ायरवॉल पॉलिसी, क्रिएट न्यू। नाम, आने वाला लैन, जाने वाला वैन, एक्शन, एक्सेप्ट, और नैट ऑन।",
+   "head": "स्टेप 1 · Policy बनाओ 🧱",
+   "title": "FortiGate",
+   "rows": [
+    {
+     "k": "h",
+     "t": "Policy & Objects › Firewall Policy › Create New"
+    },
+    {
+     "t": "Name",
+     "k": "field",
+     "v": "",
+     "to": "LAN-to-Internet"
+    },
+    {
+     "t": "Incoming / Outgoing",
+     "k": "select",
+     "v": "port1 → wan1"
+    },
+    {
+     "t": "Source / Destination",
+     "k": "select",
+     "v": "all → all"
+    },
+    {
+     "t": "Action",
+     "k": "select",
+     "v": "DENY",
+     "to": "ACCEPT"
+    },
+    {
+     "t": "NAT",
+     "k": "toggle",
+     "v": false,
+     "to": true
+    }
+   ],
+   "icon": "🛡️",
+   "url": "https://192.168.1.99",
+   "side": [
+    "Dashboard",
+    "Network",
+    "Policy & Objects",
+    "Security Profiles",
+    "VPN",
+    "User & Authentication",
+    "Log & Report"
+   ],
+   "sideBg": "#1b2a3a",
+   "sideSel": 2
+  },
+  {
+   "type": "cards",
+   "style": "CALM",
+   "vo": "सबका इंटरनेट चालू! और फ़ॉरवर्ड ट्रैफ़िक लॉग में, हर कनेक्शन का हिसाब।",
+   "head": "स्टेप 2 · Result",
+   "emoji": "✅",
+   "title": "Result",
+   "lines": [
+    "सबका Internet चालू",
+    "Log & Report → Forward Traffic में हर Connection"
+   ],
+   "bg": "#ffffff"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "यही पॉलिसी, सी एल आई से। एक एक लाइन, वही सेटिंग्स।",
+   "head": "स्टेप 3 · CLI ⌨️",
+   "shell": "forti",
+   "lines": [
+    [
+     "config firewall policy",
+     "",
+     "FortiGate # "
+    ],
+    [
+     "edit 0",
+     "",
+     "FortiGate (policy) # "
+    ],
+    [
+     "set name \"LAN-to-Internet\"",
+     "",
+     "FortiGate (0) # "
+    ],
+    [
+     "set srcintf \"port1\"",
+     "",
+     "FortiGate (0) # "
+    ],
+    [
+     "set dstintf \"wan1\"",
+     "",
+     "FortiGate (0) # "
+    ],
+    [
+     "set srcaddr \"all\"",
+     "",
+     "FortiGate (0) # "
+    ],
+    [
+     "set dstaddr \"all\"",
+     "",
+     "FortiGate (0) # "
+    ],
+    [
+     "set action accept",
+     "",
+     "FortiGate (0) # "
+    ],
+    [
+     "set schedule \"always\"",
+     "",
+     "FortiGate (0) # "
+    ],
+    [
+     "set service \"ALL\"",
+     "",
+     "FortiGate (0) # "
+    ],
+    [
+     "set nat enable",
+     "",
+     "FortiGate (0) # "
+    ],
+    [
+     "end",
+     "",
+     "FortiGate (0) # "
+    ]
+   ],
+   "title": "FortiGate — CLI Console",
+   "h": 720,
+   "fs": 21,
+   "endp": "FortiGate # "
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "और सीक्रेट! डायग्नोज़ स्निफ़र पैकेट। फ़ायरवॉल से गुज़रता, हर पैकेट, लाइव! इको रिप्लाई आया, यानी, रास्ता खुला है।",
+   "head": "🤫 Secret · Sniffer",
+   "shell": "forti",
+   "lines": [
+    [
+     "diagnose sniffer packet wan1 'icmp and host 8.8.8.8' 4",
+     "interfaces=[wan1]\nfilters=[icmp and host 8.8.8.8]\n2.114521 wan1 out 203.0.113.25 -> 8.8.8.8: icmp: echo request\n2.126402 wan1 in 8.8.8.8 -> 203.0.113.25: icmp: echo reply"
+    ]
+   ],
+   "title": "FortiGate — CLI Console",
+   "hl": "echo reply",
+   "h": 560,
+   "fs": 21
+  },
+  {
+   "type": "engage",
+   "style": "CONFIDENT",
+   "vo": "इसे सेव कीजिए, और नेटवर्किंग वाले दोस्त को भेजिए। कमेंट में लिखिए, पॉलिसी।",
+   "word": "POLICY"
+  },
+  {
+   "type": "closing",
+   "style": "CONFIDENT",
+   "vo": "मैं हूँ आर जे नेहरा। फ़ॉलो कीजिए, कल, एक और टास्क।",
+   "line": "रोज़ 1 टास्क · 1 नया हुनर"
+  }
+ ],
+ "show": [
+  [
+   "डायग्नोज़ स्निफ़र पैकेट",
+   "diagnose sniffer packet"
+  ],
+  [
+   "पॉलिसी एंड ऑब्जेक्ट्स",
+   "Policy and Objects"
+  ],
+  [
+   "फ़ॉरवर्ड ट्रैफ़िक",
+   "Forward Traffic"
+  ],
+  [
+   "फ़ायरवॉल पॉलिसी",
+   "Firewall Policy"
+  ],
+  [
+   "एक्शन, एक्सेप्ट",
+   "Action Accept"
+  ],
+  [
+   "क्रिएट न्यू",
+   "Create New"
+  ],
+  [
+   "इको रिप्लाई",
+   "echo reply"
+  ],
+  [
+   "आर जे नेहरा",
+   "RJ Nehra"
+  ],
+  [
+   "पॉलिसी",
+   "POLICY"
+  ],
+  [
+   "नैट",
+   "NAT"
+  ]
+ ]
+}

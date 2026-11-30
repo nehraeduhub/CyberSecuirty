@@ -1,0 +1,161 @@
+{
+ "ep": 71,
+ "series": "RJ NEHRA | DAILY IT TASK",
+ "label": "TASK",
+ "pov": true,
+ "title": "OU Banao Department Wise",
+ "tagline": "New-ADOrganizationalUnit · Move",
+ "source": "Windows Server 2019 / 2022 · Domain Admin · पहले Lab (VM) में Practice करें · नई OU \"Protect from accidental deletion\" के साथ बनती है",
+ "accent": "#e11d2e",
+ "music": "drive",
+ "next": "Group बनाओ, Permission एक बार में",
+ "thumb": {
+  "layout": "it",
+  "usb": false,
+  "words": [
+   "OU",
+   "Users को Department में रखो"
+  ],
+  "sub": "Sales · HR · IT 🗂️",
+  "screen": "🗂️ OU=Sales",
+  "icon": "🗂️",
+  "emoji": "🧐"
+ },
+ "scenes": [
+  {
+   "type": "hook",
+   "style": "SERIOUS",
+   "vo": "सारे यूज़र्स, एक ही ढेर में? पॉलिसी लगाना, मुश्किल? [SHORT PAUSE] [CONFIDENT] ओ यू, यानी, ऑर्गनाइज़ेशनल यूनिट बनाइए। सेल्स, एच आर, आई टी, सबका अलग।",
+   "line1": "OU",
+   "line2": "सारे Users एक ही Folder में?",
+   "line3": "Department-wise OU बनाओ",
+   "emoji": "🗂️"
+  },
+  {
+   "type": "text",
+   "style": "CONFIDENT",
+   "vo": "और आख़िर में, एक सीक्रेट ट्रिक भी बताऊँगा।",
+   "bg": "#ffffff",
+   "big": "आख़िर तक देखिए 👀",
+   "small": "🤫 सारे OU की List",
+   "size": 120
+  },
+  {
+   "type": "start",
+   "style": "CALM",
+   "vo": "सर्वर पर, पावरशेल सर्च कीजिए। रन ऐज़ एडमिनिस्ट्रेटर, और यस।",
+   "head": "स्टेप 1 · Admin PowerShell",
+   "app": "Windows PowerShell",
+   "query": "powershell",
+   "uacApp": "Windows PowerShell"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "लिखिए, न्यू ए डी ऑर्गनाइज़ेशनल यूनिट, नाम, सेल्स, और पाथ, यानी डोमेन।",
+   "head": "स्टेप 2 · OU बनाओ 🗂️",
+   "shell": "ps",
+   "lines": [
+    [
+     "New-ADOrganizationalUnit -Name \"Sales\" -Path \"DC=company,DC=local\"",
+     ""
+    ]
+   ],
+   "title": "Administrator: Windows PowerShell",
+   "zoom": "🗂️ OU=Sales",
+   "h": 460,
+   "fs": 23
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "अब, रवि को, सेल्स में भेजिए। गेट ए डी यूज़र, और मूव ए डी ऑब्जेक्ट।",
+   "head": "स्टेप 3 · User Move ➡️",
+   "shell": "ps",
+   "lines": [
+    [
+     "Get-ADUser ravi | Move-ADObject -TargetPath \"OU=Sales,DC=company,DC=local\"",
+     ""
+    ]
+   ],
+   "title": "Administrator: Windows PowerShell",
+   "zoom": "➡️ ravi → Sales",
+   "h": 460,
+   "fs": 22
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "और सीक्रेट! गेट ए डी ऑर्गनाइज़ेशनल यूनिट, फ़िल्टर स्टार। पूरे डोमेन के, सारे ओ यू, एक लिस्ट में।",
+   "head": "🤫 Secret · सारे OU",
+   "shell": "ps",
+   "lines": [
+    [
+     "Get-ADOrganizationalUnit -Filter * | Select-Object Name,DistinguishedName",
+     "\nName               DistinguishedName\n----               -----------------\nDomain Controllers OU=Domain Controllers,DC=company,DC=local\nSales              OU=Sales,DC=company,DC=local\nHR                 OU=HR,DC=company,DC=local"
+    ]
+   ],
+   "title": "Administrator: Windows PowerShell",
+   "h": 600,
+   "fs": 21
+  },
+  {
+   "type": "engage",
+   "style": "CONFIDENT",
+   "vo": "इसे सेव कीजिए, और आई टी वाले दोस्त को भेजिए। कमेंट में लिखिए, ओ यू।",
+   "word": "OU"
+  },
+  {
+   "type": "closing",
+   "style": "CONFIDENT",
+   "vo": "मैं हूँ आर जे नेहरा। फ़ॉलो कीजिए, कल, एक और टास्क।",
+   "line": "रोज़ 1 टास्क · 1 नया हुनर"
+  }
+ ],
+ "show": [
+  [
+   "गेट ए डी ऑर्गनाइज़ेशनल यूनिट, फ़िल्टर स्टार",
+   "Get-ADOrganizationalUnit Filter star"
+  ],
+  [
+   "न्यू ए डी ऑर्गनाइज़ेशनल यूनिट",
+   "New-ADOrganizationalUnit"
+  ],
+  [
+   "रन ऐज़ एडमिनिस्ट्रेटर",
+   "Run as administrator"
+  ],
+  [
+   "मूव ए डी ऑब्जेक्ट",
+   "Move-ADObject"
+  ],
+  [
+   "गेट ए डी यूज़र",
+   "Get-ADUser"
+  ],
+  [
+   "आर जे नेहरा",
+   "RJ Nehra"
+  ],
+  [
+   "पावरशेल",
+   "PowerShell"
+  ],
+  [
+   "सर्वर",
+   "Server"
+  ],
+  [
+   "ओ यू",
+   "OU"
+  ],
+  [
+   "पाथ",
+   "Path"
+  ],
+  [
+   "यस",
+   "Yes"
+  ]
+ ]
+}

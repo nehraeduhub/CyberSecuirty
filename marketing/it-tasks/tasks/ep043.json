@@ -1,0 +1,161 @@
+{
+ "ep": 43,
+ "series": "RJ NEHRA | DAILY IT TASK",
+ "label": "TASK",
+ "pov": true,
+ "title": "Nslookup DNS Check",
+ "tagline": "Website नहीं खुल रही? DNS जाँचो",
+ "source": "Windows 10 / 11 · अलग DNS से अलग जवाब आए तो Cache/DNS की गड़बड़ हो सकती है",
+ "accent": "#e11d2e",
+ "music": "drive",
+ "next": "Packet Loss कहाँ हो रहा है?",
+ "thumb": {
+  "layout": "it",
+  "usb": false,
+  "words": [
+   "DNS",
+   "Website का पता कौन देता है?"
+  ],
+  "sub": "nslookup 🔎",
+  "screen": "🔎 93.184.215.14",
+  "icon": "🔎",
+  "emoji": "🤓"
+ },
+ "scenes": [
+  {
+   "type": "hook",
+   "style": "SERIOUS",
+   "vo": "आप लिखते हैं, एग्ज़ाम्पल डॉट कॉम, पर कंप्यूटर को, नंबर वाला पता चाहिए। ये पता, डी एन एस देता है। [SHORT PAUSE] [CONFIDENT] एन एस लुकअप से, खुद पूछिए।",
+   "line1": "DNS",
+   "line2": "Website का असली पता क्या है?",
+   "line3": "nslookup से पूछो",
+   "emoji": "🔎"
+  },
+  {
+   "type": "text",
+   "style": "CONFIDENT",
+   "vo": "और आख़िर में, एक सीक्रेट ट्रिक भी बताऊँगा।",
+   "bg": "#ffffff",
+   "big": "आख़िर तक देखिए 👀",
+   "small": "🤫 Email Server भी पता करो",
+   "size": 120
+  },
+  {
+   "type": "run",
+   "style": "CALM",
+   "vo": "विंडोज़ की और आर, सी एम डी, और ओके।",
+   "head": "स्टेप 1 · Win + R → cmd",
+   "cmd": "cmd"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "लिखिए, एन एस लुकअप, एग्ज़ाम्पल डॉट कॉम। ऊपर, जवाब देने वाला डी एन एस सर्वर, और नीचे, वेबसाइट का असली आई पी।",
+   "head": "स्टेप 2 · nslookup 🔎",
+   "shell": "cmd",
+   "lines": [
+    [
+     "nslookup example.com",
+     "Server:  router.local\nAddress:  192.168.1.1\n\nNon-authoritative answer:\nName:    example.com\nAddress:  93.184.215.14"
+    ]
+   ],
+   "hl": "93.184.215.14",
+   "h": 600
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "अब, आख़िर में, आठ आठ आठ आठ लिखिए। यानी, गूगल के डी एन एस से पूछिए। जवाब अलग आए, तो आपके डी एन एस में गड़बड़ है।",
+   "head": "स्टेप 3 · दूसरे DNS से पूछो",
+   "shell": "cmd",
+   "lines": [
+    [
+     "nslookup example.com 8.8.8.8",
+     "Server:  dns.google\nAddress:  8.8.8.8\n\nNon-authoritative answer:\nName:    example.com\nAddress:  93.184.215.14"
+    ]
+   ],
+   "h": 600
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "और सीक्रेट! टाइप, इक्वल, एम एक्स। किसी भी डोमेन का, ईमेल सर्वर पता कीजिए।",
+   "head": "🤫 Secret · MX Record",
+   "shell": "cmd",
+   "lines": [
+    [
+     "nslookup -type=mx gmail.com",
+     "gmail.com  MX preference = 5, mail exchanger = gmail-smtp-in.l.google.com\ngmail.com  MX preference = 10, mail exchanger = alt1.gmail-smtp-in.l.google.com"
+    ]
+   ],
+   "h": 520,
+   "fs": 22
+  },
+  {
+   "type": "engage",
+   "style": "CONFIDENT",
+   "vo": "इसे सेव कीजिए, और नेटवर्किंग सीखने वाले दोस्त को भेजिए। कमेंट में लिखिए, डी एन एस।",
+   "word": "DNS"
+  },
+  {
+   "type": "closing",
+   "style": "CONFIDENT",
+   "vo": "मैं हूँ आर जे नेहरा। फ़ॉलो कीजिए, कल, एक और टास्क।",
+   "line": "रोज़ 1 टास्क · 1 नया हुनर"
+  }
+ ],
+ "show": [
+  [
+   "एन एस लुकअप, एग्ज़ाम्पल डॉट कॉम",
+   "nslookup example.com"
+  ],
+  [
+   "टाइप, इक्वल, एम एक्स",
+   "type equals mx"
+  ],
+  [
+   "एग्ज़ाम्पल डॉट कॉम",
+   "example.com"
+  ],
+  [
+   "विंडोज़ की और आर",
+   "Win + R"
+  ],
+  [
+   "डी एन एस सर्वर",
+   "DNS server"
+  ],
+  [
+   "एन एस लुकअप",
+   "nslookup"
+  ],
+  [
+   "आठ आठ आठ आठ",
+   "8.8.8.8"
+  ],
+  [
+   "आर जे नेहरा",
+   "RJ Nehra"
+  ],
+  [
+   "ईमेल सर्वर",
+   "email server"
+  ],
+  [
+   "डी एन एस",
+   "DNS"
+  ],
+  [
+   "सी एम डी",
+   "cmd"
+  ],
+  [
+   "आई पी",
+   "IP"
+  ],
+  [
+   "ओके",
+   "OK"
+  ]
+ ]
+}

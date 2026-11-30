@@ -1,0 +1,169 @@
+{
+ "ep": 88,
+ "series": "RJ NEHRA | DAILY IT TASK",
+ "label": "TASK",
+ "pov": true,
+ "title": "Linux Static IP Netplan",
+ "tagline": "netplan · Static IP · netplan try",
+ "source": "Ubuntu 22.04 / 24.04 · sudo वाले User से · Server पर बदलाव से पहले Backup / Snapshot लें · YAML में Spaces ही चलेंगे, Tab नहीं · Remote पर हैं तो netplan try ज़रूर",
+ "accent": "#e11d2e",
+ "music": "drive",
+ "os": "ubuntu",
+ "next": "Linux Firewall: ufw",
+ "thumb": {
+  "layout": "it",
+  "usb": false,
+  "words": [
+   "NETPLAN",
+   "Server का पक्का IP"
+  ],
+  "sub": "netplan try 🛟",
+  "screen": "🛟 AUTO ROLLBACK",
+  "icon": "📌",
+  "emoji": "😅"
+ },
+ "scenes": [
+  {
+   "type": "hook",
+   "style": "SERIOUS",
+   "vo": "रिमोट सर्वर का आई पी बदला, एक गलती, और कनेक्शन कट! अब, सर्वर रूम तक जाना पड़ेगा? [SHORT PAUSE] [CONFIDENT] सही तरीका, और एक सेफ़्टी नेट।",
+   "line1": "LOCKOUT",
+   "line2": "Remote Server का IP बदला…",
+   "line3": "और Connection ही कट गया! 😱",
+   "emoji": "📌"
+  },
+  {
+   "type": "text",
+   "style": "CONFIDENT",
+   "vo": "और आख़िर में, एक सीक्रेट ट्रिक भी बताऊँगा।",
+   "bg": "#ffffff",
+   "big": "आख़िर तक देखिए 👀",
+   "small": "🤫 Auto Rollback",
+   "size": 120
+  },
+  {
+   "type": "keys",
+   "style": "CALM",
+   "vo": "उबुंटू में, कंट्रोल, ऑल्ट, और टी। टर्मिनल खुल गया।",
+   "head": "स्टेप 1 · Terminal",
+   "keys": [
+    "Ctrl",
+    "Alt",
+    "T"
+   ],
+   "label": "Terminal खुलेगा"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "नेटप्लान की फ़ाइल खोलिए, और आई पी, गेटवे, और डी एन एस लिखिए। ध्यान रहे, यामल में, सिर्फ़ स्पेस, टैब नहीं।",
+   "head": "स्टेप 2 · YAML लिखो 📝",
+   "shell": "bash",
+   "lines": [
+    [
+     "sudo nano /etc/netplan/01-netcfg.yaml",
+     ""
+    ],
+    [
+     "cat /etc/netplan/01-netcfg.yaml",
+     "network:\n  version: 2\n  ethernets:\n    ens33:\n      addresses: [192.168.1.50/24]\n      routes:\n        - to: default\n          via: 192.168.1.1\n      nameservers:\n        addresses: [1.1.1.1, 8.8.8.8]"
+    ]
+   ],
+   "title": "ravi@ubuntu: ~",
+   "h": 700,
+   "fs": 22
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "फिर, सूडो नेटप्लान अप्लाई। आई पी, पक्का।",
+   "head": "स्टेप 3 · apply ✅",
+   "shell": "bash",
+   "lines": [
+    [
+     "sudo netplan apply",
+     ""
+    ],
+    [
+     "ip -br a",
+     "ens33            UP             192.168.1.50/24"
+    ]
+   ],
+   "title": "ravi@ubuntu: ~",
+   "hl": "192.168.1.50/24",
+   "h": 460,
+   "fs": 23
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "और सीक्रेट! अप्लाई की जगह, नेटप्लान ट्राई। एक सौ बीस सेकंड में, आपने एंटर नहीं दबाया, तो पुरानी सेटिंग, अपने आप वापस। कनेक्शन कटा, तो भी, सर्वर खुद बचा लेगा!",
+   "head": "🤫 Secret · netplan try",
+   "shell": "bash",
+   "lines": [
+    [
+     "sudo netplan try",
+     "Do you want to keep these settings?\n\nPress ENTER before the timeout to accept the new configuration\n\nChanges will revert in 118 seconds"
+    ]
+   ],
+   "title": "ravi@ubuntu: ~",
+   "hl": "revert in 118 seconds",
+   "h": 520,
+   "fs": 23
+  },
+  {
+   "type": "engage",
+   "style": "CONFIDENT",
+   "vo": "इसे सेव कीजिए, और लिनक्स सीखने वाले दोस्त को भेजिए। कमेंट में लिखिए, नेटप्लान।",
+   "word": "NETPLAN"
+  },
+  {
+   "type": "closing",
+   "style": "CONFIDENT",
+   "vo": "मैं हूँ आर जे नेहरा। फ़ॉलो कीजिए, कल, एक और टास्क।",
+   "line": "रोज़ 1 टास्क · 1 नया हुनर"
+  }
+ ],
+ "show": [
+  [
+   "सूडो नेटप्लान अप्लाई",
+   "sudo netplan apply"
+  ],
+  [
+   "नेटप्लान ट्राई",
+   "netplan try"
+  ],
+  [
+   "आर जे नेहरा",
+   "RJ Nehra"
+  ],
+  [
+   "नेटप्लान",
+   "NETPLAN"
+  ],
+  [
+   "कंट्रोल",
+   "Ctrl"
+  ],
+  [
+   "उबुंटू",
+   "Ubuntu"
+  ],
+  [
+   "ऑल्ट",
+   "Alt"
+  ],
+  [
+   "यामल",
+   "YAML"
+  ],
+  [
+   "एंटर",
+   "Enter"
+  ],
+  [
+   "टी",
+   "T"
+  ]
+ ]
+}

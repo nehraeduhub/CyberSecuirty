@@ -1,0 +1,165 @@
+{
+ "ep": 85,
+ "series": "RJ NEHRA | DAILY IT TASK",
+ "label": "TASK",
+ "pov": true,
+ "title": "Linux Software Install",
+ "tagline": "apt update · install · autoremove",
+ "source": "Ubuntu 22.04 / 24.04 · sudo वाले User से · Server पर बदलाव से पहले Backup / Snapshot लें",
+ "accent": "#e11d2e",
+ "music": "drive",
+ "os": "ubuntu",
+ "next": "Service Start / Stop: systemctl",
+ "thumb": {
+  "layout": "it",
+  "usb": false,
+  "words": [
+   "APT",
+   "Linux में Software Install"
+  ],
+  "sub": "apt update · install 📦",
+  "screen": "📦 INSTALLED",
+  "icon": "📦",
+  "emoji": "😃"
+ },
+ "scenes": [
+  {
+   "type": "hook",
+   "style": "SERIOUS",
+   "vo": "लिनक्स में, सेटअप डॉट ई एक्स ई नहीं चलता। तो सॉफ़्टवेयर, डालते कैसे हैं? [SHORT PAUSE] [CONFIDENT] ऐप्ट, लिनक्स का ऐप स्टोर है।",
+   "line1": "APT",
+   "line2": "Linux में .exe नहीं चलता",
+   "line3": "तो Software कैसे डालें?",
+   "emoji": "📦"
+  },
+  {
+   "type": "text",
+   "style": "CONFIDENT",
+   "vo": "और आख़िर में, एक सीक्रेट ट्रिक भी बताऊँगा।",
+   "bg": "#ffffff",
+   "big": "आख़िर तक देखिए 👀",
+   "small": "🤫 कचरा साफ़ करो",
+   "size": 120
+  },
+  {
+   "type": "keys",
+   "style": "CALM",
+   "vo": "उबुंटू में, कंट्रोल, ऑल्ट, और टी। टर्मिनल खुल गया।",
+   "head": "स्टेप 1 · Terminal",
+   "keys": [
+    "Ctrl",
+    "Alt",
+    "T"
+   ],
+   "label": "Terminal खुलेगा"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "पहले, सूडो ऐप्ट अपडेट। ये, नई लिस्ट लाता है, कि क्या क्या उपलब्ध है।",
+   "head": "स्टेप 2 · update 🔄",
+   "shell": "bash",
+   "lines": [
+    [
+     "sudo apt update",
+     "Hit:1 http://archive.ubuntu.com/ubuntu noble InRelease\nGet:2 http://security.ubuntu.com/ubuntu noble-security InRelease [126 kB]\nReading package lists... Done\n12 packages can be upgraded."
+    ]
+   ],
+   "title": "ravi@ubuntu: ~",
+   "h": 560,
+   "fs": 22
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "अब, सूडो ऐप्ट इंस्टॉल, एच टॉप। वाई, यानी, हर सवाल का जवाब, हाँ।",
+   "head": "स्टेप 3 · install 📦",
+   "shell": "bash",
+   "lines": [
+    [
+     "sudo apt install htop -y",
+     "Reading package lists... Done\nThe following NEW packages will be installed:\n  htop\nSetting up htop (3.3.0-4) ..."
+    ]
+   ],
+   "title": "ravi@ubuntu: ~",
+   "hl": "Setting up htop",
+   "h": 560,
+   "fs": 23
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "और सीक्रेट! सूडो ऐप्ट ऑटो रिमूव। पुराने, बेकार पैकेज साफ़। यहाँ, पाँच सौ बारह एम बी, ख़ाली!",
+   "head": "🤫 Secret · autoremove",
+   "shell": "bash",
+   "lines": [
+    [
+     "sudo apt autoremove -y",
+     "The following packages will be REMOVED:\n  linux-image-6.8.0-31-generic  libllvm17\n0 upgraded, 0 newly installed, 2 to remove.\nAfter this operation, 512 MB disk space will be freed."
+    ]
+   ],
+   "title": "ravi@ubuntu: ~",
+   "hl": "512 MB",
+   "h": 560,
+   "fs": 22
+  },
+  {
+   "type": "engage",
+   "style": "CONFIDENT",
+   "vo": "इसे सेव कीजिए, और लिनक्स सीखने वाले दोस्त को भेजिए। कमेंट में लिखिए, ऐप्ट।",
+   "word": "APT"
+  },
+  {
+   "type": "closing",
+   "style": "CONFIDENT",
+   "vo": "मैं हूँ आर जे नेहरा। फ़ॉलो कीजिए, कल, एक और टास्क।",
+   "line": "रोज़ 1 टास्क · 1 नया हुनर"
+  }
+ ],
+ "show": [
+  [
+   "सूडो ऐप्ट इंस्टॉल, एच टॉप",
+   "sudo apt install htop"
+  ],
+  [
+   "सूडो ऐप्ट ऑटो रिमूव",
+   "sudo apt autoremove"
+  ],
+  [
+   "सेटअप डॉट ई एक्स ई",
+   "setup.exe"
+  ],
+  [
+   "सूडो ऐप्ट अपडेट",
+   "sudo apt update"
+  ],
+  [
+   "आर जे नेहरा",
+   "RJ Nehra"
+  ],
+  [
+   "कंट्रोल",
+   "Ctrl"
+  ],
+  [
+   "उबुंटू",
+   "Ubuntu"
+  ],
+  [
+   "ऐप्ट",
+   "APT"
+  ],
+  [
+   "ऑल्ट",
+   "Alt"
+  ],
+  [
+   "वाई",
+   "y"
+  ],
+  [
+   "टी",
+   "T"
+  ]
+ ]
+}

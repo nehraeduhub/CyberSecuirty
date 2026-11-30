@@ -1,0 +1,232 @@
+{
+ "ep": 110,
+ "series": "RJ NEHRA | DAILY IT TASK",
+ "label": "TASK",
+ "pov": true,
+ "title": "VLAN Aapas Me Baat",
+ "tagline": "Router on a Stick · Sub-interfaces",
+ "source": "Cisco ISR Router (IOS) · Packet Tracer / GNS3 में Practice करें · Live Network पर Change Window में ही · Switch का Port Trunk होना चाहिए (Task 99)",
+ "accent": "#e11d2e",
+ "music": "drive",
+ "next": "एक PC का Internet Router से बंद: ACL",
+ "thumb": {
+  "layout": "it",
+  "usb": false,
+  "words": [
+   "INTER-VLAN",
+   "Sales ↔ HR बात कैसे?"
+  ],
+  "sub": "Router on a Stick 🍭",
+  "screen": "🍭 gi0/0.10",
+  "icon": "🍭",
+  "emoji": "🤓"
+ },
+ "scenes": [
+  {
+   "type": "hook",
+   "style": "SERIOUS",
+   "vo": "वी लैन बनाकर, सेल्स और एच आर, अलग कर दिए। पर अब, प्रिंटर, एक वी लैन में है, और लोग, दूसरे में! [SHORT PAUSE] [CONFIDENT] बात कैसे हो? राउटर ऑन अ स्टिक।",
+   "line1": "ROAS",
+   "line2": "VLAN बनाए… अब बात ही नहीं होती?",
+   "line3": "Router on a Stick",
+   "emoji": "🍭"
+  },
+  {
+   "type": "text",
+   "style": "CONFIDENT",
+   "vo": "और आख़िर में, एक सीक्रेट ट्रिक भी बताऊँगा।",
+   "bg": "#ffffff",
+   "big": "आख़िर तक देखिए 👀",
+   "small": "🤫 Layer 3 Switch से",
+   "size": 120
+  },
+  {
+   "type": "window",
+   "style": "CALM",
+   "vo": "कंसोल केबल लगाइए, पुटी खोलिए, सीरियल चुनिए, कॉम पोर्ट, और स्पीड, छियानवे सौ। फिर, ओपन।",
+   "head": "स्टेप 1 · Console Login 🔌",
+   "title": "PuTTY Configuration",
+   "rows": [
+    {
+     "k": "h",
+     "t": "Session › Connection type: Serial"
+    },
+    {
+     "t": "Serial line",
+     "k": "field",
+     "v": "",
+     "to": "COM3"
+    },
+    {
+     "t": "Speed",
+     "k": "field",
+     "v": "9600"
+    },
+    {
+     "t": "Open",
+     "k": "btn"
+    }
+   ],
+   "icon": "🖥️"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "एक ही पोर्ट के, दो टुकड़े, यानी सब इंटरफ़ेस। जी आई ज़ीरो स्लैश ज़ीरो, डॉट दस, एनकैप्सुलेशन, डॉट वन क्यू, दस, और उस वी लैन का गेटवे आई पी। बीस के लिए भी, वैसे ही।",
+   "head": "स्टेप 2 · Sub-interfaces 🍭",
+   "shell": "cisco",
+   "lines": [
+    [
+     "interface gi0/0.10",
+     "",
+     "R1(config)#"
+    ],
+    [
+     "encapsulation dot1Q 10",
+     "",
+     "R1(config-subif)#"
+    ],
+    [
+     "ip address 192.168.10.1 255.255.255.0",
+     "",
+     "R1(config-subif)#"
+    ],
+    [
+     "interface gi0/0.20",
+     "",
+     "R1(config-subif)#"
+    ],
+    [
+     "encapsulation dot1Q 20",
+     "",
+     "R1(config-subif)#"
+    ],
+    [
+     "ip address 192.168.20.1 255.255.255.0",
+     "",
+     "R1(config-subif)#"
+    ]
+   ],
+   "title": "R1 — PuTTY (Console)",
+   "h": 680,
+   "fs": 22,
+   "endp": "R1(config-subif)#"
+  },
+  {
+   "type": "cards",
+   "style": "CALM",
+   "vo": "अब, सेल्स के कंप्यूटर का गेटवे, दस डॉट एक, और एच आर का, बीस डॉट एक। सेल्स से, एच आर का प्रिंटर, पिंग हो गया!",
+   "head": "स्टेप 3 · Result",
+   "emoji": "✅",
+   "title": "Result",
+   "lines": [
+    "Sales PC gateway = 192.168.10.1",
+    "HR PC gateway = 192.168.20.1",
+    "ping 192.168.20.5 → Reply ✅"
+   ],
+   "bg": "#ffffff"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "और सीक्रेट! लेयर थ्री स्विच है? तो राउटर की ज़रूरत नहीं। आई पी रूटिंग, और इंटरफ़ेस वी लैन दस। ज़्यादा तेज़!",
+   "head": "🤫 Secret · L3 Switch (SVI)",
+   "shell": "cisco",
+   "lines": [
+    [
+     "ip routing",
+     "",
+     "L3-SW(config)#"
+    ],
+    [
+     "interface vlan 10",
+     "",
+     "L3-SW(config)#"
+    ],
+    [
+     "ip address 192.168.10.1 255.255.255.0",
+     "",
+     "L3-SW(config-if)#"
+    ]
+   ],
+   "title": "L3-SW — PuTTY (Console)",
+   "h": 520,
+   "fs": 23,
+   "endp": "L3-SW(config-if)#"
+  },
+  {
+   "type": "engage",
+   "style": "CONFIDENT",
+   "vo": "इसे सेव कीजिए, और नेटवर्किंग वाले दोस्त को भेजिए। कमेंट में लिखिए, वी लैन।",
+   "word": "VLAN"
+  },
+  {
+   "type": "closing",
+   "style": "CONFIDENT",
+   "vo": "मैं हूँ आर जे नेहरा। फ़ॉलो कीजिए, कल, एक और टास्क।",
+   "line": "रोज़ 1 टास्क · 1 नया हुनर"
+  }
+ ],
+ "show": [
+  [
+   "जी आई ज़ीरो स्लैश ज़ीरो, डॉट दस",
+   "gi0/0.10"
+  ],
+  [
+   "एनकैप्सुलेशन, डॉट वन क्यू, दस",
+   "encapsulation dot1Q 10"
+  ],
+  [
+   "इंटरफ़ेस वी लैन दस",
+   "interface vlan 10"
+  ],
+  [
+   "राउटर ऑन अ स्टिक",
+   "Router on a stick"
+  ],
+  [
+   "लेयर थ्री स्विच",
+   "Layer 3 switch"
+  ],
+  [
+   "आई पी रूटिंग",
+   "ip routing"
+  ],
+  [
+   "सब इंटरफ़ेस",
+   "sub-interface"
+  ],
+  [
+   "आर जे नेहरा",
+   "RJ Nehra"
+  ],
+  [
+   "कंसोल केबल",
+   "Console cable"
+  ],
+  [
+   "छियानवे सौ",
+   "9600"
+  ],
+  [
+   "कॉम पोर्ट",
+   "COM port"
+  ],
+  [
+   "सीरियल",
+   "Serial"
+  ],
+  [
+   "वी लैन",
+   "VLAN"
+  ],
+  [
+   "पुटी",
+   "PuTTY"
+  ],
+  [
+   "ओपन",
+   "Open"
+  ]
+ ]
+}

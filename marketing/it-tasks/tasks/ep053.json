@@ -1,0 +1,158 @@
+{
+ "ep": 53,
+ "series": "RJ NEHRA | DAILY IT TASK",
+ "label": "TASK",
+ "pov": true,
+ "title": "Slow Internet Checklist",
+ "tagline": "Internet Slow? 5 Step Checklist",
+ "source": "Windows 10 / 11 · Plan की Speed Router तक मिलती है · Wi-Fi Signal और Band (2.4 / 5 GHz) से Speed बदलती है",
+ "accent": "#e11d2e",
+ "music": "drive",
+ "next": "\"No internet, secured\" का इलाज",
+ "thumb": {
+  "layout": "it",
+  "usb": false,
+  "words": [
+   "SLOW?",
+   "5 Step Checklist"
+  ],
+  "sub": "Wi-Fi या ISP? पता करो 🐢",
+  "screen": "🐢 → ⚡",
+  "icon": "🐢",
+  "emoji": "😩"
+ },
+ "scenes": [
+  {
+   "type": "hook",
+   "style": "SERIOUS",
+   "vo": "प्लान सौ एम बी पी एस का, और स्पीड, पाँच? [SHORT PAUSE] [CONFIDENT] गड़बड़ी, लैपटॉप में है, वाई फ़ाई में, या कंपनी में? पाँच स्टेप में, पता कीजिए।",
+   "line1": "SLOW",
+   "line2": "100 Mbps Plan, Speed 5 Mbps?",
+   "line3": "गड़बड़ी कहाँ? Checklist",
+   "emoji": "🐢"
+  },
+  {
+   "type": "text",
+   "style": "CONFIDENT",
+   "vo": "और आख़िर में, एक सीक्रेट ट्रिक भी बताऊँगा।",
+   "bg": "#ffffff",
+   "big": "आख़िर तक देखिए 👀",
+   "small": "🤫 Wi-Fi की असली Speed",
+   "size": 120
+  },
+  {
+   "type": "cards",
+   "style": "CALM",
+   "vo": "पहला, राउटर का पावर बंद, तीस सेकंड रुकिए, फिर चालू।",
+   "head": "स्टेप 1",
+   "emoji": "1️⃣",
+   "title": "Router Restart",
+   "lines": [
+    "Power बंद → 30 सेकंड → चालू"
+   ],
+   "bg": "#ffffff"
+  },
+  {
+   "type": "run",
+   "style": "CALM",
+   "vo": "विंडोज़ की और आर, सी एम डी, और ओके।",
+   "head": "स्टेप 1 · Win + R → cmd",
+   "cmd": "cmd"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "अब, पिंग, टी, राउटर तक, लगातार। समय, बार बार उछले, या टाइम्ड आउट आए, तो गड़बड़ी, आपके वाई फ़ाई में है। राउटर के पास जाइए, या पाँच गीगाहर्ट्ज़ चुनिए।",
+   "head": "स्टेप 2 · Wi-Fi Stable? 📶",
+   "shell": "cmd",
+   "lines": [
+    [
+     "ping -t 192.168.1.1",
+     "Reply from 192.168.1.1: bytes=32 time=2ms TTL=64\nReply from 192.168.1.1: bytes=32 time=148ms TTL=64\nRequest timed out.\nReply from 192.168.1.1: bytes=32 time=3ms TTL=64"
+    ]
+   ],
+   "hl": "Request timed out.",
+   "h": 560,
+   "fs": 23
+  },
+  {
+   "type": "cards",
+   "style": "CALM",
+   "vo": "अब, लैन केबल लगाकर, स्पीड टेस्ट कीजिए। केबल पर भी धीमा, तो इंटरनेट कंपनी को, शिकायत कीजिए।",
+   "head": "स्टेप 3 · Cable Test",
+   "emoji": "🔌",
+   "title": "Cable से Test",
+   "lines": [
+    "LAN Cable लगाकर Speed Test",
+    "Cable पर भी Slow → ISP को Complaint"
+   ],
+   "bg": "#ffffff"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "और सीक्रेट! ये लाइन बताएगी, आपका लैपटॉप, राउटर से, असल में, कितनी स्पीड पर जुड़ा है। यहाँ, सिर्फ़ बहत्तर, और सिग्नल इकतालीस प्रतिशत। प्लान नहीं, वाई फ़ाई ही धीमा है!",
+   "head": "🤫 Secret · Link Speed",
+   "shell": "cmd",
+   "lines": [
+    [
+     "netsh wlan show interfaces | findstr /C:\"Receive rate\" /C:\"Signal\" /C:\"Band\"",
+     "    Band                   : 2.4 GHz\n    Receive rate (Mbps)    : 72.2\n    Signal                 : 41%"
+    ]
+   ],
+   "hl": "72.2",
+   "h": 520,
+   "fs": 22
+  },
+  {
+   "type": "engage",
+   "style": "CONFIDENT",
+   "vo": "इसे सेव कीजिए, और उस दोस्त को भेजिए। कमेंट में लिखिए, स्पीड।",
+   "word": "SPEED"
+  },
+  {
+   "type": "closing",
+   "style": "CONFIDENT",
+   "vo": "मैं हूँ आर जे नेहरा। फ़ॉलो कीजिए, कल, एक और टास्क।",
+   "line": "रोज़ 1 टास्क · 1 नया हुनर"
+  }
+ ],
+ "show": [
+  [
+   "विंडोज़ की और आर",
+   "Win + R"
+  ],
+  [
+   "पाँच गीगाहर्ट्ज़",
+   "5 GHz"
+  ],
+  [
+   "एम बी पी एस",
+   "Mbps"
+  ],
+  [
+   "आर जे नेहरा",
+   "RJ Nehra"
+  ],
+  [
+   "टाइम्ड आउट",
+   "timed out"
+  ],
+  [
+   "सी एम डी",
+   "cmd"
+  ],
+  [
+   "पिंग, टी",
+   "ping -t"
+  ],
+  [
+   "स्पीड",
+   "SPEED"
+  ],
+  [
+   "ओके",
+   "OK"
+  ]
+ ]
+}

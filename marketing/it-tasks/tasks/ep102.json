@@ -1,0 +1,227 @@
+{
+ "ep": 102,
+ "series": "RJ NEHRA | DAILY IT TASK",
+ "label": "TASK",
+ "pov": true,
+ "title": "Switch Par SSH Chalu",
+ "tagline": "crypto key · line vty · ssh",
+ "source": "Cisco Catalyst (IOS) · Packet Tracer / GNS3 में Practice करें · Live Network पर Change Window में ही · SSH के लिए IOS में crypto (k9) image ज़रूरी",
+ "accent": "#e11d2e",
+ "music": "drive",
+ "next": "Config Save नहीं किया? सब गया!",
+ "thumb": {
+  "layout": "it",
+  "usb": false,
+  "words": [
+   "SSH",
+   "Telnet बंद, SSH चालू"
+  ],
+  "sub": "Encrypted Remote Login 🔐",
+  "screen": "🔐 SSH v2",
+  "icon": "🔐",
+  "emoji": "😎"
+ },
+ "scenes": [
+  {
+   "type": "hook",
+   "style": "SERIOUS",
+   "vo": "स्विच पर, टेलनेट से लॉग इन करते हैं? टेलनेट में, पासवर्ड, खुले में जाता है। नेटवर्क पर, कोई भी पढ़ ले! [SHORT PAUSE] [CONFIDENT] एस एस एच चालू कीजिए।",
+   "line1": "TELNET",
+   "line2": "Telnet = Password खुले में",
+   "line3": "कोई भी पढ़ ले",
+   "emoji": "🔐"
+  },
+  {
+   "type": "text",
+   "style": "CONFIDENT",
+   "vo": "और आख़िर में, एक सीक्रेट ट्रिक भी बताऊँगा।",
+   "bg": "#ffffff",
+   "big": "आख़िर तक देखिए 👀",
+   "small": "🤫 Telnet पूरी तरह बंद",
+   "size": 120
+  },
+  {
+   "type": "window",
+   "style": "CALM",
+   "vo": "कंसोल केबल लगाइए, पुटी खोलिए, सीरियल चुनिए, कॉम पोर्ट, और स्पीड, छियानवे सौ। फिर, ओपन।",
+   "head": "स्टेप 1 · Console Login 🔌",
+   "title": "PuTTY Configuration",
+   "rows": [
+    {
+     "k": "h",
+     "t": "Session › Connection type: Serial"
+    },
+    {
+     "t": "Serial line",
+     "k": "field",
+     "v": "",
+     "to": "COM3"
+    },
+    {
+     "t": "Speed",
+     "k": "field",
+     "v": "9600"
+    },
+    {
+     "t": "Open",
+     "k": "btn"
+    }
+   ],
+   "icon": "🖥️"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "डोमेन नाम, फिर, क्रिप्टो की जनरेट, आर एस ए, दो हज़ार अड़तालीस बिट। एक लोकल यूज़र, और एस एस एच वर्ज़न टू।",
+   "head": "स्टेप 2 · Keys + User 🔑",
+   "shell": "cisco",
+   "lines": [
+    [
+     "ip domain-name company.local",
+     "",
+     "SW-FLOOR1(config)#"
+    ],
+    [
+     "crypto key generate rsa modulus 2048",
+     "The name for the keys will be: SW-FLOOR1.company.local\n% Generating 2048 bit RSA keys, keys will be non-exportable...[OK]",
+     "SW-FLOOR1(config)#"
+    ],
+    [
+     "username admin privilege 15 secret Adm1n@2026",
+     "",
+     "SW-FLOOR1(config)#"
+    ],
+    [
+     "ip ssh version 2",
+     "",
+     "SW-FLOOR1(config)#"
+    ]
+   ],
+   "title": "SW-FLOOR1 — PuTTY (Console)",
+   "h": 640,
+   "fs": 22,
+   "endp": "SW-FLOOR1(config)#"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "अब, लाइन वी टी वाई, ज़ीरो फ़ोर, यानी रिमोट लाइनें। लॉग इन लोकल, और ट्रांसपोर्ट इनपुट, एस एस एच।",
+   "head": "स्टेप 3 · vty Lines 🛂",
+   "shell": "cisco",
+   "lines": [
+    [
+     "line vty 0 4",
+     "",
+     "SW-FLOOR1(config)#"
+    ],
+    [
+     "login local",
+     "",
+     "SW-FLOOR1(config-line)#"
+    ],
+    [
+     "transport input ssh",
+     "",
+     "SW-FLOOR1(config-line)#"
+    ]
+   ],
+   "title": "SW-FLOOR1 — PuTTY (Console)",
+   "h": 520,
+   "fs": 23,
+   "endp": "SW-FLOOR1(config-line)#"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "और सीक्रेट! ट्रांसपोर्ट इनपुट, एस एस एच लिखने से, टेलनेट, अपने आप बंद हो गया। जाँचिए, शो आई पी एस एस एच, वर्ज़न टू!",
+   "head": "🤫 Secret · Telnet Off",
+   "shell": "cisco",
+   "lines": [
+    [
+     "do show ip ssh",
+     "SSH Enabled - version 2.0\nAuthentication timeout: 120 secs; Authentication retries: 3",
+     "SW-FLOOR1(config-line)#"
+    ]
+   ],
+   "title": "SW-FLOOR1 — PuTTY (Console)",
+   "hl": "SSH Enabled - version 2.0",
+   "h": 460,
+   "fs": 22,
+   "endp": "SW-FLOOR1(config-line)#"
+  },
+  {
+   "type": "engage",
+   "style": "CONFIDENT",
+   "vo": "इसे सेव कीजिए, और नेटवर्किंग वाले दोस्त को भेजिए। कमेंट में लिखिए, एस एस एच।",
+   "word": "SSH"
+  },
+  {
+   "type": "closing",
+   "style": "CONFIDENT",
+   "vo": "मैं हूँ आर जे नेहरा। फ़ॉलो कीजिए, कल, एक और टास्क।",
+   "line": "रोज़ 1 टास्क · 1 नया हुनर"
+  }
+ ],
+ "show": [
+  [
+   "ट्रांसपोर्ट इनपुट, एस एस एच",
+   "transport input ssh"
+  ],
+  [
+   "क्रिप्टो की जनरेट, आर एस ए",
+   "crypto key generate rsa"
+  ],
+  [
+   "लाइन वी टी वाई, ज़ीरो फ़ोर",
+   "line vty 0 4"
+  ],
+  [
+   "एस एस एच वर्ज़न टू",
+   "ssh version 2"
+  ],
+  [
+   "शो आई पी एस एस एच",
+   "show ip ssh"
+  ],
+  [
+   "लॉग इन लोकल",
+   "login local"
+  ],
+  [
+   "आर जे नेहरा",
+   "RJ Nehra"
+  ],
+  [
+   "कंसोल केबल",
+   "Console cable"
+  ],
+  [
+   "छियानवे सौ",
+   "9600"
+  ],
+  [
+   "कॉम पोर्ट",
+   "COM port"
+  ],
+  [
+   "एस एस एच",
+   "SSH"
+  ],
+  [
+   "टेलनेट",
+   "Telnet"
+  ],
+  [
+   "सीरियल",
+   "Serial"
+  ],
+  [
+   "पुटी",
+   "PuTTY"
+  ],
+  [
+   "ओपन",
+   "Open"
+  ]
+ ]
+}

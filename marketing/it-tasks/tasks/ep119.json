@@ -1,0 +1,231 @@
+{
+ "ep": 119,
+ "series": "RJ NEHRA | DAILY IT TASK",
+ "label": "TASK",
+ "pov": true,
+ "title": "Port Forwarding FortiGate",
+ "tagline": "Virtual IP · Port Forward",
+ "source": "FortiGate (FortiOS 7.x) · Menu के नाम Version के हिसाब से थोड़े बदल सकते हैं · Lab / Change Window में Practice करें · सिर्फ़ ज़रूरी Port खोलें · Source को Office/Known IPs तक सीमित रखें",
+ "accent": "#e11d2e",
+ "music": "drive",
+ "next": "Firewall का Backup: सबसे ज़रूरी",
+ "thumb": {
+  "layout": "it",
+  "usb": false,
+  "words": [
+   "PORT FWD",
+   "अंदर का Server बाहर से"
+  ],
+  "sub": "Virtual IP (VIP) 🔀",
+  "screen": "🔀 :8443 → .50",
+  "icon": "🔀",
+  "emoji": "🤓"
+ },
+ "scenes": [
+  {
+   "type": "hook",
+   "style": "SERIOUS",
+   "vo": "ऑफ़िस का कोई सर्वर, या कैमरा सिस्टम, बाहर से खोलना है? [SHORT PAUSE] [CONFIDENT] फ़ोर्टी गेट में, वर्चुअल आई पी से, सिर्फ़ एक पोर्ट का, सुरक्षित रास्ता।",
+   "line1": "VIP",
+   "line2": "Office का Server बाहर से खोलना है?",
+   "line3": "Virtual IP से रास्ता",
+   "emoji": "🔀"
+  },
+  {
+   "type": "text",
+   "style": "CONFIDENT",
+   "vo": "और आख़िर में, एक सीक्रेट ट्रिक भी बताऊँगा।",
+   "bg": "#ffffff",
+   "big": "आख़िर तक देखिए 👀",
+   "small": "🤫 सिर्फ़ Known IP से",
+   "size": 120
+  },
+  {
+   "type": "window",
+   "style": "CALM",
+   "vo": "वर्चुअल आई पीज़, क्रिएट न्यू। वैन इंटरफ़ेस, अंदर वाले सर्वर का आई पी, पोर्ट फ़ॉरवर्डिंग ऑन, बाहर का पोर्ट, अस्सी चार तीन, अंदर, चार सौ तैंतालीस।",
+   "head": "स्टेप 1 · VIP बनाओ 🔀",
+   "title": "FortiGate",
+   "rows": [
+    {
+     "k": "h",
+     "t": "Policy & Objects › Virtual IPs › Create New"
+    },
+    {
+     "t": "Interface",
+     "k": "select",
+     "v": "wan1"
+    },
+    {
+     "t": "Mapped IP address",
+     "k": "field",
+     "v": "",
+     "to": "192.168.10.50"
+    },
+    {
+     "t": "Port Forwarding",
+     "k": "toggle",
+     "v": false,
+     "to": true
+    },
+    {
+     "t": "External → Map to port",
+     "k": "field",
+     "v": "",
+     "to": "8443 → 443"
+    }
+   ],
+   "icon": "🛡️",
+   "url": "https://192.168.1.99",
+   "side": [
+    "Dashboard",
+    "Network",
+    "Policy & Objects",
+    "Security Profiles",
+    "VPN",
+    "User & Authentication",
+    "Log & Report"
+   ],
+   "sideBg": "#1b2a3a",
+   "sideSel": 2
+  },
+  {
+   "type": "window",
+   "style": "CALM",
+   "vo": "अब, एक पॉलिसी, वैन से लैन। डेस्टिनेशन में, वही वर्चुअल आई पी।",
+   "head": "स्टेप 2 · Policy 🧱",
+   "title": "FortiGate",
+   "rows": [
+    {
+     "k": "h",
+     "t": "Firewall Policy › Create New"
+    },
+    {
+     "t": "Incoming / Outgoing",
+     "k": "select",
+     "v": "wan1 → port1"
+    },
+    {
+     "t": "Destination",
+     "k": "select",
+     "v": "",
+     "to": "VIP-Server-8443"
+    },
+    {
+     "t": "Service",
+     "k": "select",
+     "v": "HTTPS"
+    },
+    {
+     "t": "Action",
+     "k": "select",
+     "v": "ACCEPT"
+    }
+   ],
+   "icon": "🛡️",
+   "url": "https://192.168.1.99",
+   "side": [
+    "Dashboard",
+    "Network",
+    "Policy & Objects",
+    "Security Profiles",
+    "VPN",
+    "User & Authentication",
+    "Log & Report"
+   ],
+   "sideBg": "#1b2a3a",
+   "sideSel": 2
+  },
+  {
+   "type": "cards",
+   "style": "CALM",
+   "vo": "अब, बाहर से, पब्लिक आई पी, कोलन, अस्सी चार तीन, और अंदर का सर्वर, सामने।",
+   "head": "स्टेप 3 · Result",
+   "emoji": "🔀",
+   "title": "Result",
+   "lines": [
+    "https://<Public IP>:8443",
+    "→ अंदर 192.168.10.50:443 खुलेगा"
+   ],
+   "bg": "#ffffff"
+  },
+  {
+   "type": "window",
+   "style": "CALM",
+   "vo": "और सीक्रेट! सोर्स, सब के लिए मत खोलिए। सिर्फ़, ब्रांच ऑफ़िस, या जाने पहचाने आई पी। बाकी दुनिया के लिए, दरवाज़ा, बंद ही रहेगा।",
+   "head": "🤫 Secret · Source Restrict",
+   "title": "FortiGate",
+   "rows": [
+    {
+     "k": "h",
+     "t": "Firewall Policy › VIP-Server › Source"
+    },
+    {
+     "t": "Source",
+     "k": "select",
+     "v": "all",
+     "to": "Branch-Office-IP"
+    }
+   ],
+   "icon": "🛡️",
+   "url": "https://192.168.1.99",
+   "side": [
+    "Dashboard",
+    "Network",
+    "Policy & Objects",
+    "Security Profiles",
+    "VPN",
+    "User & Authentication",
+    "Log & Report"
+   ],
+   "sideBg": "#1b2a3a",
+   "sideSel": 2
+  },
+  {
+   "type": "engage",
+   "style": "CONFIDENT",
+   "vo": "इसे सेव कीजिए, और नेटवर्किंग वाले दोस्त को भेजिए। कमेंट में लिखिए, पोर्ट।",
+   "word": "PORT"
+  },
+  {
+   "type": "closing",
+   "style": "CONFIDENT",
+   "vo": "मैं हूँ आर जे नेहरा। फ़ॉलो कीजिए, कल, एक और टास्क।",
+   "line": "रोज़ 1 टास्क · 1 नया हुनर"
+  }
+ ],
+ "show": [
+  [
+   "पोर्ट फ़ॉरवर्डिंग",
+   "Port Forwarding"
+  ],
+  [
+   "वर्चुअल आई पीज़",
+   "Virtual IPs"
+  ],
+  [
+   "वर्चुअल आई पी",
+   "Virtual IP"
+  ],
+  [
+   "क्रिएट न्यू",
+   "Create New"
+  ],
+  [
+   "आर जे नेहरा",
+   "RJ Nehra"
+  ],
+  [
+   "डेस्टिनेशन",
+   "Destination"
+  ],
+  [
+   "सोर्स",
+   "Source"
+  ],
+  [
+   "पोर्ट",
+   "PORT"
+  ]
+ ]
+}

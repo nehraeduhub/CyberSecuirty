@@ -1,0 +1,181 @@
+{
+ "ep": 83,
+ "series": "RJ NEHRA | DAILY IT TASK",
+ "label": "TASK",
+ "pov": true,
+ "title": "Linux Naya User",
+ "tagline": "useradd · passwd · chown",
+ "source": "Ubuntu 22.04 / 24.04 · sudo वाले User से · Server पर बदलाव से पहले Backup / Snapshot लें",
+ "accent": "#e11d2e",
+ "music": "drive",
+ "os": "ubuntu",
+ "next": "User को sudo की ताक़त दो",
+ "thumb": {
+  "layout": "it",
+  "usb": false,
+  "words": [
+   "USERADD",
+   "Linux में नया User"
+  ],
+  "sub": "useradd · chown 👤",
+  "screen": "👤 uid=1001",
+  "icon": "👤",
+  "emoji": "😎"
+ },
+ "scenes": [
+  {
+   "type": "hook",
+   "style": "SERIOUS",
+   "vo": "सर्वर पर, सब लोग, एक ही रूट अकाउंट से काम करते हैं? किसने क्या बदला, पता ही नहीं चलता। [SHORT PAUSE] [CONFIDENT] हर इंसान का, अलग यूज़र बनाइए।",
+   "line1": "USER",
+   "line2": "Server पर सब root से काम करते हैं?",
+   "line3": "हर इंसान का अलग User",
+   "emoji": "👤"
+  },
+  {
+   "type": "text",
+   "style": "CONFIDENT",
+   "vo": "और आख़िर में, एक सीक्रेट ट्रिक भी बताऊँगा।",
+   "bg": "#ffffff",
+   "big": "आख़िर तक देखिए 👀",
+   "small": "🤫 User की पूरी Detail",
+   "size": 120
+  },
+  {
+   "type": "keys",
+   "style": "CALM",
+   "vo": "उबुंटू में, कंट्रोल, ऑल्ट, और टी। टर्मिनल खुल गया।",
+   "head": "स्टेप 1 · Terminal",
+   "keys": [
+    "Ctrl",
+    "Alt",
+    "T"
+   ],
+   "label": "Terminal खुलेगा"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "लिखिए, सूडो यूज़र ऐड, एम, एस, बिन बैश, अमित। एम, यानी होम फ़ोल्डर भी बनाओ। फिर पासवर्ड से, पासवर्ड।",
+   "head": "स्टेप 2 · useradd 👤",
+   "shell": "bash",
+   "lines": [
+    [
+     "sudo useradd -m -s /bin/bash amit",
+     ""
+    ],
+    [
+     "sudo passwd amit",
+     "New password: \nRetype new password: \npasswd: password updated successfully"
+    ]
+   ],
+   "title": "ravi@ubuntu: ~",
+   "hl": "updated successfully",
+   "h": 560,
+   "fs": 23
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "अब, फ़ोल्डर का मालिक बदलिए। चाउन, आर, अमित कोलन अमित। आर यानी, अंदर की हर फ़ाइल।",
+   "head": "स्टेप 3 · chown 🏠",
+   "shell": "bash",
+   "lines": [
+    [
+     "sudo chown -R amit:amit /srv/project",
+     ""
+    ],
+    [
+     "ls -ld /srv/project",
+     "drwxr-xr-x 2 amit amit 4096 Nov 30 10:02 /srv/project"
+    ]
+   ],
+   "title": "ravi@ubuntu: ~",
+   "h": 520,
+   "fs": 23
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "और सीक्रेट! आई डी, अमित। यूज़र का नंबर, और वो किन ग्रुप्स में है, एक लाइन में।",
+   "head": "🤫 Secret · id",
+   "shell": "bash",
+   "lines": [
+    [
+     "id amit",
+     "uid=1001(amit) gid=1001(amit) groups=1001(amit),27(sudo)"
+    ]
+   ],
+   "title": "ravi@ubuntu: ~",
+   "hl": "uid=1001(amit)",
+   "h": 460,
+   "fs": 24
+  },
+  {
+   "type": "engage",
+   "style": "CONFIDENT",
+   "vo": "इसे सेव कीजिए, और लिनक्स सीखने वाले दोस्त को भेजिए। कमेंट में लिखिए, यूज़र।",
+   "word": "USER"
+  },
+  {
+   "type": "closing",
+   "style": "CONFIDENT",
+   "vo": "मैं हूँ आर जे नेहरा। फ़ॉलो कीजिए, कल, एक और टास्क।",
+   "line": "रोज़ 1 टास्क · 1 नया हुनर"
+  }
+ ],
+ "show": [
+  [
+   "सूडो यूज़र ऐड, एम, एस, बिन बैश, अमित",
+   "sudo useradd -m -s /bin/bash amit"
+  ],
+  [
+   "चाउन, आर, अमित कोलन अमित",
+   "chown -R amit:amit"
+  ],
+  [
+   "आई डी, अमित",
+   "id amit"
+  ],
+  [
+   "आर जे नेहरा",
+   "RJ Nehra"
+  ],
+  [
+   "कंट्रोल",
+   "Ctrl"
+  ],
+  [
+   "पासवर्ड",
+   "passwd"
+  ],
+  [
+   "उबुंटू",
+   "Ubuntu"
+  ],
+  [
+   "यूज़र",
+   "USER"
+  ],
+  [
+   "ऑल्ट",
+   "Alt"
+  ],
+  [
+   "रूट",
+   "root"
+  ],
+  [
+   "टी",
+   "T"
+  ],
+  [
+   "एम",
+   "m"
+  ],
+  [
+   "आर",
+   "R"
+  ]
+ ]
+}

@@ -1,0 +1,152 @@
+{
+ "ep": 56,
+ "series": "RJ NEHRA | DAILY IT TASK",
+ "label": "TASK",
+ "pov": true,
+ "title": "PC Kisse Baat Kar Raha Hai",
+ "tagline": "Hacker वाला Connection पकड़ो",
+ "source": "Windows 10 / 11 · Admin CMD · अनजान .exe मिले तो उसका Path देखें, Defender Scan करें · घबराएँ नहीं, ज़्यादातर Connections Normal Apps के होते हैं",
+ "accent": "#e11d2e",
+ "music": "tension",
+ "next": "Firewall ON है या OFF?",
+ "thumb": {
+  "layout": "it",
+  "usb": false,
+  "words": [
+   "SPY?",
+   "आपका PC किससे बात कर रहा?"
+  ],
+  "sub": "netstat -b 🕵️",
+  "screen": "🕵️ ESTABLISHED",
+  "icon": "🕵️",
+  "emoji": "😨"
+ },
+ "scenes": [
+  {
+   "type": "laptop",
+   "style": "SERIOUS",
+   "vo": "क्या आपका कंप्यूटर, चुपचाप, किसी अनजान सर्वर से, बात कर रहा है? [SHORT PAUSE] [CONFIDENT] एक कमांड से, हर कनेक्शन, और उसका ऐप, सामने लाइए।",
+   "mode": "steal",
+   "head": "कोई चुपके से<br><span style=\"color:#ff3b4e\">Data भेज रहा है? 😨</span>",
+   "bg": "#0b0f1a",
+   "count": 312
+  },
+  {
+   "type": "text",
+   "style": "CONFIDENT",
+   "vo": "और आख़िर में, एक सीक्रेट ट्रिक भी बताऊँगा।",
+   "bg": "#ffffff",
+   "big": "आख़िर तक देखिए 👀",
+   "small": "🤫 अनजान App का Path",
+   "size": 120
+  },
+  {
+   "type": "start",
+   "style": "CALM",
+   "vo": "स्टार्ट में, सी एम डी सर्च कीजिए। रन ऐज़ एडमिनिस्ट्रेटर, और यस।",
+   "head": "स्टेप 1 · Admin CMD",
+   "app": "Command Prompt",
+   "query": "cmd"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "लिखिए, नेटस्टैट, बी, एन। हर कनेक्शन के नीचे, उसका ऐप। ध्यान से देखिए, एस वी सी एच ज़ीरो एस टी, ओ की जगह, ज़ीरो! ये नकली नाम है।",
+   "head": "स्टेप 2 · netstat -b 🕵️",
+   "shell": "cmd",
+   "lines": [
+    [
+     "netstat -b -n",
+     "  Proto  Local Address          Foreign Address        State\n  TCP    192.168.1.7:51522      20.190.160.20:443      ESTABLISHED\n [OneDrive.exe]\n  TCP    192.168.1.7:51601      45.67.89.10:4444       ESTABLISHED\n [svch0st.exe]"
+    ]
+   ],
+   "hl": "svch0st.exe",
+   "h": 640,
+   "fs": 22
+  },
+  {
+   "type": "cards",
+   "style": "CALM",
+   "vo": "खतरे के निशान। नाम में गड़बड़ स्पेलिंग, अजीब पोर्ट, जैसे चार हज़ार चार सौ चवालीस, या टेम्प फ़ोल्डर से चलता हुआ ऐप।",
+   "head": "स्टेप 3 · पहचानो 🚩",
+   "emoji": "🚩",
+   "title": "Red Flags",
+   "lines": [
+    "नाम में spelling गड़बड़ (svch0st, expl0rer)",
+    "अजीब Port: 4444, 1337, 6667",
+    "Path: Temp / AppData में .exe"
+   ],
+   "bg": "#fff1f2"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "और सीक्रेट! पावरशेल की ये लाइन, उस ऐप का असली पता बताएगी। असली एस वी सी होस्ट, हमेशा, सिस्टम बत्तीस में होता है, टेम्प में नहीं! तुरंत, डिफ़ेंडर स्कैन कीजिए।",
+   "head": "🤫 Secret · असली Path",
+   "shell": "ps",
+   "lines": [
+    [
+     "(Get-Process -Name svch0st).Path",
+     "C:\\Users\\Rahul\\AppData\\Local\\Temp\\svch0st.exe"
+    ]
+   ],
+   "hl": "AppData\\Local\\Temp",
+   "h": 460,
+   "fs": 23
+  },
+  {
+   "type": "engage",
+   "style": "CONFIDENT",
+   "vo": "इसे सेव कीजिए, और हर उस दोस्त को भेजिए। कमेंट में लिखिए, सेफ़।",
+   "word": "SAFE"
+  },
+  {
+   "type": "closing",
+   "style": "CONFIDENT",
+   "vo": "मैं हूँ आर जे नेहरा। फ़ॉलो कीजिए, कल, एक और टास्क।",
+   "line": "रोज़ 1 टास्क · 1 नया हुनर"
+  }
+ ],
+ "show": [
+  [
+   "एस वी सी एच ज़ीरो एस टी",
+   "svch0st"
+  ],
+  [
+   "रन ऐज़ एडमिनिस्ट्रेटर",
+   "Run as administrator"
+  ],
+  [
+   "नेटस्टैट, बी, एन",
+   "netstat -b -n"
+  ],
+  [
+   "एस वी सी होस्ट",
+   "svchost"
+  ],
+  [
+   "सिस्टम बत्तीस",
+   "System32"
+  ],
+  [
+   "आर जे नेहरा",
+   "RJ Nehra"
+  ],
+  [
+   "सी एम डी",
+   "cmd"
+  ],
+  [
+   "स्टार्ट",
+   "Start"
+  ],
+  [
+   "सेफ़",
+   "SAFE"
+  ],
+  [
+   "यस",
+   "Yes"
+  ]
+ ]
+}

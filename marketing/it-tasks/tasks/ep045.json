@@ -1,0 +1,154 @@
+{
+ "ep": 45,
+ "series": "RJ NEHRA | DAILY IT TASK",
+ "label": "TASK",
+ "pov": true,
+ "title": "Port Khula Hai Ya Band",
+ "tagline": "Test-NetConnection · Port Test",
+ "source": "Windows 10 / 11 · PowerShell · अपने / Office के Systems पर ही Test करें",
+ "accent": "#e11d2e",
+ "music": "drive",
+ "next": "आपके Network में कौन-कौन है?",
+ "thumb": {
+  "layout": "it",
+  "usb": false,
+  "words": [
+   "PORT OPEN?",
+   "1 Command में पता"
+  ],
+  "sub": "Test-NetConnection 🔌",
+  "screen": "🔌 443 ✅",
+  "icon": "🔌",
+  "emoji": "🤔"
+ },
+ "scenes": [
+  {
+   "type": "hook",
+   "style": "SERIOUS",
+   "vo": "सर्वर चालू है, पिंग भी जा रहा है, पर ऐप नहीं जुड़ रहा? [SHORT PAUSE] [CONFIDENT] शायद, पोर्ट बंद है। एक कमांड से, जाँचिए।",
+   "line1": "OPEN?",
+   "line2": "Server चालू है पर App नहीं जुड़ रहा?",
+   "line3": "Port Test करो",
+   "emoji": "🔌"
+  },
+  {
+   "type": "text",
+   "style": "CONFIDENT",
+   "vo": "और आख़िर में, एक सीक्रेट ट्रिक भी बताऊँगा।",
+   "bg": "#ffffff",
+   "big": "आख़िर तक देखिए 👀",
+   "small": "🤫 छोटा नाम: tnc",
+   "size": 120
+  },
+  {
+   "type": "keys",
+   "style": "CALM",
+   "vo": "विंडोज़ की, और एक्स दबाइए, और टर्मिनल चुनिए।",
+   "head": "स्टेप 1",
+   "keys": [
+    "⊞ Win",
+    "X"
+   ],
+   "label": "Terminal चुनें"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "लिखिए, टेस्ट नेट कनेक्शन, सर्वर, और पोर्ट चार सौ तैंतालीस। टी सी पी टेस्ट सक्सीडेड, ट्रू, यानी पोर्ट खुला है।",
+   "head": "स्टेप 2 · Port Test 🔌",
+   "shell": "ps",
+   "lines": [
+    [
+     "Test-NetConnection example.com -Port 443",
+     "\nComputerName     : example.com\nRemoteAddress    : 93.184.215.14\nRemotePort       : 443\nTcpTestSucceeded : True"
+    ]
+   ],
+   "hl": "True",
+   "h": 560
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "और फ़ॉल्स, यानी, कंप्यूटर तो ज़िंदा है, पर पोर्ट बंद। फ़ायरवॉल, या सर्विस देखिए।",
+   "head": "स्टेप 3 · False = बंद ❌",
+   "shell": "ps",
+   "lines": [
+    [
+     "Test-NetConnection 192.168.1.20 -Port 3389",
+     "\nWARNING: TCP connect to 192.168.1.20:3389 failed\nComputerName     : 192.168.1.20\nPingSucceeded    : True\nTcpTestSucceeded : False"
+    ]
+   ],
+   "hl": "False",
+   "h": 560
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "और सीक्रेट! इतना लंबा नाम? बस टी एन सी लिखिए। वही कमांड, छोटा नाम।",
+   "head": "🤫 Secret · tnc",
+   "shell": "ps",
+   "lines": [
+    [
+     "tnc 192.168.1.20 -Port 445",
+     "\nTcpTestSucceeded : True"
+    ]
+   ],
+   "hl": "True",
+   "h": 460
+  },
+  {
+   "type": "engage",
+   "style": "CONFIDENT",
+   "vo": "इसे सेव कीजिए, और नेटवर्किंग सीखने वाले दोस्त को भेजिए। कमेंट में लिखिए, पोर्ट।",
+   "word": "PORT"
+  },
+  {
+   "type": "closing",
+   "style": "CONFIDENT",
+   "vo": "मैं हूँ आर जे नेहरा। फ़ॉलो कीजिए, कल, एक और टास्क।",
+   "line": "रोज़ 1 टास्क · 1 नया हुनर"
+  }
+ ],
+ "show": [
+  [
+   "टी सी पी टेस्ट सक्सीडेड, ट्रू",
+   "TcpTestSucceeded True"
+  ],
+  [
+   "पोर्ट चार सौ तैंतालीस",
+   "Port 443"
+  ],
+  [
+   "टेस्ट नेट कनेक्शन",
+   "Test-NetConnection"
+  ],
+  [
+   "आर जे नेहरा",
+   "RJ Nehra"
+  ],
+  [
+   "विंडोज़ की",
+   "Windows key"
+  ],
+  [
+   "टी एन सी",
+   "tnc"
+  ],
+  [
+   "टर्मिनल",
+   "Terminal"
+  ],
+  [
+   "फ़ॉल्स",
+   "False"
+  ],
+  [
+   "पोर्ट",
+   "PORT"
+  ],
+  [
+   "एक्स",
+   "X"
+  ]
+ ]
+}

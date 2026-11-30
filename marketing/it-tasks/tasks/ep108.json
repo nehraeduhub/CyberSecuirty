@@ -1,0 +1,218 @@
+{
+ "ep": 108,
+ "series": "RJ NEHRA | DAILY IT TASK",
+ "label": "TASK",
+ "pov": true,
+ "title": "Router Par DHCP",
+ "tagline": "ip dhcp pool · excluded-address",
+ "source": "Cisco ISR Router (IOS) · Packet Tracer / GNS3 में Practice करें · Live Network पर Change Window में ही",
+ "accent": "#e11d2e",
+ "music": "drive",
+ "next": "1 Public IP, 100 PCs: NAT",
+ "thumb": {
+  "layout": "it",
+  "usb": false,
+  "words": [
+   "DHCP",
+   "Router खुद IP बाँटे"
+  ],
+  "sub": "ip dhcp pool 🎟️",
+  "screen": "🎟️ BINDINGS",
+  "icon": "🎟️",
+  "emoji": "😎"
+ },
+ "scenes": [
+  {
+   "type": "hook",
+   "style": "SERIOUS",
+   "vo": "छोटा ऑफ़िस, अलग सर्वर नहीं? [SHORT PAUSE] [CONFIDENT] सिस्को राउटर ही, डी एच सी पी सर्वर बन जाएगा, और सबको, आई पी बाँटेगा।",
+   "line1": "DHCP",
+   "line2": "छोटा Office, Server नहीं",
+   "line3": "Router ही DHCP बनेगा",
+   "emoji": "🎟️"
+  },
+  {
+   "type": "text",
+   "style": "CONFIDENT",
+   "vo": "और आख़िर में, एक सीक्रेट ट्रिक भी बताऊँगा।",
+   "bg": "#ffffff",
+   "big": "आख़िर तक देखिए 👀",
+   "small": "🤫 Central DHCP से जोड़ो",
+   "size": 120
+  },
+  {
+   "type": "window",
+   "style": "CALM",
+   "vo": "कंसोल केबल लगाइए, पुटी खोलिए, सीरियल चुनिए, कॉम पोर्ट, और स्पीड, छियानवे सौ। फिर, ओपन।",
+   "head": "स्टेप 1 · Console Login 🔌",
+   "title": "PuTTY Configuration",
+   "rows": [
+    {
+     "k": "h",
+     "t": "Session › Connection type: Serial"
+    },
+    {
+     "t": "Serial line",
+     "k": "field",
+     "v": "",
+     "to": "COM3"
+    },
+    {
+     "t": "Speed",
+     "k": "field",
+     "v": "9600"
+    },
+    {
+     "t": "Open",
+     "k": "btn"
+    }
+   ],
+   "icon": "🖥️"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "पहले, एक्सक्लूडेड एड्रेस, यानी एक से बीस तक, प्रिंटर, सर्वर्स के लिए, अलग रखो। फिर, डी एच सी पी पूल, नेटवर्क, गेटवे, और डी एन एस।",
+   "head": "स्टेप 2 · Pool 🎟️",
+   "shell": "cisco",
+   "lines": [
+    [
+     "ip dhcp excluded-address 192.168.1.1 192.168.1.20",
+     "",
+     "R1(config)#"
+    ],
+    [
+     "ip dhcp pool LAN",
+     "",
+     "R1(config)#"
+    ],
+    [
+     "network 192.168.1.0 255.255.255.0",
+     "",
+     "R1(dhcp-config)#"
+    ],
+    [
+     "default-router 192.168.1.1",
+     "",
+     "R1(dhcp-config)#"
+    ],
+    [
+     "dns-server 1.1.1.1 8.8.8.8",
+     "",
+     "R1(dhcp-config)#"
+    ]
+   ],
+   "title": "R1 — PuTTY (Console)",
+   "h": 640,
+   "fs": 22,
+   "endp": "R1(dhcp-config)#"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "जाँचिए, शो आई पी डी एच सी पी बाइंडिंग। किसे, कौन सा आई पी मिला। इक्कीस से शुरू!",
+   "head": "स्टेप 3 · Bindings ✅",
+   "shell": "cisco",
+   "lines": [
+    [
+     "do show ip dhcp binding",
+     "IP address       Client-ID/Hardware address  Lease expiration        Type\n192.168.1.21     01a4.5e60.1234.56           Dec 01 2026 10:12 AM    Automatic\n192.168.1.22     0154.e1ad.9876.54           Dec 01 2026 10:14 AM    Automatic",
+     "R1(dhcp-config)#"
+    ]
+   ],
+   "title": "R1 — PuTTY (Console)",
+   "hl": "192.168.1.21",
+   "h": 560,
+   "fs": 21,
+   "endp": "R1(dhcp-config)#"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "और सीक्रेट! बड़ी कंपनी, जहाँ डी एच सी पी, हेड ऑफ़िस के सर्वर पर है? ब्रांच राउटर पर, आई पी हेल्पर एड्रेस। कंप्यूटर्स की आई पी की माँग, सीधे, उस सर्वर तक।",
+   "head": "🤫 Secret · helper-address",
+   "shell": "cisco",
+   "lines": [
+    [
+     "interface gi0/1",
+     "",
+     "R1(config)#"
+    ],
+    [
+     "ip helper-address 10.10.1.10",
+     "",
+     "R1(config-if)#"
+    ]
+   ],
+   "title": "R1 — PuTTY (Console)",
+   "h": 460,
+   "endp": "R1(config-if)#"
+  },
+  {
+   "type": "engage",
+   "style": "CONFIDENT",
+   "vo": "इसे सेव कीजिए, और नेटवर्किंग वाले दोस्त को भेजिए। कमेंट में लिखिए, डी एच सी पी।",
+   "word": "DHCP"
+  },
+  {
+   "type": "closing",
+   "style": "CONFIDENT",
+   "vo": "मैं हूँ आर जे नेहरा। फ़ॉलो कीजिए, कल, एक और टास्क।",
+   "line": "रोज़ 1 टास्क · 1 नया हुनर"
+  }
+ ],
+ "show": [
+  [
+   "शो आई पी डी एच सी पी बाइंडिंग",
+   "show ip dhcp binding"
+  ],
+  [
+   "आई पी हेल्पर एड्रेस",
+   "ip helper-address"
+  ],
+  [
+   "एक्सक्लूडेड एड्रेस",
+   "excluded-address"
+  ],
+  [
+   "डी एच सी पी पूल",
+   "dhcp pool"
+  ],
+  [
+   "सिस्को राउटर",
+   "Cisco router"
+  ],
+  [
+   "डी एच सी पी",
+   "DHCP"
+  ],
+  [
+   "आर जे नेहरा",
+   "RJ Nehra"
+  ],
+  [
+   "कंसोल केबल",
+   "Console cable"
+  ],
+  [
+   "छियानवे सौ",
+   "9600"
+  ],
+  [
+   "कॉम पोर्ट",
+   "COM port"
+  ],
+  [
+   "सीरियल",
+   "Serial"
+  ],
+  [
+   "पुटी",
+   "PuTTY"
+  ],
+  [
+   "ओपन",
+   "Open"
+  ]
+ ]
+}

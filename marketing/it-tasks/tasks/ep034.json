@@ -1,0 +1,189 @@
+{
+ "ep": 34,
+ "series": "RJ NEHRA | DAILY IT TASK",
+ "label": "TASK",
+ "pov": true,
+ "title": "Staff Ke Liye CMD Band",
+ "tagline": "Command Prompt + Apps Block",
+ "source": "Windows Pro / Enterprise (gpedit) · Admin · Office PCs के लिए · वापस करने के लिए \"Not Configured\" चुनें",
+ "accent": "#e11d2e",
+ "music": "drive",
+ "next": "किसी App का Internet बंद",
+ "thumb": {
+  "layout": "it",
+  "usb": false,
+  "words": [
+   "NO CMD",
+   "Staff के लिए CMD बंद"
+  ],
+  "sub": "Group Policy · App Block 🚫",
+  "screen": "🚫 BLOCKED",
+  "icon": "⬛",
+  "emoji": "😎"
+ },
+ "scenes": [
+  {
+   "type": "hook",
+   "style": "SERIOUS",
+   "vo": "कोई कर्मचारी, सी एम डी से, सिस्टम में छेड़छाड़ करता है? [SHORT PAUSE] [CONFIDENT] ग्रुप पॉलिसी से, सी एम डी, और कोई भी ऐप, ब्लॉक कीजिए।",
+   "line1": "NO CMD",
+   "line2": "Staff CMD से छेड़छाड़ करता है?",
+   "line3": "CMD और Apps Block करो",
+   "emoji": "⬛"
+  },
+  {
+   "type": "text",
+   "style": "CONFIDENT",
+   "vo": "और आख़िर में, एक सीक्रेट ट्रिक भी बताऊँगा।",
+   "bg": "#ffffff",
+   "big": "आख़िर तक देखिए 👀",
+   "small": "🤫 कोई भी App Block",
+   "size": 120
+  },
+  {
+   "type": "run",
+   "style": "CALM",
+   "vo": "रन में लिखिए, जी पी एडिट डॉट एम एस सी।",
+   "head": "स्टेप 1 · gpedit.msc",
+   "cmd": "gpedit.msc"
+  },
+  {
+   "type": "window",
+   "style": "CALM",
+   "vo": "सिस्टम में, प्रिवेंट एक्सेस टू द कमांड प्रॉम्प्ट, इनेबल्ड।",
+   "head": "स्टेप 2 · CMD Block ⬛",
+   "title": "Local Group Policy Editor",
+   "rows": [
+    {
+     "k": "h",
+     "t": "User Configuration › Administrative Templates › System"
+    },
+    {
+     "t": "Prevent access to the command prompt",
+     "k": "radio",
+     "opts": [
+      "Not Configured",
+      "Enabled",
+      "Disabled"
+     ],
+     "v": 0,
+     "to": 1
+    },
+    {
+     "t": "Disable the command prompt script processing also",
+     "k": "select",
+     "v": "No"
+    },
+    {
+     "t": "OK",
+     "k": "btn"
+    }
+   ],
+   "icon": "📜"
+  },
+  {
+   "type": "cards",
+   "style": "CALM",
+   "vo": "अब सी एम डी खोलने पर, लिखा आएगा, डिसेबल्ड बाय योर एडमिनिस्ट्रेटर।",
+   "head": "स्टेप 3 · Result",
+   "emoji": "🚫",
+   "title": "Result",
+   "lines": [
+    "\"The command prompt has been disabled by your administrator.\""
+   ],
+   "bg": "#fff1f2"
+  },
+  {
+   "type": "window",
+   "style": "CALM",
+   "vo": "और सीक्रेट! उसी जगह, डोंट रन स्पेसिफ़ाइड विंडोज़ ऐप्लिकेशन्स। लिस्ट में, ऐप की फ़ाइल का नाम डालिए, जैसे पावरशेल डॉट ई एक्स ई। वो भी बंद!",
+   "head": "🤫 Secret · कोई भी App",
+   "title": "Local Group Policy Editor",
+   "rows": [
+    {
+     "k": "h",
+     "t": "Don't run specified Windows applications"
+    },
+    {
+     "t": "Enabled",
+     "k": "radio",
+     "opts": [
+      "Not Configured",
+      "Enabled"
+     ],
+     "v": 0,
+     "to": 1
+    },
+    {
+     "t": "List of disallowed applications",
+     "k": "field",
+     "v": "",
+     "to": "powershell.exe"
+    }
+   ],
+   "icon": "📜"
+  },
+  {
+   "type": "engage",
+   "style": "CONFIDENT",
+   "vo": "इसे सेव कीजिए, और ऑफ़िस वाले आई टी दोस्त को भेजिए। कमेंट में लिखिए, ब्लॉक।",
+   "word": "BLOCK"
+  },
+  {
+   "type": "closing",
+   "style": "CONFIDENT",
+   "vo": "मैं हूँ आर जे नेहरा। फ़ॉलो कीजिए, कल, एक और टास्क।",
+   "line": "रोज़ 1 टास्क · 1 नया हुनर"
+  }
+ ],
+ "show": [
+  [
+   "डोंट रन स्पेसिफ़ाइड विंडोज़ ऐप्लिकेशन्स",
+   "Don't run specified Windows applications"
+  ],
+  [
+   "प्रिवेंट एक्सेस टू द कमांड प्रॉम्प्ट",
+   "Prevent access to the command prompt"
+  ],
+  [
+   "डिसेबल्ड बाय योर एडमिनिस्ट्रेटर",
+   "disabled by your administrator"
+  ],
+  [
+   "जी पी एडिट डॉट एम एस सी",
+   "gpedit.msc"
+  ],
+  [
+   "पावरशेल डॉट ई एक्स ई",
+   "powershell.exe"
+  ],
+  [
+   "ग्रुप पॉलिसी",
+   "Group Policy"
+  ],
+  [
+   "आर जे नेहरा",
+   "RJ Nehra"
+  ],
+  [
+   "सी एम डी",
+   "CMD"
+  ],
+  [
+   "इनेबल्ड",
+   "Enabled"
+  ],
+  [
+   "सिस्टम",
+   "System"
+  ],
+  [
+   "ब्लॉक",
+   "BLOCK"
+  ],
+  [
+   "रन",
+   "Run"
+  ]
+ ]
+}

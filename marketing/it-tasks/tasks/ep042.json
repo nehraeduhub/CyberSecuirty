@@ -1,0 +1,154 @@
+{
+ "ep": 42,
+ "series": "RJ NEHRA | DAILY IT TASK",
+ "label": "TASK",
+ "pov": true,
+ "title": "Tracert Raasta Dekho",
+ "tagline": "Internet का पूरा रास्ता",
+ "source": "Windows 10 / 11 · * * * का मतलब हमेशा ख़राबी नहीं — कुछ Routers जवाब नहीं देते",
+ "accent": "#e11d2e",
+ "music": "drive",
+ "next": "Website का Address कौन बताता है? DNS",
+ "thumb": {
+  "layout": "it",
+  "usb": false,
+  "words": [
+   "TRACERT",
+   "Internet का पूरा रास्ता"
+  ],
+  "sub": "Hop by Hop 🗺️",
+  "screen": "🗺️ 9 HOPS",
+  "icon": "🗺️",
+  "emoji": "🤯"
+ },
+ "scenes": [
+  {
+   "type": "hook",
+   "style": "SERIOUS",
+   "vo": "जब आप कोई वेबसाइट खोलते हैं, आपका डेटा, कितने राउटर्स से होकर जाता है? [SHORT PAUSE] [CONFIDENT] ट्रेस रूट से, पूरा नक्शा देखिए।",
+   "line1": "HOPS",
+   "line2": "आपका Data कहाँ-कहाँ घूमता है?",
+   "line3": "पूरा रास्ता देखो",
+   "emoji": "🗺️"
+  },
+  {
+   "type": "text",
+   "style": "CONFIDENT",
+   "vo": "और आख़िर में, एक सीक्रेट ट्रिक भी बताऊँगा।",
+   "bg": "#ffffff",
+   "big": "आख़िर तक देखिए 👀",
+   "small": "🤫 2x तेज़ tracert",
+   "size": 120
+  },
+  {
+   "type": "run",
+   "style": "CALM",
+   "vo": "विंडोज़ की और आर, सी एम डी, और ओके।",
+   "head": "स्टेप 1 · Win + R → cmd",
+   "cmd": "cmd"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "लिखिए, ट्रेस आर टी, गूगल डॉट कॉम। हर लाइन, एक हॉप, यानी रास्ते का एक राउटर। पहला, आपका अपना राउटर।",
+   "head": "स्टेप 2 · हर Hop 🗺️",
+   "shell": "cmd",
+   "lines": [
+    [
+     "tracert google.com",
+     "Tracing route to google.com [142.250.183.46]\nover a maximum of 30 hops:\n\n  1     2 ms     1 ms     1 ms  192.168.1.1\n  2     8 ms     7 ms     9 ms  10.45.0.1\n  3     *        *        *     Request timed out.\n  4    12 ms    11 ms    13 ms  142.250.183.46\n\nTrace complete."
+    ]
+   ],
+   "hl": "192.168.1.1",
+   "h": 700,
+   "fs": 22
+  },
+  {
+   "type": "cards",
+   "style": "CALM",
+   "vo": "बीच में स्टार आए, और आगे जवाब मिले, तो ठीक है। पर उसके बाद, सब स्टार, तो रास्ता वहीं टूटा। और मिलीसेकंड अचानक बढ़े, तो वहाँ धीमापन।",
+   "head": "स्टेप 3 · पढ़ना सीखो",
+   "emoji": "🔍",
+   "title": "कैसे पढ़ें?",
+   "lines": [
+    "बीच में * * * और आगे Reply → ठीक है",
+    "उसके बाद सब * * * → वहीं रास्ता टूटा",
+    "ms अचानक बहुत बढ़े → वहाँ Slow"
+   ],
+   "bg": "#ffffff"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "और सीक्रेट! डी जोड़िए। ये नाम नहीं ढूँढेगा, इसलिए ट्रेस, कई गुना तेज़ होगा।",
+   "head": "🤫 Secret · -d",
+   "shell": "cmd",
+   "lines": [
+    [
+     "tracert -d 8.8.8.8",
+     "  1     1 ms     1 ms     1 ms  192.168.1.1\n  2     8 ms     7 ms     8 ms  10.45.0.1\n  3    11 ms    12 ms    11 ms  8.8.8.8\n\nTrace complete."
+    ]
+   ],
+   "h": 520,
+   "fs": 23
+  },
+  {
+   "type": "engage",
+   "style": "CONFIDENT",
+   "vo": "इसे सेव कीजिए, और नेटवर्किंग सीखने वाले दोस्त को भेजिए। कमेंट में लिखिए, ट्रेस।",
+   "word": "TRACE"
+  },
+  {
+   "type": "closing",
+   "style": "CONFIDENT",
+   "vo": "मैं हूँ आर जे नेहरा। फ़ॉलो कीजिए, कल, एक और टास्क।",
+   "line": "रोज़ 1 टास्क · 1 नया हुनर"
+  }
+ ],
+ "show": [
+  [
+   "ट्रेस आर टी, गूगल डॉट कॉम",
+   "tracert google.com"
+  ],
+  [
+   "विंडोज़ की और आर",
+   "Win + R"
+  ],
+  [
+   "आर जे नेहरा",
+   "RJ Nehra"
+  ],
+  [
+   "ट्रेस रूट",
+   "tracert"
+  ],
+  [
+   "मिलीसेकंड",
+   "ms"
+  ],
+  [
+   "सी एम डी",
+   "cmd"
+  ],
+  [
+   "स्टार",
+   "star"
+  ],
+  [
+   "ट्रेस",
+   "TRACE"
+  ],
+  [
+   "ओके",
+   "OK"
+  ],
+  [
+   "हॉप",
+   "hop"
+  ],
+  [
+   "डी",
+   "d"
+  ]
+ ]
+}

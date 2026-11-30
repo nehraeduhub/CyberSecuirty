@@ -1,0 +1,182 @@
+{
+ "ep": 86,
+ "series": "RJ NEHRA | DAILY IT TASK",
+ "label": "TASK",
+ "pov": true,
+ "title": "Linux Service Control",
+ "tagline": "systemctl status · start · enable",
+ "source": "Ubuntu 22.04 / 24.04 · sudo वाले User से · Server पर बदलाव से पहले Backup / Snapshot लें",
+ "accent": "#e11d2e",
+ "music": "drive",
+ "os": "ubuntu",
+ "next": "Linux में IP देखो: ip a",
+ "thumb": {
+  "layout": "it",
+  "usb": false,
+  "words": [
+   "SYSTEMCTL",
+   "Service Start / Stop"
+  ],
+  "sub": "status · enable ⚙️",
+  "screen": "⚙️ active (running)",
+  "icon": "⚙️",
+  "emoji": "😎"
+ },
+ "scenes": [
+  {
+   "type": "hook",
+   "style": "SERIOUS",
+   "vo": "वेबसाइट बंद! सर्वर पर, एन्जिन एक्स चल रहा है, या नहीं? [SHORT PAUSE] [CONFIDENT] सिस्टम सी टी एल, सर्विसेज़ का रिमोट कंट्रोल है।",
+   "line1": "DOWN?",
+   "line2": "Website Down! Nginx चल रहा है?",
+   "line3": "systemctl से पूछो",
+   "emoji": "⚙️"
+  },
+  {
+   "type": "text",
+   "style": "CONFIDENT",
+   "vo": "और आख़िर में, एक सीक्रेट ट्रिक भी बताऊँगा।",
+   "bg": "#ffffff",
+   "big": "आख़िर तक देखिए 👀",
+   "small": "🤫 सारी Failed Services",
+   "size": 120
+  },
+  {
+   "type": "keys",
+   "style": "CALM",
+   "vo": "उबुंटू में, कंट्रोल, ऑल्ट, और टी। टर्मिनल खुल गया।",
+   "head": "स्टेप 1 · Terminal",
+   "keys": [
+    "Ctrl",
+    "Alt",
+    "T"
+   ],
+   "label": "Terminal खुलेगा"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "लिखिए, सिस्टम सी टी एल स्टेटस, एन्जिन एक्स। इनएक्टिव, डेड, यानी बंद पड़ा है।",
+   "head": "स्टेप 2 · status 🔍",
+   "shell": "bash",
+   "lines": [
+    [
+     "sudo systemctl status nginx",
+     "● nginx.service - A high performance web server\n     Loaded: loaded (/usr/lib/systemd/system/nginx.service; disabled)\n     Active: inactive (dead) since Mon 2026-11-30 09:41:12 IST"
+    ]
+   ],
+   "title": "ravi@ubuntu: ~",
+   "hl": "inactive (dead)",
+   "h": 520,
+   "fs": 22
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "स्टार्ट, यानी अभी चालू। और इनेबल, यानी, सर्वर रीस्टार्ट हो, तो भी, अपने आप चालू।",
+   "head": "स्टेप 3 · start + enable ✅",
+   "shell": "bash",
+   "lines": [
+    [
+     "sudo systemctl start nginx",
+     ""
+    ],
+    [
+     "sudo systemctl enable nginx",
+     "Created symlink /etc/systemd/system/multi-user.target.wants/nginx.service"
+    ],
+    [
+     "systemctl is-active nginx",
+     "active"
+    ]
+   ],
+   "title": "ravi@ubuntu: ~",
+   "hl": "active",
+   "h": 600,
+   "fs": 22
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "और सीक्रेट! सिस्टम सी टी एल, फ़ेल्ड। सर्वर की, जितनी भी सर्विसेज़ फेल हैं, सब एक लिस्ट में।",
+   "head": "🤫 Secret · --failed",
+   "shell": "bash",
+   "lines": [
+    [
+     "systemctl --failed",
+     "  UNIT              LOAD   ACTIVE SUB    DESCRIPTION\n● mysql.service     loaded failed failed MySQL Community Server\n\n1 loaded units listed."
+    ]
+   ],
+   "title": "ravi@ubuntu: ~",
+   "hl": "failed",
+   "h": 520,
+   "fs": 22
+  },
+  {
+   "type": "engage",
+   "style": "CONFIDENT",
+   "vo": "इसे सेव कीजिए, और लिनक्स सीखने वाले दोस्त को भेजिए। कमेंट में लिखिए, सर्विस।",
+   "word": "SERVICE"
+  },
+  {
+   "type": "closing",
+   "style": "CONFIDENT",
+   "vo": "मैं हूँ आर जे नेहरा। फ़ॉलो कीजिए, कल, एक और टास्क।",
+   "line": "रोज़ 1 टास्क · 1 नया हुनर"
+  }
+ ],
+ "show": [
+  [
+   "सिस्टम सी टी एल स्टेटस, एन्जिन एक्स",
+   "systemctl status nginx"
+  ],
+  [
+   "सिस्टम सी टी एल, फ़ेल्ड",
+   "systemctl --failed"
+  ],
+  [
+   "सिस्टम सी टी एल",
+   "systemctl"
+  ],
+  [
+   "इनएक्टिव, डेड",
+   "inactive dead"
+  ],
+  [
+   "एन्जिन एक्स",
+   "nginx"
+  ],
+  [
+   "आर जे नेहरा",
+   "RJ Nehra"
+  ],
+  [
+   "कंट्रोल",
+   "Ctrl"
+  ],
+  [
+   "स्टार्ट",
+   "start"
+  ],
+  [
+   "उबुंटू",
+   "Ubuntu"
+  ],
+  [
+   "सर्विस",
+   "SERVICE"
+  ],
+  [
+   "इनेबल",
+   "enable"
+  ],
+  [
+   "ऑल्ट",
+   "Alt"
+  ],
+  [
+   "टी",
+   "T"
+  ]
+ ]
+}

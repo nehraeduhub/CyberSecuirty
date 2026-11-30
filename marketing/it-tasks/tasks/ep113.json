@@ -1,0 +1,206 @@
+{
+ "ep": 113,
+ "series": "RJ NEHRA | DAILY IT TASK",
+ "label": "TASK",
+ "pov": true,
+ "title": "Router Troubleshooting",
+ "tagline": "show ip route · extended ping",
+ "source": "Cisco ISR Router (IOS) · Packet Tracer / GNS3 में Practice करें · Live Network पर Change Window में ही",
+ "accent": "#e11d2e",
+ "music": "drive",
+ "next": "FortiGate Firewall: पहला Login",
+ "thumb": {
+  "layout": "it",
+  "usb": false,
+  "words": [
+   "TROUBLESHOOT",
+   "Router पर गड़बड़ कहाँ?"
+  ],
+  "sub": "show ip route 🔍",
+  "screen": "🔍 C · S · O",
+  "icon": "🔍",
+  "emoji": "🧐"
+ },
+ "scenes": [
+  {
+   "type": "hook",
+   "style": "SERIOUS",
+   "vo": "राउटर से, इंटरनेट पिंग हो रहा है, पर कंप्यूटर्स से नहीं? [SHORT PAUSE] [CONFIDENT] रूटिंग टेबल पढ़िए, और असली टेस्ट कीजिए।",
+   "line1": "WHERE?",
+   "line2": "Router से Internet ठीक, PCs से नहीं?",
+   "line3": "असली Test करो",
+   "emoji": "🔍"
+  },
+  {
+   "type": "text",
+   "style": "CONFIDENT",
+   "vo": "और आख़िर में, एक सीक्रेट ट्रिक भी बताऊँगा।",
+   "bg": "#ffffff",
+   "big": "आख़िर तक देखिए 👀",
+   "small": "🤫 LAN से Ping करो",
+   "size": 120
+  },
+  {
+   "type": "window",
+   "style": "CALM",
+   "vo": "कंसोल केबल लगाइए, पुटी खोलिए, सीरियल चुनिए, कॉम पोर्ट, और स्पीड, छियानवे सौ। फिर, ओपन।",
+   "head": "स्टेप 1 · Console Login 🔌",
+   "title": "PuTTY Configuration",
+   "rows": [
+    {
+     "k": "h",
+     "t": "Session › Connection type: Serial"
+    },
+    {
+     "t": "Serial line",
+     "k": "field",
+     "v": "",
+     "to": "COM3"
+    },
+    {
+     "t": "Speed",
+     "k": "field",
+     "v": "9600"
+    },
+    {
+     "t": "Open",
+     "k": "btn"
+    }
+   ],
+   "icon": "🖥️"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "शो आई पी रूट। सी, सीधे जुड़े। एस, स्टैटिक। ओ, ओ एस पी एफ़। और गेटवे ऑफ़ लास्ट रिज़ॉर्ट, यानी, डिफ़ॉल्ट रास्ता। ये नहीं, तो इंटरनेट नहीं!",
+   "head": "स्टेप 2 · Codes पढ़ो 📖",
+   "shell": "cisco",
+   "lines": [
+    [
+     "show ip route",
+     "Codes: C - connected, S - static, O - OSPF, L - local\n\nGateway of last resort is 203.0.113.1 to network 0.0.0.0\n\nS*    0.0.0.0/0 [1/0] via 203.0.113.1\nC        192.168.1.0/24 is directly connected, GigabitEthernet0/0\nO        172.16.0.0/24 [110/2] via 10.0.0.2",
+     "R1#"
+    ]
+   ],
+   "title": "R1 — PuTTY (Console)",
+   "h": 640,
+   "fs": 20,
+   "endp": "R1#"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "किसी एक आई पी का रास्ता, शो आई पी रूट, आठ आठ आठ आठ। कौन सा रूट, इस्तेमाल होगा, सीधा जवाब।",
+   "head": "स्टेप 3 · एक IP का रास्ता",
+   "shell": "cisco",
+   "lines": [
+    [
+     "show ip route 8.8.8.8",
+     "Routing entry for 0.0.0.0/0, supernet\n  Known via \"static\", distance 1, metric 0, candidate default path\n  Routing Descriptor Blocks:\n  * 203.0.113.1",
+     "R1#"
+    ]
+   ],
+   "title": "R1 — PuTTY (Console)",
+   "h": 520,
+   "fs": 21,
+   "endp": "R1#"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "और सीक्रेट! पिंग, सोर्स, जी आई ज़ीरो स्लैश ज़ीरो। अब, पिंग, लैन के आई पी से जाएगा, बिल्कुल कंप्यूटर्स की तरह। फेल? तो गड़बड़ी, नैट में है!",
+   "head": "🤫 Secret · source ping",
+   "shell": "cisco",
+   "lines": [
+    [
+     "ping 8.8.8.8 source gi0/0",
+     "Type escape sequence to abort.\nSending 5, 100-byte ICMP Echos to 8.8.8.8, timeout is 2 seconds:\nPacket sent with a source address of 192.168.1.1\n.....\nSuccess rate is 0 percent (0/5)",
+     "R1#"
+    ]
+   ],
+   "title": "R1 — PuTTY (Console)",
+   "hl": "Success rate is 0 percent",
+   "h": 560,
+   "fs": 21,
+   "endp": "R1#"
+  },
+  {
+   "type": "engage",
+   "style": "CONFIDENT",
+   "vo": "इसे सेव कीजिए, और नेटवर्किंग वाले दोस्त को भेजिए। कमेंट में लिखिए, राउटर।",
+   "word": "ROUTER"
+  },
+  {
+   "type": "closing",
+   "style": "CONFIDENT",
+   "vo": "मैं हूँ आर जे नेहरा। फ़ॉलो कीजिए, कल, एक और टास्क।",
+   "line": "रोज़ 1 टास्क · 1 नया हुनर"
+  }
+ ],
+ "show": [
+  [
+   "पिंग, सोर्स, जी आई ज़ीरो स्लैश ज़ीरो",
+   "ping source gi0/0"
+  ],
+  [
+   "शो आई पी रूट, आठ आठ आठ आठ",
+   "show ip route 8.8.8.8"
+  ],
+  [
+   "गेटवे ऑफ़ लास्ट रिज़ॉर्ट",
+   "gateway of last resort"
+  ],
+  [
+   "शो आई पी रूट",
+   "show ip route"
+  ],
+  [
+   "आर जे नेहरा",
+   "RJ Nehra"
+  ],
+  [
+   "कंसोल केबल",
+   "Console cable"
+  ],
+  [
+   "छियानवे सौ",
+   "9600"
+  ],
+  [
+   "कॉम पोर्ट",
+   "COM port"
+  ],
+  [
+   "सीरियल",
+   "Serial"
+  ],
+  [
+   "राउटर",
+   "ROUTER"
+  ],
+  [
+   "पुटी",
+   "PuTTY"
+  ],
+  [
+   "ओपन",
+   "Open"
+  ],
+  [
+   "नैट",
+   "NAT"
+  ],
+  [
+   "सी",
+   "C"
+  ],
+  [
+   "एस",
+   "S"
+  ],
+  [
+   "ओ",
+   "O"
+  ]
+ ]
+}

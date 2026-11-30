@@ -1,0 +1,235 @@
+{
+ "ep": 114,
+ "series": "RJ NEHRA | DAILY IT TASK",
+ "label": "TASK",
+ "pov": true,
+ "title": "FortiGate Pehla Login",
+ "tagline": "Default IP · Interface Setup",
+ "source": "FortiGate (FortiOS 7.x) · Menu के नाम Version के हिसाब से थोड़े बदल सकते हैं · Lab / Change Window में Practice करें · Default Admin Password पहले Login पर ही बदलें",
+ "accent": "#e11d2e",
+ "music": "drive",
+ "next": "LAN से Internet: पहली Firewall Policy",
+ "thumb": {
+  "layout": "it",
+  "usb": false,
+  "words": [
+   "FORTIGATE",
+   "Firewall का पहला Login"
+  ],
+  "sub": "UTM सीखो 🛡️",
+  "screen": "🛡️ FortiOS",
+  "icon": "🛡️",
+  "emoji": "🤓"
+ },
+ "scenes": [
+  {
+   "type": "hook",
+   "style": "SERIOUS",
+   "vo": "बड़े ऑफ़िस का, इंटरनेट वाला सिक्योरिटी गार्ड, यानी यू टी एम फ़ायरवॉल। सबसे ज़्यादा इस्तेमाल होने वाला, फ़ोर्टी गेट। [SHORT PAUSE] [CONFIDENT] आज, पहला लॉग इन।",
+   "line1": "UTM",
+   "line2": "Office का Security Guard",
+   "line3": "FortiGate सीखना शुरू",
+   "emoji": "🛡️"
+  },
+  {
+   "type": "text",
+   "style": "CONFIDENT",
+   "vo": "और आख़िर में, एक सीक्रेट ट्रिक भी बताऊँगा।",
+   "bg": "#ffffff",
+   "big": "आख़िर तक देखिए 👀",
+   "small": "🤫 Device की पूरी Kundli",
+   "size": 120
+  },
+  {
+   "type": "browser2",
+   "style": "CALM",
+   "vo": "लैपटॉप को, फ़ोर्टी गेट के, अंदर वाले पोर्ट से जोड़िए, और ब्राउज़र में, डिफ़ॉल्ट आई पी खोलिए, एक नौ दो, एक छह आठ, एक, निन्यानवे।",
+   "head": "लैपटॉप को Port से जोड़ो",
+   "mode": "ok",
+   "url": "https://192.168.1.99",
+   "tab": "FortiGate",
+   "site": "FortiGate · Login",
+   "okText": "admin / (नया Password)"
+  },
+  {
+   "type": "window",
+   "style": "CALM",
+   "vo": "पहले लॉग इन पर, पासवर्ड बदलिए। फिर, नेटवर्क, इंटरफ़ेसेज़, लैन पोर्ट का आई पी, अपने नेटवर्क का कीजिए, और ज़रूरी एक्सेस, जैसे एच टी टी पी एस, और एस एस एच।",
+   "head": "स्टेप 2 · LAN IP सेट 🌐",
+   "title": "FortiGate",
+   "rows": [
+    {
+     "k": "h",
+     "t": "Network › Interfaces › port1 (LAN)"
+    },
+    {
+     "t": "IP/Netmask",
+     "k": "field",
+     "v": "192.168.1.99/24",
+     "to": "192.168.10.1/24"
+    },
+    {
+     "t": "HTTPS",
+     "k": "check",
+     "v": true
+    },
+    {
+     "t": "SSH",
+     "k": "check",
+     "v": false,
+     "to": true
+    },
+    {
+     "t": "OK",
+     "k": "btn"
+    }
+   ],
+   "icon": "🛡️",
+   "url": "https://192.168.1.99",
+   "side": [
+    "Dashboard",
+    "Network",
+    "Policy & Objects",
+    "Security Profiles",
+    "VPN",
+    "User & Authentication",
+    "Log & Report"
+   ],
+   "sideBg": "#1b2a3a",
+   "sideSel": 1
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "यही काम, सी एल आई से। कॉन्फ़िग सिस्टम इंटरफ़ेस, एडिट पोर्ट वन, आई पी, और अलाउ एक्सेस।",
+   "head": "स्टेप 3 · CLI ⌨️",
+   "shell": "forti",
+   "lines": [
+    [
+     "config system interface",
+     "",
+     "FortiGate # "
+    ],
+    [
+     "edit port1",
+     "",
+     "FortiGate (interface) # "
+    ],
+    [
+     "set ip 192.168.10.1 255.255.255.0",
+     "",
+     "FortiGate (port1) # "
+    ],
+    [
+     "set allowaccess ping https ssh",
+     "",
+     "FortiGate (port1) # "
+    ],
+    [
+     "end",
+     "",
+     "FortiGate (port1) # "
+    ]
+   ],
+   "title": "FortiGate — CLI Console",
+   "h": 600,
+   "fs": 23,
+   "endp": "FortiGate # "
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "और सीक्रेट! गेट सिस्टम स्टेटस। मॉडल, फ़र्मवेयर वर्ज़न, सीरियल नंबर, सब, एक कमांड में।",
+   "head": "🤫 Secret · get system status",
+   "shell": "forti",
+   "lines": [
+    [
+     "get system status",
+     "Version: FortiGate-60F v7.2.8,build1639,240313 (GA.M)\nSerial-Number: FGT60FTK2109XXXX\nHostname: FGT-OFFICE\nOperation Mode: NAT\nSystem time: Mon Nov 30 10:22:41 2026"
+    ]
+   ],
+   "title": "FortiGate — CLI Console",
+   "hl": "v7.2.8",
+   "h": 560,
+   "fs": 22
+  },
+  {
+   "type": "engage",
+   "style": "CONFIDENT",
+   "vo": "इसे सेव कीजिए, और नेटवर्किंग वाले दोस्त को भेजिए। कमेंट में लिखिए, फ़ोर्टी।",
+   "word": "FORTI"
+  },
+  {
+   "type": "closing",
+   "style": "CONFIDENT",
+   "vo": "मैं हूँ आर जे नेहरा। फ़ॉलो कीजिए, कल, एक और टास्क।",
+   "line": "रोज़ 1 टास्क · 1 नया हुनर"
+  }
+ ],
+ "show": [
+  [
+   "एक नौ दो, एक छह आठ, एक, निन्यानवे",
+   "192.168.1.99"
+  ],
+  [
+   "कॉन्फ़िग सिस्टम इंटरफ़ेस",
+   "config system interface"
+  ],
+  [
+   "यू टी एम फ़ायरवॉल",
+   "UTM firewall"
+  ],
+  [
+   "गेट सिस्टम स्टेटस",
+   "get system status"
+  ],
+  [
+   "फ़र्मवेयर वर्ज़न",
+   "firmware version"
+  ],
+  [
+   "एच टी टी पी एस",
+   "HTTPS"
+  ],
+  [
+   "एडिट पोर्ट वन",
+   "edit port1"
+  ],
+  [
+   "फ़ोर्टी गेट",
+   "FortiGate"
+  ],
+  [
+   "इंटरफ़ेसेज़",
+   "Interfaces"
+  ],
+  [
+   "अलाउ एक्सेस",
+   "allowaccess"
+  ],
+  [
+   "आर जे नेहरा",
+   "RJ Nehra"
+  ],
+  [
+   "एस एस एच",
+   "SSH"
+  ],
+  [
+   "सी एल आई",
+   "CLI"
+  ],
+  [
+   "नेटवर्क",
+   "Network"
+  ],
+  [
+   "फ़ोर्टी",
+   "FORTI"
+  ],
+  [
+   "एक्सेस",
+   "access"
+  ]
+ ]
+}

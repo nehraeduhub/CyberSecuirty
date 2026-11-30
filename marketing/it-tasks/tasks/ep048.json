@@ -1,0 +1,167 @@
+{
+ "ep": 48,
+ "series": "RJ NEHRA | DAILY IT TASK",
+ "label": "TASK",
+ "pov": true,
+ "title": "DNS Badlo Browsing Fast",
+ "tagline": "1.1.1.1 / 8.8.8.8 DNS सेट",
+ "source": "Windows 10 / 11 · Admin CMD · Office Network में IT की DNS Policy मानें · DNS से Internet Speed (Mbps) नहीं बढ़ती, Sites जल्दी Resolve होती हैं",
+ "accent": "#e11d2e",
+ "music": "drive",
+ "next": "Routing Table का राज़",
+ "thumb": {
+  "layout": "it",
+  "usb": false,
+  "words": [
+   "DNS",
+   "DNS बदलो, Sites जल्दी खुलें"
+  ],
+  "sub": "1.1.1.1 · 8.8.8.8 ⚡",
+  "screen": "⚡ 1.1.1.1",
+  "icon": "⚡",
+  "emoji": "🤩"
+ },
+ "scenes": [
+  {
+   "type": "hook",
+   "style": "SERIOUS",
+   "vo": "वेबसाइट, खुलने से पहले, कुछ सेकंड अटकती है? [SHORT PAUSE] [CONFIDENT] इंटरनेट कंपनी का डी एन एस धीमा हो सकता है। एक कमांड में, बदलिए।",
+   "line1": "DNS",
+   "line2": "Website खुलने में देर?",
+   "line3": "DNS बदलकर देखो",
+   "emoji": "⚡"
+  },
+  {
+   "type": "text",
+   "style": "CONFIDENT",
+   "vo": "और आख़िर में, एक सीक्रेट ट्रिक भी बताऊँगा।",
+   "bg": "#ffffff",
+   "big": "आख़िर तक देखिए 👀",
+   "small": "🤫 वापस Automatic",
+   "size": 120
+  },
+  {
+   "type": "start",
+   "style": "CALM",
+   "vo": "स्टार्ट में, सी एम डी सर्च कीजिए। रन ऐज़ एडमिनिस्ट्रेटर, और यस।",
+   "head": "स्टेप 1 · Admin CMD",
+   "app": "Command Prompt",
+   "query": "cmd"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "लिखिए, सेट डी एन एस, स्टैटिक, एक एक एक एक। फिर ऐड डी एन एस, आठ आठ आठ आठ, दूसरे नंबर पर, बैकअप के लिए।",
+   "head": "स्टेप 2 · DNS सेट ⚡",
+   "shell": "cmd",
+   "lines": [
+    [
+     "netsh interface ip set dns name=\"Wi-Fi\" static 1.1.1.1",
+     ""
+    ],
+    [
+     "netsh interface ip add dns name=\"Wi-Fi\" 8.8.8.8 index=2",
+     ""
+    ]
+   ],
+   "h": 600,
+   "fs": 23
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "जाँचिए, डी एन एस सर्वर्स। हो गया। अब फ़्लश डी एन एस भी कर दीजिए।",
+   "head": "स्टेप 3 · Check ✅",
+   "shell": "cmd",
+   "lines": [
+    [
+     "ipconfig /all | findstr /C:\"DNS Servers\"",
+     "   DNS Servers . . . . . . . . : 1.1.1.1"
+    ]
+   ],
+   "hl": "1.1.1.1",
+   "h": 460
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "और सीक्रेट! वापस पहले जैसा? आख़िर में डी एच सी पी, और डी एन एस, फिर से ऑटोमैटिक।",
+   "head": "🤫 Secret · वापस DHCP",
+   "shell": "cmd",
+   "lines": [
+    [
+     "netsh interface ip set dns name=\"Wi-Fi\" dhcp",
+     ""
+    ]
+   ],
+   "zoom": "🔄 DNS Automatic",
+   "h": 460
+  },
+  {
+   "type": "engage",
+   "style": "CONFIDENT",
+   "vo": "इसे सेव कीजिए, और उस दोस्त को भेजिए। कमेंट में लिखिए, डी एन एस।",
+   "word": "DNS"
+  },
+  {
+   "type": "closing",
+   "style": "CONFIDENT",
+   "vo": "मैं हूँ आर जे नेहरा। फ़ॉलो कीजिए, कल, एक और टास्क।",
+   "line": "रोज़ 1 टास्क · 1 नया हुनर"
+  }
+ ],
+ "show": [
+  [
+   "रन ऐज़ एडमिनिस्ट्रेटर",
+   "Run as administrator"
+  ],
+  [
+   "स्टैटिक, एक एक एक एक",
+   "static 1.1.1.1"
+  ],
+  [
+   "डी एन एस सर्वर्स",
+   "DNS Servers"
+  ],
+  [
+   "फ़्लश डी एन एस",
+   "flushdns"
+  ],
+  [
+   "सेट डी एन एस",
+   "set dns"
+  ],
+  [
+   "ऐड डी एन एस",
+   "add dns"
+  ],
+  [
+   "आठ आठ आठ आठ",
+   "8.8.8.8"
+  ],
+  [
+   "डी एच सी पी",
+   "dhcp"
+  ],
+  [
+   "आर जे नेहरा",
+   "RJ Nehra"
+  ],
+  [
+   "डी एन एस",
+   "DNS"
+  ],
+  [
+   "सी एम डी",
+   "cmd"
+  ],
+  [
+   "स्टार्ट",
+   "Start"
+  ],
+  [
+   "यस",
+   "Yes"
+  ]
+ ]
+}

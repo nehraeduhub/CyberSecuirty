@@ -1,0 +1,171 @@
+{
+ "ep": 74,
+ "series": "RJ NEHRA | DAILY IT TASK",
+ "label": "TASK",
+ "pov": true,
+ "title": "Office Me Ek Jaisa Wallpaper",
+ "tagline": "Group Policy · Desktop Wallpaper",
+ "source": "Windows Server 2019 / 2022 · Domain Admin · पहले Lab (VM) में Practice करें · Wallpaper File ऐसे Share पर रखें जहाँ Users को Read access हो",
+ "accent": "#e11d2e",
+ "music": "drive",
+ "next": "पूरी Company में USB Block",
+ "thumb": {
+  "layout": "it",
+  "usb": false,
+  "words": [
+   "GPO",
+   "पूरे Office में 1 Wallpaper"
+  ],
+  "sub": "Group Policy Management 🖼️",
+  "screen": "🖼️ APPLIED",
+  "icon": "🖼️",
+  "emoji": "😍"
+ },
+ "scenes": [
+  {
+   "type": "hook",
+   "style": "SERIOUS",
+   "vo": "दो सौ कंप्यूटर्स पर, कंपनी का एक जैसा वॉलपेपर लगाना है? हर कंप्यूटर पर, जाएँगे? [SHORT PAUSE] [CONFIDENT] नहीं, एक जी पी ओ, और सब पर।",
+   "line1": "GPO",
+   "line2": "200 PCs पर एक Wallpaper",
+   "line3": "एक-एक PC पर जाओगे?",
+   "emoji": "🖼️"
+  },
+  {
+   "type": "text",
+   "style": "CONFIDENT",
+   "vo": "और आख़िर में, एक सीक्रेट ट्रिक भी बताऊँगा।",
+   "bg": "#ffffff",
+   "big": "आख़िर तक देखिए 👀",
+   "small": "🤫 तुरंत लागू करो",
+   "size": 120
+  },
+  {
+   "type": "run",
+   "style": "CALM",
+   "vo": "डोमेन कंट्रोलर पर, रन में, जी पी एम सी डॉट एम एस सी।",
+   "head": "स्टेप 1 · GPMC",
+   "cmd": "gpmc.msc"
+  },
+  {
+   "type": "window",
+   "style": "CALM",
+   "vo": "सेल्स वाले ओ यू पर, राइट क्लिक, क्रिएट अ जी पी ओ, एंड लिंक इट हियर। नाम दीजिए।",
+   "head": "स्टेप 2 · GPO बनाओ 📜",
+   "title": "Group Policy Management",
+   "rows": [
+    {
+     "k": "h",
+     "t": "company.local › Sales"
+    },
+    {
+     "t": "Create a GPO in this domain, and Link it here…",
+     "k": "btn",
+     "align": "left"
+    },
+    {
+     "t": "Name",
+     "k": "field",
+     "v": "",
+     "to": "Company Wallpaper"
+    }
+   ],
+   "icon": "📜"
+  },
+  {
+   "type": "window",
+   "style": "CALM",
+   "vo": "एडिट में, यूज़र कॉन्फ़िगरेशन, डेस्कटॉप, और डेस्कटॉप वॉलपेपर। इनेबल कीजिए, और वॉलपेपर का नेटवर्क पाथ डालिए।",
+   "head": "स्टेप 3 · Wallpaper Path 🖼️",
+   "title": "Group Policy Management Editor",
+   "rows": [
+    {
+     "k": "h",
+     "t": "User Configuration › Policies › Administrative Templates › Desktop › Desktop"
+    },
+    {
+     "t": "Desktop Wallpaper",
+     "k": "radio",
+     "opts": [
+      "Not Configured",
+      "Enabled"
+     ],
+     "v": 0,
+     "to": 1
+    },
+    {
+     "t": "Wallpaper Name",
+     "k": "field",
+     "v": "",
+     "to": "\\\\DC01\\Share\\wall.jpg"
+    }
+   ],
+   "icon": "📜"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "और सीक्रेट! क्लाइंट पर, जी पी अपडेट, स्लैश फ़ोर्स, और फिर लॉग ऑफ़, लॉग इन। वॉलपेपर, तुरंत लग जाएगा।",
+   "head": "🤫 Secret · gpupdate",
+   "shell": "cmd",
+   "lines": [
+    [
+     "gpupdate /force",
+     "Updating policy...\n\nComputer Policy update has completed successfully.\nUser Policy update has completed successfully."
+    ]
+   ],
+   "hl": "completed successfully",
+   "h": 520
+  },
+  {
+   "type": "engage",
+   "style": "CONFIDENT",
+   "vo": "इसे सेव कीजिए, और आई टी वाले दोस्त को भेजिए। कमेंट में लिखिए, जी पी ओ।",
+   "word": "GPO"
+  },
+  {
+   "type": "closing",
+   "style": "CONFIDENT",
+   "vo": "मैं हूँ आर जे नेहरा। फ़ॉलो कीजिए, कल, एक और टास्क।",
+   "line": "रोज़ 1 टास्क · 1 नया हुनर"
+  }
+ ],
+ "show": [
+  [
+   "क्रिएट अ जी पी ओ, एंड लिंक इट हियर",
+   "Create a GPO and Link it here"
+  ],
+  [
+   "जी पी अपडेट, स्लैश फ़ोर्स",
+   "gpupdate /force"
+  ],
+  [
+   "जी पी एम सी डॉट एम एस सी",
+   "gpmc.msc"
+  ],
+  [
+   "यूज़र कॉन्फ़िगरेशन",
+   "User Configuration"
+  ],
+  [
+   "डेस्कटॉप वॉलपेपर",
+   "Desktop Wallpaper"
+  ],
+  [
+   "आर जे नेहरा",
+   "RJ Nehra"
+  ],
+  [
+   "डेस्कटॉप",
+   "Desktop"
+  ],
+  [
+   "जी पी ओ",
+   "GPO"
+  ],
+  [
+   "रन",
+   "Run"
+  ]
+ ]
+}

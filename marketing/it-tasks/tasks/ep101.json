@@ -1,0 +1,242 @@
+{
+ "ep": 101,
+ "series": "RJ NEHRA | DAILY IT TASK",
+ "label": "TASK",
+ "pov": true,
+ "title": "Anjaan Laptop Port Band",
+ "tagline": "switchport port-security",
+ "source": "Cisco Catalyst (IOS) · Packet Tracer / GNS3 में Practice करें · Live Network पर Change Window में ही",
+ "accent": "#e11d2e",
+ "music": "tension",
+ "next": "Switch पर Telnet बंद, SSH चालू",
+ "thumb": {
+  "layout": "it",
+  "usb": false,
+  "words": [
+   "PORT SEC",
+   "अनजान Device = Port बंद"
+  ],
+  "sub": "sticky MAC · shutdown 🚫",
+  "screen": "🚫 err-disabled",
+  "icon": "🚫",
+  "emoji": "😈"
+ },
+ "scenes": [
+  {
+   "type": "hook",
+   "style": "SERIOUS",
+   "vo": "कोई बाहर वाला, ऑफ़िस के किसी पोर्ट में, अपना लैपटॉप लगा दे तो? [SHORT PAUSE] [CONFIDENT] पोर्ट सिक्योरिटी। अनजान डिवाइस लगा, और पोर्ट, ख़ुद बंद।",
+   "line1": "INTRUDER",
+   "line2": "कोई Office में अपना Laptop लगा दे?",
+   "line3": "Port खुद बंद हो जाए",
+   "emoji": "🚫"
+  },
+  {
+   "type": "text",
+   "style": "CONFIDENT",
+   "vo": "और आख़िर में, एक सीक्रेट ट्रिक भी बताऊँगा।",
+   "bg": "#ffffff",
+   "big": "आख़िर तक देखिए 👀",
+   "small": "🤫 बंद Port फिर से चालू",
+   "size": 120
+  },
+  {
+   "type": "window",
+   "style": "CALM",
+   "vo": "कंसोल केबल लगाइए, पुटी खोलिए, सीरियल चुनिए, कॉम पोर्ट, और स्पीड, छियानवे सौ। फिर, ओपन।",
+   "head": "स्टेप 1 · Console Login 🔌",
+   "title": "PuTTY Configuration",
+   "rows": [
+    {
+     "k": "h",
+     "t": "Session › Connection type: Serial"
+    },
+    {
+     "t": "Serial line",
+     "k": "field",
+     "v": "",
+     "to": "COM3"
+    },
+    {
+     "t": "Speed",
+     "k": "field",
+     "v": "9600"
+    },
+    {
+     "t": "Open",
+     "k": "btn"
+    }
+   ],
+   "icon": "🖥️"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "पोर्ट सिक्योरिटी चालू। मैक्सिमम वन, यानी सिर्फ़ एक डिवाइस। स्टिकी, यानी, पहला डिवाइस याद रखो। और वायलेशन शटडाउन।",
+   "head": "स्टेप 2 · Port Security 🔐",
+   "shell": "cisco",
+   "lines": [
+    [
+     "interface fa0/5",
+     "",
+     "SW-FLOOR1(config)#"
+    ],
+    [
+     "switchport mode access",
+     "",
+     "SW-FLOOR1(config-if)#"
+    ],
+    [
+     "switchport port-security",
+     "",
+     "SW-FLOOR1(config-if)#"
+    ],
+    [
+     "switchport port-security maximum 1",
+     "",
+     "SW-FLOOR1(config-if)#"
+    ],
+    [
+     "switchport port-security mac-address sticky",
+     "",
+     "SW-FLOOR1(config-if)#"
+    ],
+    [
+     "switchport port-security violation shutdown",
+     "",
+     "SW-FLOOR1(config-if)#"
+    ]
+   ],
+   "title": "SW-FLOOR1 — PuTTY (Console)",
+   "h": 680,
+   "fs": 22,
+   "endp": "SW-FLOOR1(config-if)#"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "अब कोई दूसरा लैपटॉप लगाए, तो, सिक्योरिटी वायलेशन, और पोर्ट, बंद!",
+   "head": "स्टेप 3 · पकड़ा गया 🚨",
+   "shell": "cisco",
+   "lines": [
+    [
+     "",
+     "%PORT_SECURITY-2-PSECURE_VIOLATION: Security violation occurred, caused by MAC address 3c22.fb11.2233 on port FastEthernet0/5.\n%LINK-3-UPDOWN: Interface FastEthernet0/5, changed state to down",
+     ""
+    ],
+    [
+     "show port-security interface fa0/5",
+     "Port Security              : Enabled\nPort Status                : Secure-shutdown\nViolation Mode             : Shutdown\nSecurity Violation Count   : 1",
+     "SW-FLOOR1#"
+    ]
+   ],
+   "title": "SW-FLOOR1 — PuTTY (Console)",
+   "hl": "Secure-shutdown",
+   "h": 640,
+   "fs": 21,
+   "endp": "SW-FLOOR1#"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "और सीक्रेट! गलती से बंद हुआ पोर्ट, खोलना है? अनजान डिवाइस हटाइए, फिर, शटडाउन, और नो शटडाउन। पोर्ट, फिर से ज़िंदा।",
+   "head": "🤫 Secret · Port वापस",
+   "shell": "cisco",
+   "lines": [
+    [
+     "interface fa0/5",
+     "",
+     "SW-FLOOR1(config)#"
+    ],
+    [
+     "shutdown",
+     "",
+     "SW-FLOOR1(config-if)#"
+    ],
+    [
+     "no shutdown",
+     "%LINK-3-UPDOWN: Interface FastEthernet0/5, changed state to up",
+     "SW-FLOOR1(config-if)#"
+    ]
+   ],
+   "title": "SW-FLOOR1 — PuTTY (Console)",
+   "h": 560,
+   "fs": 22,
+   "endp": "SW-FLOOR1(config-if)#"
+  },
+  {
+   "type": "engage",
+   "style": "CONFIDENT",
+   "vo": "इसे सेव कीजिए, और नेटवर्किंग वाले दोस्त को भेजिए। कमेंट में लिखिए, सिक्योरिटी।",
+   "word": "SECURITY"
+  },
+  {
+   "type": "closing",
+   "style": "CONFIDENT",
+   "vo": "मैं हूँ आर जे नेहरा। फ़ॉलो कीजिए, कल, एक और टास्क।",
+   "line": "रोज़ 1 टास्क · 1 नया हुनर"
+  }
+ ],
+ "show": [
+  [
+   "सिक्योरिटी वायलेशन",
+   "security violation"
+  ],
+  [
+   "पोर्ट सिक्योरिटी",
+   "port-security"
+  ],
+  [
+   "वायलेशन शटडाउन",
+   "violation shutdown"
+  ],
+  [
+   "मैक्सिमम वन",
+   "maximum 1"
+  ],
+  [
+   "आर जे नेहरा",
+   "RJ Nehra"
+  ],
+  [
+   "कंसोल केबल",
+   "Console cable"
+  ],
+  [
+   "छियानवे सौ",
+   "9600"
+  ],
+  [
+   "सिक्योरिटी",
+   "SECURITY"
+  ],
+  [
+   "कॉम पोर्ट",
+   "COM port"
+  ],
+  [
+   "नो शटडाउन",
+   "no shutdown"
+  ],
+  [
+   "सीरियल",
+   "Serial"
+  ],
+  [
+   "स्टिकी",
+   "sticky"
+  ],
+  [
+   "शटडाउन",
+   "shutdown"
+  ],
+  [
+   "पुटी",
+   "PuTTY"
+  ],
+  [
+   "ओपन",
+   "Open"
+  ]
+ ]
+}

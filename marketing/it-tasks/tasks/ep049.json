@@ -1,0 +1,161 @@
+{
+ "ep": 49,
+ "series": "RJ NEHRA | DAILY IT TASK",
+ "label": "TASK",
+ "pov": true,
+ "title": "Routing Table Ka Raaz",
+ "tagline": "route print · route add -p",
+ "source": "Windows 10 / 11 · route add के लिए Admin CMD · गलत Route से Network कट सकता है",
+ "accent": "#e11d2e",
+ "music": "drive",
+ "next": "MAC Address 2 सेकंड में",
+ "thumb": {
+  "layout": "it",
+  "usb": false,
+  "words": [
+   "ROUTE",
+   "Data किस रास्ते जाता है?"
+  ],
+  "sub": "route print / add 🛣️",
+  "screen": "🛣️ 10.10.0.0",
+  "icon": "🛣️",
+  "emoji": "🤓"
+ },
+ "scenes": [
+  {
+   "type": "hook",
+   "style": "SERIOUS",
+   "vo": "वी पी एन जुड़ा, पर ऑफ़िस का एक सर्वर, नहीं खुल रहा? [SHORT PAUSE] [CONFIDENT] कंप्यूटर को, रास्ता नहीं पता। रूट जोड़िए।",
+   "line1": "ROUTE",
+   "line2": "VPN जुड़ा, पर Office Server नहीं खुला?",
+   "line3": "Route जोड़ो",
+   "emoji": "🛣️"
+  },
+  {
+   "type": "text",
+   "style": "CONFIDENT",
+   "vo": "और आख़िर में, एक सीक्रेट ट्रिक भी बताऊँगा।",
+   "bg": "#ffffff",
+   "big": "आख़िर तक देखिए 👀",
+   "small": "🤫 Restart के बाद भी Route",
+   "size": 120
+  },
+  {
+   "type": "start",
+   "style": "CALM",
+   "vo": "स्टार्ट में, सी एम डी सर्च कीजिए। रन ऐज़ एडमिनिस्ट्रेटर, और यस।",
+   "head": "स्टेप 1 · Admin CMD",
+   "app": "Command Prompt",
+   "query": "cmd"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "लिखिए, रूट प्रिंट। ये है, आपके कंप्यूटर का नक्शा। शून्य, शून्य, शून्य, शून्य, यानी, बाकी सब ट्रैफ़िक, राउटर से।",
+   "head": "स्टेप 2 · route print 🛣️",
+   "shell": "cmd",
+   "lines": [
+    [
+     "route print -4",
+     "IPv4 Route Table\n===========================================================================\nNetwork Destination        Netmask          Gateway       Interface  Metric\n          0.0.0.0          0.0.0.0      192.168.1.1    192.168.1.7     35\n      192.168.1.0    255.255.255.0         On-link     192.168.1.7    291"
+    ]
+   ],
+   "h": 600,
+   "fs": 21
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "अब, रूट ऐड, ऑफ़िस नेटवर्क, मास्क, और जिस गेटवे से जाना है। ओके!",
+   "head": "स्टेप 3 · route add ➕",
+   "shell": "cmd",
+   "lines": [
+    [
+     "route add 10.10.0.0 mask 255.255.0.0 192.168.1.254",
+     " OK!"
+    ]
+   ],
+   "hl": "OK!",
+   "h": 460,
+   "fs": 24
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "और सीक्रेट! पी, यानी पर्सिस्टेंट। रीस्टार्ट के बाद भी, ये रास्ता, याद रहेगा।",
+   "head": "🤫 Secret · -p",
+   "shell": "cmd",
+   "lines": [
+    [
+     "route -p add 10.10.0.0 mask 255.255.0.0 192.168.1.254",
+     " OK!"
+    ]
+   ],
+   "hl": "OK!",
+   "h": 460,
+   "fs": 24
+  },
+  {
+   "type": "engage",
+   "style": "CONFIDENT",
+   "vo": "इसे सेव कीजिए, और नेटवर्किंग सीखने वाले दोस्त को भेजिए। कमेंट में लिखिए, रूट।",
+   "word": "ROUTE"
+  },
+  {
+   "type": "closing",
+   "style": "CONFIDENT",
+   "vo": "मैं हूँ आर जे नेहरा। फ़ॉलो कीजिए, कल, एक और टास्क।",
+   "line": "रोज़ 1 टास्क · 1 नया हुनर"
+  }
+ ],
+ "show": [
+  [
+   "शून्य, शून्य, शून्य, शून्य",
+   "0.0.0.0"
+  ],
+  [
+   "रन ऐज़ एडमिनिस्ट्रेटर",
+   "Run as administrator"
+  ],
+  [
+   "पर्सिस्टेंट",
+   "persistent"
+  ],
+  [
+   "आर जे नेहरा",
+   "RJ Nehra"
+  ],
+  [
+   "रूट प्रिंट",
+   "route print"
+  ],
+  [
+   "सी एम डी",
+   "cmd"
+  ],
+  [
+   "स्टार्ट",
+   "Start"
+  ],
+  [
+   "रूट ऐड",
+   "route add"
+  ],
+  [
+   "मास्क",
+   "mask"
+  ],
+  [
+   "रूट",
+   "ROUTE"
+  ],
+  [
+   "यस",
+   "Yes"
+  ],
+  [
+   "पी",
+   "p"
+  ]
+ ]
+}

@@ -1,0 +1,164 @@
+{
+ "ep": 79,
+ "series": "RJ NEHRA | DAILY IT TASK",
+ "label": "TASK",
+ "pov": true,
+ "title": "DNS Record Banao",
+ "tagline": "Add-DnsServerResourceRecordA",
+ "source": "Windows Server 2019 / 2022 · Domain Admin · पहले Lab (VM) में Practice करें · DNS Server Role · Device का IP Static / DHCP Reserved हो",
+ "accent": "#e11d2e",
+ "music": "drive",
+ "next": "DHCP Server: अपने आप IP बाँटो",
+ "thumb": {
+  "layout": "it",
+  "usb": false,
+  "words": [
+   "DNS A",
+   "IP की जगह नाम से खोलो"
+  ],
+  "sub": "printer01.company.local 🏷️",
+  "screen": "🏷️ printer01",
+  "icon": "🏷️",
+  "emoji": "😎"
+ },
+ "scenes": [
+  {
+   "type": "hook",
+   "style": "SERIOUS",
+   "vo": "प्रिंटर का आई पी, एक नौ दो, एक छह आठ, एक, साठ, किसे याद रहता है? [SHORT PAUSE] [CONFIDENT] डी एन एस में नाम दीजिए, प्रिंटर ज़ीरो वन।",
+   "line1": "NAME",
+   "line2": "192.168.1.60 याद रखना मुश्किल?",
+   "line3": "नाम दो: printer01",
+   "emoji": "🏷️"
+  },
+  {
+   "type": "text",
+   "style": "CONFIDENT",
+   "vo": "और आख़िर में, एक सीक्रेट ट्रिक भी बताऊँगा।",
+   "bg": "#ffffff",
+   "big": "आख़िर तक देखिए 👀",
+   "small": "🤫 Reverse Record भी साथ",
+   "size": 120
+  },
+  {
+   "type": "start",
+   "style": "CALM",
+   "vo": "सर्वर पर, पावरशेल सर्च कीजिए। रन ऐज़ एडमिनिस्ट्रेटर, और यस।",
+   "head": "स्टेप 1 · Admin PowerShell",
+   "app": "Windows PowerShell",
+   "query": "powershell",
+   "uacApp": "Windows PowerShell"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "लिखिए, ऐड डी एन एस सर्वर रिसोर्स रिकॉर्ड ए, नाम, ज़ोन, और आई पी।",
+   "head": "स्टेप 2 · A Record ➕",
+   "shell": "ps",
+   "lines": [
+    [
+     "Add-DnsServerResourceRecordA -Name \"printer01\" -ZoneName \"company.local\" -IPv4Address \"192.168.1.60\"",
+     ""
+    ]
+   ],
+   "title": "Administrator: Windows PowerShell",
+   "zoom": "🏷️ printer01 → 192.168.1.60",
+   "h": 460,
+   "fs": 21
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "किसी भी कंप्यूटर से जाँचिए, एन एस लुकअप, प्रिंटर ज़ीरो वन। नाम से, आई पी मिल गया!",
+   "head": "स्टेप 3 · Check ✅",
+   "shell": "cmd",
+   "lines": [
+    [
+     "nslookup printer01",
+     "Server:  DC01.company.local\nAddress:  192.168.1.10\n\nName:    printer01.company.local\nAddress:  192.168.1.60"
+    ]
+   ],
+   "hl": "192.168.1.60",
+   "h": 560
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "और सीक्रेट! आख़िर में, क्रिएट पी टी आर। साथ में, उल्टा रिकॉर्ड भी बनेगा, यानी, आई पी से नाम भी पता चलेगा।",
+   "head": "🤫 Secret · -CreatePtr",
+   "shell": "ps",
+   "lines": [
+    [
+     "Add-DnsServerResourceRecordA -Name \"nas01\" -ZoneName \"company.local\" -IPv4Address \"192.168.1.70\" -CreatePtr",
+     ""
+    ]
+   ],
+   "title": "Administrator: Windows PowerShell",
+   "zoom": "🔁 PTR भी बना",
+   "h": 460,
+   "fs": 21
+  },
+  {
+   "type": "engage",
+   "style": "CONFIDENT",
+   "vo": "इसे सेव कीजिए, और आई टी वाले दोस्त को भेजिए। कमेंट में लिखिए, डी एन एस।",
+   "word": "DNS"
+  },
+  {
+   "type": "closing",
+   "style": "CONFIDENT",
+   "vo": "मैं हूँ आर जे नेहरा। फ़ॉलो कीजिए, कल, एक और टास्क।",
+   "line": "रोज़ 1 टास्क · 1 नया हुनर"
+  }
+ ],
+ "show": [
+  [
+   "ऐड डी एन एस सर्वर रिसोर्स रिकॉर्ड ए",
+   "Add-DnsServerResourceRecordA"
+  ],
+  [
+   "एन एस लुकअप, प्रिंटर ज़ीरो वन",
+   "nslookup printer01"
+  ],
+  [
+   "एक नौ दो, एक छह आठ, एक, साठ",
+   "192.168.1.60"
+  ],
+  [
+   "रन ऐज़ एडमिनिस्ट्रेटर",
+   "Run as administrator"
+  ],
+  [
+   "प्रिंटर ज़ीरो वन",
+   "printer01"
+  ],
+  [
+   "क्रिएट पी टी आर",
+   "CreatePtr"
+  ],
+  [
+   "आर जे नेहरा",
+   "RJ Nehra"
+  ],
+  [
+   "डी एन एस",
+   "DNS"
+  ],
+  [
+   "पावरशेल",
+   "PowerShell"
+  ],
+  [
+   "सर्वर",
+   "Server"
+  ],
+  [
+   "ज़ोन",
+   "zone"
+  ],
+  [
+   "यस",
+   "Yes"
+  ]
+ ]
+}

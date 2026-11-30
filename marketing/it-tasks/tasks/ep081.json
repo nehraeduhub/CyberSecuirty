@@ -1,0 +1,183 @@
+{
+ "ep": 81,
+ "series": "RJ NEHRA | DAILY IT TASK",
+ "label": "TASK",
+ "pov": true,
+ "title": "Linux Pehla Din",
+ "tagline": "pwd · ls · cd — Linux की ABC",
+ "source": "Ubuntu 22.04 / 24.04 · sudo वाले User से · Server पर बदलाव से पहले Backup / Snapshot लें",
+ "accent": "#e11d2e",
+ "music": "drive",
+ "os": "ubuntu",
+ "next": "Permission denied? chmod समझो",
+ "thumb": {
+  "layout": "it",
+  "usb": false,
+  "words": [
+   "LINUX",
+   "पहला दिन: ABC"
+  ],
+  "sub": "pwd · ls · cd 🐧",
+  "screen": "🐧 $ pwd",
+  "icon": "🐧",
+  "emoji": "🤓"
+ },
+ "scenes": [
+  {
+   "type": "hook",
+   "style": "SERIOUS",
+   "vo": "दुनिया के ज़्यादातर सर्वर, लिनक्स पर चलते हैं। आई टी में आगे बढ़ना है, तो लिनक्स, ज़रूरी है। [SHORT PAUSE] [CONFIDENT] पहला दिन, तीन कमांड।",
+   "line1": "LINUX",
+   "line2": "90% Servers Linux पर चलते हैं",
+   "line3": "आज से सीखना शुरू",
+   "emoji": "🐧"
+  },
+  {
+   "type": "text",
+   "style": "CONFIDENT",
+   "vo": "और आख़िर में, एक सीक्रेट ट्रिक भी बताऊँगा।",
+   "bg": "#ffffff",
+   "big": "आख़िर तक देखिए 👀",
+   "small": "🤫 पिछले Folder में वापस",
+   "size": 120
+  },
+  {
+   "type": "keys",
+   "style": "CALM",
+   "vo": "उबुंटू में, कंट्रोल, ऑल्ट, और टी। टर्मिनल खुल गया।",
+   "head": "स्टेप 1 · Terminal",
+   "keys": [
+    "Ctrl",
+    "Alt",
+    "T"
+   ],
+   "label": "Terminal खुलेगा"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "पी डब्ल्यू डी, यानी, अभी मैं कहाँ हूँ। फिर, एल एस, एल, यानी, यहाँ क्या क्या है। डी से शुरू, तो फ़ोल्डर।",
+   "head": "स्टेप 2 · कहाँ हूँ? 📍",
+   "shell": "bash",
+   "lines": [
+    [
+     "pwd",
+     "/home/ravi"
+    ],
+    [
+     "ls -l",
+     "total 12\ndrwxr-xr-x 2 ravi ravi 4096 Nov 30 09:10 Documents\ndrwxr-xr-x 2 ravi ravi 4096 Nov 30 09:10 Downloads\n-rw-r--r-- 1 ravi ravi  220 Nov 30 09:10 notes.txt"
+    ]
+   ],
+   "title": "ravi@ubuntu: ~",
+   "h": 640,
+   "fs": 23
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "सी डी, यानी फ़ोल्डर बदलो। सी डी, स्लैश वार, स्लैश लॉग, जहाँ सर्वर की सारी डायरी रहती है। और एच, यानी, साइज़ इंसानों वाली भाषा में।",
+   "head": "स्टेप 3 · cd 🚶",
+   "shell": "bash",
+   "lines": [
+    [
+     "cd /var/log",
+     ""
+    ],
+    [
+     "ls -lh",
+     "total 2.1M\n-rw-r----- 1 syslog adm 412K Nov 30 09:12 auth.log\n-rw-r----- 1 syslog adm 1.6M Nov 30 09:12 syslog"
+    ]
+   ],
+   "title": "ravi@ubuntu: ~",
+   "h": 560,
+   "fs": 23,
+   "endp": "ravi@ubuntu:/var/log$ "
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "और सीक्रेट! सी डी, माइनस। जिस फ़ोल्डर से आए थे, सीधा वहीं वापस। जैसे, टीवी का, प्रीवियस चैनल!",
+   "head": "🤫 Secret · cd -",
+   "shell": "bash",
+   "lines": [
+    [
+     "cd -",
+     "/home/ravi"
+    ]
+   ],
+   "title": "ravi@ubuntu: ~",
+   "h": 460
+  },
+  {
+   "type": "engage",
+   "style": "CONFIDENT",
+   "vo": "इसे सेव कीजिए, और लिनक्स सीखने वाले दोस्त को भेजिए। कमेंट में लिखिए, लिनक्स।",
+   "word": "LINUX"
+  },
+  {
+   "type": "closing",
+   "style": "CONFIDENT",
+   "vo": "मैं हूँ आर जे नेहरा। फ़ॉलो कीजिए, कल, एक और टास्क।",
+   "line": "रोज़ 1 टास्क · 1 नया हुनर"
+  }
+ ],
+ "show": [
+  [
+   "सी डी, स्लैश वार, स्लैश लॉग",
+   "cd /var/log"
+  ],
+  [
+   "पी डब्ल्यू डी",
+   "pwd"
+  ],
+  [
+   "प्रीवियस चैनल",
+   "previous channel"
+  ],
+  [
+   "सी डी, माइनस",
+   "cd minus"
+  ],
+  [
+   "आर जे नेहरा",
+   "RJ Nehra"
+  ],
+  [
+   "एल एस, एल",
+   "ls -l"
+  ],
+  [
+   "कंट्रोल",
+   "Ctrl"
+  ],
+  [
+   "लिनक्स",
+   "LINUX"
+  ],
+  [
+   "उबुंटू",
+   "Ubuntu"
+  ],
+  [
+   "सी डी",
+   "cd"
+  ],
+  [
+   "ऑल्ट",
+   "Alt"
+  ],
+  [
+   "टी",
+   "T"
+  ],
+  [
+   "डी",
+   "d"
+  ],
+  [
+   "एच",
+   "h"
+  ]
+ ]
+}

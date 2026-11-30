@@ -1,0 +1,156 @@
+{
+ "ep": 70,
+ "series": "RJ NEHRA | DAILY IT TASK",
+ "label": "TASK",
+ "pov": true,
+ "title": "AD Password Reset Unlock",
+ "tagline": "Set-ADAccountPassword · Unlock",
+ "source": "Windows Server 2019 / 2022 · Domain Admin · पहले Lab (VM) में Practice करें · User की पहचान पक्की करके ही Reset करें",
+ "accent": "#e11d2e",
+ "music": "drive",
+ "next": "OU बनाओ, Users को Department में रखो",
+ "thumb": {
+  "layout": "it",
+  "usb": false,
+  "words": [
+   "UNLOCK",
+   "Helpdesk का रोज़ का काम"
+  ],
+  "sub": "Reset + Unlock 🔓",
+  "screen": "🔓 UNLOCKED",
+  "icon": "🔓",
+  "emoji": "😅"
+ },
+ "scenes": [
+  {
+   "type": "hook",
+   "style": "SERIOUS",
+   "vo": "हेल्पडेस्क पर, रोज़ का कॉल। सर, मेरा अकाउंट लॉक हो गया, पासवर्ड भूल गया! [SHORT PAUSE] [CONFIDENT] तीस सेकंड में, निपटाइए।",
+   "line1": "HELPDESK",
+   "line2": "\"Sir, मेरा Account Lock हो गया!\"",
+   "line3": "Helpdesk का रोज़ का Call",
+   "emoji": "🔓"
+  },
+  {
+   "type": "text",
+   "style": "CONFIDENT",
+   "vo": "और आख़िर में, एक सीक्रेट ट्रिक भी बताऊँगा।",
+   "bg": "#ffffff",
+   "big": "आख़िर तक देखिए 👀",
+   "small": "🤫 Login पर खुद बदलवाओ",
+   "size": 120
+  },
+  {
+   "type": "start",
+   "style": "CALM",
+   "vo": "सर्वर पर, पावरशेल सर्च कीजिए। रन ऐज़ एडमिनिस्ट्रेटर, और यस।",
+   "head": "स्टेप 1 · Admin PowerShell",
+   "app": "Windows PowerShell",
+   "query": "powershell",
+   "uacApp": "Windows PowerShell"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "पहले, अनलॉक ए डी अकाउंट, और यूज़र का नाम। ताला खुला!",
+   "head": "स्टेप 2 · Unlock 🔓",
+   "shell": "ps",
+   "lines": [
+    [
+     "Unlock-ADAccount -Identity ravi",
+     ""
+    ]
+   ],
+   "title": "Administrator: Windows PowerShell",
+   "zoom": "🔓 ravi Unlocked",
+   "h": 460
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "फिर, सेट ए डी अकाउंट पासवर्ड, रीसेट, और नया पासवर्ड। पासवर्ड, स्क्रीन पर दिखेगा नहीं।",
+   "head": "स्टेप 3 · Reset 🔑",
+   "shell": "ps",
+   "lines": [
+    [
+     "Set-ADAccountPassword -Identity ravi -Reset -NewPassword (Read-Host -AsSecureString \"New password\")",
+     "New password: **********"
+    ]
+   ],
+   "title": "Administrator: Windows PowerShell",
+   "h": 460,
+   "fs": 22
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "और सीक्रेट! चेंज पासवर्ड एट लॉग ऑन, ट्रू। रवि, पहली बार लॉग इन करते ही, खुद नया पासवर्ड बनाएगा। तो आपको भी, उसका पासवर्ड, पता नहीं रहेगा।",
+   "head": "🤫 Secret · खुद बदलवाओ",
+   "shell": "ps",
+   "lines": [
+    [
+     "Set-ADUser -Identity ravi -ChangePasswordAtLogon $true",
+     ""
+    ]
+   ],
+   "title": "Administrator: Windows PowerShell",
+   "zoom": "🔑 Change at next logon",
+   "h": 460,
+   "fs": 24
+  },
+  {
+   "type": "engage",
+   "style": "CONFIDENT",
+   "vo": "इसे सेव कीजिए, और हेल्पडेस्क वाले दोस्त को भेजिए। कमेंट में लिखिए, अनलॉक।",
+   "word": "UNLOCK"
+  },
+  {
+   "type": "closing",
+   "style": "CONFIDENT",
+   "vo": "मैं हूँ आर जे नेहरा। फ़ॉलो कीजिए, कल, एक और टास्क।",
+   "line": "रोज़ 1 टास्क · 1 नया हुनर"
+  }
+ ],
+ "show": [
+  [
+   "चेंज पासवर्ड एट लॉग ऑन, ट्रू",
+   "ChangePasswordAtLogon true"
+  ],
+  [
+   "सेट ए डी अकाउंट पासवर्ड",
+   "Set-ADAccountPassword"
+  ],
+  [
+   "रन ऐज़ एडमिनिस्ट्रेटर",
+   "Run as administrator"
+  ],
+  [
+   "अनलॉक ए डी अकाउंट",
+   "Unlock-ADAccount"
+  ],
+  [
+   "आर जे नेहरा",
+   "RJ Nehra"
+  ],
+  [
+   "पावरशेल",
+   "PowerShell"
+  ],
+  [
+   "सर्वर",
+   "Server"
+  ],
+  [
+   "रीसेट",
+   "Reset"
+  ],
+  [
+   "अनलॉक",
+   "UNLOCK"
+  ],
+  [
+   "यस",
+   "Yes"
+  ]
+ ]
+}

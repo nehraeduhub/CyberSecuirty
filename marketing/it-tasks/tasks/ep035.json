@@ -1,0 +1,165 @@
+{
+ "ep": 35,
+ "series": "RJ NEHRA | DAILY IT TASK",
+ "label": "TASK",
+ "pov": true,
+ "title": "Kisi App Ka Internet Band",
+ "tagline": "Firewall Rule · App Block",
+ "source": "Windows 10 / 11 · Admin PowerShell · Program का पूरा Path सही लिखें",
+ "accent": "#e11d2e",
+ "music": "drive",
+ "next": "कौन सा App कौन सा Port खोले बैठा है?",
+ "thumb": {
+  "layout": "it",
+  "usb": false,
+  "words": [
+   "NO NET",
+   "किसी भी App का Internet बंद"
+  ],
+  "sub": "Windows Firewall 🧱",
+  "screen": "🧱 BLOCKED",
+  "icon": "🧱",
+  "emoji": "😏"
+ },
+ "scenes": [
+  {
+   "type": "hook",
+   "style": "SERIOUS",
+   "vo": "कोई गेम, या ऐप, चुपचाप, सारा डेटा खा जाता है? [SHORT PAUSE] [CONFIDENT] बाकी सब चलेगा, बस उस ऐप का इंटरनेट, फ़ायरवॉल से बंद।",
+   "line1": "NO NET",
+   "line2": "Game दिन भर Update खाता है?",
+   "line3": "उस App का Internet बंद",
+   "emoji": "🧱"
+  },
+  {
+   "type": "text",
+   "style": "CONFIDENT",
+   "vo": "और आख़िर में, एक सीक्रेट ट्रिक भी बताऊँगा।",
+   "bg": "#ffffff",
+   "big": "आख़िर तक देखिए 👀",
+   "small": "🤫 Rule हटाना भी 1 Line",
+   "size": 120
+  },
+  {
+   "type": "start",
+   "style": "CALM",
+   "vo": "स्टार्ट में, पावरशेल सर्च कीजिए। रन ऐज़ एडमिनिस्ट्रेटर, और यस।",
+   "head": "स्टेप 1 · Admin PowerShell",
+   "app": "Windows PowerShell",
+   "query": "powershell",
+   "uacApp": "Windows PowerShell"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "लिखिए, न्यू नेट फ़ायरवॉल रूल। नाम दीजिए, आउटबाउंड, यानी बाहर जाने वाला इंटरनेट, प्रोग्राम का पूरा पाथ, और ब्लॉक।",
+   "head": "स्टेप 2 · Rule बनाओ 🧱",
+   "shell": "ps",
+   "lines": [
+    [
+     "New-NetFirewallRule -DisplayName \"Block GameX\" -Direction Outbound -Program \"C:\\Games\\GameX\\GameX.exe\" -Action Block",
+     "\nName        : {8f3a...}\nDisplayName : Block GameX\nEnabled     : True\nDirection   : Outbound\nAction      : Block"
+    ]
+   ],
+   "title": "Administrator: Windows PowerShell",
+   "hl": "Block",
+   "h": 640,
+   "fs": 24
+  },
+  {
+   "type": "cards",
+   "style": "CALM",
+   "vo": "अब, वो गेम कहेगा, नो इंटरनेट। बाकी सब, आराम से चलेगा।",
+   "head": "स्टेप 3 · Result",
+   "emoji": "🧱",
+   "title": "Result",
+   "lines": [
+    "GameX → \"No internet connection\"",
+    "बाकी सब Apps का Internet चालू ✅"
+   ],
+   "bg": "#ffffff"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "और सीक्रेट! वापस खोलना है? रिमूव नेट फ़ायरवॉल रूल, और वही नाम। इंटरनेट, फिर चालू।",
+   "head": "🤫 Secret · Rule हटाओ",
+   "shell": "ps",
+   "lines": [
+    [
+     "Remove-NetFirewallRule -DisplayName \"Block GameX\"",
+     ""
+    ]
+   ],
+   "title": "Administrator: Windows PowerShell",
+   "zoom": "✅ Internet वापस",
+   "h": 460
+  },
+  {
+   "type": "engage",
+   "style": "CONFIDENT",
+   "vo": "इसे सेव कीजिए, और उस दोस्त को भेजिए। कमेंट में लिखिए, फ़ायरवॉल।",
+   "word": "FIREWALL"
+  },
+  {
+   "type": "closing",
+   "style": "CONFIDENT",
+   "vo": "मैं हूँ आर जे नेहरा। फ़ॉलो कीजिए, कल, एक और टास्क।",
+   "line": "रोज़ 1 टास्क · 1 नया हुनर"
+  }
+ ],
+ "show": [
+  [
+   "रिमूव नेट फ़ायरवॉल रूल",
+   "Remove-NetFirewallRule"
+  ],
+  [
+   "रन ऐज़ एडमिनिस्ट्रेटर",
+   "Run as administrator"
+  ],
+  [
+   "न्यू नेट फ़ायरवॉल रूल",
+   "New-NetFirewallRule"
+  ],
+  [
+   "आर जे नेहरा",
+   "RJ Nehra"
+  ],
+  [
+   "नो इंटरनेट",
+   "no internet"
+  ],
+  [
+   "फ़ायरवॉल",
+   "FIREWALL"
+  ],
+  [
+   "आउटबाउंड",
+   "Outbound"
+  ],
+  [
+   "स्टार्ट",
+   "Start"
+  ],
+  [
+   "पावरशेल",
+   "PowerShell"
+  ],
+  [
+   "ब्लॉक",
+   "Block"
+  ],
+  [
+   "डेटा",
+   "data"
+  ],
+  [
+   "गेम",
+   "game"
+  ],
+  [
+   "यस",
+   "Yes"
+  ]
+ ]
+}

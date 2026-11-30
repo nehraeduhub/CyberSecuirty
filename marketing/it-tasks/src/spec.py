@@ -31,14 +31,14 @@ def card(emoji, title, lines, vo, head, bg='#ffffff', **k): return S('cards', vo
 def recap(steps, vo, head='याद रखिए'): return S('recap', vo, head=head, steps=steps, style='CONFIDENT')
 
 # --- one reel -----------------------------------------------------------------------------------------------
-def reel(ep, title, tagline, thumb, source, hook, loop, steps, word, friend, nxt, music='drive', loop_vo=None, accent='#e11d2e'):
+def reel(ep, title, tagline, thumb, source, hook, loop, steps, word, friend, nxt, music='drive', loop_vo=None, accent='#e11d2e', os_=None):
     sc = [hook, S('text', loop_vo or 'और आख़िर में, एक सीक्रेट ट्रिक भी बताऊँगा।', bg='#ffffff', big='आख़िर तक देखिए 👀', small=loop, size=120, style='CONFIDENT')]
     sc += steps
     sc.append(S('engage', f'इसे सेव कीजिए, और {friend} को भेजिए। कमेंट में लिखिए, {word[1]}।', word=word[0], style='CONFIDENT'))
     sc.append(S('closing', 'मैं हूँ {RJ Nehra|आर जे नेहरा}। फ़ॉलो कीजिए, कल, एक और टास्क।', line='रोज़ 1 टास्क · 1 नया हुनर', style='CONFIDENT'))
     th = {'layout': 'it', 'usb': False, **thumb}
     J = {'ep': ep, 'series': 'RJ NEHRA | DAILY IT TASK', 'label': 'TASK', 'pov': True, 'title': title, 'tagline': tagline, 'source': source,
-         'accent': accent, 'music': music, 'next': nxt, 'thumb': th, 'scenes': sc,
+         'accent': accent, 'music': music, **({'os': os_} if os_ else {}), 'next': nxt, 'thumb': th, 'scenes': sc,
          'show': sorted(([h, e] for h, e in _pairs.items()), key=lambda p: -len(p[0]))}
     p = os.path.join(ROOT, 'tasks', f'ep{ep:03d}.json')
     json.dump(J, open(p, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)

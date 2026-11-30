@@ -1,0 +1,218 @@
+{
+ "ep": 98,
+ "series": "RJ NEHRA | DAILY IT TASK",
+ "label": "TASK",
+ "pov": true,
+ "title": "VLAN Banao Sales HR Alag",
+ "tagline": "vlan · switchport access vlan",
+ "source": "Cisco Catalyst (IOS) · Packet Tracer / GNS3 में Practice करें · Live Network पर Change Window में ही",
+ "accent": "#e11d2e",
+ "music": "drive",
+ "next": "दो Switches के बीच Trunk",
+ "thumb": {
+  "layout": "it",
+  "usb": false,
+  "words": [
+   "VLAN",
+   "1 Switch, अलग-अलग Network"
+  ],
+  "sub": "Sales ≠ HR 🧩",
+  "screen": "🧩 VLAN 10 · 20",
+  "icon": "🧩",
+  "emoji": "🤯"
+ },
+ "scenes": [
+  {
+   "type": "hook",
+   "style": "SERIOUS",
+   "vo": "एच आर, और सेल्स, एक ही स्विच पर? मतलब, एक ही नेटवर्क। सैलरी वाली फ़ाइलें, सब तक पहुँच सकती हैं! [SHORT PAUSE] [CONFIDENT] वी लैन से, एक ही स्विच में, अलग अलग नेटवर्क।",
+   "line1": "VLAN",
+   "line2": "HR की Salary File Sales तक पहुँची?",
+   "line3": "एक Switch, अलग Network",
+   "emoji": "🧩"
+  },
+  {
+   "type": "text",
+   "style": "CONFIDENT",
+   "vo": "और आख़िर में, एक सीक्रेट ट्रिक भी बताऊँगा।",
+   "bg": "#ffffff",
+   "big": "आख़िर तक देखिए 👀",
+   "small": "🤫 कई VLAN एक Line में",
+   "size": 120
+  },
+  {
+   "type": "window",
+   "style": "CALM",
+   "vo": "कंसोल केबल लगाइए, पुटी खोलिए, सीरियल चुनिए, कॉम पोर्ट, और स्पीड, छियानवे सौ। फिर, ओपन।",
+   "head": "स्टेप 1 · Console Login 🔌",
+   "title": "PuTTY Configuration",
+   "rows": [
+    {
+     "k": "h",
+     "t": "Session › Connection type: Serial"
+    },
+    {
+     "t": "Serial line",
+     "k": "field",
+     "v": "",
+     "to": "COM3"
+    },
+    {
+     "t": "Speed",
+     "k": "field",
+     "v": "9600"
+    },
+    {
+     "t": "Open",
+     "k": "btn"
+    }
+   ],
+   "icon": "🖥️"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "वी लैन दस, नाम, सेल्स। फिर, इंटरफ़ेस रेंज, पोर्ट एक से दस। एक्सेस मोड, और एक्सेस वी लैन दस।",
+   "head": "स्टेप 2 · VLAN 10 = Sales 🧩",
+   "shell": "cisco",
+   "lines": [
+    [
+     "vlan 10",
+     "",
+     "SW-FLOOR1(config)#"
+    ],
+    [
+     "name SALES",
+     "",
+     "SW-FLOOR1(config-vlan)#"
+    ],
+    [
+     "interface range fa0/1 - 10",
+     "",
+     "SW-FLOOR1(config-vlan)#"
+    ],
+    [
+     "switchport mode access",
+     "",
+     "SW-FLOOR1(config-if-range)#"
+    ],
+    [
+     "switchport access vlan 10",
+     "",
+     "SW-FLOOR1(config-if-range)#"
+    ]
+   ],
+   "title": "SW-FLOOR1 — PuTTY (Console)",
+   "h": 640,
+   "fs": 23,
+   "endp": "SW-FLOOR1(config-if-range)#"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "इसी तरह, बीस, एच आर। अब, शो वी लैन ब्रीफ़। हर पोर्ट, अपने वी लैन में। सेल्स, और एच आर, अब, एक दूसरे से, अलग!",
+   "head": "स्टेप 3 · Check ✅",
+   "shell": "cisco",
+   "lines": [
+    [
+     "do show vlan brief",
+     "VLAN Name                             Status    Ports\n---- -------------------------------- --------- -------------------------------\n1    default                          active    Fa0/11, Fa0/12, Fa0/13\n10   SALES                            active    Fa0/1, Fa0/2, Fa0/3, Fa0/4 …\n20   HR                               active    Fa0/14, Fa0/15",
+     "SW-FLOOR1(config-if-range)#"
+    ]
+   ],
+   "title": "SW-FLOOR1 — PuTTY (Console)",
+   "hl": "SALES",
+   "h": 600,
+   "fs": 21,
+   "endp": "SW-FLOOR1(config-if-range)#"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "और सीक्रेट! वी लैन तीस, चालीस, पचास। कई वी लैन, एक ही लाइन में।",
+   "head": "🤫 Secret · कई VLAN",
+   "shell": "cisco",
+   "lines": [
+    [
+     "vlan 30,40,50",
+     "",
+     "SW-FLOOR1(config)#"
+    ]
+   ],
+   "title": "SW-FLOOR1 — PuTTY (Console)",
+   "zoom": "🧩 VLAN 30 · 40 · 50",
+   "h": 460,
+   "endp": "SW-FLOOR1(config-vlan)#"
+  },
+  {
+   "type": "engage",
+   "style": "CONFIDENT",
+   "vo": "इसे सेव कीजिए, और नेटवर्किंग सीखने वाले दोस्त को भेजिए। कमेंट में लिखिए, वी लैन।",
+   "word": "VLAN"
+  },
+  {
+   "type": "closing",
+   "style": "CONFIDENT",
+   "vo": "मैं हूँ आर जे नेहरा। फ़ॉलो कीजिए, कल, एक और टास्क।",
+   "line": "रोज़ 1 टास्क · 1 नया हुनर"
+  }
+ ],
+ "show": [
+  [
+   "वी लैन तीस, चालीस, पचास",
+   "vlan 30 comma 40 comma 50"
+  ],
+  [
+   "एक्सेस वी लैन दस",
+   "access vlan 10"
+  ],
+  [
+   "शो वी लैन ब्रीफ़",
+   "show vlan brief"
+  ],
+  [
+   "इंटरफ़ेस रेंज",
+   "interface range"
+  ],
+  [
+   "आर जे नेहरा",
+   "RJ Nehra"
+  ],
+  [
+   "कंसोल केबल",
+   "Console cable"
+  ],
+  [
+   "छियानवे सौ",
+   "9600"
+  ],
+  [
+   "कॉम पोर्ट",
+   "COM port"
+  ],
+  [
+   "वी लैन दस",
+   "vlan 10"
+  ],
+  [
+   "वी लैन",
+   "VLAN"
+  ],
+  [
+   "सीरियल",
+   "Serial"
+  ],
+  [
+   "एक्सेस",
+   "access"
+  ],
+  [
+   "पुटी",
+   "PuTTY"
+  ],
+  [
+   "ओपन",
+   "Open"
+  ]
+ ]
+}

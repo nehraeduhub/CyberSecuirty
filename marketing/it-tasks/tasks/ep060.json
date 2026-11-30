@@ -1,0 +1,154 @@
+{
+ "ep": 60,
+ "series": "RJ NEHRA | DAILY IT TASK",
+ "label": "TASK",
+ "pov": true,
+ "title": "Kisne Kab Login Kiya",
+ "tagline": "Event 4624 / 4625 · Login History",
+ "source": "Windows 10 / 11 · Admin PowerShell · 4624 = सफल Login · 4625 = गलत Password (Security Log)",
+ "accent": "#e11d2e",
+ "music": "drive",
+ "next": "पुराना ख़तरनाक SMBv1 बंद करो",
+ "thumb": {
+  "layout": "it",
+  "usb": false,
+  "words": [
+   "WHO LOGIN?",
+   "किसने, कब Login किया?"
+  ],
+  "sub": "Event 4624 · 4625 🕵️",
+  "screen": "🕵️ 4625 ❌",
+  "icon": "🕵️",
+  "emoji": "😳"
+ },
+ "scenes": [
+  {
+   "type": "hook",
+   "style": "SERIOUS",
+   "vo": "आप ऑफ़िस से बाहर थे, और किसी ने, आपका कंप्यूटर खोलने की कोशिश की? [SHORT PAUSE] [CONFIDENT] विंडोज़, हर लॉग इन, और हर गलत पासवर्ड, लिखकर रखता है।",
+   "line1": "4625",
+   "line2": "आपकी गैरमौजूदगी में किसी ने PC खोला?",
+   "line3": "Windows के पास सबूत है",
+   "emoji": "🕵️"
+  },
+  {
+   "type": "text",
+   "style": "CONFIDENT",
+   "vo": "और आख़िर में, एक सीक्रेट ट्रिक भी बताऊँगा।",
+   "bg": "#ffffff",
+   "big": "आख़िर तक देखिए 👀",
+   "small": "🤫 सिर्फ़ गलत Password वाले",
+   "size": 120
+  },
+  {
+   "type": "start",
+   "style": "CALM",
+   "vo": "स्टार्ट में, पावरशेल सर्च कीजिए। रन ऐज़ एडमिनिस्ट्रेटर, और यस।",
+   "head": "स्टेप 1 · Admin PowerShell",
+   "app": "Windows PowerShell",
+   "query": "powershell",
+   "uacApp": "Windows PowerShell"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "ये लाइन, सिक्योरिटी लॉग से, छियालीस चौबीस, यानी सफल लॉग इन, समय के साथ।",
+   "head": "स्टेप 2 · 4624 = Login ✅",
+   "shell": "ps",
+   "lines": [
+    [
+     "Get-WinEvent -FilterHashtable @{LogName='Security';Id=4624} -MaxEvents 3 | Format-Table TimeCreated,Id -AutoSize",
+     "\nTimeCreated           Id\n-----------           --\n30-11-2026 09:12:51 4624\n29-11-2026 18:40:07 4624\n29-11-2026 09:05:33 4624"
+    ]
+   ],
+   "title": "Administrator: Windows PowerShell",
+   "h": 600,
+   "fs": 22
+  },
+  {
+   "type": "cards",
+   "style": "CALM",
+   "vo": "याद रखिए। छियालीस चौबीस, सफल लॉग इन। छियालीस पच्चीस, गलत पासवर्ड। और सैंतालीस चालीस, अकाउंट लॉक।",
+   "head": "स्टेप 3 · IDs याद रखो",
+   "emoji": "🔢",
+   "title": "Event IDs",
+   "lines": [
+    "4624 → सफल Login",
+    "4625 → गलत Password ❌",
+    "4740 → Account Lock"
+   ],
+   "bg": "#ffffff"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "और सीक्रेट! आई डी, छियालीस पच्चीस कीजिए। दोपहर एक बजकर इक्कीस मिनट पर, तीन बार गलत पासवर्ड! जब आप, लंच पर थे।",
+   "head": "🤫 Secret · 4625 ❌",
+   "shell": "ps",
+   "lines": [
+    [
+     "Get-WinEvent -FilterHashtable @{LogName='Security';Id=4625} -MaxEvents 3 | Format-Table TimeCreated,Id -AutoSize",
+     "\nTimeCreated           Id\n-----------           --\n29-11-2026 13:22:10 4625\n29-11-2026 13:21:58 4625\n29-11-2026 13:21:41 4625"
+    ]
+   ],
+   "title": "Administrator: Windows PowerShell",
+   "hl": "4625",
+   "h": 600,
+   "fs": 22
+  },
+  {
+   "type": "engage",
+   "style": "CONFIDENT",
+   "vo": "इसे सेव कीजिए, और ऑफ़िस वाले दोस्त को भेजिए। कमेंट में लिखिए, ऑडिट।",
+   "word": "AUDIT"
+  },
+  {
+   "type": "closing",
+   "style": "CONFIDENT",
+   "vo": "मैं हूँ आर जे नेहरा। फ़ॉलो कीजिए, कल, एक और टास्क।",
+   "line": "रोज़ 1 टास्क · 1 नया हुनर"
+  }
+ ],
+ "show": [
+  [
+   "रन ऐज़ एडमिनिस्ट्रेटर",
+   "Run as administrator"
+  ],
+  [
+   "सिक्योरिटी लॉग",
+   "Security log"
+  ],
+  [
+   "छियालीस पच्चीस",
+   "4625"
+  ],
+  [
+   "छियालीस चौबीस",
+   "4624"
+  ],
+  [
+   "आर जे नेहरा",
+   "RJ Nehra"
+  ],
+  [
+   "स्टार्ट",
+   "Start"
+  ],
+  [
+   "पावरशेल",
+   "PowerShell"
+  ],
+  [
+   "लॉग इन",
+   "login"
+  ],
+  [
+   "ऑडिट",
+   "AUDIT"
+  ],
+  [
+   "यस",
+   "Yes"
+  ]
+ ]
+}

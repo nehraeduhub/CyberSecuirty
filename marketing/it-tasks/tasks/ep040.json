@@ -1,0 +1,159 @@
+{
+ "ep": 40,
+ "series": "RJ NEHRA | DAILY IT TASK",
+ "label": "TASK",
+ "pov": true,
+ "title": "Windows Ka God Mode",
+ "tagline": "200+ Settings एक Folder में",
+ "source": "Windows 10 / 11 · ये बस एक Shortcut Folder है · Settings सोच-समझकर बदलें",
+ "accent": "#e11d2e",
+ "music": "drive",
+ "next": "ping का असली मतलब",
+ "thumb": {
+  "layout": "it",
+  "usb": false,
+  "words": [
+   "GOD MODE",
+   "200+ Settings एक जगह"
+  ],
+  "sub": "Secret Folder 😈",
+  "screen": "😈 GOD MODE",
+  "icon": "😈",
+  "emoji": "🤯"
+ },
+ "scenes": [
+  {
+   "type": "hook",
+   "style": "SERIOUS",
+   "vo": "क्या आप जानते हैं, विंडोज़ में, एक गॉड मोड है? [SHORT PAUSE] [CONFIDENT] दो सौ से ज़्यादा सेटिंग्स, एक ही फ़ोल्डर में।",
+   "line1": "GOD MODE",
+   "line2": "Windows का छुपा God Mode",
+   "line3": "200+ Settings, 1 Folder",
+   "emoji": "😈"
+  },
+  {
+   "type": "text",
+   "style": "CONFIDENT",
+   "vo": "और आख़िर में, एक सीक्रेट ट्रिक भी बताऊँगा।",
+   "bg": "#ffffff",
+   "big": "आख़िर तक देखिए 👀",
+   "small": "🤫 सारे Apps एक जगह",
+   "size": 120
+  },
+  {
+   "type": "run",
+   "style": "CALM",
+   "vo": "विंडोज़ की और आर, सी एम डी, और ओके।",
+   "head": "स्टेप 1 · Win + R → cmd",
+   "cmd": "cmd"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "ये लाइन, डेस्कटॉप पर, एक फ़ोल्डर बनाएगी। नाम, गॉड मोड, डॉट, और ये लंबा कोड। हाथ से नया फ़ोल्डर बनाकर, ये नाम भी दे सकते हैं।",
+   "head": "स्टेप 2 · Folder बनाओ 📁",
+   "shell": "cmd",
+   "lines": [
+    [
+     "md \"%USERPROFILE%\\Desktop\\GodMode.{ED7BA470-8E54-465E-825C-99712043E01C}\"",
+     ""
+    ]
+   ],
+   "zoom": "😈 GodMode.{ED7BA470-…}",
+   "h": 460,
+   "fs": 24
+  },
+  {
+   "type": "explorer",
+   "style": "CALM",
+   "vo": "फ़ोल्डर खोलिए। एडमिन टूल्स, पावर, प्रिंटर्स, नेटवर्क, यूज़र्स। सब कुछ, एक ही जगह!",
+   "head": "स्टेप 3 · खोलो 😈",
+   "path": "Desktop > GodMode",
+   "items": [
+    [
+     "🛡️",
+     "Administrative Tools",
+     "12 items"
+    ],
+    [
+     "🔋",
+     "Power Options",
+     "9 items"
+    ],
+    [
+     "🖨️",
+     "Devices and Printers",
+     "14 items"
+    ],
+    [
+     "🌐",
+     "Network and Sharing Center",
+     "11 items"
+    ],
+    [
+     "👤",
+     "User Accounts",
+     "10 items"
+    ]
+   ],
+   "hl": 0
+  },
+  {
+   "type": "run",
+   "style": "CALM",
+   "vo": "और सीक्रेट! रन में, शेल, ऐप्स फ़ोल्डर। कंप्यूटर के सारे ऐप्स, एक फ़ोल्डर में। यहीं से, डेस्कटॉप शॉर्टकट भी बनाइए।",
+   "head": "🤫 Secret · सारे Apps",
+   "cmd": "shell:AppsFolder"
+  },
+  {
+   "type": "engage",
+   "style": "CONFIDENT",
+   "vo": "इसे सेव कीजिए, और उस दोस्त को भेजिए। कमेंट में लिखिए, गॉड।",
+   "word": "GOD"
+  },
+  {
+   "type": "closing",
+   "style": "CONFIDENT",
+   "vo": "मैं हूँ आर जे नेहरा। फ़ॉलो कीजिए, कल, एक और टास्क।",
+   "line": "रोज़ 1 टास्क · 1 नया हुनर"
+  }
+ ],
+ "show": [
+  [
+   "शेल, ऐप्स फ़ोल्डर",
+   "shell:AppsFolder"
+  ],
+  [
+   "विंडोज़ की और आर",
+   "Win + R"
+  ],
+  [
+   "आर जे नेहरा",
+   "RJ Nehra"
+  ],
+  [
+   "सी एम डी",
+   "cmd"
+  ],
+  [
+   "विंडोज़",
+   "Windows"
+  ],
+  [
+   "गॉड मोड",
+   "GodMode"
+  ],
+  [
+   "ओके",
+   "OK"
+  ],
+  [
+   "गॉड",
+   "GOD"
+  ],
+  [
+   "रन",
+   "Run"
+  ]
+ ]
+}

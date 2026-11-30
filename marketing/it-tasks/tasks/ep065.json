@@ -1,0 +1,166 @@
+{
+ "ep": 65,
+ "series": "RJ NEHRA | DAILY IT TASK",
+ "label": "TASK",
+ "pov": true,
+ "title": "Deleted Files Hamesha Ke Liye",
+ "tagline": "cipher /w · Free Space Wipe",
+ "source": "Windows 10 / 11 · Laptop बेचने से पहले · Wipe में समय लगता है (Drive के Size के हिसाब से) · HDD के लिए असरदार",
+ "accent": "#e11d2e",
+ "music": "drive",
+ "next": "Active Directory: Server को DC बनाओ",
+ "thumb": {
+  "layout": "it",
+  "usb": false,
+  "words": [
+   "WIPE",
+   "Delete के बाद भी Recover?"
+  ],
+  "sub": "cipher /w 🧽",
+  "screen": "🧽 WIPED",
+  "icon": "🧽",
+  "emoji": "😱"
+ },
+ "scenes": [
+  {
+   "type": "hook",
+   "style": "SERIOUS",
+   "vo": "लैपटॉप बेचने से पहले, फ़ोटो डिलीट कीं? पर डिलीट की हुई फ़ाइलें, रिकवरी सॉफ़्टवेयर से, वापस आ सकती हैं! [SHORT PAUSE] [CONFIDENT] खाली जगह को, हमेशा के लिए साफ़ कीजिए।",
+   "line1": "RECOVER",
+   "line2": "Laptop बेचा… Delete की Photos वापस?",
+   "line3": "Delete ≠ मिटाना",
+   "emoji": "🧽"
+  },
+  {
+   "type": "text",
+   "style": "CONFIDENT",
+   "vo": "और आख़िर में, एक सीक्रेट ट्रिक भी बताऊँगा।",
+   "bg": "#ffffff",
+   "big": "आख़िर तक देखिए 👀",
+   "small": "🤫 बेचने से पहले पूरा Reset",
+   "size": 120
+  },
+  {
+   "type": "start",
+   "style": "CALM",
+   "vo": "स्टार्ट में, सी एम डी सर्च कीजिए। रन ऐज़ एडमिनिस्ट्रेटर, और यस।",
+   "head": "स्टेप 1 · Admin CMD",
+   "app": "Command Prompt",
+   "query": "cmd"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "लिखिए, साइफ़र, स्लैश डब्ल्यू, और ड्राइव। ये, ख़ाली जगह पर, तीन बार लिखता है। पहले ज़ीरो, फिर एफ़ एफ़, फिर रैंडम। पुराना डेटा, हमेशा के लिए गया।",
+   "head": "स्टेप 2 · cipher /w 🧽",
+   "shell": "cmd",
+   "lines": [
+    [
+     "cipher /w:D:\\",
+     "To remove as much data as possible, please close all other applications while\nrunning CIPHER /W.\nWriting 0x00\n.................................\nWriting 0xFF\n.................................\nWriting Random Numbers\n................................."
+    ]
+   ],
+   "h": 640,
+   "fs": 22
+  },
+  {
+   "type": "cards",
+   "style": "CALM",
+   "vo": "ये सिर्फ़, ख़ाली जगह साफ़ करता है। आपकी मौजूदा फ़ाइलें, सुरक्षित रहेंगी। बड़ी ड्राइव पर, घंटों लग सकते हैं।",
+   "head": "स्टेप 3 · समझो",
+   "emoji": "💡",
+   "title": "ध्यान रहे",
+   "lines": [
+    "ये सिर्फ़ खाली जगह साफ़ करता है",
+    "आपकी मौजूदा Files सुरक्षित",
+    "बड़ी Drive पर घंटों लग सकते हैं"
+   ],
+   "bg": "#ffffff"
+  },
+  {
+   "type": "window",
+   "style": "CALM",
+   "vo": "और सीक्रेट! लैपटॉप बेच रहे हैं? रीसेट दिस पीसी, रिमूव एवरीथिंग, और क्लीन डेटा ऑन। पूरी ड्राइव, साफ़।",
+   "head": "🤫 Secret · बेचने से पहले",
+   "title": "Settings",
+   "rows": [
+    {
+     "k": "h",
+     "t": "System › Recovery › Reset this PC"
+    },
+    {
+     "t": "Remove everything",
+     "k": "btn",
+     "align": "left",
+     "color": "#e11d2e"
+    },
+    {
+     "t": "Clean data?",
+     "sub": "Remove files and clean the drive",
+     "k": "toggle",
+     "v": false,
+     "to": true
+    }
+   ],
+   "icon": "⚙️"
+  },
+  {
+   "type": "engage",
+   "style": "CONFIDENT",
+   "vo": "इसे सेव कीजिए, और लैपटॉप बेचने वाले दोस्त को भेजिए। कमेंट में लिखिए, वाइप।",
+   "word": "WIPE"
+  },
+  {
+   "type": "closing",
+   "style": "CONFIDENT",
+   "vo": "मैं हूँ आर जे नेहरा। फ़ॉलो कीजिए, कल, एक और टास्क।",
+   "line": "रोज़ 1 टास्क · 1 नया हुनर"
+  }
+ ],
+ "show": [
+  [
+   "रन ऐज़ एडमिनिस्ट्रेटर",
+   "Run as administrator"
+  ],
+  [
+   "साइफ़र, स्लैश डब्ल्यू",
+   "cipher /w"
+  ],
+  [
+   "रिकवरी सॉफ़्टवेयर",
+   "recovery software"
+  ],
+  [
+   "रीसेट दिस पीसी",
+   "Reset this PC"
+  ],
+  [
+   "रिमूव एवरीथिंग",
+   "Remove everything"
+  ],
+  [
+   "आर जे नेहरा",
+   "RJ Nehra"
+  ],
+  [
+   "क्लीन डेटा",
+   "Clean data"
+  ],
+  [
+   "सी एम डी",
+   "cmd"
+  ],
+  [
+   "स्टार्ट",
+   "Start"
+  ],
+  [
+   "वाइप",
+   "WIPE"
+  ],
+  [
+   "यस",
+   "Yes"
+  ]
+ ]
+}

@@ -1,0 +1,177 @@
+{
+ "ep": 89,
+ "series": "RJ NEHRA | DAILY IT TASK",
+ "label": "TASK",
+ "pov": true,
+ "title": "Linux Firewall UFW",
+ "tagline": "ufw allow · enable · limit",
+ "source": "Ubuntu 22.04 / 24.04 · sudo वाले User से · Server पर बदलाव से पहले Backup / Snapshot लें · ⚠️ enable से पहले SSH (22) Allow करें, वरना Remote Connection कट जाएगा",
+ "accent": "#e11d2e",
+ "music": "drive",
+ "os": "ubuntu",
+ "next": "Password के बिना SSH Login",
+ "thumb": {
+  "layout": "it",
+  "usb": false,
+  "words": [
+   "UFW",
+   "Linux Server की दीवार"
+  ],
+  "sub": "ufw · 3 Commands 🧱",
+  "screen": "🧱 Status: active",
+  "icon": "🧱",
+  "emoji": "😎"
+ },
+ "scenes": [
+  {
+   "type": "hook",
+   "style": "SERIOUS",
+   "vo": "आपका लिनक्स सर्वर, इंटरनेट पर, बिना दीवार के खड़ा है? [SHORT PAUSE] [CONFIDENT] यू एफ़ डब्ल्यू, तीन कमांड में, फ़ायरवॉल।",
+   "line1": "UFW",
+   "line2": "Server Internet पर खुला पड़ा है?",
+   "line3": "दीवार खड़ी करो",
+   "emoji": "🧱"
+  },
+  {
+   "type": "text",
+   "style": "CONFIDENT",
+   "vo": "और आख़िर में, एक सीक्रेट ट्रिक भी बताऊँगा।",
+   "bg": "#ffffff",
+   "big": "आख़िर तक देखिए 👀",
+   "small": "🤫 Password Guessing पर Limit",
+   "size": 120
+  },
+  {
+   "type": "keys",
+   "style": "CALM",
+   "vo": "उबुंटू में, कंट्रोल, ऑल्ट, और टी। टर्मिनल खुल गया।",
+   "head": "स्टेप 1 · Terminal",
+   "keys": [
+    "Ctrl",
+    "Alt",
+    "T"
+   ],
+   "label": "Terminal खुलेगा"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "सबसे पहले, अलाउ, बाईस, यानी एस एस एच। वरना, ख़ुद ही, बाहर लॉक हो जाएँगे! फिर वेबसाइट के पोर्ट, और इनेबल।",
+   "head": "स्टेप 2 · पहले 22, फिर enable ⚠️",
+   "shell": "bash",
+   "lines": [
+    [
+     "sudo ufw allow 22/tcp",
+     "Rules updated\nRules updated (v6)"
+    ],
+    [
+     "sudo ufw allow 80,443/tcp",
+     "Rules updated"
+    ],
+    [
+     "sudo ufw enable",
+     "Command may disrupt existing ssh connections. Proceed with operation (y|n)? y\nFirewall is active and enabled on system startup"
+    ]
+   ],
+   "title": "ravi@ubuntu: ~",
+   "hl": "Firewall is active",
+   "h": 640,
+   "fs": 22
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "जाँचिए, यू एफ़ डब्ल्यू स्टेटस, नंबर्ड। सिर्फ़ ये पोर्ट खुले हैं, बाकी सब बंद।",
+   "head": "स्टेप 3 · status ✅",
+   "shell": "bash",
+   "lines": [
+    [
+     "sudo ufw status numbered",
+     "Status: active\n\n     To                         Action      From\n     --                         ------      ----\n[ 1] 22/tcp                     ALLOW IN    Anywhere\n[ 2] 80,443/tcp                 ALLOW IN    Anywhere"
+    ]
+   ],
+   "title": "ravi@ubuntu: ~",
+   "hl": "Status: active",
+   "h": 600,
+   "fs": 22
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "और सीक्रेट! यू एफ़ डब्ल्यू लिमिट, बाईस। कोई, तीस सेकंड में, छह से ज़्यादा बार, एस एस एच लॉग इन की कोशिश करे, तो ब्लॉक! पासवर्ड गेस करने वालों का, इलाज।",
+   "head": "🤫 Secret · limit",
+   "shell": "bash",
+   "lines": [
+    [
+     "sudo ufw limit 22/tcp",
+     "Rule updated\nRule updated (v6)"
+    ]
+   ],
+   "title": "ravi@ubuntu: ~",
+   "h": 460,
+   "fs": 23
+  },
+  {
+   "type": "engage",
+   "style": "CONFIDENT",
+   "vo": "इसे सेव कीजिए, और लिनक्स वाले दोस्त को भेजिए। कमेंट में लिखिए, यू एफ़ डब्ल्यू।",
+   "word": "UFW"
+  },
+  {
+   "type": "closing",
+   "style": "CONFIDENT",
+   "vo": "मैं हूँ आर जे नेहरा। फ़ॉलो कीजिए, कल, एक और टास्क।",
+   "line": "रोज़ 1 टास्क · 1 नया हुनर"
+  }
+ ],
+ "show": [
+  [
+   "यू एफ़ डब्ल्यू स्टेटस, नंबर्ड",
+   "ufw status numbered"
+  ],
+  [
+   "यू एफ़ डब्ल्यू लिमिट, बाईस",
+   "ufw limit 22"
+  ],
+  [
+   "यू एफ़ डब्ल्यू",
+   "UFW"
+  ],
+  [
+   "आर जे नेहरा",
+   "RJ Nehra"
+  ],
+  [
+   "अलाउ, बाईस",
+   "allow 22"
+  ],
+  [
+   "फ़ायरवॉल",
+   "firewall"
+  ],
+  [
+   "एस एस एच",
+   "SSH"
+  ],
+  [
+   "कंट्रोल",
+   "Ctrl"
+  ],
+  [
+   "उबुंटू",
+   "Ubuntu"
+  ],
+  [
+   "इनेबल",
+   "enable"
+  ],
+  [
+   "ऑल्ट",
+   "Alt"
+  ],
+  [
+   "टी",
+   "T"
+  ]
+ ]
+}

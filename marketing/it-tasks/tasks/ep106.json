@@ -1,0 +1,232 @@
+{
+ "ep": 106,
+ "series": "RJ NEHRA | DAILY IT TASK",
+ "label": "TASK",
+ "pov": true,
+ "title": "Router Interface IP",
+ "tagline": "ip address · no shutdown",
+ "source": "Cisco ISR Router (IOS) · Packet Tracer / GNS3 में Practice करें · Live Network पर Change Window में ही",
+ "accent": "#e11d2e",
+ "music": "drive",
+ "next": "Static Route: रास्ता बताओ",
+ "thumb": {
+  "layout": "it",
+  "usb": false,
+  "words": [
+   "ROUTER",
+   "पहला IP Address"
+  ],
+  "sub": "ip address · no shutdown 🌐",
+  "screen": "🌐 up / up",
+  "icon": "🌐",
+  "emoji": "🤓"
+ },
+ "scenes": [
+  {
+   "type": "hook",
+   "style": "SERIOUS",
+   "vo": "राउटर के पोर्ट पर, आई पी डाला, फिर भी, डाउन? [SHORT PAUSE] [CONFIDENT] नए लोग, अक्सर, एक कमांड भूल जाते हैं। नो शटडाउन।",
+   "line1": "DOWN",
+   "line2": "Router पर IP डाला… फिर भी Down?",
+   "line3": "एक Command भूल गए",
+   "emoji": "🌐"
+  },
+  {
+   "type": "text",
+   "style": "CONFIDENT",
+   "vo": "और आख़िर में, एक सीक्रेट ट्रिक भी बताऊँगा।",
+   "bg": "#ffffff",
+   "big": "आख़िर तक देखिए 👀",
+   "small": "🤫 WAN पर DHCP से IP",
+   "size": 120
+  },
+  {
+   "type": "window",
+   "style": "CALM",
+   "vo": "कंसोल केबल लगाइए, पुटी खोलिए, सीरियल चुनिए, कॉम पोर्ट, और स्पीड, छियानवे सौ। फिर, ओपन।",
+   "head": "स्टेप 1 · Console Login 🔌",
+   "title": "PuTTY Configuration",
+   "rows": [
+    {
+     "k": "h",
+     "t": "Session › Connection type: Serial"
+    },
+    {
+     "t": "Serial line",
+     "k": "field",
+     "v": "",
+     "to": "COM3"
+    },
+    {
+     "t": "Speed",
+     "k": "field",
+     "v": "9600"
+    },
+    {
+     "t": "Open",
+     "k": "btn"
+    }
+   ],
+   "icon": "🖥️"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "इंटरफ़ेस जी आई ज़ीरो स्लैश ज़ीरो, आई पी, और सबनेट मास्क। फिर, सबसे ज़रूरी, नो शटडाउन। राउटर के पोर्ट, शुरू में, बंद रहते हैं।",
+   "head": "स्टेप 2 · IP + no shut 🌐",
+   "shell": "cisco",
+   "lines": [
+    [
+     "interface gi0/0",
+     "",
+     "R1(config)#"
+    ],
+    [
+     "ip address 192.168.1.1 255.255.255.0",
+     "",
+     "R1(config-if)#"
+    ],
+    [
+     "no shutdown",
+     "%LINK-5-CHANGED: Interface GigabitEthernet0/0, changed state to up",
+     "R1(config-if)#"
+    ]
+   ],
+   "title": "R1 — PuTTY (Console)",
+   "hl": "changed state to up",
+   "h": 560,
+   "fs": 22,
+   "endp": "R1(config-if)#"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "जाँचिए, शो आई पी इंटरफ़ेस ब्रीफ़। अप, अप, यानी सब ठीक। एडमिनिस्ट्रेटिवली डाउन, यानी, नो शटडाउन भूल गए।",
+   "head": "स्टेप 3 · up/up ✅",
+   "shell": "cisco",
+   "lines": [
+    [
+     "do show ip interface brief",
+     "Interface              IP-Address      OK? Method Status                Protocol\nGigabitEthernet0/0     192.168.1.1     YES manual up                    up\nGigabitEthernet0/1     unassigned      YES unset  administratively down down",
+     "R1(config-if)#"
+    ]
+   ],
+   "title": "R1 — PuTTY (Console)",
+   "hl": "manual up",
+   "h": 560,
+   "fs": 21,
+   "endp": "R1(config-if)#"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "और सीक्रेट! इंटरनेट वाला पोर्ट, यानी वैन, उस पर, आई पी एड्रेस, डी एच सी पी। आई पी, इंटरनेट कंपनी से, अपने आप।",
+   "head": "🤫 Secret · WAN DHCP",
+   "shell": "cisco",
+   "lines": [
+    [
+     "interface gi0/1",
+     "",
+     "R1(config)#"
+    ],
+    [
+     "ip address dhcp",
+     "",
+     "R1(config-if)#"
+    ],
+    [
+     "no shutdown",
+     "%DHCP-6-ADDRESS_ASSIGN: Interface GigabitEthernet0/1 assigned DHCP address 203.0.113.25",
+     "R1(config-if)#"
+    ]
+   ],
+   "title": "R1 — PuTTY (Console)",
+   "hl": "assigned DHCP address",
+   "h": 560,
+   "fs": 22,
+   "endp": "R1(config-if)#"
+  },
+  {
+   "type": "engage",
+   "style": "CONFIDENT",
+   "vo": "इसे सेव कीजिए, और नेटवर्किंग सीखने वाले दोस्त को भेजिए। कमेंट में लिखिए, राउटर।",
+   "word": "ROUTER"
+  },
+  {
+   "type": "closing",
+   "style": "CONFIDENT",
+   "vo": "मैं हूँ आर जे नेहरा। फ़ॉलो कीजिए, कल, एक और टास्क।",
+   "line": "रोज़ 1 टास्क · 1 नया हुनर"
+  }
+ ],
+ "show": [
+  [
+   "इंटरफ़ेस जी आई ज़ीरो स्लैश ज़ीरो",
+   "interface gi0/0"
+  ],
+  [
+   "आई पी एड्रेस, डी एच सी पी",
+   "ip address dhcp"
+  ],
+  [
+   "शो आई पी इंटरफ़ेस ब्रीफ़",
+   "show ip interface brief"
+  ],
+  [
+   "एडमिनिस्ट्रेटिवली डाउन",
+   "administratively down"
+  ],
+  [
+   "सबनेट मास्क",
+   "subnet mask"
+  ],
+  [
+   "आर जे नेहरा",
+   "RJ Nehra"
+  ],
+  [
+   "कंसोल केबल",
+   "Console cable"
+  ],
+  [
+   "छियानवे सौ",
+   "9600"
+  ],
+  [
+   "नो शटडाउन",
+   "no shutdown"
+  ],
+  [
+   "कॉम पोर्ट",
+   "COM port"
+  ],
+  [
+   "सीरियल",
+   "Serial"
+  ],
+  [
+   "अप, अप",
+   "up up"
+  ],
+  [
+   "राउटर",
+   "ROUTER"
+  ],
+  [
+   "डाउन",
+   "down"
+  ],
+  [
+   "पुटी",
+   "PuTTY"
+  ],
+  [
+   "ओपन",
+   "Open"
+  ],
+  [
+   "वैन",
+   "WAN"
+  ]
+ ]
+}

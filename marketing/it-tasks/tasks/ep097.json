@@ -1,0 +1,204 @@
+{
+ "ep": 97,
+ "series": "RJ NEHRA | DAILY IT TASK",
+ "label": "TASK",
+ "pov": true,
+ "title": "Switch Ko Naam Aur Password",
+ "tagline": "hostname · enable secret · banner",
+ "source": "Cisco Catalyst (IOS) · Packet Tracer / GNS3 में Practice करें · Live Network पर Change Window में ही",
+ "accent": "#e11d2e",
+ "music": "drive",
+ "next": "VLAN बनाओ: Sales और HR अलग",
+ "thumb": {
+  "layout": "it",
+  "usb": false,
+  "words": [
+   "SECURE",
+   "Switch को नाम + Password"
+  ],
+  "sub": "hostname · enable secret 🔐",
+  "screen": "🔐 SW-FLOOR1#",
+  "icon": "🔐",
+  "emoji": "😎"
+ },
+ "scenes": [
+  {
+   "type": "hook",
+   "style": "SERIOUS",
+   "vo": "आपके स्विच पर, पासवर्ड ही नहीं है? कोई भी, केबल लगाकर, पूरा नेटवर्क बिगाड़ सकता है। [SHORT PAUSE] [CONFIDENT] पहले तीन काम, नाम, पासवर्ड, और चेतावनी।",
+   "line1": "NO PASS",
+   "line2": "आपके Switch पर Password ही नहीं?",
+   "line3": "कोई भी Cable लगाकर बदल दे",
+   "emoji": "🔐"
+  },
+  {
+   "type": "text",
+   "style": "CONFIDENT",
+   "vo": "और आख़िर में, एक सीक्रेट ट्रिक भी बताऊँगा।",
+   "bg": "#ffffff",
+   "big": "आख़िर तक देखिए 👀",
+   "small": "🤫 सारे Passwords Encrypt",
+   "size": 120
+  },
+  {
+   "type": "window",
+   "style": "CALM",
+   "vo": "कंसोल केबल लगाइए, पुटी खोलिए, सीरियल चुनिए, कॉम पोर्ट, और स्पीड, छियानवे सौ। फिर, ओपन।",
+   "head": "स्टेप 1 · Console Login 🔌",
+   "title": "PuTTY Configuration",
+   "rows": [
+    {
+     "k": "h",
+     "t": "Session › Connection type: Serial"
+    },
+    {
+     "t": "Serial line",
+     "k": "field",
+     "v": "",
+     "to": "COM3"
+    },
+    {
+     "t": "Speed",
+     "k": "field",
+     "v": "9600"
+    },
+    {
+     "t": "Open",
+     "k": "btn"
+    }
+   ],
+   "icon": "🖥️"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "होस्टनेम, यानी स्विच का नाम। इनेबल सीक्रेट, यानी एडमिन मोड का पासवर्ड, एन्क्रिप्टेड। और बैनर एम ओ टी डी, यानी, लॉग इन से पहले, चेतावनी।",
+   "head": "स्टेप 2 · 3 Commands 🔐",
+   "shell": "cisco",
+   "lines": [
+    [
+     "hostname SW-FLOOR1",
+     "",
+     "Switch(config)#"
+    ],
+    [
+     "enable secret Str0ng@2026",
+     "",
+     "SW-FLOOR1(config)#"
+    ],
+    [
+     "banner motd # Authorized access only! #",
+     "",
+     "SW-FLOOR1(config)#"
+    ]
+   ],
+   "title": "SW-FLOOR1 — PuTTY (Console)",
+   "h": 520,
+   "fs": 23,
+   "endp": "SW-FLOOR1(config)#"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "अब, लॉग इन करते ही, चेतावनी दिखेगी, और इनेबल पर, पासवर्ड माँगेगा।",
+   "head": "स्टेप 3 · Result ✅",
+   "shell": "cisco",
+   "lines": [
+    [
+     "",
+     "Authorized access only!\n\nUser Access Verification\n\nSW-FLOOR1>enable\nPassword: ",
+     ""
+    ]
+   ],
+   "title": "SW-FLOOR1 — PuTTY (Console)",
+   "hl": "Authorized access only!",
+   "h": 520,
+   "endp": "SW-FLOOR1#"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "और सीक्रेट! सर्विस पासवर्ड एन्क्रिप्शन। कॉन्फ़िग में लिखे, बाकी सारे पासवर्ड भी, अब सीधे नहीं दिखेंगे।",
+   "head": "🤫 Secret · Encrypt All",
+   "shell": "cisco",
+   "lines": [
+    [
+     "service password-encryption",
+     "",
+     "SW-FLOOR1(config)#"
+    ],
+    [
+     "do show running-config | include password",
+     " service password-encryption\n password 7 0822455D0A16",
+     "SW-FLOOR1(config)#"
+    ]
+   ],
+   "title": "SW-FLOOR1 — PuTTY (Console)",
+   "h": 520,
+   "fs": 23,
+   "endp": "SW-FLOOR1(config)#"
+  },
+  {
+   "type": "engage",
+   "style": "CONFIDENT",
+   "vo": "इसे सेव कीजिए, और नेटवर्किंग सीखने वाले दोस्त को भेजिए। कमेंट में लिखिए, सिक्योर।",
+   "word": "SECURE"
+  },
+  {
+   "type": "closing",
+   "style": "CONFIDENT",
+   "vo": "मैं हूँ आर जे नेहरा। फ़ॉलो कीजिए, कल, एक और टास्क।",
+   "line": "रोज़ 1 टास्क · 1 नया हुनर"
+  }
+ ],
+ "show": [
+  [
+   "सर्विस पासवर्ड एन्क्रिप्शन",
+   "service password-encryption"
+  ],
+  [
+   "बैनर एम ओ टी डी",
+   "banner motd"
+  ],
+  [
+   "इनेबल सीक्रेट",
+   "enable secret"
+  ],
+  [
+   "आर जे नेहरा",
+   "RJ Nehra"
+  ],
+  [
+   "कंसोल केबल",
+   "Console cable"
+  ],
+  [
+   "छियानवे सौ",
+   "9600"
+  ],
+  [
+   "कॉम पोर्ट",
+   "COM port"
+  ],
+  [
+   "होस्टनेम",
+   "hostname"
+  ],
+  [
+   "सिक्योर",
+   "SECURE"
+  ],
+  [
+   "सीरियल",
+   "Serial"
+  ],
+  [
+   "पुटी",
+   "PuTTY"
+  ],
+  [
+   "ओपन",
+   "Open"
+  ]
+ ]
+}

@@ -1,0 +1,191 @@
+{
+ "ep": 52,
+ "series": "RJ NEHRA | DAILY IT TASK",
+ "label": "TASK",
+ "pov": true,
+ "title": "Kaun Sa App Data Kha Raha",
+ "tagline": "Resource Monitor · Data Usage",
+ "source": "Windows 10 / 11 · resmon Live दिखाता है · Data usage पिछले 30 दिन का",
+ "accent": "#e11d2e",
+ "music": "drive",
+ "next": "Slow Internet का पूरा Checklist",
+ "thumb": {
+  "layout": "it",
+  "usb": false,
+  "words": [
+   "DATA CHOR",
+   "कौन सा App Data खा रहा?"
+  ],
+  "sub": "resmon · Data usage 📊",
+  "screen": "📊 3.2 GB",
+  "icon": "📊",
+  "emoji": "😡"
+ },
+ "scenes": [
+  {
+   "type": "hook",
+   "style": "SERIOUS",
+   "vo": "मोबाइल हॉटस्पॉट का डेटा, एक घंटे में ख़त्म? कोई ऐप, चुपचाप, डेटा खा रहा है। [SHORT PAUSE] [CONFIDENT] चलिए, पकड़ते हैं।",
+   "line1": "DATA",
+   "line2": "Hotspot का Data 1 घंटे में ख़त्म?",
+   "line3": "Data चोर App पकड़ो",
+   "emoji": "📊"
+  },
+  {
+   "type": "text",
+   "style": "CONFIDENT",
+   "vo": "और आख़िर में, एक सीक्रेट ट्रिक भी बताऊँगा।",
+   "bg": "#ffffff",
+   "big": "आख़िर तक देखिए 👀",
+   "small": "🤫 30 दिन का पूरा हिसाब",
+   "size": 120
+  },
+  {
+   "type": "run",
+   "style": "CALM",
+   "vo": "रन में लिखिए, रेस मॉन।",
+   "head": "स्टेप 1 · resmon",
+   "cmd": "resmon"
+  },
+  {
+   "type": "window",
+   "style": "CALM",
+   "vo": "नेटवर्क टैब में, टोटल पर क्लिक कीजिए। सबसे ऊपर, सबसे बड़ा डेटा चोर। यहाँ, वन ड्राइव, और विंडोज़ अपडेट।",
+   "head": "स्टेप 2 · Live पकड़ो 📊",
+   "title": "Resource Monitor",
+   "rows": [
+    {
+     "k": "h",
+     "t": "Network › Processes with Network Activity"
+    },
+    {
+     "t": "OneDrive.exe",
+     "sub": "Total (B/sec)",
+     "k": "field",
+     "v": "2,410,882"
+    },
+    {
+     "t": "msedge.exe",
+     "sub": "Total (B/sec)",
+     "k": "field",
+     "v": "312,004"
+    },
+    {
+     "t": "svchost.exe (wuauserv)",
+     "sub": "Total (B/sec)",
+     "k": "field",
+     "v": "1,120,554"
+    }
+   ],
+   "icon": "📊"
+  },
+  {
+   "type": "window",
+   "style": "CALM",
+   "vo": "हॉटस्पॉट पर हैं, तो मीटर्ड कनेक्शन ऑन कीजिए। विंडोज़ अपडेट, और कई ऐप्स, डेटा बचाएँगे।",
+   "head": "स्टेप 3 · Metered ON 💰",
+   "title": "Settings",
+   "rows": [
+    {
+     "k": "h",
+     "t": "Network & internet › Wi-Fi › Properties"
+    },
+    {
+     "t": "Metered connection",
+     "sub": "Some apps might work differently to reduce data usage",
+     "k": "toggle",
+     "v": false,
+     "to": true
+    }
+   ],
+   "icon": "⚙️"
+  },
+  {
+   "type": "window",
+   "style": "CALM",
+   "vo": "और सीक्रेट! एडवांस्ड नेटवर्क सेटिंग्स, फिर डेटा यूसेज। हर ऐप ने, पिछले तीस दिन में, कितना डेटा खाया, पूरा हिसाब।",
+   "head": "🤫 Secret · 30 दिन",
+   "title": "Settings",
+   "rows": [
+    {
+     "k": "h",
+     "t": "Network & internet › Advanced network settings › Data usage"
+    },
+    {
+     "t": "OneDrive",
+     "k": "field",
+     "v": "3.2 GB"
+    },
+    {
+     "t": "Microsoft Edge",
+     "k": "field",
+     "v": "1.1 GB"
+    },
+    {
+     "t": "Windows Update",
+     "k": "field",
+     "v": "940 MB"
+    }
+   ],
+   "icon": "⚙️"
+  },
+  {
+   "type": "engage",
+   "style": "CONFIDENT",
+   "vo": "इसे सेव कीजिए, और हॉटस्पॉट वाले दोस्त को भेजिए। कमेंट में लिखिए, डेटा।",
+   "word": "DATA"
+  },
+  {
+   "type": "closing",
+   "style": "CONFIDENT",
+   "vo": "मैं हूँ आर जे नेहरा। फ़ॉलो कीजिए, कल, एक और टास्क।",
+   "line": "रोज़ 1 टास्क · 1 नया हुनर"
+  }
+ ],
+ "show": [
+  [
+   "एडवांस्ड नेटवर्क सेटिंग्स",
+   "Advanced network settings"
+  ],
+  [
+   "मीटर्ड कनेक्शन",
+   "metered connection"
+  ],
+  [
+   "आर जे नेहरा",
+   "RJ Nehra"
+  ],
+  [
+   "डेटा यूसेज",
+   "Data usage"
+  ],
+  [
+   "वन ड्राइव",
+   "OneDrive"
+  ],
+  [
+   "हॉटस्पॉट",
+   "hotspot"
+  ],
+  [
+   "रेस मॉन",
+   "resmon"
+  ],
+  [
+   "नेटवर्क",
+   "Network"
+  ],
+  [
+   "टोटल",
+   "Total"
+  ],
+  [
+   "डेटा",
+   "DATA"
+  ],
+  [
+   "रन",
+   "Run"
+  ]
+ ]
+}

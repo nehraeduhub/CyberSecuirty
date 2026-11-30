@@ -1,0 +1,211 @@
+{
+ "ep": 107,
+ "series": "RJ NEHRA | DAILY IT TASK",
+ "label": "TASK",
+ "pov": true,
+ "title": "Static Route Raasta Batao",
+ "tagline": "ip route · Default route · Backup",
+ "source": "Cisco ISR Router (IOS) · Packet Tracer / GNS3 में Practice करें · Live Network पर Change Window में ही",
+ "accent": "#e11d2e",
+ "music": "drive",
+ "next": "Router खुद IP बाँटे: DHCP",
+ "thumb": {
+  "layout": "it",
+  "usb": false,
+  "words": [
+   "ROUTE",
+   "Router को रास्ता बताओ"
+  ],
+  "sub": "ip route · 0.0.0.0 🛣️",
+  "screen": "🛣️ S* 0.0.0.0/0",
+  "icon": "🛣️",
+  "emoji": "🤓"
+ },
+ "scenes": [
+  {
+   "type": "hook",
+   "style": "SERIOUS",
+   "vo": "ब्रांच ऑफ़िस से, हेड ऑफ़िस का सर्वर, नहीं मिल रहा? राउटर को, रास्ता ही नहीं पता। [SHORT PAUSE] [CONFIDENT] स्टैटिक रूट से, रास्ता बताइए।",
+   "line1": "NO ROUTE",
+   "line2": "Branch Office से Server नहीं मिल रहा?",
+   "line3": "Router को रास्ता नहीं पता",
+   "emoji": "🛣️"
+  },
+  {
+   "type": "text",
+   "style": "CONFIDENT",
+   "vo": "और आख़िर में, एक सीक्रेट ट्रिक भी बताऊँगा।",
+   "bg": "#ffffff",
+   "big": "आख़िर तक देखिए 👀",
+   "small": "🤫 Backup Internet Route",
+   "size": 120
+  },
+  {
+   "type": "window",
+   "style": "CALM",
+   "vo": "कंसोल केबल लगाइए, पुटी खोलिए, सीरियल चुनिए, कॉम पोर्ट, और स्पीड, छियानवे सौ। फिर, ओपन।",
+   "head": "स्टेप 1 · Console Login 🔌",
+   "title": "PuTTY Configuration",
+   "rows": [
+    {
+     "k": "h",
+     "t": "Session › Connection type: Serial"
+    },
+    {
+     "t": "Serial line",
+     "k": "field",
+     "v": "",
+     "to": "COM3"
+    },
+    {
+     "t": "Speed",
+     "k": "field",
+     "v": "9600"
+    },
+    {
+     "t": "Open",
+     "k": "btn"
+    }
+   ],
+   "icon": "🖥️"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "आई पी रूट, मंज़िल का नेटवर्क, मास्क, और अगला राउटर। और शून्य, शून्य, शून्य, शून्य, यानी डिफ़ॉल्ट रूट, बाकी पूरी दुनिया, इंटरनेट की तरफ़।",
+   "head": "स्टेप 2 · ip route 🛣️",
+   "shell": "cisco",
+   "lines": [
+    [
+     "ip route 10.10.0.0 255.255.0.0 192.168.1.254",
+     "",
+     "R1(config)#"
+    ],
+    [
+     "ip route 0.0.0.0 0.0.0.0 203.0.113.1",
+     "",
+     "R1(config)#"
+    ]
+   ],
+   "title": "R1 — PuTTY (Console)",
+   "h": 520,
+   "fs": 23,
+   "endp": "R1(config)#"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "जाँचिए, शो आई पी रूट, स्टैटिक। एस, यानी स्टैटिक, और एस स्टार, यानी डिफ़ॉल्ट।",
+   "head": "स्टेप 3 · Check ✅",
+   "shell": "cisco",
+   "lines": [
+    [
+     "do show ip route static",
+     "Gateway of last resort is 203.0.113.1 to network 0.0.0.0\n\nS*    0.0.0.0/0 [1/0] via 203.0.113.1\n      10.0.0.0/16 is subnetted, 1 subnets\nS        10.10.0.0 [1/0] via 192.168.1.254",
+     "R1(config)#"
+    ]
+   ],
+   "title": "R1 — PuTTY (Console)",
+   "hl": "Gateway of last resort",
+   "h": 560,
+   "fs": 21,
+   "endp": "R1(config)#"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "और सीक्रेट! दूसरा इंटरनेट कनेक्शन है? उसी रूट के आख़िर में, दस लिखिए। ये, फ़्लोटिंग रूट है। पहला इंटरनेट गया, तो ये, अपने आप, चालू।",
+   "head": "🤫 Secret · Floating Route",
+   "shell": "cisco",
+   "lines": [
+    [
+     "ip route 0.0.0.0 0.0.0.0 198.51.100.1 10",
+     "",
+     "R1(config)#"
+    ]
+   ],
+   "title": "R1 — PuTTY (Console)",
+   "zoom": "🛟 Backup ISP (AD 10)",
+   "h": 460,
+   "endp": "R1(config)#"
+  },
+  {
+   "type": "engage",
+   "style": "CONFIDENT",
+   "vo": "इसे सेव कीजिए, और नेटवर्किंग सीखने वाले दोस्त को भेजिए। कमेंट में लिखिए, रूट।",
+   "word": "ROUTE"
+  },
+  {
+   "type": "closing",
+   "style": "CONFIDENT",
+   "vo": "मैं हूँ आर जे नेहरा। फ़ॉलो कीजिए, कल, एक और टास्क।",
+   "line": "रोज़ 1 टास्क · 1 नया हुनर"
+  }
+ ],
+ "show": [
+  [
+   "शून्य, शून्य, शून्य, शून्य",
+   "0.0.0.0"
+  ],
+  [
+   "शो आई पी रूट, स्टैटिक",
+   "show ip route static"
+  ],
+  [
+   "फ़्लोटिंग रूट",
+   "floating route"
+  ],
+  [
+   "डिफ़ॉल्ट रूट",
+   "default route"
+  ],
+  [
+   "स्टैटिक रूट",
+   "static route"
+  ],
+  [
+   "आर जे नेहरा",
+   "RJ Nehra"
+  ],
+  [
+   "कंसोल केबल",
+   "Console cable"
+  ],
+  [
+   "छियानवे सौ",
+   "9600"
+  ],
+  [
+   "कॉम पोर्ट",
+   "COM port"
+  ],
+  [
+   "आई पी रूट",
+   "ip route"
+  ],
+  [
+   "एस स्टार",
+   "S star"
+  ],
+  [
+   "सीरियल",
+   "Serial"
+  ],
+  [
+   "पुटी",
+   "PuTTY"
+  ],
+  [
+   "ओपन",
+   "Open"
+  ],
+  [
+   "रूट",
+   "ROUTE"
+  ],
+  [
+   "एस",
+   "S"
+  ]
+ ]
+}

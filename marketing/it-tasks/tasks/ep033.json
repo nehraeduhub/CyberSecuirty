@@ -1,0 +1,169 @@
+{
+ "ep": 33,
+ "series": "RJ NEHRA | DAILY IT TASK",
+ "label": "TASK",
+ "pov": true,
+ "title": "Control Panel Par Taala",
+ "tagline": "Group Policy से Settings Lock",
+ "source": "Windows Pro / Enterprise (gpedit) · Admin · Office PCs के लिए · वापस करने के लिए \"Not Configured\" चुनें",
+ "accent": "#e11d2e",
+ "music": "drive",
+ "next": "Staff के लिए CMD बंद",
+ "thumb": {
+  "layout": "it",
+  "usb": false,
+  "words": [
+   "LOCKED",
+   "Settings पर ताला 🔒"
+  ],
+  "sub": "gpedit.msc · Group Policy",
+  "screen": "🔒 RESTRICTED",
+  "icon": "⚙️",
+  "emoji": "😏"
+ },
+ "scenes": [
+  {
+   "type": "hook",
+   "style": "SERIOUS",
+   "vo": "ऑफ़िस में कोई भी, कंट्रोल पैनल खोलकर, सेटिंग बदल देता है? [SHORT PAUSE] [CONFIDENT] ग्रुप पॉलिसी से, ताला लगाइए।",
+   "line1": "LOCK",
+   "line2": "Staff हर Setting बदल देता है?",
+   "line3": "Control Panel पर ताला",
+   "emoji": "🔒"
+  },
+  {
+   "type": "text",
+   "style": "CONFIDENT",
+   "vo": "और आख़िर में, एक सीक्रेट ट्रिक भी बताऊँगा।",
+   "bg": "#ffffff",
+   "big": "आख़िर तक देखिए 👀",
+   "small": "🤫 तुरंत लागू करो",
+   "size": 120
+  },
+  {
+   "type": "run",
+   "style": "CALM",
+   "vo": "रन में लिखिए, जी पी एडिट डॉट एम एस सी।",
+   "head": "स्टेप 1 · gpedit.msc",
+   "cmd": "gpedit.msc"
+  },
+  {
+   "type": "window",
+   "style": "CALM",
+   "vo": "यूज़र कॉन्फ़िगरेशन, एडमिनिस्ट्रेटिव टेम्प्लेट्स, कंट्रोल पैनल। प्रोहिबिट एक्सेस वाली पॉलिसी, इनेबल्ड कीजिए।",
+   "head": "स्टेप 2 · Enabled 🔒",
+   "title": "Local Group Policy Editor",
+   "rows": [
+    {
+     "k": "h",
+     "t": "User Configuration › Administrative Templates › Control Panel"
+    },
+    {
+     "t": "Prohibit access to Control Panel and PC settings",
+     "k": "radio",
+     "opts": [
+      "Not Configured",
+      "Enabled",
+      "Disabled"
+     ],
+     "v": 0,
+     "to": 1
+    },
+    {
+     "t": "OK",
+     "k": "btn"
+    }
+   ],
+   "icon": "📜"
+  },
+  {
+   "type": "cards",
+   "style": "CALM",
+   "vo": "अब कोई कंट्रोल पैनल खोलेगा, तो लिखा आएगा, रिस्ट्रिक्शन्स। ताला लग गया!",
+   "head": "स्टेप 3 · Result",
+   "emoji": "🔒",
+   "title": "Result",
+   "lines": [
+    "Control Panel / Settings खोलने पर: \"This operation has been cancelled due to restrictions\""
+   ],
+   "bg": "#fff1f2"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "और सीक्रेट! जी पी अपडेट, स्लैश फ़ोर्स। रीस्टार्ट किए बिना, पॉलिसी, तुरंत लागू।",
+   "head": "🤫 Secret · gpupdate",
+   "shell": "cmd",
+   "lines": [
+    [
+     "gpupdate /force",
+     "Updating policy...\n\nComputer Policy update has completed successfully.\nUser Policy update has completed successfully."
+    ]
+   ],
+   "hl": "completed successfully",
+   "h": 520
+  },
+  {
+   "type": "engage",
+   "style": "CONFIDENT",
+   "vo": "इसे सेव कीजिए, और ऑफ़िस वाले आई टी दोस्त को भेजिए। कमेंट में लिखिए, लॉक।",
+   "word": "LOCK"
+  },
+  {
+   "type": "closing",
+   "style": "CONFIDENT",
+   "vo": "मैं हूँ आर जे नेहरा। फ़ॉलो कीजिए, कल, एक और टास्क।",
+   "line": "रोज़ 1 टास्क · 1 नया हुनर"
+  }
+ ],
+ "show": [
+  [
+   "एडमिनिस्ट्रेटिव टेम्प्लेट्स",
+   "Administrative Templates"
+  ],
+  [
+   "जी पी अपडेट, स्लैश फ़ोर्स",
+   "gpupdate /force"
+  ],
+  [
+   "जी पी एडिट डॉट एम एस सी",
+   "gpedit.msc"
+  ],
+  [
+   "यूज़र कॉन्फ़िगरेशन",
+   "User Configuration"
+  ],
+  [
+   "प्रोहिबिट एक्सेस",
+   "Prohibit access"
+  ],
+  [
+   "रिस्ट्रिक्शन्स",
+   "restrictions"
+  ],
+  [
+   "कंट्रोल पैनल",
+   "Control Panel"
+  ],
+  [
+   "ग्रुप पॉलिसी",
+   "Group Policy"
+  ],
+  [
+   "आर जे नेहरा",
+   "RJ Nehra"
+  ],
+  [
+   "इनेबल्ड",
+   "Enabled"
+  ],
+  [
+   "लॉक",
+   "LOCK"
+  ],
+  [
+   "रन",
+   "Run"
+  ]
+ ]
+}

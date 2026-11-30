@@ -1,0 +1,170 @@
+{
+ "ep": 95,
+ "series": "RJ NEHRA | DAILY IT TASK",
+ "label": "TASK",
+ "pov": true,
+ "title": "Linux Cron Job",
+ "tagline": "crontab -e · * * * * *",
+ "source": "Ubuntu 22.04 / 24.04 · sudo वाले User से · Server पर बदलाव से पहले Backup / Snapshot लें · Script का पूरा Path लिखें · Output Log File में भेजें",
+ "accent": "#e11d2e",
+ "music": "drive",
+ "os": "ubuntu",
+ "next": "Cisco Switch: पहला Login",
+ "thumb": {
+  "layout": "it",
+  "usb": false,
+  "words": [
+   "CRON",
+   "हर रात 2 बजे अपने आप"
+  ],
+  "sub": "* * * * * समझो ⏰",
+  "screen": "⏰ 0 2 * * *",
+  "icon": "⏰",
+  "emoji": "🤓"
+ },
+ "scenes": [
+  {
+   "type": "hook",
+   "style": "SERIOUS",
+   "vo": "लिनक्स में, ये पाँच स्टार्स, क्या हैं? [SHORT PAUSE] [CONFIDENT] ये है, क्रॉन, लिनक्स की अलार्म घड़ी। कोई भी काम, अपने आप, तय समय पर।",
+   "line1": "0 2 * * *",
+   "line2": "ये 5 Stars क्या हैं?",
+   "line3": "Linux का Alarm Clock",
+   "emoji": "⏰"
+  },
+  {
+   "type": "text",
+   "style": "CONFIDENT",
+   "vo": "और आख़िर में, एक सीक्रेट ट्रिक भी बताऊँगा।",
+   "bg": "#ffffff",
+   "big": "आख़िर तक देखिए 👀",
+   "small": "🤫 Restart पर अपने आप",
+   "size": 120
+  },
+  {
+   "type": "keys",
+   "style": "CALM",
+   "vo": "उबुंटू में, कंट्रोल, ऑल्ट, और टी। टर्मिनल खुल गया।",
+   "head": "स्टेप 1 · Terminal",
+   "keys": [
+    "Ctrl",
+    "Alt",
+    "T"
+   ],
+   "label": "Terminal खुलेगा"
+  },
+  {
+   "type": "cards",
+   "style": "CALM",
+   "vo": "पाँच खाने। मिनट, घंटा, तारीख़, महीना, और हफ़्ते का दिन। तो, शून्य, दो, स्टार, स्टार, स्टार, यानी, रोज़ रात, ठीक दो बजे।",
+   "head": "स्टेप 2 · Formula",
+   "emoji": "⏰",
+   "title": "5 Stars का मतलब",
+   "lines": [
+    "मिनट · घंटा · तारीख़ · महीना · हफ़्ते का दिन",
+    "0 2 * * * = रोज़ रात 2:00",
+    "*/15 * * * * = हर 15 मिनट"
+   ],
+   "bg": "#ffffff"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "क्रॉन टैब, ई, और ये लाइन जोड़िए। स्क्रिप्ट का पूरा पाथ, और आउटपुट, एक लॉग फ़ाइल में। क्रॉन टैब, एल से, जाँचिए।",
+   "head": "स्टेप 3 · crontab 📝",
+   "shell": "bash",
+   "lines": [
+    [
+     "crontab -e",
+     ""
+    ],
+    [
+     "crontab -l",
+     "# m h dom mon dow command\n0 2 * * * /home/ravi/backup.sh >> /home/ravi/backup.log 2>&1"
+    ]
+   ],
+   "title": "ravi@ubuntu: ~",
+   "h": 520,
+   "fs": 22
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "और सीक्रेट! पाँच स्टार्स की जगह, ऐट रीबूट। सर्वर, जब भी चालू हो, ये काम, अपने आप। और भी हैं, ऐट डेली, ऐट वीकली।",
+   "head": "🤫 Secret · @reboot",
+   "shell": "bash",
+   "lines": [
+    [
+     "crontab -l | tail -1",
+     "@reboot /home/ravi/start-app.sh"
+    ]
+   ],
+   "title": "ravi@ubuntu: ~",
+   "hl": "@reboot",
+   "h": 460,
+   "fs": 24
+  },
+  {
+   "type": "engage",
+   "style": "CONFIDENT",
+   "vo": "इसे सेव कीजिए, और लिनक्स वाले दोस्त को भेजिए। कमेंट में लिखिए, क्रॉन।",
+   "word": "CRON"
+  },
+  {
+   "type": "closing",
+   "style": "CONFIDENT",
+   "vo": "मैं हूँ आर जे नेहरा। फ़ॉलो कीजिए, कल, एक और टास्क।",
+   "line": "रोज़ 1 टास्क · 1 नया हुनर"
+  }
+ ],
+ "show": [
+  [
+   "क्रॉन टैब, एल",
+   "crontab -l"
+  ],
+  [
+   "क्रॉन टैब, ई",
+   "crontab -e"
+  ],
+  [
+   "आर जे नेहरा",
+   "RJ Nehra"
+  ],
+  [
+   "ऐट रीबूट",
+   "@reboot"
+  ],
+  [
+   "ऐट वीकली",
+   "@weekly"
+  ],
+  [
+   "स्टार्स",
+   "stars"
+  ],
+  [
+   "कंट्रोल",
+   "Ctrl"
+  ],
+  [
+   "ऐट डेली",
+   "@daily"
+  ],
+  [
+   "उबुंटू",
+   "Ubuntu"
+  ],
+  [
+   "क्रॉन",
+   "CRON"
+  ],
+  [
+   "ऑल्ट",
+   "Alt"
+  ],
+  [
+   "टी",
+   "T"
+  ]
+ ]
+}

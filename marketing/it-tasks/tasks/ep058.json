@@ -1,0 +1,160 @@
+{
+ "ep": 58,
+ "series": "RJ NEHRA | DAILY IT TASK",
+ "label": "TASK",
+ "pov": true,
+ "title": "Kamzor Password Band",
+ "tagline": "Password Policy · net accounts",
+ "source": "Windows 10 / 11 · Admin · Local Accounts पर लागू · Domain में GPO से (Task 74+)",
+ "accent": "#e11d2e",
+ "music": "drive",
+ "next": "Password Guess करने वाले को Lock",
+ "thumb": {
+  "layout": "it",
+  "usb": false,
+  "words": [
+   "12345?",
+   "कमज़ोर Password बंद!"
+  ],
+  "sub": "Password Policy 🔐",
+  "screen": "🔐 MIN 10",
+  "icon": "🔐",
+  "emoji": "🙅"
+ },
+ "scenes": [
+  {
+   "type": "hook",
+   "style": "SERIOUS",
+   "vo": "ऑफ़िस में, आधे लोगों का पासवर्ड, एक दो तीन चार पाँच? [SHORT PAUSE] [CONFIDENT] पासवर्ड पॉलिसी लगाइए, कमज़ोर पासवर्ड, बनेगा ही नहीं।",
+   "line1": "12345",
+   "line2": "Office में Password = 12345?",
+   "line3": "Rule बनाओ",
+   "emoji": "🙅"
+  },
+  {
+   "type": "text",
+   "style": "CONFIDENT",
+   "vo": "और आख़िर में, एक सीक्रेट ट्रिक भी बताऊँगा।",
+   "bg": "#ffffff",
+   "big": "आख़िर तक देखिए 👀",
+   "small": "🤫 पुराने Password दोबारा नहीं",
+   "size": 120
+  },
+  {
+   "type": "start",
+   "style": "CALM",
+   "vo": "स्टार्ट में, सी एम डी सर्च कीजिए। रन ऐज़ एडमिनिस्ट्रेटर, और यस।",
+   "head": "स्टेप 1 · Admin CMD",
+   "app": "Command Prompt",
+   "query": "cmd"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "लिखिए, नेट अकाउंट्स। देखिए, मिनिमम पासवर्ड लेंथ, शून्य! यानी, ख़ाली पासवर्ड भी चलेगा।",
+   "head": "स्टेप 2 · अभी क्या है? 🔍",
+   "shell": "cmd",
+   "lines": [
+    [
+     "net accounts",
+     "Minimum password age (days):           0\nMaximum password age (days):           42\nMinimum password length:               0\nLength of password history maintained: None\nLockout threshold:                     Never"
+    ]
+   ],
+   "hl": "0",
+   "h": 600,
+   "fs": 23
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "अब, मिन पी डब्ल्यू लेन, दस, यानी कम से कम दस अक्षर, और मैक्स पी डब्ल्यू एज, नब्बे, यानी हर नब्बे दिन में, नया पासवर्ड।",
+   "head": "स्टेप 3 · Rule लगाओ 🔐",
+   "shell": "cmd",
+   "lines": [
+    [
+     "net accounts /minpwlen:10 /maxpwage:90",
+     "The command completed successfully."
+    ]
+   ],
+   "hl": "completed successfully",
+   "h": 460
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "और सीक्रेट! यूनीक पी डब्ल्यू, पाँच। पिछले पाँच पासवर्ड, दोबारा नहीं चलेंगे। यानी, एक दो तीन, फिर से एक दो तीन, बंद!",
+   "head": "🤫 Secret · History",
+   "shell": "cmd",
+   "lines": [
+    [
+     "net accounts /uniquepw:5",
+     "The command completed successfully."
+    ]
+   ],
+   "hl": "completed successfully",
+   "h": 460
+  },
+  {
+   "type": "engage",
+   "style": "CONFIDENT",
+   "vo": "इसे सेव कीजिए, और ऑफ़िस वाले आई टी दोस्त को भेजिए। कमेंट में लिखिए, पासवर्ड।",
+   "word": "PASSWORD"
+  },
+  {
+   "type": "closing",
+   "style": "CONFIDENT",
+   "vo": "मैं हूँ आर जे नेहरा। फ़ॉलो कीजिए, कल, एक और टास्क।",
+   "line": "रोज़ 1 टास्क · 1 नया हुनर"
+  }
+ ],
+ "show": [
+  [
+   "मैक्स पी डब्ल्यू एज, नब्बे",
+   "maxpwage 90"
+  ],
+  [
+   "मिन पी डब्ल्यू लेन, दस",
+   "minpwlen 10"
+  ],
+  [
+   "यूनीक पी डब्ल्यू, पाँच",
+   "uniquepw 5"
+  ],
+  [
+   "रन ऐज़ एडमिनिस्ट्रेटर",
+   "Run as administrator"
+  ],
+  [
+   "मिनिमम पासवर्ड लेंथ",
+   "minimum password length"
+  ],
+  [
+   "पासवर्ड पॉलिसी",
+   "password policy"
+  ],
+  [
+   "नेट अकाउंट्स",
+   "net accounts"
+  ],
+  [
+   "आर जे नेहरा",
+   "RJ Nehra"
+  ],
+  [
+   "सी एम डी",
+   "cmd"
+  ],
+  [
+   "स्टार्ट",
+   "Start"
+  ],
+  [
+   "पासवर्ड",
+   "PASSWORD"
+  ],
+  [
+   "यस",
+   "Yes"
+  ]
+ ]
+}

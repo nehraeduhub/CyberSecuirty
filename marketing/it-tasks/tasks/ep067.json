@@ -1,0 +1,165 @@
+{
+ "ep": 67,
+ "series": "RJ NEHRA | DAILY IT TASK",
+ "label": "TASK",
+ "pov": true,
+ "title": "Server Ko Domain Controller",
+ "tagline": "Install-ADDSForest · नया Domain",
+ "source": "Windows Server 2019 / 2022 · Domain Admin · पहले Lab (VM) में Practice करें · Static IP ज़रूरी · DSRM Password संभालकर रखें",
+ "accent": "#e11d2e",
+ "music": "drive",
+ "next": "Computer को Domain में जोड़ो",
+ "thumb": {
+  "layout": "it",
+  "usb": false,
+  "words": [
+   "DC",
+   "Server = Domain Controller"
+  ],
+  "sub": "company.local 🏰",
+  "screen": "🏰 DC READY",
+  "icon": "🏰",
+  "emoji": "😎"
+ },
+ "scenes": [
+  {
+   "type": "hook",
+   "style": "SERIOUS",
+   "vo": "आई टी इंटरव्यू में, ये सवाल, बार बार आता है। डोमेन कंट्रोलर, कैसे बनाते हैं? [SHORT PAUSE] [CONFIDENT] बस एक कमांड।",
+   "line1": "DC",
+   "line2": "Domain Controller कैसे बनता है?",
+   "line3": "Interview में Favourite सवाल",
+   "emoji": "🏰"
+  },
+  {
+   "type": "text",
+   "style": "CONFIDENT",
+   "vo": "और आख़िर में, एक सीक्रेट ट्रिक भी बताऊँगा।",
+   "bg": "#ffffff",
+   "big": "आख़िर तक देखिए 👀",
+   "small": "🤫 पहले Test, फिर Install",
+   "size": 120
+  },
+  {
+   "type": "start",
+   "style": "CALM",
+   "vo": "सर्वर पर, पावरशेल सर्च कीजिए। रन ऐज़ एडमिनिस्ट्रेटर, और यस।",
+   "head": "स्टेप 1 · Admin PowerShell",
+   "app": "Windows PowerShell",
+   "query": "powershell",
+   "uacApp": "Windows PowerShell"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "लिखिए, इंस्टॉल ए डी डी एस फ़ॉरेस्ट, डोमेन का नाम, जैसे कंपनी डॉट लोकल, और इंस्टॉल डी एन एस। फिर, डी एस आर एम पासवर्ड। ये, इमरजेंसी में काम आता है।",
+   "head": "स्टेप 2 · नया Forest 🌳",
+   "shell": "ps",
+   "lines": [
+    [
+     "Install-ADDSForest -DomainName \"company.local\" -InstallDns",
+     "SafeModeAdministratorPassword: ************\nConfirm SafeModeAdministratorPassword: ************\n\nThe target server will be configured as a domain controller and restarted\nwhen this operation is complete.\nDo you want to continue with this operation?\n[Y] Yes  [A] Yes to All  [N] No: Y"
+    ]
+   ],
+   "title": "Administrator: Windows PowerShell",
+   "h": 640,
+   "fs": 22
+  },
+  {
+   "type": "cards",
+   "style": "CALM",
+   "vo": "सर्वर रीस्टार्ट होगा। अब लॉग इन, कंपनी, एडमिनिस्ट्रेटर से। आपका सर्वर, अब डोमेन कंट्रोलर, और डी एन एस सर्वर भी है।",
+   "head": "स्टेप 3 · Login बदला",
+   "emoji": "🔄",
+   "title": "Restart के बाद",
+   "lines": [
+    "Login: COMPANY\\Administrator",
+    "Server अब Domain Controller + DNS Server"
+   ],
+   "bg": "#ffffff"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "और सीक्रेट! असली इंस्टॉल से पहले, टेस्ट ए डी डी एस फ़ॉरेस्ट इंस्टॉलेशन। पहले से बता देगा, कोई गड़बड़ तो नहीं।",
+   "head": "🤫 Secret · पहले Test",
+   "shell": "ps",
+   "lines": [
+    [
+     "Test-ADDSForestInstallation -DomainName \"company.local\" -InstallDns",
+     "\nMessage   : Operation completed successfully\nContext   : Test.VerifyDcPromoCore.DCPromo.General.77\nStatus    : Success"
+    ]
+   ],
+   "title": "Administrator: Windows PowerShell",
+   "hl": "Success",
+   "h": 560,
+   "fs": 22
+  },
+  {
+   "type": "engage",
+   "style": "CONFIDENT",
+   "vo": "इसे सेव कीजिए, और आई टी सीखने वाले दोस्त को भेजिए। कमेंट में लिखिए, डी सी।",
+   "word": "DC"
+  },
+  {
+   "type": "closing",
+   "style": "CONFIDENT",
+   "vo": "मैं हूँ आर जे नेहरा। फ़ॉलो कीजिए, कल, एक और टास्क।",
+   "line": "रोज़ 1 टास्क · 1 नया हुनर"
+  }
+ ],
+ "show": [
+  [
+   "टेस्ट ए डी डी एस फ़ॉरेस्ट इंस्टॉलेशन",
+   "Test-ADDSForestInstallation"
+  ],
+  [
+   "इंस्टॉल ए डी डी एस फ़ॉरेस्ट",
+   "Install-ADDSForest"
+  ],
+  [
+   "रन ऐज़ एडमिनिस्ट्रेटर",
+   "Run as administrator"
+  ],
+  [
+   "कंपनी, एडमिनिस्ट्रेटर",
+   "COMPANY Administrator"
+  ],
+  [
+   "इंस्टॉल डी एन एस",
+   "InstallDns"
+  ],
+  [
+   "डोमेन कंट्रोलर",
+   "Domain Controller"
+  ],
+  [
+   "कंपनी डॉट लोकल",
+   "company.local"
+  ],
+  [
+   "डी एस आर एम",
+   "DSRM"
+  ],
+  [
+   "आर जे नेहरा",
+   "RJ Nehra"
+  ],
+  [
+   "पावरशेल",
+   "PowerShell"
+  ],
+  [
+   "सर्वर",
+   "Server"
+  ],
+  [
+   "डी सी",
+   "DC"
+  ],
+  [
+   "यस",
+   "Yes"
+  ]
+ ]
+}

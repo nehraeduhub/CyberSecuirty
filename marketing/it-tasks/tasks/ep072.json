@@ -1,0 +1,158 @@
+{
+ "ep": 72,
+ "series": "RJ NEHRA | DAILY IT TASK",
+ "label": "TASK",
+ "pov": true,
+ "title": "AD Group Banao",
+ "tagline": "New-ADGroup · Add-ADGroupMember",
+ "source": "Windows Server 2019 / 2022 · Domain Admin · पहले Lab (VM) में Practice करें · Permission हमेशा Group को दें, अकेले User को नहीं",
+ "accent": "#e11d2e",
+ "music": "drive",
+ "next": "कौन-कौन Lock है? 1 Command",
+ "thumb": {
+  "layout": "it",
+  "usb": false,
+  "words": [
+   "GROUP",
+   "50 लोगों को 1 बार में Access"
+  ],
+  "sub": "Security Groups 👨‍👩‍👧‍👦",
+  "screen": "👥 Sales-Team",
+  "icon": "👥",
+  "emoji": "😎"
+ },
+ "scenes": [
+  {
+   "type": "hook",
+   "style": "SERIOUS",
+   "vo": "सेल्स के पचास लोगों को, एक फ़ोल्डर का एक्सेस देना है? पचास बार परमिशन? [SHORT PAUSE] [CONFIDENT] नहीं! एक ग्रुप बनाइए, और परमिशन, ग्रुप को।",
+   "line1": "GROUP",
+   "line2": "50 लोगों को Folder Access देना है",
+   "line3": "50 बार नहीं, 1 Group",
+   "emoji": "👥"
+  },
+  {
+   "type": "text",
+   "style": "CONFIDENT",
+   "vo": "और आख़िर में, एक सीक्रेट ट्रिक भी बताऊँगा।",
+   "bg": "#ffffff",
+   "big": "आख़िर तक देखिए 👀",
+   "small": "🤫 User किन Groups में है?",
+   "size": 120
+  },
+  {
+   "type": "start",
+   "style": "CALM",
+   "vo": "सर्वर पर, पावरशेल सर्च कीजिए। रन ऐज़ एडमिनिस्ट्रेटर, और यस।",
+   "head": "स्टेप 1 · Admin PowerShell",
+   "app": "Windows PowerShell",
+   "query": "powershell",
+   "uacApp": "Windows PowerShell"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "लिखिए, न्यू ए डी ग्रुप, नाम, ग्रुप स्कोप, ग्लोबल, और सेल्स वाला ओ यू।",
+   "head": "स्टेप 2 · Group बनाओ 👥",
+   "shell": "ps",
+   "lines": [
+    [
+     "New-ADGroup -Name \"Sales-Team\" -GroupScope Global -Path \"OU=Sales,DC=company,DC=local\"",
+     ""
+    ]
+   ],
+   "title": "Administrator: Windows PowerShell",
+   "zoom": "👥 Sales-Team",
+   "h": 460,
+   "fs": 22
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "अब, ऐड ए डी ग्रुप मेंबर, और नाम। एक साथ, कई लोग।",
+   "head": "स्टेप 3 · Members जोड़ो ➕",
+   "shell": "ps",
+   "lines": [
+    [
+     "Add-ADGroupMember -Identity \"Sales-Team\" -Members ravi,priya,amit",
+     ""
+    ]
+   ],
+   "title": "Administrator: Windows PowerShell",
+   "zoom": "➕ ravi, priya, amit",
+   "h": 460,
+   "fs": 23
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "और सीक्रेट! गेट ए डी प्रिंसिपल ग्रुप मेम्बरशिप। रवि, किन किन ग्रुप्स में है, पूरी लिस्ट। एक्सेस की गड़बड़ी, यहीं पकड़ में आती है।",
+   "head": "🤫 Secret · किन Groups में?",
+   "shell": "ps",
+   "lines": [
+    [
+     "Get-ADPrincipalGroupMembership ravi | Select-Object Name",
+     "\nName\n----\nDomain Users\nSales-Team\nVPN-Users"
+    ]
+   ],
+   "title": "Administrator: Windows PowerShell",
+   "hl": "Sales-Team",
+   "h": 560,
+   "fs": 23
+  },
+  {
+   "type": "engage",
+   "style": "CONFIDENT",
+   "vo": "इसे सेव कीजिए, और आई टी वाले दोस्त को भेजिए। कमेंट में लिखिए, ग्रुप।",
+   "word": "GROUP"
+  },
+  {
+   "type": "closing",
+   "style": "CONFIDENT",
+   "vo": "मैं हूँ आर जे नेहरा। फ़ॉलो कीजिए, कल, एक और टास्क।",
+   "line": "रोज़ 1 टास्क · 1 नया हुनर"
+  }
+ ],
+ "show": [
+  [
+   "गेट ए डी प्रिंसिपल ग्रुप मेम्बरशिप",
+   "Get-ADPrincipalGroupMembership"
+  ],
+  [
+   "रन ऐज़ एडमिनिस्ट्रेटर",
+   "Run as administrator"
+  ],
+  [
+   "ग्रुप स्कोप, ग्लोबल",
+   "GroupScope Global"
+  ],
+  [
+   "ऐड ए डी ग्रुप मेंबर",
+   "Add-ADGroupMember"
+  ],
+  [
+   "न्यू ए डी ग्रुप",
+   "New-ADGroup"
+  ],
+  [
+   "आर जे नेहरा",
+   "RJ Nehra"
+  ],
+  [
+   "पावरशेल",
+   "PowerShell"
+  ],
+  [
+   "ग्रुप",
+   "GROUP"
+  ],
+  [
+   "सर्वर",
+   "Server"
+  ],
+  [
+   "यस",
+   "Yes"
+  ]
+ ]
+}

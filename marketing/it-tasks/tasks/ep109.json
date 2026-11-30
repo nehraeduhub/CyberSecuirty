@@ -1,0 +1,227 @@
+{
+ "ep": 109,
+ "series": "RJ NEHRA | DAILY IT TASK",
+ "label": "TASK",
+ "pov": true,
+ "title": "NAT 1 IP 100 PC",
+ "tagline": "ip nat inside/outside · overload",
+ "source": "Cisco ISR Router (IOS) · Packet Tracer / GNS3 में Practice करें · Live Network पर Change Window में ही",
+ "accent": "#e11d2e",
+ "music": "drive",
+ "next": "अलग VLANs आपस में बात कैसे करें?",
+ "thumb": {
+  "layout": "it",
+  "usb": false,
+  "words": [
+   "NAT",
+   "1 Public IP, 100 PCs"
+  ],
+  "sub": "PAT · overload 🔁",
+  "screen": "🔁 TRANSLATIONS",
+  "icon": "🔁",
+  "emoji": "🤯"
+ },
+ "scenes": [
+  {
+   "type": "hook",
+   "style": "SERIOUS",
+   "vo": "इंटरनेट कंपनी ने, एक पब्लिक आई पी दिया, और ऑफ़िस में, सौ कंप्यूटर। सब, इंटरनेट कैसे चलाएँगे? [SHORT PAUSE] [CONFIDENT] नैट का जादू।",
+   "line1": "1 → 100",
+   "line2": "ISP ने 1 IP दिया, PCs 100",
+   "line3": "सब Internet कैसे चलाएँ?",
+   "emoji": "🔁"
+  },
+  {
+   "type": "text",
+   "style": "CONFIDENT",
+   "vo": "और आख़िर में, एक सीक्रेट ट्रिक भी बताऊँगा।",
+   "bg": "#ffffff",
+   "big": "आख़िर तक देखिए 👀",
+   "small": "🤫 Port Forward भी",
+   "size": 120
+  },
+  {
+   "type": "window",
+   "style": "CALM",
+   "vo": "कंसोल केबल लगाइए, पुटी खोलिए, सीरियल चुनिए, कॉम पोर्ट, और स्पीड, छियानवे सौ। फिर, ओपन।",
+   "head": "स्टेप 1 · Console Login 🔌",
+   "title": "PuTTY Configuration",
+   "rows": [
+    {
+     "k": "h",
+     "t": "Session › Connection type: Serial"
+    },
+    {
+     "t": "Serial line",
+     "k": "field",
+     "v": "",
+     "to": "COM3"
+    },
+    {
+     "t": "Speed",
+     "k": "field",
+     "v": "9600"
+    },
+    {
+     "t": "Open",
+     "k": "btn"
+    }
+   ],
+   "icon": "🖥️"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "पहले, अंदर वाला पोर्ट, आई पी नैट इनसाइड, और इंटरनेट वाला, आई पी नैट आउटसाइड।",
+   "head": "स्टेप 2 · inside / outside 🚪",
+   "shell": "cisco",
+   "lines": [
+    [
+     "interface gi0/0",
+     "",
+     "R1(config)#"
+    ],
+    [
+     "ip nat inside",
+     "",
+     "R1(config-if)#"
+    ],
+    [
+     "interface gi0/1",
+     "",
+     "R1(config-if)#"
+    ],
+    [
+     "ip nat outside",
+     "",
+     "R1(config-if)#"
+    ]
+   ],
+   "title": "R1 — PuTTY (Console)",
+   "h": 560,
+   "fs": 23,
+   "endp": "R1(config-if)#"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "फिर, ऐक्सेस लिस्ट, कौन से कंप्यूटर। और ओवरलोड, यानी, सब, एक ही आई पी से, अलग अलग पोर्ट नंबर के साथ। देखिए, एक आई पी, कई कंप्यूटर!",
+   "head": "स्टेप 3 · overload 🔁",
+   "shell": "cisco",
+   "lines": [
+    [
+     "access-list 1 permit 192.168.1.0 0.0.0.255",
+     "",
+     "R1(config)#"
+    ],
+    [
+     "ip nat inside source list 1 interface gi0/1 overload",
+     "",
+     "R1(config)#"
+    ],
+    [
+     "do show ip nat translations",
+     "Pro Inside global        Inside local         Outside local      Outside global\ntcp 203.0.113.25:1024  192.168.1.21:51522   93.184.215.14:443  93.184.215.14:443\ntcp 203.0.113.25:1025  192.168.1.22:51601   142.250.183.46:443 142.250.183.46:443",
+     "R1(config)#"
+    ]
+   ],
+   "title": "R1 — PuTTY (Console)",
+   "h": 640,
+   "fs": 20,
+   "endp": "R1(config)#"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "और सीक्रेट! बाहर से, अंदर के वेब सर्वर तक पहुँचना है? स्टैटिक नैट, यानी पोर्ट फ़ॉरवर्डिंग। पब्लिक आई पी का पोर्ट अस्सी, सीधा, उस सर्वर पर।",
+   "head": "🤫 Secret · Port Forward",
+   "shell": "cisco",
+   "lines": [
+    [
+     "ip nat inside source static tcp 192.168.1.50 80 interface gi0/1 80",
+     "",
+     "R1(config)#"
+    ]
+   ],
+   "title": "R1 — PuTTY (Console)",
+   "zoom": "🔀 :80 → 192.168.1.50",
+   "h": 460,
+   "fs": 23,
+   "endp": "R1(config)#"
+  },
+  {
+   "type": "engage",
+   "style": "CONFIDENT",
+   "vo": "इसे सेव कीजिए, और नेटवर्किंग वाले दोस्त को भेजिए। कमेंट में लिखिए, नैट।",
+   "word": "NAT"
+  },
+  {
+   "type": "closing",
+   "style": "CONFIDENT",
+   "vo": "मैं हूँ आर जे नेहरा। फ़ॉलो कीजिए, कल, एक और टास्क।",
+   "line": "रोज़ 1 टास्क · 1 नया हुनर"
+  }
+ ],
+ "show": [
+  [
+   "आई पी नैट आउटसाइड",
+   "ip nat outside"
+  ],
+  [
+   "पोर्ट फ़ॉरवर्डिंग",
+   "port forwarding"
+  ],
+  [
+   "आई पी नैट इनसाइड",
+   "ip nat inside"
+  ],
+  [
+   "पब्लिक आई पी",
+   "public IP"
+  ],
+  [
+   "ऐक्सेस लिस्ट",
+   "access-list"
+  ],
+  [
+   "आर जे नेहरा",
+   "RJ Nehra"
+  ],
+  [
+   "कंसोल केबल",
+   "Console cable"
+  ],
+  [
+   "छियानवे सौ",
+   "9600"
+  ],
+  [
+   "कॉम पोर्ट",
+   "COM port"
+  ],
+  [
+   "स्टैटिक",
+   "static"
+  ],
+  [
+   "सीरियल",
+   "Serial"
+  ],
+  [
+   "ओवरलोड",
+   "overload"
+  ],
+  [
+   "पुटी",
+   "PuTTY"
+  ],
+  [
+   "नैट",
+   "NAT"
+  ],
+  [
+   "ओपन",
+   "Open"
+  ]
+ ]
+}

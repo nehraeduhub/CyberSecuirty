@@ -1,0 +1,165 @@
+{
+ "ep": 39,
+ "series": "RJ NEHRA | DAILY IT TASK",
+ "label": "TASK",
+ "pov": true,
+ "title": "Har Raat Apne Aap Backup",
+ "tagline": "schtasks · Auto Task",
+ "source": "Windows 10 / 11 · Script का Path सही हो · PC उस समय चालू होना चाहिए",
+ "accent": "#e11d2e",
+ "music": "drive",
+ "next": "Windows का God Mode",
+ "thumb": {
+  "layout": "it",
+  "usb": false,
+  "words": [
+   "AUTO",
+   "हर रात 9 बजे अपने आप"
+  ],
+  "sub": "schtasks /create ⏰",
+  "screen": "⏰ DAILY 21:00",
+  "icon": "⏰",
+  "emoji": "😎"
+ },
+ "scenes": [
+  {
+   "type": "hook",
+   "style": "SERIOUS",
+   "vo": "रोज़ बैकअप लेना, भूल जाते हैं? [SHORT PAUSE] [CONFIDENT] एक बार टास्क बनाइए, और विंडोज़, हर रात नौ बजे, खुद काम करेगा।",
+   "line1": "AUTO",
+   "line2": "Backup लेना भूल जाते हो?",
+   "line3": "Windows खुद लेगा",
+   "emoji": "⏰"
+  },
+  {
+   "type": "text",
+   "style": "CONFIDENT",
+   "vo": "और आख़िर में, एक सीक्रेट ट्रिक भी बताऊँगा।",
+   "bg": "#ffffff",
+   "big": "आख़िर तक देखिए 👀",
+   "small": "🤫 Login होते ही चलाओ",
+   "size": 120
+  },
+  {
+   "type": "run",
+   "style": "CALM",
+   "vo": "विंडोज़ की और आर, सी एम डी, और ओके।",
+   "head": "स्टेप 1 · Win + R → cmd",
+   "cmd": "cmd"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "लिखिए, एस सी एच टास्क्स, क्रिएट, टास्क का नाम, कौन सी फ़ाइल चलानी है, एस सी डेली, और समय, इक्कीस बजे।",
+   "head": "स्टेप 2 · Task बनाओ ⏰",
+   "shell": "cmd",
+   "lines": [
+    [
+     "schtasks /create /tn \"DailyBackup\" /tr \"C:\\Scripts\\backup.bat\" /sc daily /st 21:00",
+     "SUCCESS: The scheduled task \"DailyBackup\" has successfully been created."
+    ]
+   ],
+   "hl": "SUCCESS",
+   "h": 520,
+   "fs": 24
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "जाँचिए, क्वेरी, अगली बार कब चलेगा। और अभी टेस्ट करना हो, तो रन।",
+   "head": "स्टेप 3 · Check + Test ✅",
+   "shell": "cmd",
+   "lines": [
+    [
+     "schtasks /query /tn \"DailyBackup\"",
+     "TaskName                                 Next Run Time          Status\n======================================== ====================== =======\nDailyBackup                              30-11-2026 21:00:00    Ready"
+    ],
+    [
+     "schtasks /run /tn \"DailyBackup\"",
+     "SUCCESS: Attempted to run the scheduled task \"DailyBackup\"."
+    ]
+   ],
+   "hl": "Ready",
+   "h": 640,
+   "fs": 22
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "और सीक्रेट! एस सी, ऑन लॉग ऑन। जैसे ही आप लॉग इन करें, वो काम, अपने आप।",
+   "head": "🤫 Secret · onlogon",
+   "shell": "cmd",
+   "lines": [
+    [
+     "schtasks /create /tn \"CleanTemp\" /tr \"C:\\Scripts\\clean.bat\" /sc onlogon",
+     "SUCCESS: The scheduled task \"CleanTemp\" has successfully been created."
+    ]
+   ],
+   "hl": "SUCCESS",
+   "h": 460,
+   "fs": 24
+  },
+  {
+   "type": "engage",
+   "style": "CONFIDENT",
+   "vo": "इसे सेव कीजिए, और उस दोस्त को भेजिए। कमेंट में लिखिए, ऑटो।",
+   "word": "AUTO"
+  },
+  {
+   "type": "closing",
+   "style": "CONFIDENT",
+   "vo": "मैं हूँ आर जे नेहरा। फ़ॉलो कीजिए, कल, एक और टास्क।",
+   "line": "रोज़ 1 टास्क · 1 नया हुनर"
+  }
+ ],
+ "show": [
+  [
+   "एस सी एच टास्क्स, क्रिएट",
+   "schtasks /create"
+  ],
+  [
+   "विंडोज़ की और आर",
+   "Win + R"
+  ],
+  [
+   "एस सी, ऑन लॉग ऑन",
+   "sc onlogon"
+  ],
+  [
+   "आर जे नेहरा",
+   "RJ Nehra"
+  ],
+  [
+   "एस सी डेली",
+   "sc daily"
+  ],
+  [
+   "सी एम डी",
+   "cmd"
+  ],
+  [
+   "क्वेरी",
+   "query"
+  ],
+  [
+   "बैकअप",
+   "backup"
+  ],
+  [
+   "टास्क",
+   "task"
+  ],
+  [
+   "ओके",
+   "OK"
+  ],
+  [
+   "ऑटो",
+   "AUTO"
+  ],
+  [
+   "रन",
+   "run"
+  ]
+ ]
+}

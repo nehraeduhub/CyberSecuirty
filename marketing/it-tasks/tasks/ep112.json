@@ -1,0 +1,217 @@
+{
+ "ep": 112,
+ "series": "RJ NEHRA | DAILY IT TASK",
+ "label": "TASK",
+ "pov": true,
+ "title": "OSPF Basics",
+ "tagline": "router ospf · network · area 0",
+ "source": "Cisco ISR Router (IOS) · Packet Tracer / GNS3 में Practice करें · Live Network पर Change Window में ही",
+ "accent": "#e11d2e",
+ "music": "drive",
+ "next": "Router Troubleshooting: show ip route",
+ "thumb": {
+  "layout": "it",
+  "usb": false,
+  "words": [
+   "OSPF",
+   "Routers खुद रास्ते सीखें"
+  ],
+  "sub": "area 0 · neighbors 🤝",
+  "screen": "🤝 FULL",
+  "icon": "🤝",
+  "emoji": "🤓"
+ },
+ "scenes": [
+  {
+   "type": "hook",
+   "style": "SERIOUS",
+   "vo": "बीस राउटर्स, और हर एक पर, हाथ से, सैकड़ों रूट? [SHORT PAUSE] [CONFIDENT] ओ एस पी एफ़। राउटर्स, आपस में बात करके, रास्ते, खुद सीख लेते हैं।",
+   "line1": "OSPF",
+   "line2": "20 Routers, 200 Static Routes?",
+   "line3": "OSPF खुद सीख लेगा",
+   "emoji": "🤝"
+  },
+  {
+   "type": "text",
+   "style": "CONFIDENT",
+   "vo": "और आख़िर में, एक सीक्रेट ट्रिक भी बताऊँगा।",
+   "bg": "#ffffff",
+   "big": "आख़िर तक देखिए 👀",
+   "small": "🤫 LAN पर Hello बंद",
+   "size": 120
+  },
+  {
+   "type": "window",
+   "style": "CALM",
+   "vo": "कंसोल केबल लगाइए, पुटी खोलिए, सीरियल चुनिए, कॉम पोर्ट, और स्पीड, छियानवे सौ। फिर, ओपन।",
+   "head": "स्टेप 1 · Console Login 🔌",
+   "title": "PuTTY Configuration",
+   "rows": [
+    {
+     "k": "h",
+     "t": "Session › Connection type: Serial"
+    },
+    {
+     "t": "Serial line",
+     "k": "field",
+     "v": "",
+     "to": "COM3"
+    },
+    {
+     "t": "Speed",
+     "k": "field",
+     "v": "9600"
+    },
+    {
+     "t": "Open",
+     "k": "btn"
+    }
+   ],
+   "icon": "🖥️"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "राउटर ओ एस पी एफ़ वन। फिर, हर जुड़ा नेटवर्क, वाइल्डकार्ड मास्क के साथ, और एरिया ज़ीरो। दूसरे राउटर पर भी, ऐसे ही।",
+   "head": "स्टेप 2 · router ospf 🤝",
+   "shell": "cisco",
+   "lines": [
+    [
+     "router ospf 1",
+     "",
+     "R1(config)#"
+    ],
+    [
+     "network 192.168.1.0 0.0.0.255 area 0",
+     "",
+     "R1(config-router)#"
+    ],
+    [
+     "network 10.0.0.0 0.0.0.3 area 0",
+     "",
+     "R1(config-router)#"
+    ]
+   ],
+   "title": "R1 — PuTTY (Console)",
+   "h": 560,
+   "fs": 23,
+   "endp": "R1(config-router)#"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "शो आई पी ओ एस पी एफ़ नेबर। फ़ुल, यानी दोस्ती पक्की। और रूटिंग टेबल में, ओ, यानी, ओ एस पी एफ़ से सीखा हुआ रास्ता!",
+   "head": "स्टेप 3 · FULL ✅",
+   "shell": "cisco",
+   "lines": [
+    [
+     "do show ip ospf neighbor",
+     "Neighbor ID     Pri   State           Dead Time   Address         Interface\n2.2.2.2           1   FULL/DR         00:00:35    10.0.0.2        GigabitEthernet0/1",
+     "R1(config-router)#"
+    ],
+    [
+     "do show ip route ospf",
+     "O     172.16.0.0/24 [110/2] via 10.0.0.2, 00:01:12, GigabitEthernet0/1",
+     "R1(config-router)#"
+    ]
+   ],
+   "title": "R1 — PuTTY (Console)",
+   "hl": "FULL/DR",
+   "h": 600,
+   "fs": 21,
+   "endp": "R1(config-router)#"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "और सीक्रेट! कंप्यूटर्स वाले पोर्ट पर, पैसिव इंटरफ़ेस। वहाँ, ओ एस पी एफ़ के संदेश, नहीं जाएँगे। सुरक्षित भी, और साफ़ भी।",
+   "head": "🤫 Secret · passive-interface",
+   "shell": "cisco",
+   "lines": [
+    [
+     "passive-interface gi0/0",
+     "",
+     "R1(config-router)#"
+    ]
+   ],
+   "title": "R1 — PuTTY (Console)",
+   "zoom": "🔇 gi0/0 passive",
+   "h": 460,
+   "endp": "R1(config-router)#"
+  },
+  {
+   "type": "engage",
+   "style": "CONFIDENT",
+   "vo": "इसे सेव कीजिए, और नेटवर्किंग वाले दोस्त को भेजिए। कमेंट में लिखिए, ओ एस पी एफ़।",
+   "word": "OSPF"
+  },
+  {
+   "type": "closing",
+   "style": "CONFIDENT",
+   "vo": "मैं हूँ आर जे नेहरा। फ़ॉलो कीजिए, कल, एक और टास्क।",
+   "line": "रोज़ 1 टास्क · 1 नया हुनर"
+  }
+ ],
+ "show": [
+  [
+   "शो आई पी ओ एस पी एफ़ नेबर",
+   "show ip ospf neighbor"
+  ],
+  [
+   "राउटर ओ एस पी एफ़ वन",
+   "router ospf 1"
+  ],
+  [
+   "वाइल्डकार्ड मास्क",
+   "wildcard mask"
+  ],
+  [
+   "पैसिव इंटरफ़ेस",
+   "passive-interface"
+  ],
+  [
+   "ओ एस पी एफ़",
+   "OSPF"
+  ],
+  [
+   "एरिया ज़ीरो",
+   "area 0"
+  ],
+  [
+   "आर जे नेहरा",
+   "RJ Nehra"
+  ],
+  [
+   "कंसोल केबल",
+   "Console cable"
+  ],
+  [
+   "छियानवे सौ",
+   "9600"
+  ],
+  [
+   "कॉम पोर्ट",
+   "COM port"
+  ],
+  [
+   "सीरियल",
+   "Serial"
+  ],
+  [
+   "पुटी",
+   "PuTTY"
+  ],
+  [
+   "फ़ुल",
+   "FULL"
+  ],
+  [
+   "ओपन",
+   "Open"
+  ],
+  [
+   "ओ",
+   "O"
+  ]
+ ]
+}

@@ -1,0 +1,199 @@
+{
+ "ep": 76,
+ "series": "RJ NEHRA | DAILY IT TASK",
+ "label": "TASK",
+ "pov": true,
+ "title": "Sabke PC Me Auto Drive",
+ "tagline": "GPO Preferences · Drive Maps",
+ "source": "Windows Server 2019 / 2022 · Domain Admin · पहले Lab (VM) में Practice करें · Users को उस Share पर Permission होनी चाहिए",
+ "accent": "#e11d2e",
+ "music": "drive",
+ "next": "Policy लगी या नहीं? gpresult",
+ "thumb": {
+  "layout": "it",
+  "usb": false,
+  "words": [
+   "AUTO Z:",
+   "सबके PC में अपने आप Drive"
+  ],
+  "sub": "GPO · Drive Maps 🗂️",
+  "screen": "🗂️ Z: MAPPED",
+  "icon": "🗂️",
+  "emoji": "🤩"
+ },
+ "scenes": [
+  {
+   "type": "hook",
+   "style": "SERIOUS",
+   "vo": "हर नए कर्मचारी के कंप्यूटर पर, जाकर, ड्राइव मैप करते हैं? [SHORT PAUSE] [CONFIDENT] जी पी ओ से, लॉग इन करते ही, ड्राइव, अपने आप।",
+   "line1": "Z:",
+   "line2": "हर नए Employee को Drive Map करना?",
+   "line3": "GPO खुद करेगा",
+   "emoji": "🗂️"
+  },
+  {
+   "type": "text",
+   "style": "CONFIDENT",
+   "vo": "और आख़िर में, एक सीक्रेट ट्रिक भी बताऊँगा।",
+   "bg": "#ffffff",
+   "big": "आख़िर तक देखिए 👀",
+   "small": "🤫 सिर्फ़ Sales वालों को",
+   "size": 120
+  },
+  {
+   "type": "run",
+   "style": "CALM",
+   "vo": "रन में, जी पी एम सी डॉट एम एस सी, और नया जी पी ओ, यूज़र्स वाले ओ यू पर।",
+   "head": "स्टेप 1 · नया GPO",
+   "cmd": "gpmc.msc"
+  },
+  {
+   "type": "window",
+   "style": "CALM",
+   "vo": "यूज़र कॉन्फ़िगरेशन, प्रेफ़रेंसेज़, ड्राइव मैप्स, न्यू मैप्ड ड्राइव। एक्शन, अपडेट, लोकेशन, सर्वर का शेयर, रिकनेक्ट पर टिक, और लेटर, ज़ेड।",
+   "head": "स्टेप 2 · Drive Map 🗂️",
+   "title": "New Drive Properties",
+   "rows": [
+    {
+     "k": "h",
+     "t": "User Configuration › Preferences › Windows Settings › Drive Maps"
+    },
+    {
+     "t": "Action",
+     "k": "select",
+     "v": "Update"
+    },
+    {
+     "t": "Location",
+     "k": "field",
+     "v": "",
+     "to": "\\\\FILESERVER\\Accounts"
+    },
+    {
+     "t": "Reconnect",
+     "k": "check",
+     "v": false,
+     "to": true
+    },
+    {
+     "t": "Drive Letter",
+     "k": "select",
+     "v": "E",
+     "to": "Z"
+    }
+   ],
+   "icon": "📜"
+  },
+  {
+   "type": "cards",
+   "style": "CALM",
+   "vo": "अब, कोई भी लॉग इन करे, दिस पीसी में, ज़ेड ड्राइव, पहले से तैयार।",
+   "head": "स्टेप 3 · Result",
+   "emoji": "✅",
+   "title": "Result",
+   "lines": [
+    "Login करते ही This PC में Z: Drive",
+    "हर नए User पर अपने आप"
+   ],
+   "bg": "#ffffff"
+  },
+  {
+   "type": "window",
+   "style": "CALM",
+   "vo": "और सीक्रेट! कॉमन टैब में, आइटम लेवल टारगेटिंग, और सिक्योरिटी ग्रुप, सेल्स टीम। अब, ये ड्राइव, सिर्फ़ सेल्स वालों को मिलेगी!",
+   "head": "🤫 Secret · Targeting",
+   "title": "New Drive Properties",
+   "rows": [
+    {
+     "k": "h",
+     "t": "Common › Item-level targeting › Targeting…"
+    },
+    {
+     "t": "Security Group",
+     "k": "field",
+     "v": "",
+     "to": "COMPANY\\Sales-Team"
+    },
+    {
+     "t": "OK",
+     "k": "btn"
+    }
+   ],
+   "icon": "📜"
+  },
+  {
+   "type": "engage",
+   "style": "CONFIDENT",
+   "vo": "इसे सेव कीजिए, और आई टी वाले दोस्त को भेजिए। कमेंट में लिखिए, ड्राइव।",
+   "word": "DRIVE"
+  },
+  {
+   "type": "closing",
+   "style": "CONFIDENT",
+   "vo": "मैं हूँ आर जे नेहरा। फ़ॉलो कीजिए, कल, एक और टास्क।",
+   "line": "रोज़ 1 टास्क · 1 नया हुनर"
+  }
+ ],
+ "show": [
+  [
+   "जी पी एम सी डॉट एम एस सी",
+   "gpmc.msc"
+  ],
+  [
+   "आइटम लेवल टारगेटिंग",
+   "Item-level targeting"
+  ],
+  [
+   "यूज़र कॉन्फ़िगरेशन",
+   "User Configuration"
+  ],
+  [
+   "न्यू मैप्ड ड्राइव",
+   "New Mapped Drive"
+  ],
+  [
+   "सिक्योरिटी ग्रुप",
+   "Security Group"
+  ],
+  [
+   "प्रेफ़रेंसेज़",
+   "Preferences"
+  ],
+  [
+   "ड्राइव मैप्स",
+   "Drive Maps"
+  ],
+  [
+   "आर जे नेहरा",
+   "RJ Nehra"
+  ],
+  [
+   "रिकनेक्ट",
+   "Reconnect"
+  ],
+  [
+   "दिस पीसी",
+   "This PC"
+  ],
+  [
+   "जी पी ओ",
+   "GPO"
+  ],
+  [
+   "ड्राइव",
+   "DRIVE"
+  ],
+  [
+   "अपडेट",
+   "Update"
+  ],
+  [
+   "कॉमन",
+   "Common"
+  ],
+  [
+   "रन",
+   "Run"
+  ]
+ ]
+}

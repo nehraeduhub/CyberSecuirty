@@ -1,0 +1,256 @@
+{
+ "ep": 118,
+ "series": "RJ NEHRA | DAILY IT TASK",
+ "label": "TASK",
+ "pov": true,
+ "title": "Ghar Se Office VPN",
+ "tagline": "FortiGate Remote Access VPN",
+ "source": "FortiGate (FortiOS 7.x) · Menu के नाम Version के हिसाब से थोड़े बदल सकते हैं · Lab / Change Window में Practice करें · नए FortiOS (7.6+) में SSL-VPN Tunnel की जगह IPsec (IKEv2) VPN की सलाह · MFA (FortiToken) ज़रूर लगाएँ",
+ "accent": "#e11d2e",
+ "music": "drive",
+ "next": "CCTV / Server बाहर से खोलो: Port Forward",
+ "thumb": {
+  "layout": "it",
+  "usb": false,
+  "words": [
+   "VPN",
+   "घर से Office, सुरक्षित"
+  ],
+  "sub": "FortiClient VPN 🔐",
+  "screen": "🔐 CONNECTED",
+  "icon": "🔐",
+  "emoji": "😎"
+ },
+ "scenes": [
+  {
+   "type": "hook",
+   "style": "SERIOUS",
+   "vo": "घर से, ऑफ़िस की फ़ाइलें, और सर्वर चाहिए? पर ऑफ़िस का नेटवर्क, इंटरनेट पर खोलना, ख़तरनाक। [SHORT PAUSE] [CONFIDENT] वी पी एन, यानी, एक सुरक्षित सुरंग।",
+   "line1": "VPN",
+   "line2": "घर से Office की Files चाहिए",
+   "line3": "सुरक्षित सुरंग: VPN",
+   "emoji": "🔐"
+  },
+  {
+   "type": "text",
+   "style": "CONFIDENT",
+   "vo": "और आख़िर में, एक सीक्रेट ट्रिक भी बताऊँगा।",
+   "bg": "#ffffff",
+   "big": "आख़िर तक देखिए 👀",
+   "small": "🤫 VPN पर MFA",
+   "size": 120
+  },
+  {
+   "type": "window",
+   "style": "CALM",
+   "vo": "पहले, यूज़र एंड ऑथेंटिकेशन में, वी पी एन यूज़र बनाइए, और उसे, वी पी एन यूज़र्स ग्रुप में डालिए।",
+   "head": "स्टेप 1 · VPN User 👤",
+   "title": "FortiGate",
+   "rows": [
+    {
+     "k": "h",
+     "t": "User & Authentication › User Definition › Create New"
+    },
+    {
+     "t": "Username",
+     "k": "field",
+     "v": "",
+     "to": "ravi.vpn"
+    },
+    {
+     "t": "Password",
+     "k": "field",
+     "v": "",
+     "to": "••••••••••"
+    },
+    {
+     "t": "User Group",
+     "k": "select",
+     "v": "",
+     "to": "VPN-Users"
+    }
+   ],
+   "icon": "🛡️",
+   "url": "https://192.168.1.99",
+   "side": [
+    "Dashboard",
+    "Network",
+    "Policy & Objects",
+    "Security Profiles",
+    "VPN",
+    "User & Authentication",
+    "Log & Report"
+   ],
+   "sideBg": "#1b2a3a",
+   "sideSel": 5
+  },
+  {
+   "type": "window",
+   "style": "CALM",
+   "vo": "फिर, वी पी एन विज़र्ड, रिमोट ऐक्सेस, फ़ोर्टी क्लाइंट। वैन पोर्ट, यूज़र ग्रुप, और ऑफ़िस का नेटवर्क। विज़र्ड, पॉलिसी भी, खुद बना देगा।",
+   "head": "स्टेप 2 · VPN Wizard 🧙",
+   "title": "FortiGate",
+   "rows": [
+    {
+     "k": "h",
+     "t": "VPN › VPN Wizard › Remote Access"
+    },
+    {
+     "t": "Template",
+     "k": "select",
+     "v": "Remote Access"
+    },
+    {
+     "t": "Remote device type",
+     "k": "select",
+     "v": "FortiClient"
+    },
+    {
+     "t": "Incoming interface",
+     "k": "select",
+     "v": "wan1"
+    },
+    {
+     "t": "User group",
+     "k": "select",
+     "v": "",
+     "to": "VPN-Users"
+    },
+    {
+     "t": "Local subnet",
+     "k": "field",
+     "v": "192.168.10.0/24"
+    }
+   ],
+   "icon": "🛡️",
+   "url": "https://192.168.1.99",
+   "side": [
+    "Dashboard",
+    "Network",
+    "Policy & Objects",
+    "Security Profiles",
+    "VPN",
+    "User & Authentication",
+    "Log & Report"
+   ],
+   "sideBg": "#1b2a3a",
+   "sideSel": 4
+  },
+  {
+   "type": "window",
+   "style": "CALM",
+   "vo": "घर के लैपटॉप पर, फ़ोर्टी क्लाइंट में, ऑफ़िस का पता, यूज़र, और कनेक्ट। अब, ऑफ़िस के सर्वर, ऐसे खुलेंगे, जैसे आप ऑफ़िस में हों!",
+   "head": "स्टेप 3 · Connect ✅",
+   "title": "FortiClient VPN",
+   "rows": [
+    {
+     "t": "Remote Gateway",
+     "k": "field",
+     "v": "",
+     "to": "vpn.company.com"
+    },
+    {
+     "t": "Username",
+     "k": "field",
+     "v": "ravi.vpn"
+    },
+    {
+     "t": "Connect",
+     "k": "btn"
+    },
+    {
+     "k": "text",
+     "t": "🔐 VPN Connected · IP: 10.212.134.200"
+    }
+   ],
+   "icon": "🔐"
+  },
+  {
+   "type": "window",
+   "style": "CALM",
+   "vo": "और सीक्रेट! सबसे ज़रूरी, यूज़र पर, टू फ़ैक्टर ऑथेंटिकेशन। पासवर्ड चोरी हो जाए, तब भी, बिना फ़ोन के कोड के, कोई अंदर नहीं आएगा।",
+   "head": "🤫 Secret · MFA",
+   "title": "FortiGate",
+   "rows": [
+    {
+     "k": "h",
+     "t": "User Definition › ravi.vpn › Two-factor Authentication"
+    },
+    {
+     "t": "Two-factor Authentication",
+     "k": "toggle",
+     "v": false,
+     "to": true
+    },
+    {
+     "t": "Authentication type",
+     "k": "select",
+     "v": "FortiToken"
+    }
+   ],
+   "icon": "🛡️",
+   "url": "https://192.168.1.99",
+   "side": [
+    "Dashboard",
+    "Network",
+    "Policy & Objects",
+    "Security Profiles",
+    "VPN",
+    "User & Authentication",
+    "Log & Report"
+   ],
+   "sideBg": "#1b2a3a",
+   "sideSel": 5
+  },
+  {
+   "type": "engage",
+   "style": "CONFIDENT",
+   "vo": "इसे सेव कीजिए, और रिमोट काम करने वाले दोस्त को भेजिए। कमेंट में लिखिए, वी पी एन।",
+   "word": "VPN"
+  },
+  {
+   "type": "closing",
+   "style": "CONFIDENT",
+   "vo": "मैं हूँ आर जे नेहरा। फ़ॉलो कीजिए, कल, एक और टास्क।",
+   "line": "रोज़ 1 टास्क · 1 नया हुनर"
+  }
+ ],
+ "show": [
+  [
+   "टू फ़ैक्टर ऑथेंटिकेशन",
+   "Two-factor authentication"
+  ],
+  [
+   "यूज़र एंड ऑथेंटिकेशन",
+   "User and Authentication"
+  ],
+  [
+   "वी पी एन यूज़र्स",
+   "VPN-Users"
+  ],
+  [
+   "वी पी एन विज़र्ड",
+   "VPN Wizard"
+  ],
+  [
+   "फ़ोर्टी क्लाइंट",
+   "FortiClient"
+  ],
+  [
+   "रिमोट ऐक्सेस",
+   "Remote Access"
+  ],
+  [
+   "आर जे नेहरा",
+   "RJ Nehra"
+  ],
+  [
+   "वी पी एन",
+   "VPN"
+  ],
+  [
+   "कनेक्ट",
+   "Connect"
+  ]
+ ]
+}

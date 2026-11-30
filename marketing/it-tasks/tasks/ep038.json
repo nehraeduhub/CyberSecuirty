@@ -1,0 +1,148 @@
+{
+ "ep": 38,
+ "series": "RJ NEHRA | DAILY IT TASK",
+ "label": "TASK",
+ "pov": true,
+ "title": "Super Fast Backup Robocopy",
+ "tagline": "Copy-Paste से 10x तेज़ Backup",
+ "source": "Windows 10 / 11 · ⚠️ /MIR Destination में वो Files मिटा देता है जो Source में नहीं हैं · पहले /L से Test करें",
+ "accent": "#e11d2e",
+ "music": "drive",
+ "next": "हर रात अपने आप Backup",
+ "thumb": {
+  "layout": "it",
+  "usb": false,
+  "words": [
+   "ROBOCOPY",
+   "Copy-Paste से तेज़ Backup"
+  ],
+  "sub": "/MIR · /MT ⚡",
+  "screen": "⚡ BACKUP DONE",
+  "icon": "🗂️",
+  "emoji": "🤯"
+ },
+ "scenes": [
+  {
+   "type": "hook",
+   "style": "SERIOUS",
+   "vo": "हज़ारों फ़ाइलें, कॉपी पेस्ट कीं, और बीच में, अटक गया? [SHORT PAUSE] [CONFIDENT] विंडोज़ का छुपा हुआ, सुपर फ़ास्ट हथियार, रोबोकॉपी।",
+   "line1": "10x",
+   "line2": "Copy-Paste अटक जाता है?",
+   "line3": "Robocopy आज़माओ",
+   "emoji": "⚡"
+  },
+  {
+   "type": "text",
+   "style": "CONFIDENT",
+   "vo": "और आख़िर में, एक सीक्रेट ट्रिक भी बताऊँगा।",
+   "bg": "#ffffff",
+   "big": "आख़िर तक देखिए 👀",
+   "small": "🤫 Multi-thread Speed",
+   "size": 120
+  },
+  {
+   "type": "run",
+   "style": "CALM",
+   "vo": "विंडोज़ की और आर, सी एम डी, और ओके।",
+   "head": "स्टेप 1 · Win + R → cmd",
+   "cmd": "cmd"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "लिखिए, रोबोकॉपी, सोर्स, फिर डेस्टिनेशन, और मिर, यानी हूबहू कॉपी। अगली बार, सिर्फ़ बदली हुई फ़ाइलें ही कॉपी होंगी।",
+   "head": "स्टेप 2 · /MIR 🪞",
+   "shell": "cmd",
+   "lines": [
+    [
+     "robocopy D:\\Office E:\\Backup\\Office /MIR /R:1 /W:1",
+     "               Total    Copied   Skipped  Mismatch    FAILED    Extras\n    Dirs :       124       124         0         0         0         0\n   Files :      8642      8642         0         0         0         0\n   Bytes :   12.40 g   12.40 g         0         0         0         0"
+    ]
+   ],
+   "h": 600,
+   "fs": 21
+  },
+  {
+   "type": "cards",
+   "style": "CALM",
+   "vo": "ध्यान रहे, मिर, डेस्टिनेशन की वो फ़ाइलें मिटा देता है, जो सोर्स में नहीं हैं। पहले, एल जोड़कर, टेस्ट कीजिए।",
+   "head": "स्टेप 3 · सावधान",
+   "emoji": "⚠️",
+   "title": "/MIR से पहले",
+   "lines": [
+    "Destination की extra Files मिट जाती हैं",
+    "पहले /L जोड़कर Test करें (कुछ Copy नहीं होगा)"
+   ],
+   "bg": "#fff7e3"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "और सीक्रेट! एम टी सोलह। सोलह फ़ाइलें, एक साथ कॉपी। बड़े बैकअप, कई गुना तेज़!",
+   "head": "🤫 Secret · /MT:16",
+   "shell": "cmd",
+   "lines": [
+    [
+     "robocopy D:\\Office E:\\Backup\\Office /MIR /MT:16 /R:1 /W:1",
+     "   Speed :          312.418 MegaBytes/min.\n   Ended : Monday, 30 November 2026 9:41:02 PM"
+    ]
+   ],
+   "h": 520,
+   "fs": 24
+  },
+  {
+   "type": "engage",
+   "style": "CONFIDENT",
+   "vo": "इसे सेव कीजिए, और उस दोस्त को भेजिए। कमेंट में लिखिए, बैकअप।",
+   "word": "BACKUP"
+  },
+  {
+   "type": "closing",
+   "style": "CONFIDENT",
+   "vo": "मैं हूँ आर जे नेहरा। फ़ॉलो कीजिए, कल, एक और टास्क।",
+   "line": "रोज़ 1 टास्क · 1 नया हुनर"
+  }
+ ],
+ "show": [
+  [
+   "विंडोज़ की और आर",
+   "Win + R"
+  ],
+  [
+   "आर जे नेहरा",
+   "RJ Nehra"
+  ],
+  [
+   "कॉपी पेस्ट",
+   "copy paste"
+  ],
+  [
+   "एम टी सोलह",
+   "MT 16"
+  ],
+  [
+   "रोबोकॉपी",
+   "robocopy"
+  ],
+  [
+   "सी एम डी",
+   "cmd"
+  ],
+  [
+   "बैकअप",
+   "BACKUP"
+  ],
+  [
+   "ओके",
+   "OK"
+  ],
+  [
+   "मिर",
+   "MIR"
+  ],
+  [
+   "एल",
+   "L"
+  ]
+ ]
+}

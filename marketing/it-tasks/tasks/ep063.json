@@ -1,0 +1,141 @@
+{
+ "ep": 63,
+ "series": "RJ NEHRA | DAILY IT TASK",
+ "label": "TASK",
+ "pov": true,
+ "title": "Download Asli Ya Nakli",
+ "tagline": "certutil -hashfile · SHA256",
+ "source": "Windows 10 / 11 · Hash हमेशा Official Website से मिलाएँ · एक भी अक्षर अलग = File बदली गई",
+ "accent": "#e11d2e",
+ "music": "drive",
+ "next": "Folder को Lock करो, Encrypt",
+ "thumb": {
+  "layout": "it",
+  "usb": false,
+  "words": [
+   "HASH",
+   "Download असली या नकली?"
+  ],
+  "sub": "SHA256 मिलाओ 🔍",
+  "screen": "🔍 MATCH ✅",
+  "icon": "🔍",
+  "emoji": "🤔"
+ },
+ "scenes": [
+  {
+   "type": "hook",
+   "style": "SERIOUS",
+   "vo": "आपने कोई सॉफ़्टवेयर डाउनलोड किया। पर कैसे पता, रास्ते में, किसी ने उसमें, वायरस नहीं मिलाया? [SHORT PAUSE] [CONFIDENT] हैश मिलाइए, फ़ाइल का फ़िंगरप्रिंट।",
+   "line1": "FAKE?",
+   "line2": "Software Download किया…",
+   "line3": "रास्ते में किसी ने बदला तो?",
+   "emoji": "🔍"
+  },
+  {
+   "type": "text",
+   "style": "CONFIDENT",
+   "vo": "और आख़िर में, एक सीक्रेट ट्रिक भी बताऊँगा।",
+   "bg": "#ffffff",
+   "big": "आख़िर तक देखिए 👀",
+   "small": "🤫 PowerShell वाला तरीका",
+   "size": 120
+  },
+  {
+   "type": "run",
+   "style": "CALM",
+   "vo": "विंडोज़ की और आर, सी एम डी, और ओके।",
+   "head": "स्टेप 1 · Win + R → cmd",
+   "cmd": "cmd"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "लिखिए, सर्ट यूटिल, हैश फ़ाइल, फ़ाइल का नाम, और शा दो सौ छप्पन। ये लंबा कोड, फ़ाइल का फ़िंगरप्रिंट है।",
+   "head": "स्टेप 2 · Hash निकालो 🔍",
+   "shell": "cmd",
+   "lines": [
+    [
+     "certutil -hashfile Downloads\\setup.exe SHA256",
+     "SHA256 hash of Downloads\\setup.exe:\n9f2b6c1a7e4d3c8b0a5f6e7d8c9b0a1f2e3d4c5b6a7f8e9d0c1b2a3f4e5d6c7b\nCertUtil: -hashfile command completed successfully."
+    ]
+   ],
+   "h": 560,
+   "fs": 22
+  },
+  {
+   "type": "cards",
+   "style": "CALM",
+   "vo": "अब, कंपनी की असली वेबसाइट पर लिखा हैश, इससे मिलाइए। एक जैसा, तो फ़ाइल असली। एक भी अक्षर अलग, तो तुरंत डिलीट।",
+   "head": "स्टेप 3 · Match करो",
+   "emoji": "✅",
+   "title": "मिलाओ",
+   "lines": [
+    "Official Website पर लिखा SHA256",
+    "= आपका Hash → File असली ✅",
+    "एक भी अक्षर अलग → Delete ❌"
+   ],
+   "bg": "#ffffff"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "और सीक्रेट! पावरशेल में, गेट फ़ाइल हैश। वही हैश, साफ़ टेबल में।",
+   "head": "🤫 Secret · Get-FileHash",
+   "shell": "ps",
+   "lines": [
+    [
+     "Get-FileHash .\\Downloads\\setup.exe -Algorithm SHA256",
+     "\nAlgorithm Hash                                                              Path\n--------- ----                                                              ----\nSHA256    9F2B6C1A7E4D3C8B0A5F6E7D8C9B0A1F2E3D4C5B6A7F8E9D0C1B2A3F4E5D6C7B  C:\\Users\\…"
+    ]
+   ],
+   "h": 560,
+   "fs": 20
+  },
+  {
+   "type": "engage",
+   "style": "CONFIDENT",
+   "vo": "इसे सेव कीजिए, और उस दोस्त को भेजिए। कमेंट में लिखिए, हैश।",
+   "word": "HASH"
+  },
+  {
+   "type": "closing",
+   "style": "CONFIDENT",
+   "vo": "मैं हूँ आर जे नेहरा। फ़ॉलो कीजिए, कल, एक और टास्क।",
+   "line": "रोज़ 1 टास्क · 1 नया हुनर"
+  }
+ ],
+ "show": [
+  [
+   "सर्ट यूटिल, हैश फ़ाइल",
+   "certutil -hashfile"
+  ],
+  [
+   "विंडोज़ की और आर",
+   "Win + R"
+  ],
+  [
+   "शा दो सौ छप्पन",
+   "SHA256"
+  ],
+  [
+   "गेट फ़ाइल हैश",
+   "Get-FileHash"
+  ],
+  [
+   "आर जे नेहरा",
+   "RJ Nehra"
+  ],
+  [
+   "सी एम डी",
+   "cmd"
+  ],
+  [
+   "हैश",
+   "HASH"
+  ],
+  [
+   "ओके",
+   "OK"
+  ]
+ ]
+}

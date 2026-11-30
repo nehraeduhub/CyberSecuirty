@@ -458,7 +458,8 @@ function renderCover(){
 // headings (and the hook's big line) shrink until they fit on one line, so they never run into the windows below
 async function fitHeads(){const sc=$$('#scenes .sc');sc.forEach(e=>{e.style.display='block';e.style.opacity=0});await document.fonts.ready;
  for(const h of $$('#scenes .head, #scenes .big')){const pov=!!h.parentElement.querySelector('.screen'),one=h.classList.contains('big')||h.innerHTML.includes('<br')?2:1;let fs=parseFloat(getComputedStyle(h).fontSize);const lh=()=>parseFloat(getComputedStyle(h).lineHeight)||fs*1.2;
-  while((h.offsetHeight>lh()*one+8||(pov&&h.offsetHeight>108))&&fs>40){fs-=3;h.style.fontSize=fs+'px'}}
+  const ex=document.documentElement.classList.contains('h1')?36:8;
+  while((h.offsetHeight>lh()*one+ex||(pov&&h.offsetHeight>100+ex))&&fs>40){fs-=3;h.style.fontSize=fs+'px'}}
  sc.forEach(e=>{e.style.display='none';e.style.opacity=''})}
 window.fitHeads=fitHeads;window.ready=ready;window.render=render;window.renderCover=renderCover;
 </script></body></html>

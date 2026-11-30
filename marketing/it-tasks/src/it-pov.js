@@ -5,7 +5,10 @@
 const POV=new Set(['run','regedit','term','explorer','window','start','browser2','notepad','desk']);
 const SS=s=>(s.sents||[]).map(z=>[z[0]-s.start,z[1]-s.start]);
 const WIN11=`<span style="display:inline-grid;grid-template-columns:1fr 1fr;gap:3px;width:34px;height:34px">${'<i style="background:linear-gradient(135deg,#3ec1ff,#0067c0)"></i>'.repeat(4)}</span>`;
-function deskHTML(s){return `<div class="abs" style="left:24px;top:400px;width:1032px;height:850px;background:radial-gradient(ellipse 60% 50% at 30% 75%,#7ab8ff 0%,transparent 60%),radial-gradient(ellipse 55% 60% at 75% 35%,#2f6cf0 0%,transparent 65%),radial-gradient(ellipse 40% 35% at 55% 60%,#bcd9ff 0%,transparent 70%),linear-gradient(160deg,#071a52,#0f3bb0 55%,#5c9cff)"></div>
+function deskHTML(s){if(T.os=='ubuntu')return `<div class="abs" style="left:24px;top:400px;width:1032px;height:850px;background:radial-gradient(ellipse 70% 60% at 70% 80%,#e95420 0%,transparent 60%),radial-gradient(ellipse 60% 60% at 20% 20%,#77216f 0%,transparent 65%),linear-gradient(160deg,#2c001e,#5e2750 60%,#e95420)"></div>
+ <div class="abs" style="left:24px;top:400px;width:1032px;height:40px;z-index:7;background:#1d1d1d;color:#eee;display:flex;align-items:center;justify-content:space-between;padding:0 20px;font:600 20px Mukta"><span>Activities</span><span>Mon 30 Nov  10:24</span><span>📶 🔊 🔋</span></div>
+ <div class="abs" style="left:24px;top:440px;width:70px;height:810px;z-index:1;background:rgba(20,20,20,.75);display:flex;flex-direction:column;align-items:center;gap:22px;padding-top:20px;font-size:38px">${['🦊','📁','🖥️','⚙️','🗑️'].map(x=>`<span>${x}</span>`).join('')}</div>`;
+ return `<div class="abs" style="left:24px;top:400px;width:1032px;height:850px;background:radial-gradient(ellipse 60% 50% at 30% 75%,#7ab8ff 0%,transparent 60%),radial-gradient(ellipse 55% 60% at 75% 35%,#2f6cf0 0%,transparent 65%),radial-gradient(ellipse 40% 35% at 55% 60%,#bcd9ff 0%,transparent 70%),linear-gradient(160deg,#071a52,#0f3bb0 55%,#5c9cff)"></div>
  ${s.icons!==false?`<div class="abs" style="left:44px;top:420px;display:flex;flex-direction:column;gap:26px;font:600 20px Mukta;color:#fff;text-align:center;text-shadow:0 2px 6px #000">${[['🗑️','Recycle Bin'],['💻','This PC']].map(([a,b])=>`<div style="width:110px"><div style="font-size:52px">${a}</div>${b}</div>`).join('')}</div>`:''}
  <div class="abs tbk" style="left:24px;top:1188px;width:1032px;height:62px;z-index:7;background:rgba(238,242,248,.92);border-top:1px solid #fff;display:flex;align-items:center;justify-content:center;gap:22px">
   <span class="stb" style="display:grid;place-items:center;width:52px;height:52px;border-radius:8px">${WIN11}</span>
@@ -42,15 +45,17 @@ browser2:{html:s=>`<div class="head">${s.head}</div>
    <div style="display:flex;gap:14px;align-items:center;padding:10px 16px;background:#fff;border-bottom:1px solid #e3e7ee"><span style="font:600 26px Mukta;color:#556">← → <span class="rl">⟳</span></span><div class="url mono" style="flex:1;height:50px;border-radius:25px;background:#f1f3f6;padding:9px 20px;font-size:23px;white-space:nowrap;overflow:hidden"></div></div>
    <div class="pg0 abs" style="left:0;right:0;top:120px;bottom:0;display:grid;place-items:center"><div class="spin" style="width:110px;height:110px;border-radius:50%;border:12px solid #dbe3ee;border-top-color:#0067c0"></div></div>
    ${s.mode=='fail'?`<div class="pg1 abs" style="left:60px;right:60px;top:200px;opacity:0;color:#1b1f2a"><div style="font-size:110px">😕</div><div style="font:800 46px Mukta;margin-top:10px">Hmmm… can't reach this page</div>
-     <div style="font:600 26px/1.5 Mukta;color:#556;margin-top:14px">Check if there is a typo in ${esc(s.url||'www.example.com')}.</div><div class="mono" style="font-size:22px;color:#777;margin-top:26px">DNS_PROBE_FINISHED_NXDOMAIN</div>
+     <div style="font:600 26px/1.5 Mukta;color:#556;margin-top:14px">${s.msg||`Check if there is a typo in ${esc(s.url||'www.example.com')}.`}</div><div class="mono" style="font-size:22px;color:#777;margin-top:26px">${s.code||'DNS_PROBE_FINISHED_NXDOMAIN'}</div>
      <div style="display:inline-block;margin-top:30px;padding:12px 32px;border-radius:8px;background:#0067c0;color:#fff;font:800 26px Mukta">Refresh</div></div>`
+   :s.mode=='block'?`<div class="pg1 abs" style="left:0;right:0;top:120px;bottom:0;opacity:0;background:#fff;color:#1b1f2a"><div style="height:90px;background:#b91c1c;display:flex;align-items:center;padding:0 34px;color:#fff;font:800 36px Mukta">🛡️ Web Page Blocked!</div>
+     <div style="padding:34px;font:600 27px/1.6 Mukta"><div>The page you have requested has been blocked by your organization's web filter.</div><div style="margin-top:18px"><b>URL:</b> ${esc(s.url||'')}</div><div><b>Category:</b> ${esc(s.category||'Social Networking')}</div><div style="margin-top:26px;display:inline-block;padding:10px 26px;border-radius:10px;background:#fee2e2;color:#b91c1c;font:800 30px Mukta">🚫 Access Denied</div></div></div>`
    :`<div class="pg1 abs" style="left:0;right:0;top:120px;bottom:0;opacity:0;background:#fff"><div style="height:90px;background:linear-gradient(90deg,#0b3a8c,#2563eb);display:flex;align-items:center;padding:0 34px;color:#fff;font:800 34px Mukta">🌐 ${esc(s.site||'Example News')}</div>
      <div style="padding:30px 34px"><div style="height:200px;border-radius:14px;background:linear-gradient(135deg,#c7d8f5,#eef3fb)"></div>${[90,75,82,60].map(w=>`<div style="height:22px;width:${w}%;margin-top:22px;border-radius:6px;background:#e5e9f0"></div>`).join('')}</div>
      <div class="okst abs" style="right:40px;top:130px;padding:12px 26px;border-radius:14px;background:#16a34a;color:#fff;font:800 36px Mukta;box-shadow:0 14px 40px #16a34a66">✅ ${s.okText||'Page Loaded!'}</div></div>`}</div>`,
- anim(e,t,d){const s=T.cur,[x,dn,te]=typed(s.url||'www.example.com',t,.4,1.1),fail=s.mode=='fail',tl=fail?Math.max(te+1.2,d*.5):te+.7;pop(e,'.wn',t,0);
+ anim(e,t,d){const s=T.cur,[x,dn,te]=typed(s.url||'www.example.com',t,.4,1.1),fail=s.mode=='fail'||s.mode=='block',tl=fail?Math.max(te+1.2,d*.5):te+.7;pop(e,'.wn',t,0);
   $('.url',e).innerHTML=esc(x)+(dn?'':caret(t));const sp=$('.spin',e);sp.style.transform=`rotate(${t*400}deg)`;$('.pg0',e).style.opacity=t>te&&t<tl?1:0;
   const a=ob(P(t,tl,tl+.4)),p1=$('.pg1',e);p1.style.opacity=t>=tl?cl(a*2):0;p1.style.transform=`scale(${.96+.04*a})`;
-  if(!fail){const o=$('.okst',e),b=ob(P(t,tl+.4,tl+.8));o.style.transform=`scale(${b}) rotate(-4deg)`;o.style.opacity=cl(b*2)}else{$('.rl',e).style.color=(t*2|0)%2?'#e11d2e':'#556'}}},
+  if(s.mode=='ok'||!s.mode){const o=$('.okst',e),b=ob(P(t,tl+.4,tl+.8));o.style.transform=`scale(${b}) rotate(-4deg)`;o.style.opacity=cl(b*2)}else if(fail){$('.rl',e).style.color=(t*2|0)%2?'#e11d2e':'#556'}}},
 
 notepad:{html:s=>`<div class="head">${s.head}</div>
   <div class="win wn" style="left:40px;right:40px;top:440px;height:730px">${tbar('📝','Untitled - Notepad')}
@@ -91,6 +96,6 @@ const CAMS={};
 function camera(el,s,t,i){const cam=$('.cam',el);if(!cam)return;const d=s.end-s.start,z0=s.camZ!=null?s.camZ:.1;
  let f=null;const p=$('.ptr',el);if(p&&parseFloat(p.style.opacity)>.6)f=[parseFloat(p.style.left)+10,parseFloat(p.style.top)+10];
  if(!f){const c=$$('i',cam).filter(x=>x.textContent=='▌').pop();if(c)f=center(c,el)}
- if(!f)f=center($('.win',cam)||cam,el);f[0]=Math.max(60,Math.min(420,f[0]));f[1]=Math.max(560,Math.min(1120,f[1]));
+ if(!f)f=center($('.win',cam)||cam,el);f[0]=Math.max(24,Math.min(200,f[0]));f[1]=Math.max(560,Math.min(1120,f[1]));
  const st=CAMS[i]&&Math.abs(CAMS[i].t-t)<.2?CAMS[i]:{x:f[0],y:f[1]};st.x+=(f[0]-st.x)*.08;st.y+=(f[1]-st.y)*.08;st.t=t;CAMS[i]=st;
  const env=io(P(t,.7,1.5))*(1-io(P(t,d-.3,d+.25))),z=1+z0*env;cam.style.transformOrigin=`${st.x}px ${st.y}px`;cam.style.transform=`scale(${z})`}

@@ -1,0 +1,151 @@
+{
+ "ep": 64,
+ "series": "RJ NEHRA | DAILY IT TASK",
+ "label": "TASK",
+ "pov": true,
+ "title": "Folder Encrypt Karo",
+ "tagline": "cipher /e · EFS Encryption",
+ "source": "Windows 10 / 11 Pro · EFS Certificate का Backup ज़रूर लें, वरना Windows Reinstall पर Files नहीं खुलेंगी",
+ "accent": "#e11d2e",
+ "music": "drive",
+ "next": "Delete की हुई Files हमेशा के लिए मिटाओ",
+ "thumb": {
+  "layout": "it",
+  "usb": false,
+  "words": [
+   "ENCRYPT",
+   "Folder पर Digital ताला"
+  ],
+  "sub": "cipher /e 🔐",
+  "screen": "🔐 ENCRYPTED",
+  "icon": "🔐",
+  "emoji": "🤫"
+ },
+ "scenes": [
+  {
+   "type": "hook",
+   "style": "SERIOUS",
+   "vo": "घर, या ऑफ़िस का कंप्यूटर, कई लोग चलाते हैं, और आपकी पर्सनल फ़ाइलें, खुली पड़ी हैं? [SHORT PAUSE] [CONFIDENT] एक कमांड, और फ़ोल्डर, एन्क्रिप्ट।",
+   "line1": "LOCK",
+   "line2": "Shared PC पर Personal Files?",
+   "line3": "Folder Encrypt करो",
+   "emoji": "🔐"
+  },
+  {
+   "type": "text",
+   "style": "CONFIDENT",
+   "vo": "और आख़िर में, एक सीक्रेट ट्रिक भी बताऊँगा।",
+   "bg": "#ffffff",
+   "big": "आख़िर तक देखिए 👀",
+   "small": "🤫 Encryption Key का Backup",
+   "size": 120
+  },
+  {
+   "type": "run",
+   "style": "CALM",
+   "vo": "विंडोज़ की और आर, सी एम डी, और ओके।",
+   "head": "स्टेप 1 · Win + R → cmd",
+   "cmd": "cmd"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "लिखिए, साइफ़र, स्लैश ई, और फ़ोल्डर का पाथ। फ़ाइलें, ताले में! दूसरे यूज़र, इन्हें नहीं खोल पाएँगे।",
+   "head": "स्टेप 2 · cipher /e 🔐",
+   "shell": "cmd",
+   "lines": [
+    [
+     "cipher /e \"D:\\Personal\"",
+     " Setting the directory D:\\Personal to encrypt new files [OK]\n\nEncrypting files in D:\\Personal\\\n\nBank_Statements.pdf     [OK]\nPassport_Scan.jpg       [OK]"
+    ]
+   ],
+   "hl": "[OK]",
+   "h": 600,
+   "fs": 23
+  },
+  {
+   "type": "cards",
+   "style": "CALM",
+   "vo": "आपके अकाउंट से, फ़ाइलें, आराम से खुलेंगी। दूसरे यूज़र को, एक्सेस इज़ डिनाइड।",
+   "head": "स्टेप 3 · Result",
+   "emoji": "🔒",
+   "title": "Result",
+   "lines": [
+    "आपके Account से → सामान्य खुलेगी",
+    "दूसरे User से → \"Access is denied\"",
+    "File पर 🔒 निशान"
+   ],
+   "bg": "#ffffff"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "और सीक्रेट! सबसे ज़रूरी, साइफ़र, स्लैश एक्स। आपकी एन्क्रिप्शन की का बैकअप। इसके बिना, विंडोज़ दोबारा डालने पर, आपकी ही फ़ाइलें, नहीं खुलेंगी!",
+   "head": "🤫 Secret · Key Backup",
+   "shell": "cmd",
+   "lines": [
+    [
+     "cipher /x \"%USERPROFILE%\\Desktop\\EFS-Backup\"",
+     "Your .PFX file has been created at C:\\Users\\Rahul\\Desktop\\EFS-Backup.PFX"
+    ]
+   ],
+   "hl": ".PFX",
+   "h": 520,
+   "fs": 23
+  },
+  {
+   "type": "engage",
+   "style": "CONFIDENT",
+   "vo": "इसे सेव कीजिए, और उस दोस्त को भेजिए। कमेंट में लिखिए, लॉक।",
+   "word": "LOCK"
+  },
+  {
+   "type": "closing",
+   "style": "CONFIDENT",
+   "vo": "मैं हूँ आर जे नेहरा। फ़ॉलो कीजिए, कल, एक और टास्क।",
+   "line": "रोज़ 1 टास्क · 1 नया हुनर"
+  }
+ ],
+ "show": [
+  [
+   "साइफ़र, स्लैश एक्स",
+   "cipher /x"
+  ],
+  [
+   "एक्सेस इज़ डिनाइड",
+   "Access is denied"
+  ],
+  [
+   "विंडोज़ की और आर",
+   "Win + R"
+  ],
+  [
+   "साइफ़र, स्लैश ई",
+   "cipher /e"
+  ],
+  [
+   "एन्क्रिप्शन की",
+   "encryption key"
+  ],
+  [
+   "आर जे नेहरा",
+   "RJ Nehra"
+  ],
+  [
+   "एन्क्रिप्ट",
+   "encrypt"
+  ],
+  [
+   "सी एम डी",
+   "cmd"
+  ],
+  [
+   "ओके",
+   "OK"
+  ],
+  [
+   "लॉक",
+   "LOCK"
+  ]
+ ]
+}

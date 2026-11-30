@@ -1,0 +1,166 @@
+{
+ "ep": 41,
+ "series": "RJ NEHRA | DAILY IT TASK",
+ "label": "TASK",
+ "pov": true,
+ "title": "Ping Ka Asli Matlab",
+ "tagline": "Internet कहाँ टूटा? 3 Ping में पता",
+ "source": "Windows 10 / 11 · कुछ Servers ping का जवाब बंद रखते हैं — तब भी Internet चल सकता है",
+ "accent": "#e11d2e",
+ "music": "drive",
+ "next": "Internet रास्ते में कहाँ अटका?",
+ "thumb": {
+  "layout": "it",
+  "usb": false,
+  "words": [
+   "PING",
+   "Internet कहाँ टूटा?"
+  ],
+  "sub": "3 Ping का Formula 🎯",
+  "screen": "🎯 12 ms",
+  "icon": "📡",
+  "emoji": "🧐"
+ },
+ "scenes": [
+  {
+   "type": "hook",
+   "style": "SERIOUS",
+   "vo": "इंटरनेट नहीं चल रहा। गड़बड़ी आपके लैपटॉप में है, राउटर में, या इंटरनेट कंपनी में? [SHORT PAUSE] [CONFIDENT] पिंग, बता देगा।",
+   "line1": "PING",
+   "line2": "Internet नहीं चल रहा?",
+   "line3": "गड़बड़ी कहाँ है? Router या ISP?",
+   "emoji": "📡"
+  },
+  {
+   "type": "text",
+   "style": "CONFIDENT",
+   "vo": "और आख़िर में, एक सीक्रेट ट्रिक भी बताऊँगा।",
+   "bg": "#ffffff",
+   "big": "आख़िर तक देखिए 👀",
+   "small": "🤫 3 Ping का Formula",
+   "size": 120
+  },
+  {
+   "type": "run",
+   "style": "CALM",
+   "vo": "विंडोज़ की और आर, सी एम डी, और ओके।",
+   "head": "स्टेप 1 · Win + R → cmd",
+   "cmd": "cmd"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "लिखिए, पिंग गूगल डॉट कॉम। रिप्लाई आया, और टाइम, कम है, तो सब ठीक। लॉस्ट, शून्य होना चाहिए।",
+   "head": "स्टेप 2 · Reply = OK ✅",
+   "shell": "cmd",
+   "lines": [
+    [
+     "ping google.com",
+     "Pinging google.com [142.250.183.46] with 32 bytes of data:\nReply from 142.250.183.46: bytes=32 time=12ms TTL=117\nReply from 142.250.183.46: bytes=32 time=14ms TTL=117\n\n    Packets: Sent = 4, Received = 4, Lost = 0 (0% loss)"
+    ]
+   ],
+   "hl": "0% loss",
+   "h": 600,
+   "fs": 23
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "और अगर आए, रिक्वेस्ट टाइम्ड आउट, और सौ प्रतिशत लॉस, तो रास्ता बंद है।",
+   "head": "स्टेप 3 · Timed out = बंद ❌",
+   "shell": "cmd",
+   "lines": [
+    [
+     "ping 10.20.30.40",
+     "Request timed out.\nRequest timed out.\n\n    Packets: Sent = 4, Received = 0, Lost = 4 (100% loss)"
+    ]
+   ],
+   "hl": "100% loss",
+   "h": 520
+  },
+  {
+   "type": "cards",
+   "style": "CALM",
+   "vo": "और सीक्रेट! तीन पिंग का फ़ॉर्मूला। पहले, राउटर, एक नौ दो, एक छह आठ, एक, एक। फिर, आठ आठ आठ आठ। फिर, गूगल डॉट कॉम। जहाँ फेल, गड़बड़ी वहीं!",
+   "head": "🤫 Secret · 3 Ping Formula",
+   "emoji": "🎯",
+   "title": "3 Ping Formula",
+   "lines": [
+    "1️⃣ ping 192.168.1.1 → Router तक?",
+    "2️⃣ ping 8.8.8.8 → Internet तक?",
+    "3️⃣ ping google.com → DNS ठीक?"
+   ],
+   "bg": "#ffffff"
+  },
+  {
+   "type": "engage",
+   "style": "CONFIDENT",
+   "vo": "इसे सेव कीजिए, और उस दोस्त को भेजिए। कमेंट में लिखिए, पिंग।",
+   "word": "PING"
+  },
+  {
+   "type": "closing",
+   "style": "CONFIDENT",
+   "vo": "मैं हूँ आर जे नेहरा। फ़ॉलो कीजिए, कल, एक और टास्क।",
+   "line": "रोज़ 1 टास्क · 1 नया हुनर"
+  }
+ ],
+ "show": [
+  [
+   "एक नौ दो, एक छह आठ, एक, एक",
+   "192.168.1.1"
+  ],
+  [
+   "रिक्वेस्ट टाइम्ड आउट",
+   "Request timed out"
+  ],
+  [
+   "पिंग गूगल डॉट कॉम",
+   "ping google.com"
+  ],
+  [
+   "विंडोज़ की और आर",
+   "Win + R"
+  ],
+  [
+   "गूगल डॉट कॉम",
+   "google.com"
+  ],
+  [
+   "आठ आठ आठ आठ",
+   "8.8.8.8"
+  ],
+  [
+   "आर जे नेहरा",
+   "RJ Nehra"
+  ],
+  [
+   "सी एम डी",
+   "cmd"
+  ],
+  [
+   "रिप्लाई",
+   "Reply"
+  ],
+  [
+   "लॉस्ट",
+   "Lost"
+  ],
+  [
+   "पिंग",
+   "PING"
+  ],
+  [
+   "टाइम",
+   "time"
+  ],
+  [
+   "ओके",
+   "OK"
+  ],
+  [
+   "लॉस",
+   "loss"
+  ]
+ ]
+}

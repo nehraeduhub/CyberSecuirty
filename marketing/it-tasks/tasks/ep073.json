@@ -1,0 +1,145 @@
+{
+ "ep": 73,
+ "series": "RJ NEHRA | DAILY IT TASK",
+ "label": "TASK",
+ "pov": true,
+ "title": "Kaun Kaun Locked Hai",
+ "tagline": "Search-ADAccount -LockedOut",
+ "source": "Windows Server 2019 / 2022 · Domain Admin · पहले Lab (VM) में Practice करें · बार-बार Lock हो तो पुराना Password किसी Device / Mapped Drive में सेव हो सकता है",
+ "accent": "#e11d2e",
+ "music": "drive",
+ "next": "पूरे Office में एक जैसा Wallpaper",
+ "thumb": {
+  "layout": "it",
+  "usb": false,
+  "words": [
+   "LOCKED",
+   "सारे Locked Users 1 बार में"
+  ],
+  "sub": "Search-ADAccount 🔒",
+  "screen": "🔒 3 USERS",
+  "icon": "🔒",
+  "emoji": "😬"
+ },
+ "scenes": [
+  {
+   "type": "hook",
+   "style": "SERIOUS",
+   "vo": "सोमवार सुबह, दस लोगों के, अकाउंट लॉक? [SHORT PAUSE] [CONFIDENT] एक एक करके मत ढूँढिए। एक कमांड, सारे लॉक्ड यूज़र्स।",
+   "line1": "LOCKED",
+   "line2": "सोमवार सुबह 10 Lock Calls?",
+   "line3": "सबको एक बार में देखो",
+   "emoji": "🔒"
+  },
+  {
+   "type": "text",
+   "style": "CONFIDENT",
+   "vo": "और आख़िर में, एक सीक्रेट ट्रिक भी बताऊँगा।",
+   "bg": "#ffffff",
+   "big": "आख़िर तक देखिए 👀",
+   "small": "🤫 सबको एक साथ Unlock",
+   "size": 120
+  },
+  {
+   "type": "start",
+   "style": "CALM",
+   "vo": "सर्वर पर, पावरशेल सर्च कीजिए। रन ऐज़ एडमिनिस्ट्रेटर, और यस।",
+   "head": "स्टेप 1 · Admin PowerShell",
+   "app": "Windows PowerShell",
+   "query": "powershell",
+   "uacApp": "Windows PowerShell"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "लिखिए, सर्च ए डी अकाउंट, लॉक्ड आउट। अभी, जितने भी अकाउंट लॉक हैं, सब सामने।",
+   "head": "स्टेप 2 · कौन Locked? 🔍",
+   "shell": "ps",
+   "lines": [
+    [
+     "Search-ADAccount -LockedOut | Select-Object Name,SamAccountName",
+     "\nName          SamAccountName\n----          --------------\nRavi Kumar    ravi\nPriya Sharma  priya\nAmit Verma    amit"
+    ]
+   ],
+   "title": "Administrator: Windows PowerShell",
+   "h": 560,
+   "fs": 23
+  },
+  {
+   "type": "cards",
+   "style": "CALM",
+   "vo": "कोई बार बार लॉक हो, तो ज़्यादातर, उसके फ़ोन, या किसी ऐप में, पुराना पासवर्ड सेव है।",
+   "head": "स्टेप 3 · वजह",
+   "emoji": "🕵️",
+   "title": "बार-बार Lock क्यों?",
+   "lines": [
+    "फ़ोन / Laptop में पुराना Password सेव",
+    "Mapped Drive / Outlook पुराने Password से"
+   ],
+   "bg": "#ffffff"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "और सीक्रेट! पाइप लगाइए, अनलॉक ए डी अकाउंट। सारे लॉक्ड यूज़र्स, एक ही बार में, अनलॉक!",
+   "head": "🤫 Secret · सब Unlock",
+   "shell": "ps",
+   "lines": [
+    [
+     "Search-ADAccount -LockedOut | Unlock-ADAccount",
+     ""
+    ]
+   ],
+   "title": "Administrator: Windows PowerShell",
+   "zoom": "🔓 3 Users Unlocked",
+   "h": 460,
+   "fs": 24
+  },
+  {
+   "type": "engage",
+   "style": "CONFIDENT",
+   "vo": "इसे सेव कीजिए, और हेल्पडेस्क वाले दोस्त को भेजिए। कमेंट में लिखिए, लॉक्ड।",
+   "word": "LOCKED"
+  },
+  {
+   "type": "closing",
+   "style": "CONFIDENT",
+   "vo": "मैं हूँ आर जे नेहरा। फ़ॉलो कीजिए, कल, एक और टास्क।",
+   "line": "रोज़ 1 टास्क · 1 नया हुनर"
+  }
+ ],
+ "show": [
+  [
+   "सर्च ए डी अकाउंट, लॉक्ड आउट",
+   "Search-ADAccount -LockedOut"
+  ],
+  [
+   "रन ऐज़ एडमिनिस्ट्रेटर",
+   "Run as administrator"
+  ],
+  [
+   "अनलॉक ए डी अकाउंट",
+   "Unlock-ADAccount"
+  ],
+  [
+   "आर जे नेहरा",
+   "RJ Nehra"
+  ],
+  [
+   "पावरशेल",
+   "PowerShell"
+  ],
+  [
+   "सर्वर",
+   "Server"
+  ],
+  [
+   "लॉक्ड",
+   "LOCKED"
+  ],
+  [
+   "यस",
+   "Yes"
+  ]
+ ]
+}

@@ -1,0 +1,171 @@
+{
+ "ep": 66,
+ "series": "RJ NEHRA | DAILY IT TASK",
+ "label": "TASK",
+ "pov": true,
+ "title": "Active Directory Install",
+ "tagline": "AD DS Role 1 Command में",
+ "source": "Windows Server 2019 / 2022 · Domain Admin · पहले Lab (VM) में Practice करें",
+ "accent": "#e11d2e",
+ "music": "drive",
+ "next": "Server को Domain Controller बनाओ",
+ "thumb": {
+  "layout": "it",
+  "usb": false,
+  "words": [
+   "AD DS",
+   "Active Directory Install"
+  ],
+  "sub": "IT Job की पहली सीढ़ी 🏢",
+  "screen": "🏢 AD DS ✅",
+  "icon": "🏢",
+  "emoji": "🤓"
+ },
+ "scenes": [
+  {
+   "type": "hook",
+   "style": "SERIOUS",
+   "vo": "ऑफ़िस में सौ कंप्यूटर, और सबके, अलग अलग यूज़र, अलग पासवर्ड? [SHORT PAUSE] [CONFIDENT] बड़ी कंपनियाँ, ये सब, एक जगह से चलाती हैं। एक्टिव डायरेक्टरी से। आज, पहली सीढ़ी।",
+   "line1": "AD",
+   "line2": "100 PCs, 100 Passwords?",
+   "line3": "Active Directory सीखो",
+   "emoji": "🏢"
+  },
+  {
+   "type": "text",
+   "style": "CONFIDENT",
+   "vo": "और आख़िर में, एक सीक्रेट ट्रिक भी बताऊँगा।",
+   "bg": "#ffffff",
+   "big": "आख़िर तक देखिए 👀",
+   "small": "🤫 Install से पहले Check",
+   "size": 120
+  },
+  {
+   "type": "start",
+   "style": "CALM",
+   "vo": "सर्वर पर, पावरशेल सर्च कीजिए। रन ऐज़ एडमिनिस्ट्रेटर, और यस।",
+   "head": "स्टेप 1 · Admin PowerShell",
+   "app": "Windows PowerShell",
+   "query": "powershell",
+   "uacApp": "Windows PowerShell"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "लिखिए, इंस्टॉल विंडोज़ फ़ीचर, ए डी डोमेन सर्विसेज़, और इन्क्लूड मैनेजमेंट टूल्स। सक्सेस, ट्रू!",
+   "head": "स्टेप 2 · Role Install 🏢",
+   "shell": "ps",
+   "lines": [
+    [
+     "Install-WindowsFeature -Name AD-Domain-Services -IncludeManagementTools",
+     "\nSuccess Restart Needed Exit Code      Feature Result\n------- -------------- ---------      --------------\nTrue    No             Success        {Active Directory Domain Services, Group P..."
+    ]
+   ],
+   "title": "Administrator: Windows PowerShell",
+   "hl": "True",
+   "h": 600,
+   "fs": 22
+  },
+  {
+   "type": "cards",
+   "style": "CALM",
+   "vo": "अभी सिर्फ़, रोल इंस्टॉल हुआ है। सर्वर, अभी डोमेन कंट्रोलर नहीं बना। वो, अगले टास्क में।",
+   "head": "स्टेप 3 · समझो",
+   "emoji": "🏢",
+   "title": "अभी क्या हुआ?",
+   "lines": [
+    "सिर्फ़ Role Install हुआ",
+    "Server अभी Domain Controller नहीं है",
+    "अगला Task: Promote to DC"
+   ],
+   "bg": "#ffffff"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "और सीक्रेट! गेट विंडोज़ फ़ीचर। कोई भी रोल, इंस्टॉल है या नहीं, एक्स का निशान बताएगा।",
+   "head": "🤫 Secret · Check",
+   "shell": "ps",
+   "lines": [
+    [
+     "Get-WindowsFeature AD-Domain-Services",
+     "\nDisplay Name                                    Name                Install State\n------------                                    ----                -------------\n[X] Active Directory Domain Services            AD-Domain-Services      Installed"
+    ]
+   ],
+   "title": "Administrator: Windows PowerShell",
+   "hl": "Installed",
+   "h": 520,
+   "fs": 21
+  },
+  {
+   "type": "engage",
+   "style": "CONFIDENT",
+   "vo": "इसे सेव कीजिए, और आई टी सीखने वाले दोस्त को भेजिए। कमेंट में लिखिए, ए डी।",
+   "word": "AD"
+  },
+  {
+   "type": "closing",
+   "style": "CONFIDENT",
+   "vo": "मैं हूँ आर जे नेहरा। फ़ॉलो कीजिए, कल, एक और टास्क।",
+   "line": "रोज़ 1 टास्क · 1 नया हुनर"
+  }
+ ],
+ "show": [
+  [
+   "इन्क्लूड मैनेजमेंट टूल्स",
+   "IncludeManagementTools"
+  ],
+  [
+   "रन ऐज़ एडमिनिस्ट्रेटर",
+   "Run as administrator"
+  ],
+  [
+   "इंस्टॉल विंडोज़ फ़ीचर",
+   "Install-WindowsFeature"
+  ],
+  [
+   "ए डी डोमेन सर्विसेज़",
+   "AD-Domain-Services"
+  ],
+  [
+   "एक्टिव डायरेक्टरी",
+   "Active Directory"
+  ],
+  [
+   "गेट विंडोज़ फ़ीचर",
+   "Get-WindowsFeature"
+  ],
+  [
+   "डोमेन कंट्रोलर",
+   "Domain Controller"
+  ],
+  [
+   "सक्सेस, ट्रू",
+   "Success True"
+  ],
+  [
+   "आर जे नेहरा",
+   "RJ Nehra"
+  ],
+  [
+   "पावरशेल",
+   "PowerShell"
+  ],
+  [
+   "सर्वर",
+   "Server"
+  ],
+  [
+   "एक्स",
+   "X"
+  ],
+  [
+   "ए डी",
+   "AD"
+  ],
+  [
+   "यस",
+   "Yes"
+  ]
+ ]
+}

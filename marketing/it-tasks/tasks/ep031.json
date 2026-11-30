@@ -1,0 +1,207 @@
+{
+ "ep": 31,
+ "series": "RJ NEHRA | DAILY IT TASK",
+ "label": "TASK",
+ "pov": true,
+ "title": "Kharab Pen Drive Zinda Karo",
+ "tagline": "diskpart से Pen Drive Repair",
+ "source": "Windows 10 / 11 · ⚠️ clean से Drive का सारा Data मिट जाता है · सही Disk नंबर चुनें (Size देखकर) · C: वाली Disk कभी न चुनें",
+ "accent": "#e11d2e",
+ "music": "tension",
+ "next": "Windows Safe Mode में कैसे जाएँ",
+ "thumb": {
+  "layout": "it",
+  "usb": false,
+  "words": [
+   "PEN DRIVE",
+   "ख़राब Pen Drive ज़िंदा!"
+  ],
+  "sub": "diskpart clean 💾",
+  "screen": "💾 WORKING ✅",
+  "icon": "💾",
+  "emoji": "😲"
+ },
+ "scenes": [
+  {
+   "type": "laptop",
+   "style": "SERIOUS",
+   "vo": "पेन ड्राइव, ना खुल रही, ना फ़ॉर्मेट हो रही? विंडोज़ कहता है, अनेबल टू कम्प्लीट द फ़ॉर्मेट? [SHORT PAUSE] [CONFIDENT] फेंकिए मत! डिस्क पार्ट से, ज़िंदा कीजिए।",
+   "mode": "screen",
+   "head": "Pen Drive लगाई…<br><span style=\"color:#ff3b4e\">Format भी नहीं हो रही? 😩</span>",
+   "screen": "<div style=\"position:absolute;inset:26px 36px;background:#fff;border-radius:14px;padding:22px 28px;color:#1b1f2a\"><div style=\"font:800 32px Mukta\">💾 USB Drive (E:)</div><div style=\"font:600 22px Mukta;color:#556\">Removable</div><div style=\"display:flex;justify-content:space-between;gap:14px;margin-top:12px;font:600 24px Mukta\"><span style=\"color:#556\">Windows</span><b>was unable to complete the format</b></div><div style=\"display:flex;justify-content:space-between;gap:14px;margin-top:12px;font:600 24px Mukta\"><span style=\"color:#556\">Size</span><b>0 bytes ?</b></div><div class=\"rv\" style=\"margin-top:18px;display:inline-block;padding:8px 22px;border-radius:10px;background:#e11d2e;color:#fff;font:800 32px Mukta\">💾 diskpart से Fix</div></div>",
+   "bg": "#0b0f1a"
+  },
+  {
+   "type": "text",
+   "style": "CONFIDENT",
+   "vo": "और आख़िर में, एक सीक्रेट ट्रिक भी बताऊँगा।",
+   "bg": "#ffffff",
+   "big": "आख़िर तक देखिए 👀",
+   "small": "🤫 4GB से बड़ी File के लिए Format",
+   "size": 120
+  },
+  {
+   "type": "start",
+   "style": "CALM",
+   "vo": "स्टार्ट में, सी एम डी सर्च कीजिए। रन ऐज़ एडमिनिस्ट्रेटर, और यस।",
+   "head": "स्टेप 1 · Admin CMD",
+   "app": "Command Prompt",
+   "query": "cmd"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "डिस्क पार्ट, फिर लिस्ट डिस्क। साइज़ देखकर, पेन ड्राइव पहचानिए, यहाँ चौदह जी बी वाली, डिस्क वन। और सेलेक्ट डिस्क वन। ध्यान से, गलत डिस्क नहीं!",
+   "head": "स्टेप 2 · सही Disk चुनो ⚠️",
+   "shell": "cmd",
+   "lines": [
+    [
+     "diskpart",
+     "DISKPART>"
+    ],
+    [
+     "list disk",
+     "  Disk ###  Status         Size     Free\n  --------  -------------  -------  -------\n  Disk 0    Online          476 GB      0 B\n  Disk 1    Online           14 GB      0 B",
+     "DISKPART> "
+    ],
+    [
+     "select disk 1",
+     "Disk 1 is now the selected disk.",
+     "DISKPART> "
+    ]
+   ],
+   "hl": "Disk 1",
+   "h": 700,
+   "fs": 24,
+   "endp": "DISKPART> "
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "अब, क्लीन, क्रिएट पार्टीशन प्राइमरी, फ़ॉर्मेट, एफ़ एस, फ़ैट बत्तीस, क्विक, और असाइन। पेन ड्राइव, फिर से ज़िंदा!",
+   "head": "स्टेप 3 · clean → format ✅",
+   "shell": "cmd",
+   "lines": [
+    [
+     "clean",
+     "DiskPart succeeded in cleaning the disk.",
+     "DISKPART> "
+    ],
+    [
+     "create partition primary",
+     "DiskPart succeeded in creating the specified partition.",
+     "DISKPART> "
+    ],
+    [
+     "format fs=fat32 quick",
+     "  100 percent completed\nDiskPart successfully formatted the volume.",
+     "DISKPART> "
+    ],
+    [
+     "assign",
+     "DiskPart successfully assigned the drive letter or mount point.",
+     "DISKPART> "
+    ]
+   ],
+   "hl": "successfully formatted",
+   "h": 720,
+   "fs": 23,
+   "endp": "DISKPART> "
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "और सीक्रेट! फ़ैट बत्तीस में, चार जी बी से बड़ी फ़ाइल नहीं जाती। फ़िल्म डालनी है, तो एक्स फ़ैट में फ़ॉर्मेट कीजिए।",
+   "head": "🤫 Secret · exFAT",
+   "shell": "cmd",
+   "lines": [
+    [
+     "format fs=exfat quick",
+     "  100 percent completed\nDiskPart successfully formatted the volume.",
+     "DISKPART> "
+    ]
+   ],
+   "zoom": "🎬 4GB+ Files OK",
+   "h": 460,
+   "endp": "DISKPART> "
+  },
+  {
+   "type": "engage",
+   "style": "CONFIDENT",
+   "vo": "इसे सेव कीजिए, और उस दोस्त को भेजिए। कमेंट में लिखिए, यू एस बी।",
+   "word": "USB"
+  },
+  {
+   "type": "closing",
+   "style": "CONFIDENT",
+   "vo": "मैं हूँ आर जे नेहरा। फ़ॉलो कीजिए, कल, एक और टास्क।",
+   "line": "रोज़ 1 टास्क · 1 नया हुनर"
+  }
+ ],
+ "show": [
+  [
+   "फ़ॉर्मेट, एफ़ एस, फ़ैट बत्तीस, क्विक",
+   "format fs fat32 quick"
+  ],
+  [
+   "अनेबल टू कम्प्लीट द फ़ॉर्मेट",
+   "unable to complete the format"
+  ],
+  [
+   "क्रिएट पार्टीशन प्राइमरी",
+   "create partition primary"
+  ],
+  [
+   "रन ऐज़ एडमिनिस्ट्रेटर",
+   "Run as administrator"
+  ],
+  [
+   "सेलेक्ट डिस्क वन",
+   "select disk 1"
+  ],
+  [
+   "डिस्क पार्ट",
+   "diskpart"
+  ],
+  [
+   "लिस्ट डिस्क",
+   "list disk"
+  ],
+  [
+   "आर जे नेहरा",
+   "RJ Nehra"
+  ],
+  [
+   "एक्स फ़ैट",
+   "exfat"
+  ],
+  [
+   "सी एम डी",
+   "cmd"
+  ],
+  [
+   "डिस्क वन",
+   "disk 1"
+  ],
+  [
+   "यू एस बी",
+   "USB"
+  ],
+  [
+   "स्टार्ट",
+   "Start"
+  ],
+  [
+   "क्लीन",
+   "clean"
+  ],
+  [
+   "असाइन",
+   "assign"
+  ],
+  [
+   "यस",
+   "Yes"
+  ]
+ ]
+}

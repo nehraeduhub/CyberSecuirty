@@ -1,0 +1,155 @@
+{
+ "ep": 36,
+ "series": "RJ NEHRA | DAILY IT TASK",
+ "label": "TASK",
+ "pov": true,
+ "title": "Kaun Sa App Kaun Sa Port",
+ "tagline": "netstat -ano · Port + PID",
+ "source": "Windows 10 / 11 · अनजान Program के लिए उसका Path देखें और ज़रूरत हो तो Antivirus Scan करें",
+ "accent": "#e11d2e",
+ "music": "drive",
+ "next": "Wi-Fi बार-बार कटता है? Report निकालो",
+ "thumb": {
+  "layout": "it",
+  "usb": false,
+  "words": [
+   "PORTS",
+   "कौन App क्या खोले बैठा?"
+  ],
+  "sub": "netstat -ano 🔌",
+  "screen": "🔌 :8080 → PID",
+  "icon": "🔌",
+  "emoji": "🧐"
+ },
+ "scenes": [
+  {
+   "type": "hook",
+   "style": "SERIOUS",
+   "vo": "प्रोग्राम चलाया, और एरर, पोर्ट ऑलरेडी इन यूज़? या जानना है, कौन सा ऐप, चुपचाप नेटवर्क पर, बात कर रहा है? [SHORT PAUSE] [CONFIDENT] चलिए, पकड़ते हैं।",
+   "line1": "PORT",
+   "line2": "\"Port 8080 already in use\"?",
+   "line3": "कौन बैठा है? पकड़ो",
+   "emoji": "🔌"
+  },
+  {
+   "type": "text",
+   "style": "CONFIDENT",
+   "vo": "और आख़िर में, एक सीक्रेट ट्रिक भी बताऊँगा।",
+   "bg": "#ffffff",
+   "big": "आख़िर तक देखिए 👀",
+   "small": "🤫 Port से सीधे App का नाम",
+   "size": 120
+  },
+  {
+   "type": "run",
+   "style": "CALM",
+   "vo": "विंडोज़ की और आर, सी एम डी, और ओके।",
+   "head": "स्टेप 1 · Win + R → cmd",
+   "cmd": "cmd"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "लिखिए, नेटस्टैट, ए एन ओ, और फ़ाइंड स्ट्रिंग से, पोर्ट ढूँढिए। आख़िरी नंबर, यानी पी आई डी, चार हज़ार तीन सौ इक्कीस।",
+   "head": "स्टेप 2 · Port → PID 🔍",
+   "shell": "cmd",
+   "lines": [
+    [
+     "netstat -ano | findstr :8080",
+     "  TCP    0.0.0.0:8080     0.0.0.0:0     LISTENING     4321"
+    ]
+   ],
+   "hl": "4321",
+   "h": 460
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "अब, टास्क लिस्ट, फ़िल्टर, पी आई डी, ई क्यू, और वो नंबर। ये रहा, जावा डॉट ई एक्स ई।",
+   "head": "स्टेप 3 · PID → App 🎯",
+   "shell": "cmd",
+   "lines": [
+    [
+     "tasklist /fi \"pid eq 4321\"",
+     "Image Name                     PID Session Name\n========================= ======== ============\njava.exe                      4321 Console"
+    ]
+   ],
+   "hl": "java.exe",
+   "h": 520
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "और सीक्रेट! पावरशेल की ये एक लाइन, पोर्ट से, सीधे ऐप का नाम बता देगी।",
+   "head": "🤫 Secret · 1 Line",
+   "shell": "ps",
+   "lines": [
+    [
+     "Get-Process -Id (Get-NetTCPConnection -LocalPort 8080).OwningProcess",
+     "\nHandles  NPM(K)    PM(K)      WS(K)     CPU(s)     Id ProcessName\n-------  ------    -----      -----     ------     -- -----------\n    812      58   312440     298220      42.11   4321 java"
+    ]
+   ],
+   "hl": "java",
+   "h": 560,
+   "fs": 23
+  },
+  {
+   "type": "engage",
+   "style": "CONFIDENT",
+   "vo": "इसे सेव कीजिए, और कोडिंग वाले दोस्त को भेजिए। कमेंट में लिखिए, पोर्ट।",
+   "word": "PORT"
+  },
+  {
+   "type": "closing",
+   "style": "CONFIDENT",
+   "vo": "मैं हूँ आर जे नेहरा। फ़ॉलो कीजिए, कल, एक और टास्क।",
+   "line": "रोज़ 1 टास्क · 1 नया हुनर"
+  }
+ ],
+ "show": [
+  [
+   "टास्क लिस्ट, फ़िल्टर, पी आई डी, ई क्यू",
+   "tasklist /fi pid eq"
+  ],
+  [
+   "पोर्ट ऑलरेडी इन यूज़",
+   "port already in use"
+  ],
+  [
+   "जावा डॉट ई एक्स ई",
+   "java.exe"
+  ],
+  [
+   "विंडोज़ की और आर",
+   "Win + R"
+  ],
+  [
+   "नेटस्टैट, ए एन ओ",
+   "netstat -ano"
+  ],
+  [
+   "फ़ाइंड स्ट्रिंग",
+   "findstr"
+  ],
+  [
+   "आर जे नेहरा",
+   "RJ Nehra"
+  ],
+  [
+   "सी एम डी",
+   "cmd"
+  ],
+  [
+   "पी आई डी",
+   "PID"
+  ],
+  [
+   "पोर्ट",
+   "PORT"
+  ],
+  [
+   "ओके",
+   "OK"
+  ]
+ ]
+}

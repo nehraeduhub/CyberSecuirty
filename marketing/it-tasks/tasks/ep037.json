@@ -1,0 +1,167 @@
+{
+ "ep": 37,
+ "series": "RJ NEHRA | DAILY IT TASK",
+ "label": "TASK",
+ "pov": true,
+ "title": "Wi-Fi Baar Baar Katta Hai",
+ "tagline": "Wi-Fi की Medical Report",
+ "source": "Windows 10 / 11 · Admin CMD · Report पिछले 3 दिन का होता है",
+ "accent": "#e11d2e",
+ "music": "drive",
+ "next": "Backup जो कभी Miss न हो",
+ "thumb": {
+  "layout": "it",
+  "usb": false,
+  "words": [
+   "WIFI DROP",
+   "Wi-Fi की Medical Report"
+  ],
+  "sub": "netsh wlan show wlanreport 📶",
+  "screen": "📶 SIGNAL 62%",
+  "icon": "📶",
+  "emoji": "😤"
+ },
+ "scenes": [
+  {
+   "type": "hook",
+   "style": "SERIOUS",
+   "vo": "मीटिंग के बीच, वाई फ़ाई, बार बार कट जाता है? [SHORT PAUSE] [CONFIDENT] विंडोज़, हर डिसकनेक्शन, रिकॉर्ड करता है। उसकी पूरी मेडिकल रिपोर्ट निकालिए।",
+   "line1": "DROP",
+   "line2": "Wi-Fi बार-बार कटता है?",
+   "line3": "Windows की Secret Report",
+   "emoji": "📶"
+  },
+  {
+   "type": "text",
+   "style": "CONFIDENT",
+   "vo": "और आख़िर में, एक सीक्रेट ट्रिक भी बताऊँगा।",
+   "bg": "#ffffff",
+   "big": "आख़िर तक देखिए 👀",
+   "small": "🤫 Signal Strength Live",
+   "size": 120
+  },
+  {
+   "type": "start",
+   "style": "CALM",
+   "vo": "स्टार्ट में, सी एम डी सर्च कीजिए। रन ऐज़ एडमिनिस्ट्रेटर, और यस।",
+   "head": "स्टेप 1 · Admin CMD",
+   "app": "Command Prompt",
+   "query": "cmd"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "लिखिए, नेटश, डब्ल्यू लैन, शो, डब्ल्यू लैन रिपोर्ट। पिछले तीन दिन की, पूरी रिपोर्ट, एक एच टी एम एल फ़ाइल में।",
+   "head": "स्टेप 2 · Report बनाओ 📄",
+   "shell": "cmd",
+   "lines": [
+    [
+     "netsh wlan show wlanreport",
+     "Generating report ...\nReport written to: C:\\ProgramData\\Microsoft\\Windows\\WlanReport\\wlan-report-latest.html"
+    ]
+   ],
+   "hl": "wlan-report-latest.html",
+   "h": 520,
+   "fs": 24
+  },
+  {
+   "type": "window",
+   "style": "CALM",
+   "vo": "फ़ाइल खोलिए। हर लाल लकीर, एक डिसकनेक्शन है, और नीचे, उसकी वजह। ड्राइवर की गड़बड़ी, या कमज़ोर सिग्नल।",
+   "head": "स्टेप 3 · वजह पढ़ो 🔍",
+   "title": "wlan-report-latest.html",
+   "rows": [
+    {
+     "k": "h",
+     "t": "Wireless Sessions"
+    },
+    {
+     "t": "🔴 Disconnect reason",
+     "k": "field",
+     "v": "The network is disconnected by the driver"
+    },
+    {
+     "t": "🔴 Disconnect reason",
+     "k": "field",
+     "v": "Roamed to a weaker AP"
+    },
+    {
+     "k": "text",
+     "t": "लाल लकीरें = Disconnect · कारण पढ़ें"
+    }
+   ],
+   "icon": "🌐",
+   "url": "file:///C:/ProgramData/Microsoft/Windows/WlanReport/wlan-report-latest.html"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "और सीक्रेट! नेटश, डब्ल्यू लैन, शो इंटरफ़ेसेज़। अभी का सिग्नल, प्रतिशत में। साठ से कम हो, तो राउटर के पास जाइए।",
+   "head": "🤫 Secret · Live Signal",
+   "shell": "cmd",
+   "lines": [
+    [
+     "netsh wlan show interfaces",
+     "    SSID                   : HomeWiFi_5G\n    Radio type             : 802.11ac\n    Receive rate (Mbps)    : 433\n    Signal                 : 62%"
+    ]
+   ],
+   "hl": "62%",
+   "zoom": "📶 Signal 62%",
+   "h": 520
+  },
+  {
+   "type": "engage",
+   "style": "CONFIDENT",
+   "vo": "इसे सेव कीजिए, और उस दोस्त को भेजिए। कमेंट में लिखिए, वाई फ़ाई।",
+   "word": "WIFI"
+  },
+  {
+   "type": "closing",
+   "style": "CONFIDENT",
+   "vo": "मैं हूँ आर जे नेहरा। फ़ॉलो कीजिए, कल, एक और टास्क।",
+   "line": "रोज़ 1 टास्क · 1 नया हुनर"
+  }
+ ],
+ "show": [
+  [
+   "नेटश, डब्ल्यू लैन, शो, डब्ल्यू लैन रिपोर्ट",
+   "netsh wlan show wlanreport"
+  ],
+  [
+   "नेटश, डब्ल्यू लैन, शो इंटरफ़ेसेज़",
+   "netsh wlan show interfaces"
+  ],
+  [
+   "रन ऐज़ एडमिनिस्ट्रेटर",
+   "Run as administrator"
+  ],
+  [
+   "एच टी एम एल",
+   "HTML"
+  ],
+  [
+   "आर जे नेहरा",
+   "RJ Nehra"
+  ],
+  [
+   "वाई फ़ाई",
+   "WIFI"
+  ],
+  [
+   "सी एम डी",
+   "cmd"
+  ],
+  [
+   "स्टार्ट",
+   "Start"
+  ],
+  [
+   "सिग्नल",
+   "signal"
+  ],
+  [
+   "यस",
+   "Yes"
+  ]
+ ]
+}

@@ -1,0 +1,227 @@
+{
+ "ep": 117,
+ "series": "RJ NEHRA | DAILY IT TASK",
+ "label": "TASK",
+ "pov": true,
+ "title": "Torrent Aur Apps Block",
+ "tagline": "Application Control",
+ "source": "FortiGate (FortiOS 7.x) · Menu के नाम Version के हिसाब से थोड़े बदल सकते हैं · Lab / Change Window में Practice करें · Application Control के लिए FortiGuard License",
+ "accent": "#e11d2e",
+ "music": "drive",
+ "next": "घर से Office: VPN",
+ "thumb": {
+  "layout": "it",
+  "usb": false,
+  "words": [
+   "APP CONTROL",
+   "Torrent और गलत Apps बंद"
+  ],
+  "sub": "Application Control 🎯",
+  "screen": "🎯 P2P BLOCKED",
+  "icon": "🎯",
+  "emoji": "😈"
+ },
+ "scenes": [
+  {
+   "type": "hook",
+   "style": "SERIOUS",
+   "vo": "ऑफ़िस का पूरा इंटरनेट, कोई टॉरेंट पर खा रहा है? वेबसाइट ब्लॉक से, ये नहीं रुकता। [SHORT PAUSE] [CONFIDENT] एप्लिकेशन कंट्रोल, ऐप को ही पहचानकर, बंद करता है।",
+   "line1": "P2P",
+   "line2": "Office का Internet Torrent खा रहा है?",
+   "line3": "App पहचानकर बंद",
+   "emoji": "🎯"
+  },
+  {
+   "type": "text",
+   "style": "CONFIDENT",
+   "vo": "और आख़िर में, एक सीक्रेट ट्रिक भी बताऊँगा।",
+   "bg": "#ffffff",
+   "big": "आख़िर तक देखिए 👀",
+   "small": "🤫 गलत Port पर छुपे Apps",
+   "size": 120
+  },
+  {
+   "type": "window",
+   "style": "CALM",
+   "vo": "एप्लिकेशन कंट्रोल में, पी टू पी, यानी टॉरेंट, ब्लॉक। प्रॉक्सी, यानी ब्लॉक से बचने वाले ऐप्स, वो भी ब्लॉक।",
+   "head": "स्टेप 1 · Category Block 🎯",
+   "title": "FortiGate",
+   "rows": [
+    {
+     "k": "h",
+     "t": "Security Profiles › Application Control › Categories"
+    },
+    {
+     "t": "P2P",
+     "k": "select",
+     "v": "Monitor",
+     "to": "Block"
+    },
+    {
+     "t": "Proxy",
+     "k": "select",
+     "v": "Monitor",
+     "to": "Block"
+    },
+    {
+     "t": "Video/Audio",
+     "k": "select",
+     "v": "Monitor"
+    },
+    {
+     "t": "OK",
+     "k": "btn"
+    }
+   ],
+   "icon": "🛡️",
+   "url": "https://192.168.1.99",
+   "side": [
+    "Dashboard",
+    "Network",
+    "Policy & Objects",
+    "Security Profiles",
+    "VPN",
+    "User & Authentication",
+    "Log & Report"
+   ],
+   "sideBg": "#1b2a3a",
+   "sideSel": 3
+  },
+  {
+   "type": "window",
+   "style": "CALM",
+   "vo": "पॉलिसी में, एप्लिकेशन कंट्रोल ऑन कीजिए।",
+   "head": "स्टेप 2 · Policy में ON 🧱",
+   "title": "FortiGate",
+   "rows": [
+    {
+     "k": "h",
+     "t": "Firewall Policy › LAN-to-Internet"
+    },
+    {
+     "t": "Application Control",
+     "k": "toggle",
+     "v": false,
+     "to": true
+    },
+    {
+     "t": "SSL Inspection",
+     "k": "select",
+     "v": "certificate-inspection"
+    },
+    {
+     "t": "OK",
+     "k": "btn"
+    }
+   ],
+   "icon": "🛡️",
+   "url": "https://192.168.1.99",
+   "side": [
+    "Dashboard",
+    "Network",
+    "Policy & Objects",
+    "Security Profiles",
+    "VPN",
+    "User & Authentication",
+    "Log & Report"
+   ],
+   "sideBg": "#1b2a3a",
+   "sideSel": 2
+  },
+  {
+   "type": "cards",
+   "style": "CALM",
+   "vo": "अब, टॉरेंट, जुड़ ही नहीं पाएगा। और फ़ोर्टी व्यू में, कौन सा ऐप, कितना इंटरनेट खा रहा है, सब दिखेगा।",
+   "head": "स्टेप 3 · Result",
+   "emoji": "📊",
+   "title": "Result",
+   "lines": [
+    "Torrent → Connect ही नहीं होगा",
+    "FortiView → Applications में Top Apps"
+   ],
+   "bg": "#ffffff"
+  },
+  {
+   "type": "window",
+   "style": "CALM",
+   "vo": "और सीक्रेट! ब्लॉक ऐप्लिकेशन्स डिटेक्टेड ऑन नॉन डिफ़ॉल्ट पोर्ट्स। जो ऐप, गलत पोर्ट पर छुपकर चलते हैं, वो भी पकड़े जाएँगे।",
+   "head": "🤫 Secret · Non-default Ports",
+   "title": "FortiGate",
+   "rows": [
+    {
+     "k": "h",
+     "t": "Application Control › Options"
+    },
+    {
+     "t": "Block applications detected on non-default ports",
+     "k": "toggle",
+     "v": false,
+     "to": true
+    }
+   ],
+   "icon": "🛡️",
+   "url": "https://192.168.1.99",
+   "side": [
+    "Dashboard",
+    "Network",
+    "Policy & Objects",
+    "Security Profiles",
+    "VPN",
+    "User & Authentication",
+    "Log & Report"
+   ],
+   "sideBg": "#1b2a3a",
+   "sideSel": 3
+  },
+  {
+   "type": "engage",
+   "style": "CONFIDENT",
+   "vo": "इसे सेव कीजिए, और ऑफ़िस वाले आई टी दोस्त को भेजिए। कमेंट में लिखिए, ऐप्स।",
+   "word": "APPS"
+  },
+  {
+   "type": "closing",
+   "style": "CONFIDENT",
+   "vo": "मैं हूँ आर जे नेहरा। फ़ॉलो कीजिए, कल, एक और टास्क।",
+   "line": "रोज़ 1 टास्क · 1 नया हुनर"
+  }
+ ],
+ "show": [
+  [
+   "ब्लॉक ऐप्लिकेशन्स डिटेक्टेड ऑन नॉन डिफ़ॉल्ट पोर्ट्स",
+   "Block applications detected on non-default ports"
+  ],
+  [
+   "एप्लिकेशन कंट्रोल",
+   "Application Control"
+  ],
+  [
+   "फ़ोर्टी व्यू",
+   "FortiView"
+  ],
+  [
+   "आर जे नेहरा",
+   "RJ Nehra"
+  ],
+  [
+   "पी टू पी",
+   "P2P"
+  ],
+  [
+   "प्रॉक्सी",
+   "Proxy"
+  ],
+  [
+   "टॉरेंट",
+   "torrent"
+  ],
+  [
+   "ब्लॉक",
+   "Block"
+  ],
+  [
+   "ऐप्स",
+   "APPS"
+  ]
+ ]
+}
