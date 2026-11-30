@@ -35,6 +35,18 @@ for s in T['scenes']:
         for j, r in enumerate(acts):
             A = .6 + (j + .5) * (d * .85 - .6) / len(acts); taps.append(S + A)
             if r.get('k') == 'field': typing(S + A + .1, str(r['to']), 1.2)
+    elif ty == 'start':
+        Q = [[a - S, b - S] for a, b, _ in s['sents']]; k = len(Q) > 1
+        tc = Q[1][0] + (Q[1][1] - Q[1][0]) * .45 if k else d * .55; ty_ = Q[1][1] - .15 if k else d * .85
+        taps.append(S + .3); typing(S + .9, s.get('query', 'cmd'), .6); taps.extend([S + tc, S + ty_])
+    elif ty == 'browser2':
+        te = typing(S + .4, s.get('url', 'www.example.com'), 1.1); keys.append(te)
+    elif ty == 'notepad':
+        Q = [[a - S, b - S] for a, b, _ in s['sents']]; L = Q[1] if len(Q) > 1 else [.3, d]; dur = L[1] - L[0]
+        typing(S + L[0], s['text'], dur * .55); tS = L[0] + dur * .62; tF = tS + .4; tv = L[1] - .1
+        typing(S + tF, s.get('file', 'NetFix.bat'), max(.4, tv - tF - .4)); taps.append(S + tv)
+    elif ty == 'desk':
+        taps.extend([S + d * .18, S + d * .36, S + d * .5])
     elif ty == 'laptop':
         taps.append(S + .85)
         if s.get('mode') == 'block': spark.append(S + 1.2)

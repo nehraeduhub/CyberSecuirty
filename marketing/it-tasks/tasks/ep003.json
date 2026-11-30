@@ -1,0 +1,261 @@
+{
+ "ep": 3,
+ "series": "RJ NEHRA | DAILY IT TASK",
+ "label": "TASK",
+ "pov": true,
+ "title": "Internet Problem 1 Click Fix",
+ "tagline": "Website नहीं खुल रही? 4 Commands से Fix",
+ "source": "Windows 10 / 11 · Admin CMD ज़रूरी · release के समय कुछ सेकंड Internet कटेगा · आख़िर में Restart करें",
+ "accent": "#e11d2e",
+ "music": "drive",
+ "next": "Laptop Battery की असली Health",
+ "thumb": {
+  "layout": "it",
+  "usb": false,
+  "words": [
+   "1 CLICK FIX",
+   "Internet Problem ख़त्म!"
+  ],
+  "sub": "4 Commands + Secret File 🤫",
+  "screen": "✅ FIXED",
+  "icon": "📶",
+  "emoji": "😤"
+ },
+ "scenes": [
+  {
+   "type": "browser2",
+   "style": "CALM",
+   "vo": "वाई फ़ाई फ़ुल, पर वेबसाइट नहीं खुल रही? बार बार लोडिंग? [SHORT PAUSE] [CONFIDENT] रुकिए, राउटर मत तोड़िए! ये चार कमांड्स, ज़्यादातर नेटवर्क प्रॉब्लम ठीक कर देती हैं।",
+   "head": "Internet है, पर<br>Website नहीं खुल रही? 😤",
+   "mode": "fail",
+   "tab": "www.example.com"
+  },
+  {
+   "type": "text",
+   "style": "CONFIDENT",
+   "vo": "और आख़िर में, एक ऐसी फ़ाइल बनाएँगे, जो एक क्लिक में, सब ठीक कर देगी।",
+   "bg": "#ffffff",
+   "big": "आख़िर तक देखिए 👀",
+   "small": "🤫 1-Click Fix File बनाना सीखो",
+   "size": 120
+  },
+  {
+   "type": "start",
+   "style": "CALM",
+   "vo": "स्टार्ट में, सी एम डी सर्च कीजिए। रन ऐज़ एडमिनिस्ट्रेटर पर क्लिक कीजिए, और यस।",
+   "head": "स्टेप 1 · Admin CMD",
+   "app": "Command Prompt",
+   "query": "cmd"
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "पहली कमांड, आई पी कॉन्फ़िग, फ़्लश डी एन एस। ये पुराना, ख़राब डी एन एस कैश, साफ़ कर देती है।",
+   "head": "स्टेप 2 · DNS साफ़ 🧹",
+   "shell": "cmd",
+   "lines": [
+    [
+     "ipconfig /flushdns",
+     "Windows IP Configuration\n\nSuccessfully flushed the DNS Resolver Cache."
+    ]
+   ],
+   "hl": "Successfully flushed",
+   "h": 560
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "फिर, आई पी कॉन्फ़िग रिलीज़, और रिन्यू। इससे राउटर से, नया आई पी एड्रेस मिलता है।",
+   "head": "स्टेप 3 · नया IP 🔄",
+   "shell": "cmd",
+   "lines": [
+    [
+     "ipconfig /release",
+     "Windows IP Configuration\n\nWireless LAN adapter Wi-Fi:\n   IPv4 Address. . . . . : (released)"
+    ],
+    [
+     "ipconfig /renew",
+     "Wireless LAN adapter Wi-Fi:\n   IPv4 Address. . . . . : 192.168.1.7\n   Default Gateway . . . : 192.168.1.1"
+    ]
+   ],
+   "h": 700
+  },
+  {
+   "type": "term",
+   "style": "CALM",
+   "vo": "अब, नेटश विनसॉक रीसेट, और नेटश इंट आई पी रीसेट। ये विंडोज़ की नेटवर्क सेटिंग्स रीसेट कर देती हैं। फिर कंप्यूटर रीस्टार्ट कीजिए।",
+   "head": "स्टेप 4 · Network Reset ♻️",
+   "shell": "cmd",
+   "lines": [
+    [
+     "netsh winsock reset",
+     "Successfully reset the Winsock Catalog.\nYou must restart the computer in order to complete the reset."
+    ],
+    [
+     "netsh int ip reset",
+     "Resetting Interface, OK!\nResetting Unicast Address, OK!\nRestart the computer to complete this action."
+    ]
+   ],
+   "h": 700
+  },
+  {
+   "type": "browser2",
+   "style": "CALM",
+   "vo": "रीस्टार्ट के बाद, ज़्यादातर मामलों में, वेबसाइट फिर से फटाफट खुलेगी।",
+   "head": "Restart के बाद… ⚡",
+   "mode": "ok",
+   "okText": "Page Loaded!"
+  },
+  {
+   "type": "notepad",
+   "style": "CONFIDENT",
+   "vo": "अब सीक्रेट! नोटपैड खोलिए, ये लाइनें लिखिए, और नेट फ़िक्स डॉट बैट नाम से सेव कीजिए।",
+   "head": "🤫 Secret · 1-Click File",
+   "text": "@echo off\nipconfig /flushdns\nipconfig /release\nipconfig /renew\nnetsh winsock reset\nnetsh int ip reset\necho Done! Please restart your PC.\npause",
+   "file": "NetFix.bat"
+  },
+  {
+   "type": "desk",
+   "style": "CONFIDENT",
+   "vo": "अगली बार, बस इस फ़ाइल पर राइट क्लिक, रन ऐज़ एडमिनिस्ट्रेटर, और काम ख़त्म!",
+   "head": "अगली बार · बस 1 Click 🖱️",
+   "file": "NetFix.bat",
+   "run": [
+    "Successfully flushed the DNS Resolver Cache.",
+    "Windows IP Configuration",
+    "   IPv4 Address. . . : 192.168.1.7",
+    "Successfully reset the Winsock Catalog.",
+    "Resetting Interface, OK!",
+    "Done! Please restart your PC.",
+    "Press any key to continue . . ."
+   ],
+   "done": "Done! अब Restart करें"
+  },
+  {
+   "type": "engage",
+   "style": "CONFIDENT",
+   "vo": "इसे सेव कीजिए, और उस दोस्त को भेजिए। कमेंट में लिखिए, फ़िक्स।",
+   "word": "FIX"
+  },
+  {
+   "type": "closing",
+   "style": "CONFIDENT",
+   "vo": "मैं हूँ आर जे नेहरा। फ़ॉलो कीजिए, कल, एक और टास्क।",
+   "line": "रोज़ 1 टास्क · 1 नया हुनर"
+  }
+ ],
+ "show": [
+  [
+   "आई पी कॉन्फ़िग, फ़्लश डी एन एस",
+   "ipconfig /flushdns"
+  ],
+  [
+   "रन ऐज़ एडमिनिस्ट्रेटर",
+   "Run as administrator"
+  ],
+  [
+   "आई पी कॉन्फ़िग रिलीज़",
+   "ipconfig /release"
+  ],
+  [
+   "नेटश इंट आई पी रीसेट",
+   "netsh int ip reset"
+  ],
+  [
+   "कंप्यूटर रीस्टार्ट",
+   "computer restart"
+  ],
+  [
+   "नेट फ़िक्स डॉट बैट",
+   "NetFix.bat"
+  ],
+  [
+   "नेटश विनसॉक रीसेट",
+   "netsh winsock reset"
+  ],
+  [
+   "नेटवर्क सेटिंग्स",
+   "network settings"
+  ],
+  [
+   "डी एन एस कैश",
+   "DNS cache"
+  ],
+  [
+   "आई पी एड्रेस",
+   "IP address"
+  ],
+  [
+   "आर जे नेहरा",
+   "RJ Nehra"
+  ],
+  [
+   "राइट क्लिक",
+   "right click"
+  ],
+  [
+   "रीस्टार्ट",
+   "Restart"
+  ],
+  [
+   "वाई फ़ाई",
+   "Wi-Fi"
+  ],
+  [
+   "सी एम डी",
+   "cmd"
+  ],
+  [
+   "वेबसाइट",
+   "website"
+  ],
+  [
+   "कमांड्स",
+   "commands"
+  ],
+  [
+   "नेटवर्क",
+   "network"
+  ],
+  [
+   "स्टार्ट",
+   "Start"
+  ],
+  [
+   "विंडोज़",
+   "Windows"
+  ],
+  [
+   "रिन्यू",
+   "renew"
+  ],
+  [
+   "नोटपैड",
+   "Notepad"
+  ],
+  [
+   "फ़िक्स",
+   "FIX"
+  ],
+  [
+   "राउटर",
+   "router"
+  ],
+  [
+   "कमांड",
+   "command"
+  ],
+  [
+   "फ़ाइल",
+   "file"
+  ],
+  [
+   "सेव",
+   "save"
+  ],
+  [
+   "यस",
+   "Yes"
+  ]
+ ]
+}
