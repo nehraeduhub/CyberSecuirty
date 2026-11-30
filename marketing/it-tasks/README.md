@@ -7,6 +7,13 @@ A daily reel series: every day, one real IT task is performed on screen step by 
 - **Scripts:** `tasks/epNNN.json`. Videos go to `out/NNN-Title.mp4` plus `.jpg`.
 - **Pipeline:** the same one as Cyber Jaal (`src/`: narration → owner clone voice → music and typing/click sfx → frames → MP4). The on-screen UI scenes live in `src/it-scenes.js`.
 
+## Hook, title and look (for social media engagement)
+
+- **Hook:** the benefit, with a number, in the first 2 seconds. Examples: "1 CLICK और आपका Laptop / Desktop Safe", "10 सेकंड में Wi-Fi Password", "ये 1 Command Hacker को रोकेगी".
+- **Title (top pill and file name):** short, curiosity-led, Hinglish ("Pen Drive Data Chori Band").
+- **Thumbnail:** a big number or 1–2 words, plus a benefit line, in blue/red/white.
+- **Background:** dotted white (blue dots with some red) behind every working screen. The hook stays dark and punchy.
+
 ## On-screen scene types
 
 | type | shows |
