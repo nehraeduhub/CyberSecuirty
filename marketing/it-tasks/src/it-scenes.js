@@ -50,13 +50,13 @@ regedit:{html:s=>{const seg=s.path.split('\\'),rows=(s.nodefault?[]:[['(Default)
     <div style="margin-top:20px">Value data:</div><div class="ev mono" style="height:62px;border:3px solid #1f6fd1;padding:10px 14px;margin-top:8px;font-size:30px"></div>
     ${s.edit.type=='SZ'?'':`<div style="margin-top:16px;color:#444">Base: ◉ Hexadecimal ○ Decimal</div>`}
     <div class="row" style="justify-content:flex-end;gap:20px;margin-top:22px"><span class="eok" style="width:170px;padding:10px 0;text-align:center;border-radius:6px;background:#1f6fd1;color:#fff;font:600 30px Mukta">OK</span><span style="width:170px;padding:10px 0;text-align:center;border-radius:6px;background:#f0f2f5;border:2px solid #c9d1dd;font:600 30px Mukta">Cancel</span></div></div></div>`:''}${PTR}`},
- anim(e,t,d){const s=T.cur,seg=s.path.split('\\'),adr='Computer\\'+s.path,[x,done,te]=typed(adr,t,s.ready?-9:.5,2);pop(e,'.wn',t,0);$('.adr',e).innerHTML=esc(x)+(done?'':caret(t));
+ anim(e,t,d){const s=T.cur,seg=s.path.split('\\'),adr='Computer\\'+s.path,S=(s.sents||[]).map(z=>[z[0]-s.start,z[1]-s.start]),nav=!s.ready&&S.length>=3,[x,done,te]=typed(adr,t,s.ready?-9:nav?S[1][0]:.5,nav?Math.max(1,(S[1][1]-S[1][0])*.9):2);pop(e,'.wn',t,0);$('.adr',e).innerHTML=esc(x)+(done?'':caret(t));
   let L=9;seg.forEach((g,i)=>{L+=g.length+(i?1:0);const v=x.length>=L||done,n=$('.tn'+i,e);n.style.opacity=v?1:0;n.style.background=done&&i==seg.length-1?'#cce4ff':'none'});
   $$('.vr',e).forEach((r,i)=>{r.style.opacity=s.ready?1:oc(P(t,te+.2+i*.15,te+.5+i*.15))});
-  const hl=s.hl||(s.edit&&s.edit.name),th=s.ready?.8:Math.max(te+.8,d*.45),row=hl&&$$('.vr',e).find(r=>r.dataset.n==hl);
+  const hl=s.hl||(s.edit&&s.edit.name),th=s.ready?.4:nav?S[S.length-1][0]+.4:Math.max(te+.8,d*.45),row=hl&&$$('.vr',e).find(r=>r.dataset.n==hl);
   if(row)row.style.background=t>=th?'#cce4ff':'none';
   const wp=[[te,[900,1150]]],ck=[];if(row){const c=center(row,e);c[0]-=120;wp.push([th-.1,c]);ck.push(th-.1,th+.15)}
-  if(s.edit){const t1=Math.max(th+.8,d*.6),t2=Math.max(t1+.7,d*.75),t3=Math.min(d-.1,Math.max(t2+.8,d*.9));s._t3=t3;s._t1=t1;const dl=$('.dlg',e),vis=t>=t1&&t<t3+.3;
+  if(s.edit){const two=S.length>=2,t1=two?S[0][1]:Math.max(th+.8,d*.6),t2=two?(S[1][0]+S[1][1])/2:Math.max(t1+.7,d*.75),t3=two?S[1][1]-.2:Math.min(d-.1,Math.max(t2+.8,d*.9));s._t3=t3;s._t1=t1;const dl=$('.dlg',e),vis=t>=t1&&t<t3+.3;
    const a=ob(P(t,t1,t1+.35));dl.style.opacity=vis?cl(a*2):0;dl.style.transform=`scale(${.85+.15*a})`;
    const ev=$('.ev',e);ev.innerHTML=t<t2-.6?esc(s.edit.from):t<t2?`<span style="background:#1f6fd1;color:#fff">${esc(s.edit.from)}</span>`:esc(s.edit.to)+caret(t);
    const ok=center('.eok',e);wp.push([t2+.1,ok]);ck.push(t3);if(t>=t3&&row)$('.dt',row).textContent=s.edit.type=='SZ'?s.edit.to:dword(s.edit.to);

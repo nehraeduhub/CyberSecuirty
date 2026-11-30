@@ -14,10 +14,14 @@ for s in T['scenes']:
     elif ty == 'run':
         te = typing(S + .7, s['cmd'], 1.6) - S; taps.append(S + min(d - .2, max(te + .8, d * .8)))
     elif ty == 'regedit':
-        te = (typing(S + .5, 'Computer\\' + s['path'], 2) - S) if not s.get('ready') else -9; th = .8 if s.get('ready') else max(te + .8, d * .45)
+        Q = [[a - S, b - S] for a, b, _ in s['sents']]; nav = not s.get('ready') and len(Q) >= 3
+        te = -9 if s.get('ready') else (typing(S + (Q[1][0] if nav else .5), 'Computer\\' + s['path'], max(1, (Q[1][1] - Q[1][0]) * .9) if nav else 2) - S)
+        th = .4 if s.get('ready') else Q[-1][0] + .4 if nav else max(te + .8, d * .45)
         if s.get('hl') or s.get('edit'): taps.extend([S + th - .1, S + th + .15])
         if s.get('edit'):
-            t1 = max(th + .8, d * .6); t2 = max(t1 + .7, d * .75); t3 = min(d - .1, max(t2 + .8, d * .9))
+            two = len(Q) >= 2
+            t1 = Q[0][1] if two else max(th + .8, d * .6); t2 = (Q[1][0] + Q[1][1]) / 2 if two else max(t1 + .7, d * .75)
+            t3 = Q[1][1] - .2 if two else min(d - .1, max(t2 + .8, d * .9))
             keys.append(S + t2); taps.append(S + t3)
     elif ty == 'term':
         n = len(s['lines'])
