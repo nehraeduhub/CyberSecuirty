@@ -14,6 +14,18 @@ A daily reel series: every day, one real IT task is performed on screen step by 
 - **Thumbnail:** a big number or 1–2 words, plus a benefit line, in blue/red/white.
 - **Background:** dotted white (blue dots with some red) behind every working screen. The hook stays dark and punchy.
 
+## Viral script format (about 55–60 s)
+
+1. **Pattern-interrupt hook (0–6 s):** show the danger or benefit happening (`laptop` scene, e.g. "10 सेकंड में आपका DATA चोरी!"), with a big number and short sentences.
+2. **Open loop (3 s):** "आख़िर तक देखिए 👀 · एक Secret Command भी है", so people stay to the end.
+3. **Fast steps (3–9 s each):** keys → Run → window or registry → change, each synced to the voice.
+4. **Payoff:** the result shown (`laptop` with `mode: block`, or a before/after).
+5. **Secret command (the promised reward):** a one-line terminal shortcut.
+6. **Engagement:** Save · Share · Comment a keyword (e.g. "USB") · Follow (`engage` scene).
+7. **Closing:** RJ Nehra plus a teaser of tomorrow's task (`next`).
+
+Safety notes (admin rights, backup) go in the `source` line, which is on screen the whole time.
+
 ## On-screen scene types
 
 | type | shows |
@@ -25,6 +37,8 @@ A daily reel series: every day, one real IT task is performed on screen step by 
 | `explorer` | File Explorer: path typed, items listed, one item highlighted |
 | `window` | any settings window or web admin page (`url`), with toggles, checkboxes, radios, fields, drop-downs and buttons changed one by one |
 | `recap` | numbered steps with command chips |
+| `laptop` | animated laptop + pen drive: `mode: steal` (data copying, red alert) or `mode: block` (BLOCKED stamp) |
+| `engage` | Save / Share / Comment / Follow cards |
 
 The Cyber Jaal scene types (`hook`, `presenter`, `cards`, `tips`, `icons`, `closing` and others) are also available.
 
@@ -32,10 +46,10 @@ The Cyber Jaal scene types (`hook`, `presenter`, `cards`, `tips`, `icons`, `clos
 
 ### Part 1 · Daily Windows use (1–40)
 1. USB storage enable / disable (regedit, `reg add`)
-2. Check your IP address (`ipconfig /all`)
+2. Show a saved Wi-Fi password (`netsh wlan show profile name=… key=clear`)
 3. Clear the DNS cache (`ipconfig /flushdns`)
 4. Network reset (`netsh winsock reset`, `netsh int ip reset`)
-5. Show a saved Wi-Fi password (`netsh wlan show profile name=… key=clear`)
+5. Check your IP address (`ipconfig /all`)
 6. Full system info (`systeminfo`, `msinfo32`)
 7. Laptop serial number and model (`Get-CimInstance Win32_BIOS`)
 8. Repair corrupt system files (`sfc /scannow`)

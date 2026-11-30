@@ -35,6 +35,11 @@ for s in T['scenes']:
         for j, r in enumerate(acts):
             A = .6 + (j + .5) * (d * .85 - .6) / len(acts); taps.append(S + A)
             if r.get('k') == 'field': typing(S + A + .1, str(r['to']), 1.2)
+    elif ty == 'laptop':
+        taps.append(S + .85)
+        if s.get('mode') == 'block': spark.append(S + 1.2)
+    elif ty == 'engage':
+        cards.extend(S + .2 + i * d * .18 for i in range(4))
     elif ty in ('reveal', 'tips', 'recap'):
         n = len(s.get('steps') or s.get('tips') or s.get('items'))
         cards.extend(S + .2 + k * d * .8 / n for k in range(n))
