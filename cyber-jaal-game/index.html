@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Cyber Jaal Mission 101</title>
-<meta name="claude:search" content="A 3D third-person battle-royale style cyber-crime awareness game in Hindi. Players jump from a plane, parachute onto an island, fight scammer bots, loot supply crates holding prevention tips, survive a shrinking zone and clear tasks: a scam phone call, spotting red flags in a fake FIR, sorting safe and unsafe actions, and a quiz-powered boss fight against a fake police officer in the Digital Arrest case. 101 stages from the Cyber Jaal book, with a HUD, minimap, compass and kill feed.">
+<meta name="claude:search" content="A 3D third-person cyber-crime awareness game in Hindi with a working in-game smartphone. Players parachute onto an island town and live through the Digital Arrest scam step by step: answer or cut scam calls, inspect a fake FIR, block and report numbers, verify at a police post, refuse a fake officer video call, tell family, report on a practice Chakshu form, help a neighbour call 1930 in the golden hour, file a practice portal complaint and change phone privacy settings, then raid the scam call centre. Battle-royale style HUD, minimap and boss fight.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Teko:wght@500;600;700&family=Hind:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -158,6 +158,159 @@ kbd{font-family:Teko,sans-serif;font-size:18px;background:#000;border:1px solid 
 #bRel{right:24px;bottom:210px}
 #bMed{right:200px;bottom:40px}
 #bAim{right:92px;bottom:226px}
+/* objective panel + story HUD */
+#obj .stp{font-size:12px;color:var(--dim)}
+#obj .cur{font-size:16px;font-weight:600;color:#fff;margin:2px 0 4px}
+#obj .prg{font-size:13px;color:#9fe3f2;line-height:1.45}
+#obj .bon{font-size:12px;color:var(--dim);margin-top:4px}
+#hintB{pointer-events:auto;min-height:34px;padding:2px 12px;margin-top:6px;font-family:Hind,sans-serif;font-size:14px;background:#3a1d0f;border-color:var(--or)}
+#tmr{position:absolute;left:50%;top:48px;transform:translateX(-50%);background:#b91c1c;color:#fff;font-size:26px;padding:0 16px;border-radius:6px;box-shadow:0 0 0 2px #fff4}
+#phBtn{position:fixed;left:16px;bottom:52px;z-index:12;background:#111827e6;border:2px solid #fff6;color:#fff;font-family:Teko,Hind,sans-serif;font-size:24px;padding:4px 16px;border-radius:12px}
+#phBadge{position:absolute;top:-8px;right:-8px;background:#dc2626;color:#fff;border-radius:12px;min-width:24px;height:24px;font:700 14px/24px Hind,sans-serif;text-align:center}
+#dlg{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);width:min(720px,94vw);z-index:26;background:#15110df2;border:2px solid var(--sand);border-radius:14px;padding:14px 18px}
+#dlg b{font-family:Teko,Hind,sans-serif;font-size:26px;color:var(--sand);font-weight:600}
+#dlg p{font-size:17px;margin:4px 0 10px}
+#dlg div{display:grid;gap:8px}
+#dlg button{text-align:left}
+.rev{text-align:left;background:#33150a;border:1px solid #8a2e0e;border-radius:10px;padding:10px 16px;margin-top:12px}
+.rev.ok{background:#0f2a30;border-color:#2f6f7c}
+.rev p{margin:.5em 0;font-size:15px}
+.rev li{margin:4px 0}
+.keys2{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:12px;font-size:14px;color:var(--dim)}
+.vt{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:15px}
+.vt input{width:20px;height:20px}
+/* phone */
+#phone{position:fixed;right:max(16px,4vw);top:50%;transform:translateY(-50%);width:min(390px,94vw);height:min(800px,96vh);z-index:30;font-family:Hind,system-ui,sans-serif}
+.pf{width:100%;height:100%;background:#0b0b0c;border:3px solid #3c3c40;border-radius:44px;padding:10px 10px 6px;box-shadow:0 24px 70px #000d;display:flex;flex-direction:column;position:relative;overflow:hidden}
+.pf.vib{animation:vib .18s linear infinite}
+@keyframes vib{0%,100%{transform:translateX(0)}25%{transform:translateX(-2px) rotate(-.4deg)}75%{transform:translateX(2px) rotate(.4deg)}}
+.psb{display:flex;justify-content:space-between;padding:4px 22px;font:600 13px Hind,sans-serif;color:#fff}
+.pnet b{letter-spacing:-2px;font-size:10px}
+.pscr{flex:1;min-height:0;background:#f3f4f6;color:#111827;border-radius:30px;overflow:hidden;position:relative;display:flex;flex-direction:column;font-size:15px;line-height:1.4;user-select:text;-webkit-user-select:text}
+.pscr button{font-family:Hind,system-ui,sans-serif;color:inherit;border-radius:10px}
+.pnav{display:flex;justify-content:space-around;padding:6px 0 2px}
+.pnav button{background:transparent;border:0;color:#d1d5db;min-height:38px;font-size:14px;padding:4px 10px}
+.pban{position:absolute;left:16px;right:16px;top:40px;background:#fffffff5;color:#111;border-radius:16px;padding:10px 14px;box-shadow:0 8px 24px #0006;z-index:5;cursor:pointer;display:flex;flex-direction:column;animation:drop .3s ease-out}
+.pban b{font-size:14px}.pban span{font-size:13px;color:#374151}
+@keyframes drop{from{transform:translateY(-30px);opacity:0}}
+.ptoast{position:absolute;left:18px;right:18px;bottom:70px;background:#111827f2;color:#f9fafb;border-radius:12px;padding:10px 14px;font-size:14px;line-height:1.45;opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none;z-index:6}
+.ptoast.on{opacity:1;transform:none}
+.hm{flex:1;background:linear-gradient(170deg,#0f766e,#1e3a8a 55%,#7c2d12);color:#fff;padding:30px 18px 18px;display:flex;flex-direction:column}
+.hclk{font:600 64px/1 Teko,sans-serif;text-align:center}
+.hdt{text-align:center;font-size:15px;opacity:.9;margin-bottom:26px}
+.hgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 8px}
+.happ{background:transparent;border:0;color:#fff;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13px;padding:0;min-height:0}
+.hic{width:58px;height:58px;border-radius:16px;display:grid;place-items:center;position:relative;box-shadow:0 4px 10px #0004}
+.hic i,.bd{position:absolute;top:-6px;right:-6px;background:#dc2626;color:#fff;border-radius:11px;min-width:22px;height:22px;font:700 12px/22px Hind,sans-serif;font-style:normal;text-align:center;padding:0 5px}
+.bd{position:static;display:inline-block;margin-left:6px}
+.hdock{margin-top:auto;background:#ffffff26;border-radius:14px;padding:10px 12px;font-size:13px}
+.ah{display:flex;align-items:center;gap:10px;padding:12px 12px;background:#fff;border-bottom:1px solid #e5e7eb;min-height:58px}
+.ah.bankh{background:#5b21b6;color:#fff}
+.at{flex:1;min-width:0}.at b{display:block;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.at small{color:#6b7280;font-size:12px}
+.bankh .at small{color:#ddd6fe}
+.ab{background:transparent;border:0;font-size:26px;min-height:40px;padding:0 8px;color:#111827}
+.sc{flex:1;min-height:0;overflow:auto;background:#f3f4f6}
+.pad{padding:14px}
+.li{display:flex;align-items:center;gap:12px;width:100%;padding:10px 14px;background:#fff;border:0;border-bottom:1px solid #eef0f3;border-radius:0!important;text-align:left;min-height:60px}
+.lt{flex:1;min-width:0}.lt b{display:block;font-size:15px;font-weight:600}.lt small{color:#6b7280;font-size:12.5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lr{font-size:12px;color:#6b7280;display:flex;align-items:center;gap:4px}
+.pav{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;flex:none}
+.pav.big{width:88px;height:88px;font-size:36px;margin:0 auto}
+.tg{font-style:normal;font-size:11px;background:#fee2e2;color:#b91c1c;padding:0 6px;border-radius:6px}
+.emp{text-align:center;color:#6b7280;padding:30px}
+.mut{color:#6b7280;font-size:13px}
+.ok{color:#15803d;font-weight:600}
+.tabs{display:flex;background:#fff;border-bottom:1px solid #e5e7eb}
+.tabs button{flex:1;background:transparent;border:0;border-bottom:3px solid transparent;border-radius:0!important;min-height:44px;font-size:14px}
+.tabs button.on{border-color:#16a34a;color:#15803d;font-weight:600}
+.dsp{text-align:center;font:500 32px/1.2 Hind,sans-serif;padding:14px 8px;min-height:64px;word-break:break-all}
+.dsp span{font-size:18px}
+.kpd{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:4px 26px}
+.kpd button{height:56px;border-radius:50%!important;background:#e5e7eb;border:0;font-size:24px;font-weight:500}
+.kpa{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:12px 26px;align-items:center;justify-items:center}
+.cbg,.cbr{width:64px;height:64px;border-radius:50%!important;border:0;display:grid;place-items:center;padding:0}
+.cbg{background:#16a34a}.cbr{background:#dc2626}
+.kdel{background:transparent;border:0;font-size:24px}
+.det{text-align:center;padding:20px 10px;background:#fff}.det h4{margin:10px 0 0;font-size:20px}.num{font-size:18px;margin:4px 0}
+.chat{background:#e8ecef;padding:10px;display:flex;flex-direction:column;gap:8px}
+.bub{max-width:84%;background:#fff;border-radius:12px;padding:8px 10px 4px;align-self:flex-start;box-shadow:0 1px 1px #0001}
+.bub.me{background:#dbeafe;align-self:flex-end}
+.bub p{margin:0 0 2px;white-space:pre-wrap;overflow-wrap:anywhere}.bub small{display:block;text-align:right;color:#6b7280;font-size:11px}
+.bub.typ p{letter-spacing:3px;color:#6b7280}
+.cpy{background:#fef3c7;border-bottom:1px dashed #b45309;cursor:pointer;padding:0 2px;border-radius:3px}
+.fcard{display:flex;gap:10px;align-items:center;background:#f3f4f6;border:1px solid #e5e7eb;padding:8px;width:100%;text-align:left;margin-bottom:4px}
+.fic{background:#dc2626;color:#fff;font-weight:700;font-size:12px;padding:10px 6px;border-radius:6px;flex:none}
+.fcard small{display:block;color:#6b7280;font-size:12px}
+.lnk{background:#eff6ff;border:1px solid #bfdbfe;color:#1d4ed8;width:100%;text-align:left;margin:4px 0;font-size:14px}
+.unk{background:#fff7ed;border:1px solid #fed7aa;border-radius:10px;padding:8px 10px;font-size:13px;color:#9a3412;text-align:center}
+.unk div{display:flex;gap:8px;justify-content:center;margin-top:6px}.unk button{background:#fff;border:1px solid #fdba74;min-height:36px;padding:2px 12px;color:#c2410c}
+.cin{background:#fff;border-top:1px solid #e5e7eb;padding:8px;display:flex;flex-direction:column;gap:6px}
+.qr{display:flex;flex-direction:column;gap:6px}.qr button{background:#eff6ff;border:1px solid #bfdbfe;text-align:left;min-height:38px;font-size:14px;padding:6px 10px}
+.fake{background:#f3f4f6;border-radius:20px;padding:8px 14px;color:#9ca3af;font-size:14px}
+.sht{position:absolute;inset:0;background:#0006;display:flex;align-items:flex-end;z-index:4}
+.shb{background:#fff;width:100%;border-radius:18px 18px 0 0;padding:14px;display:flex;flex-direction:column;gap:6px}
+.shb button{background:#f3f4f6;border:0;min-height:46px;text-align:left;font-size:15px;padding:0 14px}
+.firdoc{background:#fffdf7;color:#2a2116;padding:16px 14px;position:relative;box-shadow:0 2px 8px #0006}
+.firdoc h4{text-align:center;margin:0;font-size:19px}.fs{text-align:center;font-size:12px;color:#6b5a40;margin:2px 0 8px}
+.fl{display:block;width:100%;text-align:left;border:1px dashed #b9a682!important;background:transparent;margin:6px 0;padding:8px 10px;font-size:14px;border-radius:4px!important}
+.fl.hit{background:#ffd9c9;border:2px solid #b3261e!important}.fl.miss{background:#dfe9e5;border:2px solid #3f7d72!important}
+.stamp{position:absolute;right:14px;bottom:8px;transform:rotate(-12deg);border:3px double #b3261e88;color:#b3261e88;font:600 20px Teko,sans-serif;padding:0 8px;border-radius:6px}
+.fhelp{color:#e5e7eb;font-size:13px;text-align:center}
+.smsimg{background:#fff;border-radius:10px;padding:12px}
+.wbar{display:flex;align-items:center;gap:6px;background:#fff;padding:8px;border-bottom:1px solid #e5e7eb}
+.wurl{flex:1;background:#f3f4f6;border-radius:18px;padding:6px 12px;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;gap:6px;align-items:center}
+.web{background:#fff}
+.srch{padding:40px 18px;text-align:center}.slogo{font:700 52px Teko,sans-serif;color:#ea580c}
+.srch form,.rbar{display:flex;gap:6px;margin:10px 0}.rbar{padding:10px 12px;margin:0;border-bottom:1px solid #eee}
+.srch input,.rbar input,.fld input,.fld select,.fld textarea{flex:1;font:16px Hind,sans-serif;padding:10px 12px;border:1px solid #d1d5db;border-radius:10px;background:#fff;color:#111;min-height:44px;width:100%}
+.sbtn,.pbtn,.sbtn2{background:#ea580c;color:#fff;border:0;min-height:44px;padding:0 16px;font-weight:600;font-size:15px}
+.pbtn{background:#1d4ed8;width:100%;margin-top:10px}.sbtn2{background:#e5e7eb;color:#111;width:100%;margin:4px 0}
+.sug{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px}.sug button{background:#f3f4f6;border:1px solid #e5e7eb;font-size:13px;min-height:36px;padding:4px 12px;border-radius:18px!important}
+.wres{padding:12px 14px;border-bottom:1px solid #eee;text-align:left}.wres small{color:#15803d;font-size:12px}
+.rt{display:block;background:transparent;border:0;color:#1d4ed8;font-size:16px;font-weight:600;text-align:left;padding:2px 0;min-height:0}
+.wres p{margin:2px 0;color:#4b5563;font-size:13px}
+.adl{font-size:11px;font-weight:700;background:#111;color:#fff;padding:0 6px;border-radius:4px;margin-right:6px}
+.rcall{background:#f0fdf4;border:1px solid #bbf7d0;color:#15803d;font-size:13px;min-height:36px;margin-top:4px;display:inline-flex;gap:6px;align-items:center;padding:2px 10px}
+.wp{padding:14px}.wp h3{font:600 22px Hind,sans-serif;margin:0 0 8px;color:#111}.wp ul{padding-left:20px}
+.crd{background:#f9fafb;border:1px solid #e5e7eb;border-radius:10px;padding:10px 12px;margin:8px 0}.crd.warn{background:#fef2f2;border-color:#fecaca;color:#991b1b}
+.adp{background:#fffbeb;min-height:100%}
+.prac{background:#fef9c3;color:#713f12;font-size:12px;padding:6px 12px;border-bottom:1px solid #fde68a}
+.fld{display:block;font-size:13px;font-weight:600;color:#374151;margin:10px 0 0}.fld span{display:flex;gap:6px;margin-top:4px}.fld>input,.fld>select,.fld>textarea{margin-top:4px}
+.fld span button{background:#e0e7ff;border:0;color:#3730a3;font-size:13px;padding:0 10px;flex:none}
+.ferr{display:none;background:#fef2f2;color:#b91c1c;border:1px solid #fecaca;border-radius:8px;padding:8px 10px;font-size:13px;margin:10px 0 0}
+.bal{background:#fff;margin:12px;border-radius:14px;padding:16px;text-align:center}.bal small{color:#6b7280}.bal b{display:block;font-size:30px;margin:4px 0}.bal button{background:#ede9fe;border:0;color:#5b21b6;min-height:34px;padding:0 14px}
+.bgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 12px}.bgrid button{background:#5b21b6;color:#fff;border:0;min-height:52px;font-weight:600}
+.sh{margin:16px 14px 6px;font-size:14px;color:#6b7280}
+.cnf{background:#fff;border-radius:12px;padding:14px;text-align:center;font-size:20px;font-weight:600}.cnf small{display:block;font-size:13px;color:#6b7280;font-weight:400}
+.tg2 .sw{width:52px;height:30px;border-radius:15px!important;background:#d1d5db;border:0;position:relative;padding:0;flex:none;min-height:0}
+.sw i{position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px #0004}
+.sw.on{background:#16a34a}.sw.on i{left:25px}
+.rad{width:22px;height:22px;border-radius:50%;border:2px solid #9ca3af;flex:none}.rad.on{border:7px solid #16a34a}
+.cv{flex:1;display:flex;flex-direction:column;align-items:center;background:linear-gradient(180deg,#1f2937,#0b1220);color:#fff;padding:36px 16px 20px;text-align:center;min-height:0}
+.cvt{font-size:14px;opacity:.8;margin-bottom:22px}.cvn{font-size:24px;font-weight:600;margin-top:14px}.cvl{font-size:14px;opacity:.75}.cvs{font-size:13px;color:#fca5a5;margin-top:6px}
+.cbtns{margin-top:auto;display:flex;justify-content:space-around;width:100%}.cbtns.one{justify-content:center}.cbtns button{width:72px;height:72px;flex-direction:column;font-size:12px;gap:0}.cbtns span{display:block;font-size:11px}
+.cv.act{padding:16px 12px 12px;align-items:stretch;text-align:left}
+.cah{display:flex;gap:10px;align-items:center;margin-bottom:10px}.cah small{display:block;opacity:.7;font-size:12px}
+.ctr{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:6px;padding:4px}
+.ctr p{margin:0;background:#ffffff14;border-radius:10px;padding:8px 10px;font-size:15px}.ctr p.me{background:#1d4ed8aa;align-self:flex-end}.ctr .dots{background:none;opacity:.6;letter-spacing:4px}
+.copt{display:flex;flex-direction:column;gap:6px;margin-top:8px}.copt button{background:#ffffff1f;border:1px solid #ffffff40;color:#fff;text-align:left;font-size:14px;min-height:42px;padding:6px 10px}
+.ckp .dsp{font-size:22px;padding:6px;min-height:40px}.dk button{background:#ffffff22;color:#fff;height:46px}
+.cctl{display:flex;justify-content:space-around;align-items:center;margin-top:10px}.cctl button{background:#ffffff1a;border:0;color:#fff;width:64px;height:64px;border-radius:50%!important;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:10px;padding:0;gap:2px}
+.cctl button.on{background:#fff3}.cctl .cbr{background:#dc2626;width:68px;height:68px}
+.cv.vid{padding:0;position:relative;justify-content:flex-end}
+.vsc{position:absolute;inset:0;width:100%;height:100%}
+.mouth{animation:mouth .23s infinite alternate}
+@keyframes mouth{to{ry:6}}
+.self{position:absolute;right:12px;top:52px;width:72px;height:96px;border-radius:10px;overflow:hidden;border:2px solid #fff8;background:#111;display:grid;place-items:center;font-size:11px}
+.self svg{width:100%;height:100%}
+.vtop{position:absolute;left:12px;top:14px;text-align:left;text-shadow:0 1px 3px #000}.vtop span{display:block;font-size:12px}
+.vbot{position:relative;width:100%;padding:0 10px;max-height:46%;display:flex;flex-direction:column}
+.vbot .ctr p{background:#000a}
+.cv.vid .cctl{position:relative;width:100%;padding:8px 0 14px;background:#000a}
+@media(max-width:600px){#phone{inset:0;transform:none;width:100%;height:100%}.pf{border-radius:0;border:0;padding:0}.pscr{border-radius:0}.psb{padding:4px 12px}}
+@media(max-width:760px),(max-height:500px){#phBtn{left:12px;bottom:46px;font-size:20px;padding:2px 12px}#dlg{bottom:8px}#tmr{top:8px;font-size:20px}}
+@media(prefers-reduced-motion:reduce){.pf.vib,.mouth,.pban{animation:none}}
+
 @media(max-width:760px){.lob{grid-template-columns:minmax(0,1fr)}.lr{display:none}.lp{height:auto;max-height:100%;align-self:end;border-right:0;border-top:1px solid var(--line);background:#0f0c09f0}.stg{max-height:30vh}.arena{grid-template-columns:minmax(0,1fr)}.sort{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:760px),(max-height:500px){#comp,#medBox,#gearRow{display:none}#obj{font-size:13px;width:min(260px,52vw);padding:6px 10px}#obj h4{font-size:18px}#mini{width:112px;height:112px}#feed{top:130px;width:min(260px,56vw);font-size:12px}#ammoBox{top:8px;bottom:auto;right:136px}#ammoBox b{font-size:34px}#ammoBox small{font-size:15px}#msg{top:30%}#msg b{font-size:30px}#msg span{font-size:14px}#bot{left:12px;transform:none;width:40vw;bottom:14px}.tb{width:56px;height:56px;font-size:17px}#bFire{right:16px;bottom:76px;width:76px;height:76px}#bJump{right:104px;bottom:20px}#bUse{right:104px;bottom:104px}#bRel{right:20px;bottom:164px}#bAim{right:90px;bottom:182px}#bMed{right:176px;bottom:20px}#prompt{font-size:19px;top:62%}}
 @media(max-width:760px){#ammoBox{top:128px;right:14px}#feed{top:190px}#prompt{top:52%;font-size:17px}}
@@ -168,7 +321,8 @@ kbd{font-family:Teko,sans-serif;font-size:18px;background:#000;border:1px solid 
 <canvas id="c" aria-label="3D गेम मैदान"></canvas>
 
 <div id="hud" class="hide">
-  <div id="obj"><h4>केस 1: Digital Arrest</h4><ul id="objL"></ul><div id="zt"></div></div>
+  <div id="obj"><h4>केस 1: Digital Arrest</h4><div id="objL"></div><button id="hintB">संकेत (G)</button></div>
+  <div id="tmr" class="hide"></div>
   <canvas id="comp" width="360" height="30"></canvas>
   <canvas id="mini" width="340" height="340"></canvas>
   <div id="feed"></div>
@@ -182,6 +336,9 @@ kbd{font-family:Teko,sans-serif;font-size:18px;background:#000;border:1px solid 
   <button id="jump" class="go hide">विमान से कूदें</button>
 </div>
 
+<button id="phBtn" class="hide" aria-label="फोन खोलें">फोन <kbd class="dk">P</kbd><span id="phBadge" class="hide">0</span></button>
+<div id="dlg" class="hide" role="dialog"></div>
+<div id="phone" class="hide" aria-label="फोन"></div>
 <div id="touch" class="hide">
   <div id="tl"><div id="knob"><i></i></div></div><div id="tr"></div>
   <button class="tb" id="bFire">फायर</button><button class="tb" id="bJump">कूद</button><button class="tb" id="bUse">E</button><button class="tb" id="bRel">रीलोड</button><button class="tb" id="bMed">मेड</button><button class="tb" id="bAim">स्कोप</button>
@@ -202,452 +359,9 @@ kbd{font-family:Teko,sans-serif;font-size:18px;background:#000;border:1px solid 
 <div id="resume" class="ov hide"><div><h2 style="color:var(--sand)">खेल रुका है</h2><p>जारी रखने के लिए क्लिक करें</p></div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script>
-{
-const STAGES=["Digital Arrest स्कैम","Honey Trap","Sextortion","Deepfake स्कैम","AI Voice Clone फ्रॉड","WhatsApp Hijacking","APK Malware","Spyware","Fake Female Profile Trap","सोशल मीडिया जासूसी","Geo-tagging","फर्जी रक्षा भर्ती स्कैम","सरकारी दस्तावेज़ फर्जीवाड़ा","फर्जी CBI / ED अधिकारी स्कैम","UPI फ्रॉड","QR Code स्कैम","Remote Access स्कैम","SIM Swap फ्रॉड","ATM Skimming","पेंशन स्कैम","सैलरी अकाउंट फ्रॉड","फर्जी सरकारी लोन स्कैम","फर्जी पुलिस Verification स्कैम","KYC स्कैम","फर्जी Income Tax Refund स्कैम","PAN कार्ड पहचान चोरी","ऑनलाइन निवेश घोटाला","फर्जी शेयर मार्केट एडवाइजर","Cryptocurrency फ्रॉड","फर्जी ट्रेडिंग ऐप","Ransomware हमला","डेटा चोरी और Insider Threat","रक्षा कर्मियों के परिवारों पर साइबर हमला","ईमेल Phishing हमला","भाग–1 चेकपॉइंट","फेक बिजली बिल स्कैम","फेक कूरियर स्कैम","जॉब फ्रॉड","ऑनलाइन गेमिंग फ्रॉड","बच्चों की साइबर सुरक्षा","महिलाओं के खिलाफ साइबर अपराध","वरिष्ठ नागरिक फ्रॉड","ऑनलाइन शॉपिंग फ्रॉड","फर्जी अधिकारी की प्रोफाइल","मैट्रिमोनियल फ्रॉड","लकी ड्रॉ स्कैम","फर्जी ट्रैवल बुकिंग","फर्जी सरकारी वेबसाइट","वेबसाइट Defacement","सरकारी संस्थानों पर साइबर हमला","बैंकिंग साइबर अटैक","हेल्थ सेक्टर साइबर हमला","शिक्षा संस्थानों का डेटा लीक","Critical Infrastructure पर हमला","Supply Chain Attack","सोशल मीडिया Intelligence","OSINT का दुरुपयोग","Dark Web डेटा बिक्री","फर्जी NGO और चैरिटी फ्रॉड","क्रिप्टो माइनिंग Malware","फेक न्यूज़ और Misinformation","Video Conference फ्रॉड","सोशल मीडिया DM Phishing","आधार Biometric फ्रॉड","पब्लिक Wi-Fi अटैक","Like & Earn स्कैम","FASTag KYC स्कैम","फर्जी ट्रैफिक चालान","मिसकॉल स्कैम","फर्जी बीमा और पॉलिसी स्कैम","भाग–2 चेकपॉइंट","AI Voice Clone स्कैम","AI वीडियो कॉल फ्रॉड","AI चैटबॉट धोखाधड़ी","Deepfake न्यूज़","QR Code रिप्लेसमेंट स्कैम","eSIM फ्रॉड","क्लाउड Data Breach","स्मार्टफोन ऐप परमिशन फ्रॉड","Smart Home हैकिंग","IoT डिवाइस अटैक","स्मार्ट CCTV हैक","बच्चों के गेमिंग अकाउंट हैक","सोशल मीडिया Influencer फ्रॉड","फर्जी NGO और Crowdfunding स्कैम","Digital Arrest 2.0","Cyber Bullying","ऑनलाइन स्टॉक मार्केट गुरु","क्रिप्टो इन्वेस्टमेंट स्कैम","Dark Web","Data Broker","पासवर्ड री-यूज़ का खतरा","सार्वजनिक Wi-Fi का जाल","डिजिटल वसीयत","बच्चों के लिए साइबर सुरक्षा","वरिष्ठ नागरिकों की डिजिटल सुरक्षा","महिलाओं की साइबर सुरक्षा","छोटे व्यापारियों पर साइबर हमला","परिवार की डिजिटल सुरक्षा योजना","Cyber Hygiene","फाइनल बॉस: अंतिम अध्याय"];
-const PART=n=>n<=35?0:n<=71?1:2;
-const PCOL=["#e3cc94","#d08a3c","#c0563a"];
-const PNAME=["भाग 1: राष्ट्र के रक्षक भी निशाने पर","भाग 2: आम भारतीय कैसे बनते हैं शिकार","भाग 3: डिजिटल भविष्य, उभरते खतरे"];
-const BOSS=[35,71,101];
-const PLAYABLE=[1];
-const RANKS=[[0,"रिक्रूट"],[150,"कैडेट"],[300,"साइबर स्काउट"],[600,"साइबर कमांडो"],[1500,"साइबर जनरल"]];
-
-/* ---------- Case 1 content (from Chapter 1 of the book) ---------- */
-const CASE1={
- brief:`रात का सन्नाटा। रमेश जी के फोन पर कॉल आती है: <b>“पुलिस मुख्यालय से बोल रहा हूँ। आपके नाम से आतंकी गतिविधियों को पैसा भेजने का मामला दर्ज है।”</b> कुछ ही पलों में WhatsApp पर FIR आती है, उसमें उनका सही नाम, पता और पहचान-पत्र नंबर है। फिर वर्दी पहने “अधिकारी” की वीडियो कॉल: “फोन मत काटिए, किसी से बात मत कीजिए।” चार दिन वे अपने ही घर में डर के कैदी रहे और अंत में ₹50 लाख “सुरक्षित खाते” में भेज दिए। न कोई पुलिस थी, न FIR, न गिरफ्तारी।`,
- mission:"आप रमेश जी की जगह हैं। वही कॉल, वही धमकियाँ। इस बार सही फैसले लेकर अपनी शील्ड और अपनी बचत बचाइए।",
- call:[
-  {who:"+91 9xxxx xx721 · “पुलिस मुख्यालय”",msgs:[["sys","रात 10:47 · इनकमिंग कॉल"],["","मैं पुलिस मुख्यालय से इंस्पेक्टर बोल रहा हूँ। आपके आधार से जुड़े बैंक खाते से टेरर फंडिंग हुई है। आपके खिलाफ गिरफ्तारी वारंट तैयार है।"]],
-   q:"पहला संपर्क: आप क्या करेंगे?",
-   opts:[
-    ["घबराकर कहूँगा: ‘सर, मैं हर तरह से सहयोग करूँगा, बताइए क्या करना है।’",-25,"यही तो ठग चाहता है: डर से तुरंत सहयोग। असली पुलिस फोन पर गिरफ्तारी की धमकी देकर ‘सहयोग’ नहीं माँगती।"],
-    ["अपनी बेगुनाही साबित करने के लिए आधार नंबर और बैंक डिटेल बता दूँगा।",-30,"आपने ठग को और डेटा दे दिया। फोन पर कभी भी आधार, बैंक या OTP की जानकारी न दें।"],
-    ["शांति से नाम और थाना पूछूँगा, कहूँगा कि मैं खुद थाने आकर बात करूँगा, और कॉल काट दूँगा।",0,"बिल्कुल सही। किसी भी कॉल को आधिकारिक माध्यम से स्वतंत्र रूप से सत्यापित करें। असली केस हो तो थाने में बात होगी, फोन पर नहीं।"]]},
-  {who:"WhatsApp · “Cyber Crime Cell HQ”",msgs:[["","कॉल काटने से केस खत्म नहीं होगा। यह रही आपकी FIR। 2 घंटे में जवाब नहीं दिया तो टीम घर पहुँचेगी।"],["doc","FIR_Copy_Confidential.pdf (PDF, 1 पेज)"],["sys","अगले टास्क में इस FIR की जाँच करें"]],
-   q:"WhatsApp पर ‘FIR’ आई है, उसमें आपका सही नाम-पता है। अब?",
-   opts:[
-    ["नाम-पता सही है तो FIR असली ही होगी, उनके निर्देश मानूँगा।",-25,"सही नाम-पता असली होने का सबूत नहीं है। आपका डेटा किसी डेटा लीक या सोशल मीडिया से मिल सकता है। WhatsApp पर मिली FIR को सच न मानें।"],
-    ["FIR को ध्यान से जाँचूँगा और खुद नज़दीकी थाने या 112 पर कॉल करके पूछूँगा।",0,"सही कदम। FIR की पुष्टि थाने से या राज्य पुलिस के आधिकारिक पोर्टल से होती है, WhatsApp से नहीं। चलिए, इस FIR के झूठ पकड़ते हैं।"],
-    ["FIR में दिए नंबर पर कॉल करके ‘अधिकारी’ से बात करूँगा।",-15,"उस नंबर पर फिर ठग ही मिलेगा। सत्यापन हमेशा ऐसे नंबर से करें जो आपने खुद आधिकारिक वेबसाइट से खोजा हो।"]]}
- ],
- call2:[
-  {who:"वीडियो कॉल · “IPS अधिकारी”",msgs:[["sys","वीडियो कॉल: पीछे पुलिस का लोगो, वर्दी, सरकारी मोहर"],["","फोन मत काटिए। कैमरा ऑन रखिए। किसी से बात मत कीजिए, परिवार से भी नहीं। अब आप डिजिटल अरेस्ट में हैं।"]],
-   q:"वर्दी, लोगो, सख्त आवाज़। आप क्या करेंगे?",
-   opts:[
-    ["कैमरा ऑन रखकर घंटों बैठा रहूँगा, परिवार को कुछ नहीं बताऊँगा।",-30,"परिवार से संपर्क करने से रोकना सबसे बड़ा चेतावनी संकेत है। ठग आपको अकेला करना चाहते हैं ताकि कोई सच न बता दे।"],
-    ["कॉल काटकर तुरंत परिवार को बताऊँगा और नज़दीकी थाने जाऊँगा।",0,"यही जीत की चाल है। ‘Digital Arrest’ भारतीय कानून में कोई प्रक्रिया ही नहीं है। कानून किसी को वीडियो कॉल पर कैद नहीं करता।"],
-    ["उनसे ID कार्ड दिखाने को कहूँगा, कार्ड असली लगा तो मान लूँगा।",-20,"फोटो, ID कार्ड और वर्दी आसानी से नकली बनते हैं, Deepfake भी। वीडियो कॉल वास्तविक जाँच का प्रमाण नहीं है।"]]},
-  {who:"WhatsApp · “RBI Verification Desk”",msgs:[["","जाँच पूरी करने के लिए अपनी सारी बचत RBI के ‘सुरक्षित वेरिफिकेशन खाते’ में भेजें। जाँच के बाद 24 घंटे में पैसा लौटा दिया जाएगा।"],["","A/c: 50XXXXXX9123 · IFSC: XXXX0001 · नाम: “National Safe Custody”"]],
-   q:"अंतिम हमला: पैसे की माँग।",
-   opts:[
-    ["डर के मारे पूरी राशि भेज दूँगा, बाद में वापस तो आ ही जाएगी।",-45,"यही वह गलती है जिसकी कीमत रमेश जी ने ₹50 लाख देकर चुकाई। कोई भी एजेंसी जाँच के लिए पैसा ट्रांसफर नहीं करवाती।"],
-    ["आधी राशि भेजकर देखूँगा कि बाकी केस बंद होता है या नहीं।",-35,"एक बार पैसा गया तो माँगें बढ़ती जाती हैं। सरकारी अधिकारी के नाम पर एक रुपया भी ट्रांसफर न करें।"],
-    ["एक पैसा नहीं भेजूँगा। 1930 पर कॉल करके और cybercrime.gov.in पर शिकायत दर्ज करूँगा।",0,"मिशन की जीत! ठगी की कोशिश हो या नुकसान हो चुका हो, तुरंत 1930 पर शिकायत करें। जितनी जल्दी रिपोर्ट, पैसा रुकने की संभावना उतनी ज़्यादा।"]]}
- ],
- fir:[
-  ["जारीकर्ता: “Cyber Crime Cell HQ, Mumbai” (WhatsApp पर भेजा गया)",1,"असली FIR WhatsApp पर नहीं भेजी जाती। FIR की कॉपी थाने से या राज्य पुलिस के आधिकारिक पोर्टल से मिलती है।"],
-  ["अभियुक्त: रमेश कुमार, पता: मकान 14, सेक्टर 9 (आपका सही पता)",0,"यह जानकारी सही है, पर यह असली होने का सबूत नहीं। ठगों को आपका डेटा डेटा-लीक या सोशल मीडिया से मिल जाता है।"],
-  ["धारा: टेरर फंडिंग, मनी लॉन्ड्रिंग, ड्रग तस्करी (एक साथ सारे गंभीर आरोप)",1,"डराने के लिए जानबूझकर बड़े-बड़े आरोप लगाए जाते हैं ताकि आप घबराकर सोचना बंद कर दें।"],
-  ["आदेश: अभियुक्त को जाँच पूरी होने तक “DIGITAL ARREST” में रखा जाए",1,"‘Digital Arrest’ नाम की कोई कानूनी प्रक्रिया भारत में है ही नहीं। यह शब्द ही ठगी का सबूत है।"],
-  ["निर्देश: जाँच हेतु सारी जमा-पूँजी RBI के सुरक्षित खाते में ट्रांसफर करें",1,"कोई भी पुलिस, CBI, ED या RBI जाँच के नाम पर आपसे पैसा ट्रांसफर नहीं करवाता।"],
-  ["गोपनीयता: यह केस किसी को बताया तो तुरंत गिरफ्तारी होगी",1,"आपको परिवार से अलग करना ठगों की सबसे अहम चाल है। असली जाँच में आप वकील और परिवार से बात कर सकते हैं।"],
-  ["दिनांक और FIR नंबर: 0457/2026",0,"FIR नंबर और तारीख कोई भी लिख सकता है। इसलिए हर FIR की पुष्टि थाने से करें।"]
- ],
- sort:[
-  ["कॉल काटकर नज़दीकी थाने का नंबर खुद खोजकर पुष्टि करना",1],
-  ["वीडियो कॉल पर घंटों कैमरा ऑन रखकर बैठे रहना",0],
-  ["तुरंत परिवार या भरोसेमंद दोस्त को सब बताना",1],
-  ["“जाँच” के लिए पैसे “सुरक्षित खाते” में भेजना",0],
-  ["1930 पर कॉल करके और cybercrime.gov.in पर शिकायत करना",1],
-  ["फोन पर आधार, PAN या बैंक की जानकारी बताना",0],
-  ["कॉल का नंबर, स्क्रीनशॉट और चैट सबूत के रूप में सँभालकर रखना",1],
-  ["डर के कारण किसी को कुछ न बताना",0]
- ],
- quiz:[
-  ["भारत में “Digital Arrest” क्या है?",["एक नई कानूनी प्रक्रिया जिसमें ऑनलाइन गिरफ्तारी होती है","CBI की विशेष जाँच प्रक्रिया","ऐसी कोई कानूनी प्रक्रिया नहीं है, यह ठगी का तरीका है","केवल विदेशी नागरिकों के लिए नियम"],2,"Digital Arrest कोई कानूनी प्रक्रिया नहीं है। कानून आपको वीडियो कॉल पर कैद नहीं करता।"],
-  ["WhatsApp पर आई FIR में आपका सही नाम, पता और ID नंबर है। इसका मतलब?",["FIR पक्की असली है","सही विवरण असली होने का सबूत नहीं, डेटा लीक से भी मिल सकता है","पुलिस ने WhatsApp पर केस भेजना शुरू किया है","तुरंत पैसे भेज देने चाहिए"],1,"फर्जी FIR, अधिकारी की तस्वीर और वीडियो कॉल वास्तविक जाँच का प्रमाण नहीं हैं।"],
-  ["ठग आपको परिवार से बात करने से क्यों रोकते हैं?",["ताकि जाँच गोपनीय रहे","यह कानूनी नियम है","ताकि कोई दूसरा व्यक्ति उनकी कहानी का सच न बता दे","परिवार भी आरोपी है"],2,"परिवार से संपर्क करने से रोकना बड़ा चेतावनी संकेत है।"],
-  ["कोई “अधिकारी” जाँच के नाम पर पैसे “सुरक्षित खाते” में भेजने को कहे तो?",["आधी रकम भेजकर देखें","पूरी रकम भेजें, बाद में लौट आएगी","एक रुपया न भेजें, यह पक्की ठगी है","बैंक मैनेजर से ट्रांसफर करवाएँ"],2,"सरकारी अधिकारी के नाम पर पैसे ट्रांसफर न करें। कोई एजेंसी ऐसा नहीं करवाती।"],
-  ["ठगी हो जाए या कोशिश हो, तो सबसे पहले क्या करें?",["कुछ दिन इंतज़ार करें","1930 पर कॉल करें और cybercrime.gov.in पर शिकायत दर्ज करें","ठग को वापस कॉल करके पैसे माँगें","सोशल मीडिया पर पोस्ट करें"],1,"राष्ट्रीय साइबर अपराध हेल्पलाइन 1930 पर तुरंत कॉल करने से ट्रांसफर हुआ पैसा रोकने की संभावना बढ़ती है।"],
-  ["ठग “2 घंटे में टीम घर पहुँचेगी” जैसी डेडलाइन क्यों देते हैं?",["क्योंकि कानून में समय सीमा होती है","ताकि आप घबराकर बिना सोचे फैसला लें","आपकी मदद के लिए","यह असली पुलिस का तरीका है"],1,"अपराधी तकनीक से ज़्यादा डर और जल्दबाज़ी का इस्तेमाल करते हैं। रुकिए, सोचिए, सत्यापित कीजिए।"]
- ],
- loot:[
-  ["हेलमेट","कानून का कवच","“Digital Arrest” कोई कानूनी प्रक्रिया नहीं है। ऐसी धमकी सुनते ही समझ जाइए कि यह ठगी है।"],
-  ["बुलेटप्रूफ वेस्ट","पैसा-रोधी कवच","सरकारी अधिकारी के नाम पर कभी पैसे ट्रांसफर न करें।"],
-  ["स्कोप","FIR जाँच दूरबीन","WhatsApp पर मिली FIR, ID कार्ड या वर्दी को अपने-आप असली न मानें।"],
-  ["रेडियो","स्वतंत्र सत्यापन","कॉल काटें और आधिकारिक नंबर खुद खोजकर थाने या एजेंसी से पुष्टि करें।"],
-  ["मेडकिट","परिवार का साथ","जो आपको परिवार से बात करने से रोके, वह अधिकारी नहीं, ठग है। तुरंत किसी अपने को बताइए।"],
-  ["फ्लेयर गन","1930 SOS","ठगी होने पर तुरंत 1930 पर कॉल करें और www.cybercrime.gov.in पर शिकायत दर्ज करें। संदिग्ध कॉल/मैसेज संचार साथी पोर्टल के ‘चक्षु’ पर रिपोर्ट करें।"]
- ]
-};
-
-
-const T=window.THREE,$=id=>document.getElementById(id);
-const coarse=matchMedia("(pointer:coarse)").matches;
-let P={cleared:[],best:{},xp:0};
-try{const s=JSON.parse(localStorage.getItem("cj101")||"null");if(s&&Array.isArray(s.cleared))P=Object.assign(P,s)}catch(e){}
-const save=()=>{try{localStorage.setItem("cj101",JSON.stringify(P))}catch(e){}};
-const rankOf=x=>RANKS.filter(r=>x>=r[0]).pop()[1];
-let sel=1,mode="lobby",G=null;
-
-if(!T){$("selInfo").innerHTML="<b style='color:#ff5a1f'>3D इंजन लोड नहीं हुआ। इंटरनेट जाँचकर पेज फिर से खोलें।</b>";}
-else{
-/* ---------------- renderer & world ---------------- */
-const cv=$("c"),R=new T.WebGLRenderer({canvas:cv,antialias:!coarse});
-R.setPixelRatio(Math.min(devicePixelRatio,coarse?1.25:1.75));R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
-const scene=new T.Scene(),SKY=0xa7cde0;scene.background=new T.Color(SKY);scene.fog=new T.Fog(SKY,90,360);
-const cam=new T.PerspectiveCamera(70,1,.1,1500);
-scene.add(new T.HemisphereLight(0xe4f2ff,0x5d6b3a,.78));
-const sun=new T.DirectionalLight(0xfff0d0,.85);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);
-Object.assign(sun.shadow.camera,{left:-50,right:50,top:50,bottom:-50,near:1,far:300});scene.add(sun,sun.target);
-function resize(){R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
-addEventListener("resize",resize);resize();
-
-const ISL=195,SITES={tower:[-70,-40],police:[-50,70],cell:[85,45],boss:[40,-85]};
-const CRATES=[[-120,10],[-10,-120],[120,-30],[20,130],[-100,-110],[125,95]];
-const FLAT=[...Object.values(SITES).map(s=>[s[0],s[1],16])];
-function H(x,z){const d=Math.hypot(x,z);let h=1.3*Math.sin(x*.031)*Math.cos(z*.027)+.8*Math.sin((x+z)*.052)+.4*Math.cos(x*.11-z*.07)+2.7;
- for(const f of FLAT){const q=Math.hypot(x-f[0],z-f[1]);if(q<f[2]+10){const k=Math.max(0,(q-f[2])/10);h=h*k+2.7*(1-k)}}
- if(d>ISL-30)h-=(d-(ISL-30))*.2;return h}
-let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
-const MC={},mat=c=>MC[c]||(MC[c]=new T.MeshLambertMaterial({color:c}));
-const cols=[],solids=[],treeCols=[];
-/* ground */
-{const g=new T.PlaneGeometry(460,460,150,150);g.rotateX(-Math.PI/2);const p=g.attributes.position,cl=[],c=new T.Color();
- for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),h=H(x,z);p.setY(i,h);
-  const n=Math.sin(x*.3)*Math.cos(z*.27)*.5+.5;
-  if(h<1.1)c.setHex(0xd9c690);else if(FLAT.some(f=>Math.hypot(x-f[0],z-f[1])<f[2]))c.setHex(0xa8916a);else c.setRGB(.36+n*.12,.52+n*.1,.22+n*.04);
-  cl.push(c.r,c.g,c.b)}
- g.setAttribute("color",new T.Float32BufferAttribute(cl,3));g.computeVertexNormals();
- const m=new T.Mesh(g,new T.MeshLambertMaterial({vertexColors:true}));m.receiveShadow=true;scene.add(m);solids.push(m);
- const w=new T.Mesh(new T.PlaneGeometry(3000,3000),new T.MeshPhongMaterial({color:0x2f8aa0,shininess:90,transparent:true,opacity:.93}));w.rotation.x=-Math.PI/2;w.position.y=-1.1;scene.add(w);}
-function box(w,h,d,c,x,y,z,solid=true){const m=new T.Mesh(new T.BoxGeometry(w,h,d),mat(c));m.position.set(x,y+h/2,z);m.castShadow=m.receiveShadow=true;scene.add(m);
- if(solid){cols.push({x0:x-w/2,x1:x+w/2,z0:z-d/2,z1:z+d/2,top:y+h});solids.push(m)}return m}
-function label(txt,col="#fff",bg="rgba(15,12,9,.72)",sc=1){const c=document.createElement("canvas"),x=c.getContext("2d"),f="600 60px Teko, Hind, sans-serif";x.font=f;
- const w=Math.ceil(x.measureText(txt).width)+44;c.width=w;c.height=88;x.font=f;x.fillStyle=bg;x.fillRect(0,0,w,88);x.fillStyle=col;x.textBaseline="middle";x.fillText(txt,22,50);
- const t=new T.CanvasTexture(c);t.minFilter=T.LinearFilter;const s=new T.Sprite(new T.SpriteMaterial({map:t,transparent:true}));s.scale.set(w/88*1.6*sc,1.6*sc,1);return s}
-function beacon(x,z,col,h=70){const m=new T.Mesh(new T.CylinderGeometry(1,1,h,12,1,true),new T.MeshBasicMaterial({color:col,transparent:true,opacity:.28,depthWrite:false,side:T.DoubleSide}));m.position.set(x,H(x,z)+h/2,z);scene.add(m);return m}
-function house(x,z,w,d,h,wall,roof,sign,signCol){const y=H(x,z);box(w+1.2,.3,d+1.2,0x8d8170,x,y-.25,z,false);box(w,h,d,wall,x,y,z);
- const r=new T.Mesh(new T.ConeGeometry(Math.SQRT1_2,1,4),mat(roof));r.rotation.y=Math.PI/4;r.scale.set(w*1.12,h*.55,d*1.12);r.position.set(x,y+h+h*.275,z);r.castShadow=true;scene.add(r);
- box(1.5,2.5,.15,0x4a3524,x,y,z+d/2+.06,false);[-1,1].forEach(i=>box(1.3,1,.12,0x9fd3e6,x+i*w*.3,y+h*.45,z+d/2+.06,false));
- if(sign){const s=label(sign,signCol||"#fff","rgba(15,12,9,.8)",1.4);s.position.set(x,y+h*1.75+1.4,z);scene.add(s)}return y}
-const INT=[];
-function buildWorld(){
- // key sites
- house(SITES.police[0],SITES.police[1],14,10,6,0xece6d6,0x2f4f8f,"पुलिस चौकी","#9fd0ff");
- house(SITES.cell[0],SITES.cell[1],12,10,6.5,0xd5d9de,0x4b5563,"साइबर सेल 1930","#62d3ea");
- house(SITES.boss[0],SITES.boss[1]-6,16,9,5,0x6b6157,0x3a302a,"ठगों का कॉल सेंटर","#ff8a5c");
- {const [x,z]=SITES.tower,y=H(x,z);for(const [a,b] of [[-1,-1],[1,-1],[-1,1],[1,1]]){const l=new T.Mesh(new T.CylinderGeometry(.15,.25,26,6),mat(0x9a9a9a));l.position.set(x+a*1.6,y+13,z+b*1.6);l.rotation.set(b*.06,0,-a*.06);l.castShadow=true;scene.add(l)}
-  for(let k=1;k<6;k++)box(3.6-k*.35,.18,3.6-k*.35,0x8a8a8a,x,y+k*4.6,z,false);box(1,1,1,0xff3b1f,x,y+26,z,false);cols.push({x0:x-2,x1:x+2,z0:z-2,z1:z+2,top:30});
-  box(1.6,2.6,1.6,0xb3261e,x+5,y,z+4);const s=label("कॉल टावर","#ffb38f","rgba(15,12,9,.8)",1.4);s.position.set(x,y+30,z);scene.add(s)}
- INT.push({k:"tower",x:SITES.tower[0]+5,z:SITES.tower[1]+7,r:4.5,t:"फोन उठाएँ: ठग की कॉल",col:0xff5a1f,act:callModal});
- INT.push({k:"fir",x:SITES.police[0],z:SITES.police[1]+8,r:4.5,t:"नकली FIR की जाँच करें",col:0xffd166,act:firModal});
- INT.push({k:"cell",x:SITES.cell[0],z:SITES.cell[1]+8,r:4.5,t:"साइबर सेल टर्मिनल: सही या गलत",col:0x62d3ea,act:sortModal});
- CRATES.forEach((c,i)=>{const y=H(c[0],c[1]);const b=box(1.6,1.1,1.1,0x6b5430,c[0],y,c[1],false);const st=box(1.65,.22,1.15,0xff9f1c,c[0],y+.45,c[1],false);
-  INT.push({k:"crate",i,x:c[0],z:c[1],r:3.6,t:"सप्लाई क्रेट खोलें",col:0xffc14e,act:()=>crateModal(i),meshes:[b,st]})});
- INT.forEach(o=>{o.beacon=beacon(o.x,o.z,o.col,o.k==="crate"?40:80)});
- // villages
- const pal=[0xd9c7a3,0xc9b28a,0xe0d6c0,0xbfa98a],rp=[0x8b3a2b,0x6b4a2b,0x55603d,0x7a4b3a];let n=0,tries=0;
- while(n<16&&tries<500){tries++;const a=rnd()*6.283,d=25+rnd()*130,x=Math.cos(a)*d,z=Math.sin(a)*d;
-  if(Object.values(SITES).some(s=>Math.hypot(x-s[0],z-s[1])<28)||CRATES.some(s=>Math.hypot(x-s[0],z-s[1])<12)||cols.some(c=>x>c.x0-14&&x<c.x1+14&&z>c.z0-14&&z<c.z1+14))continue;
-  house(x,z,7+rnd()*5,6+rnd()*4,3.5+rnd()*2.5,pal[n%4],rp[n%4]);n++}
- // trees & rocks
- const tr=new T.InstancedMesh(new T.CylinderGeometry(.22,.34,2.4,6),mat(0x5b4026),300),lf=new T.InstancedMesh(new T.ConeGeometry(1.9,5,7),mat(0x3f6b2e),300),M=new T.Object3D();
- tr.castShadow=lf.castShadow=true;let t=0;tries=0;
- while(t<300&&tries<3000){tries++;const a=rnd()*6.283,d=10+rnd()*170,x=Math.cos(a)*d,z=Math.sin(a)*d;
-  if(H(x,z)<1.3||Object.values(SITES).some(s=>Math.hypot(x-s[0],z-s[1])<22)||CRATES.some(s=>Math.hypot(x-s[0],z-s[1])<5)||cols.some(c=>x>c.x0-3&&x<c.x1+3&&z>c.z0-3&&z<c.z1+3))continue;
-  const s=.8+rnd()*.7,y=H(x,z);M.position.set(x,y+1.2*s,z);M.scale.set(s,s,s);M.rotation.y=rnd()*6;M.updateMatrix();tr.setMatrixAt(t,M.matrix);
-  M.position.y=y+(2.4+2.2)*s;M.updateMatrix();lf.setMatrixAt(t,M.matrix);treeCols.push([x,z,.5*s]);t++}
- tr.count=lf.count=t;scene.add(tr,lf);
- const rk=new T.InstancedMesh(new T.DodecahedronGeometry(1),mat(0x8b8b83),40);for(let i=0;i<40;i++){const a=rnd()*6.283,d=20+rnd()*160,x=Math.cos(a)*d,z=Math.sin(a)*d,s=.5+rnd()*1.3;M.position.set(x,H(x,z),z);M.scale.set(s,s*.7,s);M.updateMatrix();rk.setMatrixAt(i,M.matrix)}
- rk.castShadow=true;scene.add(rk);
-}
-/* characters */
-function person(o){const g=new T.Group(),parts=[];
- const add=(geo,c,x,y,z,par=g)=>{const m=new T.Mesh(geo,mat(c));m.position.set(x,y,z);m.castShadow=true;par.add(m);parts.push(m);return m};
- const legs=[-.19,.19].map(x=>{const l=new T.Group();l.position.set(x,.95,0);add(new T.BoxGeometry(.28,.8,.3),o.pants,0,-.4,0,l);add(new T.BoxGeometry(.3,.18,.4),0x2a2118,0,-.86,-.04,l);g.add(l);return l});
- add(new T.BoxGeometry(.68,.8,.38),o.body,0,1.35,0);
- const head=add(new T.SphereGeometry(.24,14,10),o.head,0,1.98,0);head.userData.head=1;
- const vest=add(new T.BoxGeometry(.74,.56,.46),0x3e4a2c,0,1.38,0);vest.visible=!!o.vest;
- const helm=add(new T.SphereGeometry(.28,14,8,0,Math.PI*2,0,Math.PI/2),0x4d5a33,0,2.02,0);helm.visible=!!o.helm;
- const aR=add(new T.BoxGeometry(.2,.62,.22),o.body,.38,1.42,-.25);aR.rotation.x=-1.25;
- const aL=add(new T.BoxGeometry(.2,.62,.22),o.body,-.22,1.42,-.34);aL.rotation.set(-1.35,0,.55);
- add(new T.BoxGeometry(.12,.17,.95),0x1d1d1d,.2,1.5,-.62);add(new T.BoxGeometry(.1,.25,.12),0x1d1d1d,.2,1.33,-.5);
- if(o.pack)add(new T.BoxGeometry(.5,.56,.24),o.pack,0,1.4,.3);
- if(o.visor){add(new T.BoxGeometry(.32,.08,.06),0xff2a00,0,2.02,-.22).material=new T.MeshBasicMaterial({color:0xff2a00})}
- if(o.cap){add(new T.CylinderGeometry(.27,.27,.12,14),o.cap,0,2.2,0);add(new T.BoxGeometry(.3,.04,.2),0x111111,0,2.16,-.22)}
- if(o.phone){const ph=add(new T.BoxGeometry(.1,.2,.03),0x111111,-.36,1.55,-.62);ph.material=new T.MeshBasicMaterial({color:0x66ffcc})}
- const muzzle=new T.Object3D();muzzle.position.set(.2,1.5,-1.12);g.add(muzzle);
- return {g,legs,vest,helm,parts,muzzle}}
-const PL=person({body:0x6b6f3a,pants:0x4a4a32,head:0xc68e5d,pack:0x5b4a2e});scene.add(PL.g);
-const chute=new T.Group();{const c=new T.Mesh(new T.SphereGeometry(3.4,16,8,0,Math.PI*2,0,Math.PI/2.4),new T.MeshLambertMaterial({color:0xff7a2a,side:T.DoubleSide}));c.position.y=5.2;c.scale.y=.55;chute.add(c);
- for(const [a,b] of [[-1,-1],[1,-1],[-1,1],[1,1]]){const l=new T.Mesh(new T.CylinderGeometry(.02,.02,4.2),mat(0xffffff));l.position.set(a*1.2,3.3,b*1.2);l.rotation.set(-b*.5,0,a*.5);chute.add(l)}}
-PL.g.add(chute);
-const plane=new T.Group();{const f=new T.Mesh(new T.CylinderGeometry(1.8,1.2,22,12),mat(0xe6e6e2));f.rotation.x=Math.PI/2;plane.add(f);
- const w=new T.Mesh(new T.BoxGeometry(28,.4,4),mat(0xcfd3d6));plane.add(w);const t=new T.Mesh(new T.BoxGeometry(9,.3,2.4),mat(0xcfd3d6));t.position.z=9.5;plane.add(t);
- const fin=new T.Mesh(new T.BoxGeometry(.3,4,3),mat(0xff5a1f));fin.position.set(0,2,9.5);plane.add(fin);[-7,7].forEach(x=>{const e=new T.Mesh(new T.CylinderGeometry(.8,.8,3,10),mat(0x555a60));e.rotation.x=Math.PI/2;e.position.set(x,-.6,-1);plane.add(e)})}
-plane.visible=false;scene.add(plane);
-const zoneM=new T.Mesh(new T.CylinderGeometry(1,1,160,64,1,true),new T.MeshBasicMaterial({color:0x2b7bff,transparent:true,opacity:.18,side:T.DoubleSide,depthWrite:false}));zoneM.position.y=60;zoneM.visible=false;scene.add(zoneM);
-
-/* ---------------- match state ---------------- */
-const THUGS=[["फर्जी पुलिस","पुलिस वीडियो कॉल पर गिरफ्तारी नहीं करती"],["फर्जी CBI","CBI जाँच के लिए पैसे नहीं माँगती"],["फर्जी कूरियर","‘पार्सल में ड्रग्स’ वाली कॉल ठगी है"],["फर्जी RBI","RBI का कोई ‘सुरक्षित खाता’ नहीं होता"],["फर्जी जज","अदालत वीडियो कॉल पर सज़ा नहीं सुनाती"],["फर्जी कस्टम्स","कस्टम्स फोन पर जुर्माना नहीं वसूलता"],["फर्जी TRAI","‘आपका सिम बंद होगा’ वाली कॉल ठगी है"]];
-let enemies=[],projs=[],fx=[],pickups=[];
-const pos=new T.Vector3(),K={};let yaw=0,pitch=-.15,vy=0,onGround=false,firing=false,aiming=false,joy={x:0,y:0};
-function clearMatch(){enemies.forEach(e=>scene.remove(e.g));projs.forEach(p=>scene.remove(p.m));fx.forEach(f=>scene.remove(f.m));pickups.forEach(p=>scene.remove(p.m));enemies=[];projs=[];fx=[];pickups=[]}
-function spawnEnemy(x,z,o={}){const t=THUGS[enemies.length%THUGS.length];
- const p=person(o.boss?{body:0x26364f,pants:0x1f2a3d,head:0xb9825a,cap:0x1f2a3d,phone:1}:{body:0x2b2b2e,pants:0x3b2f2f,head:0x111111,visor:1,phone:1});
- const e={...p,x,z,hp:o.boss?420:75,max:o.boss?420:75,boss:!!o.boss,name:o.boss?"फर्जी IPS अधिकारी":t[0],tip:o.boss?"":t[1],cd:2+Math.random()*2,home:[x,z],tx:x,tz:z,wt:0,side:1,dying:0,shield:!!o.boss,shT:0,qcd:0};
- if(e.boss){p.g.scale.setScalar(1.3);const sh=new T.Mesh(new T.SphereGeometry(1.9,20,14),new T.MeshBasicMaterial({color:0xff8a3c,transparent:true,opacity:.28,depthWrite:false}));sh.position.y=1.3;p.g.add(sh);e.sh=sh}
- const lb=label(e.name,e.boss?"#ffd166":"#ff8a6b","rgba(15,12,9,.72)",e.boss?.75:.55);lb.position.y=2.75;p.g.add(lb);
- p.parts.forEach(m=>{m.userData.e=e});p.g.position.set(x,H(x,z),z);scene.add(p.g);enemies.push(e);return e}
-function newMatch(){clearMatch();seed=99;
- G={mode:"plane",t:0,hp:100,ammo:30,res:90,meds:1,helm:false,vest:false,scope:false,radio:false,gear:[],kills:0,shots:0,hits:0,know:{},firMiss:0,sortMiss:0,
-  obj:{tower:0,fir:0,cell:0,crates:0},boss:null,bqi:0,fire:0,reload:0,paused:false,chute:false,
-  zone:{cx:0,cz:0,r:240,ph:0,timer:55,shr:null},dmgT:0};
- INT.forEach(o=>{o.done=false;o.beacon.visible=true;if(o.meshes)o.meshes.forEach(m=>m.visible=true)});
- PL.vest.visible=PL.helm.visible=false;chute.visible=false;PL.g.visible=false;PL.g.rotation.x=0;
- const a=Math.random()*6.283;G.pa=new T.Vector3(-Math.cos(a)*260,130,-Math.sin(a)*260);G.pb=new T.Vector3(Math.cos(a)*260,130,Math.sin(a)*260);
- plane.visible=true;yaw=-a+Math.PI/2;pitch=-.25;
- [[-60,-30],[-78,-52],[-45,80],[-62,62],[95,50],[78,38],[0,10],[-110,-90],[110,-40],[20,120]].forEach(c=>spawnEnemy(c[0]+Math.random()*6,c[1]+Math.random()*6));
- zoneM.visible=true;$("hud").classList.remove("hide");$("jump").classList.remove("hide");$("touch").classList.toggle("hide",!coarse);
- objDraw();msg("विमान से कूदें!","नीचे पुलिस चौकी, कॉल टावर और साइबर सेल हैं। ठगों का जाल पूरे द्वीप पर फैला है।")}
-/* ---------------- HUD helpers ---------------- */
-let msgT=0;function msg(b,s=""){$("msg").innerHTML=`<b>${b}</b><span>${s}</span>`;$("msg").style.opacity=1;msgT=4}
-function feed(h){const d=document.createElement("div");d.innerHTML=h;const f=$("feed");f.prepend(d);while(f.children.length>5)f.lastChild.remove();setTimeout(()=>d.remove(),6000)}
-function objDraw(){const o=G.obj,ready=o.tower&&o.fir&&o.cell&&o.crates>=6&&G.kills>=5;
- const L=[[o.tower,"कॉल टावर: ठग की कॉल का सामना करें"],[o.fir,"पुलिस चौकी: नकली FIR के झूठ पकड़ें"],[o.crates>=6,`सप्लाई क्रेट: बचाव गियर (${o.crates}/6)`],[G.kills>=5,`ठग एलिमिनेट करें (${Math.min(5,G.kills)}/5)`],[o.cell,"साइबर सेल: सुरक्षित या खतरनाक"],[0,"फाइनल सर्कल: फर्जी IPS अधिकारी",!ready&&!G.boss]];
- const sm=innerWidth<760||innerHeight<500,nx=L.find(l=>!l[0]),sh=sm?[nx||L[5]]:L;
- $("objL").innerHTML=sh.map(l=>`<li class="${l[0]?"ok":""} ${l[2]?"lock":""}">${l[1]}</li>`).join("")+(sm?`<li class="ok" style="opacity:.8">पूरे: ${L.filter(l=>l[0]).length}/6</li>`:"");$("bMed").textContent="मेड "+G.meds}
-function hurt(d,armor=true){if(!G||G.mode==="dead"||G.mode==="win")return;if(armor)d*=1-(G.helm?.2:0)-(G.vest?.3:0);G.hp-=d;$("vig").style.opacity=.75;setTimeout(()=>$("vig").style.opacity=0,180);
- if(G.hp<=0){G.hp=0;die()}}
-/* ---------------- modals ---------------- */
-function modal(h){G.paused=true;firing=false;try{document.exitPointerLock&&document.exitPointerLock()}catch(e){}$("mc").innerHTML=h;$("modal").classList.remove("hide");$("resume").classList.add("hide");$("mc").scrollTop=0}
-function closeModal(){$("modal").classList.add("hide");if(G&&G.mode!=="dead"&&G.mode!=="win"){G.paused=false;if(!coarse&&lockOK)tryLock()}}
-function trap(d){hurt(d,false);return G.mode==="dead"}
-function phone(who,msgs){return `<div class="phone"><div class="screen"><div class="sbar"><span>10:47</span><span>4G</span></div><div class="chead"><div class="av">!</div><div><b>${who}</b><small>ऑनलाइन</small></div></div><div class="msgs">${msgs.map(m=>`<div class="b ${m[0]}">${m[1]}</div>`).join("")}</div></div></div>`}
-function choiceStep(c,id,tag,onDone,lastTxt){
- modal(`<div class="arena">${phone(c.who,c.msgs)}<div><span class="tag hot">${tag}</span><h3 style="margin:10px 0">${c.q}</h3><div class="choices">${c.opts.map((o,j)=>`<button data-j="${j}"><b>${"ABC"[j]}</b>${o[0]}</button>`).join("")}</div><div class="fb" id="fb"></div></div></div>`);
- $("mc").querySelectorAll(".choices button").forEach(b=>b.onclick=()=>{const o=c.opts[+b.dataset.j],ok=o[1]===0;if(G.know[id]==null)G.know[id]=ok;
-  $("mc").querySelectorAll(".choices button").forEach(x=>x.disabled=true);b.style.borderColor=ok?"var(--cy)":"var(--or)";
-  const fb=$("fb");fb.className="fb "+(ok?"good":"bad");
-  fb.innerHTML=`<h3>${ok?"सही चाल!":"जाल में कदम! हेल्थ −"+Math.round(-o[1]/2)}</h3><p>${o[2]}</p>${ok?"":`<p style="font-size:14px;color:var(--dim)">सही चाल: “${c.opts.find(x=>x[1]===0)[0]}”</p>`}<button class="go" id="nx">${lastTxt}</button>`;
-  if(!ok&&trap(-o[1]/2))return;$("nx").onclick=()=>onDone(ok);$("nx").focus()})}
-function callModal(){const st=CASE1.call;let i=0;const step=()=>choiceStep(st[i],"c1"+i,`कॉल टावर · संदेश ${i+1}/${st.length}`,()=>{if(++i<st.length)step();else{done("tower","कॉल टावर क्लियर","डर पर काबू, सत्यापन पहले।");closeModal()}},i<st.length-1?"अगला संदेश":"मिशन पर लौटें");step()}
-function firModal(){const fir=CASE1.fir,flags=fir.filter(f=>f[1]).length,seen={};
- const draw=()=>{const found=Object.keys(seen).filter(k=>fir[k][1]).length;
-  modal(`<div class="arena"><div class="fir"><h3>प्रथम सूचना रिपोर्ट (FIR)</h3><div class="sub">CONFIDENTIAL · केवल अभियुक्त के लिए</div>${fir.map((f,i)=>`<button class="fl ${seen[i]?(f[1]?"hit":"miss"):""}" data-i="${i}">${f[0]}</button>`).join("")}</div>
-  <div><span class="tag hot">पुलिस चौकी · टास्क</span><h2 style="margin:8px 0">झूठ पकड़िए</h2><p>इस FIR में <b>${flags} रेड फ्लैग</b> हैं। उन पंक्तियों को चुनिए जो साबित करती हैं कि यह नकली है। गलत पंक्ति पर हेल्थ −5।</p><p class="tk" style="font-size:32px;color:var(--sand)">मिले: ${found} / ${flags}</p><div class="chip" id="fx">${draw.last||"किसी पंक्ति पर टैप करें।"}</div>
-  ${found===flags?`<div class="fb good"><h3>FIR का पर्दाफाश!</h3><p>नाम-पता सही होना भी असली होने का सबूत नहीं। हर FIR की पुष्टि थाने से करें।</p><button class="go" id="nx">मिशन पर लौटें</button></div>`:""}</div></div>`);
-  $("mc").querySelectorAll(".fl").forEach(b=>b.onclick=()=>{const i=+b.dataset.i,f=fir[i];if(seen[i])return;seen[i]=1;
-   draw.last=(f[1]?"<b style='color:var(--or)'>रेड फ्लैग!</b> ":"<b style='color:var(--cy)'>यह रेड फ्लैग नहीं (हेल्थ −5):</b> ")+f[2];
-   if(!f[1]){G.firMiss++;if(trap(5))return}draw()});
-  if($("nx")){$("nx").onclick=()=>{done("fir","FIR का झूठ पकड़ा","WhatsApp पर आई FIR कभी असली नहीं मानें।");closeModal()};$("nx").focus()}};
- draw()}
-function sortModal(){const S=CASE1.sort,put={};let note="";
- const draw=()=>{const cur=S.findIndex((s,i)=>put[i]==null),pile=k=>S.map((s,i)=>put[i]===k?`<div class="chip">${s[0]}</div>`:"").join("");
-  modal(`<span class="tag hot">साइबर सेल · टास्क</span><h2 style="margin:8px 0">सुरक्षित कदम या खतरनाक कदम?</h2><p>हर कार्ड सही ज़ोन में भेजिए। गलत पर हेल्थ −5। (${Object.keys(put).length}/${S.length})</p>${note}
-  ${cur>=0?`<div class="scard"><p class="q">${S[cur][0]}</p><div class="row"><button id="sS" style="border-color:var(--cy)">सुरक्षित कदम</button><button id="sD" style="border-color:var(--or)">खतरनाक कदम</button></div></div>`:`<div class="fb good"><h3>सारे कार्ड सही जगह!</h3><button class="go" id="nx">मिशन पर लौटें</button></div>`}
-  <div class="sort"><div class="zone"><h3 style="color:var(--cy)">सुरक्षित</h3>${pile(1)}</div><div class="zone"><h3 style="color:var(--or)">खतरा</h3>${pile(0)}</div></div>`);
-  const pick=v=>{if(S[cur][1]===v){put[cur]=v;note="";draw()}else{G.sortMiss++;note=`<div class="chip" style="color:var(--or)">गलत ज़ोन! ध्यान से सोचिए।</div>`;if(!trap(5))draw()}};
-  if(cur>=0){$("sS").onclick=()=>pick(1);$("sD").onclick=()=>pick(0)}else{$("nx").onclick=()=>{done("cell","साइबर सेल क्लियर","1930 और cybercrime.gov.in याद रखें।");closeModal()};$("nx").focus()}};
- draw()}
-const GEAR=[["हेलमेट","नुकसान 20% कम","helm"],["बुलेटप्रूफ वेस्ट","नुकसान 30% कम","vest"],["स्कोप","राइट-क्लिक पर ज़्यादा ज़ूम","scope"],["रेडियो","मिनीमैप पर ठग दिखेंगे","radio"],["मेडकिट","+2 मेडकिट","med"],["फ्लेयर गन","+60 गोलियाँ, पूरी हेल्थ","flare"]];
-function gearIcon(i){const c=["#4d5a33","#3e4a2c","#222","#2f3a2f","#e8e2d0","#ff5a1f"][i];
- const s=[`<path d="M15 55 a35 35 0 0 1 70 0 v6 H15z" fill="${c}"/><rect x="10" y="58" width="80" height="8" rx="3" fill="#2c3420"/>`,`<path d="M25 15h15l10 10 10-10h15v70H25z" fill="${c}"/><rect x="32" y="45" width="36" height="12" fill="#2c3420"/>`,`<rect x="10" y="40" width="80" height="20" rx="8" fill="${c}"/><circle cx="20" cy="50" r="12" fill="#5fb7d6"/><circle cx="80" cy="50" r="9" fill="#5fb7d6"/>`,`<rect x="30" y="25" width="40" height="60" rx="6" fill="${c}"/><rect x="58" y="8" width="5" height="22" fill="#222"/><rect x="37" y="35" width="26" height="14" fill="#9fe3a0"/>`,`<rect x="15" y="30" width="70" height="50" rx="6" fill="${c}"/><rect x="44" y="40" width="12" height="30" fill="#c0392b"/><rect x="35" y="49" width="30" height="12" fill="#c0392b"/>`,`<rect x="20" y="45" width="50" height="18" rx="4" fill="${c}"/><rect x="45" y="58" width="12" height="25" rx="3" fill="#333"/><circle cx="74" cy="54" r="8" fill="#ffd166"/>`][i];
- return `<svg width="100" height="100" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="#ffffff10"/>${s}</svg>`}
-function crateModal(i){const l=CASE1.loot[i],g=GEAR[i];
- modal(`<span class="tag hot">सप्लाई क्रेट ${G.obj.crates+1}/6</span><div class="gear" style="margin-top:12px">${gearIcon(i)}<div style="flex:1 1 260px"><h2>${g[0]}: ${l[1]}</h2><p style="color:var(--cy);font-weight:600">गेम में फायदा: ${g[1]} · +20 गोलियाँ</p></div></div>
- <div class="help" style="background:#0f2a30;border-color:#2f6f7c"><b>असली ज़िंदगी का बचाव:</b> ${l[2]}</div><div style="margin-top:14px"><button class="go" id="nx">गियर पहनें</button></div>`);
- $("nx").onclick=()=>{const k=g[2];G.res+=20;if(k==="helm"){G.helm=true;PL.helm.visible=true}if(k==="vest"){G.vest=true;PL.vest.visible=true}if(k==="scope")G.scope=true;if(k==="radio")G.radio=true;if(k==="med")G.meds+=2;if(k==="flare"){G.res+=60;G.hp=100}
-  G.gear.push(i);G.obj.crates++;const o=INT.find(o=>o.k==="crate"&&o.i===i);o.done=true;o.beacon.visible=false;o.meshes.forEach(m=>m.visible=false);
-  feed(`गियर मिला: <b>${g[0]}</b>`);objDraw();checkBoss();closeModal()};$("nx").focus()}
-const BQ=[...CASE1.call2.map((c,i)=>({c,id:"c2"+i})),...CASE1.quiz.map((q,i)=>({q,id:"q"+i}))];
-function bossModal(){const it=BQ[G.bqi%BQ.length],b=G.boss;
- const res=ok=>{if(ok){b.shield=false;b.shT=12;b.sh.visible=false;msg("डर-कवच टूटा!","12 सेकंड में फर्जी अधिकारी पर फायर करें।")}else{b.qcd=3}G.bqi++;closeModal()};
- if(it.c){choiceStep(it.c,it.id,"फाइनल बॉस · डर-कवच",ok=>res(ok),"लड़ाई पर लौटें");return}
- const q=it.q;modal(`<span class="tag hot">फाइनल बॉस · डर-कवच तोड़ें</span><p class="q" style="font-size:22px">${q[0]}</p><div class="choices">${q[1].map((o,j)=>`<button data-j="${j}"><b>${"ABCD"[j]}</b>${o}</button>`).join("")}</div><div class="fb" id="fb"></div>`);
- $("mc").querySelectorAll(".choices button").forEach(bt=>bt.onclick=()=>{const j=+bt.dataset.j,ok=j===q[2];if(G.know[it.id]==null)G.know[it.id]=ok;
-  $("mc").querySelectorAll(".choices button").forEach((x,k)=>{x.disabled=true;if(k===q[2])x.style.borderColor="var(--cy)"});if(!ok)bt.style.borderColor="var(--or)";
-  const fb=$("fb");fb.className="fb "+(ok?"good":"bad");fb.innerHTML=`<h3>${ok?"सही! कवच टूटा":"गलत जवाब! हेल्थ −12"}</h3><p>${q[3]}</p><button class="go" id="nx">लड़ाई पर लौटें</button>`;
-  if(!ok&&trap(12))return;$("nx").onclick=()=>res(ok);$("nx").focus()})}
-function done(k,a,b){if(G.obj[k])return;G.obj[k]=1;const o=INT.find(o=>o.k===k);if(o){o.done=true;o.beacon.visible=false}feed(`टास्क पूरा: <b>${a}</b>`);msg(a,b);objDraw();checkBoss()}
-function checkBoss(){const o=G.obj;if(G.boss||!(o.tower&&o.fir&&o.cell&&o.crates>=6&&G.kills>=5))return;
- const [x,z]=SITES.boss;G.boss=spawnEnemy(x,z+4,{boss:true});spawnEnemy(x-10,z+8);spawnEnemy(x+10,z+6);G.bossBeacon=beacon(x,z,0xff3b1f,120);
- G.zone.shr={fx:G.zone.cx,fz:G.zone.cz,fr:G.zone.r,tx:x,tz:z,tr:42,k:0,dur:25};G.zone.final=1;
- msg("फाइनल सर्कल!","फर्जी IPS अधिकारी ‘डिजिटल अरेस्ट’ चला रहा है। पास जाकर E दबाएँ, सही जवाब से उसका डर-कवच तोड़ें।");objDraw()}
-/* ---------------- end screens ---------------- */
-function die(){G.mode="dead";firing=false;
- modal(`<div class="res"><div class="big" style="color:var(--or)">एलिमिनेटेड</div><h2 style="margin:8px 0">आप ठग के जाल में फँस गए</h2><p>डर, जल्दबाज़ी और अकेलापन, यही ठग के हथियार हैं। असली केस में रमेश जी ने इसी जाल में ₹50 लाख गँवाए।</p>
- <div class="grid3"><div><b>${G.kills}</b>ठग पकड़े</div><div><b>${G.obj.crates}/6</b>गियर</div><div><b>${Object.values(G.know).filter(Boolean).length}</b>सही फैसले</div></div>
- <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="go" id="re">फिर से ड्रॉप करें</button><button id="lb">लॉबी</button></div></div>`);
- $("re").onclick=()=>{closeModal2();newMatch()};$("lb").onclick=()=>{closeModal2();toLobby()}}
-function closeModal2(){$("modal").classList.add("hide")}
-function win(){G.mode="win";firing=false;
- const good=Object.values(G.know).filter(Boolean).length,kn=Math.max(0,good-.5*G.firMiss-.5*G.sortMiss)/10,acc=G.shots?Math.round(G.hits/G.shots*100):0;
- const medal=kn>=.8?["गोल्ड","#f2c14e"]:kn>=.6?["सिल्वर","#cfd6dc"]:["ब्रॉन्ज़","#c07a43"];
- const xp=300+G.kills*50+good*60+G.obj.crates*20+Math.round(G.hp)*2,first=!P.cleared.includes(1);if(first)P.cleared.push(1);
- if(xp>(P.best[1]||0)){P.xp+=xp-(P.best[1]||0);P.best[1]=xp}save();
- modal(`<div class="res"><svg width="96" height="116" viewBox="0 0 110 130"><path d="M30 0h22l-8 40H22zM58 0h22l-8 40H50z" fill="#c0563a"/><circle cx="55" cy="82" r="42" fill="${medal[1]}" stroke="#000" stroke-width="3"/><circle cx="55" cy="82" r="31" fill="none" stroke="#0005" stroke-width="3"/><path d="M55 60l7 14 15 2-11 10 3 15-14-7-14 7 3-15-11-10 15-2z" fill="#0004"/></svg>
- <div class="big">चैंपियन! जाल टूटा</div><h2 style="margin:6px 0">${medal[0]} मेडल · Digital Arrest से बच निकले</h2>
- <div class="grid3"><div><b>${good}/10</b>सही फैसले और जवाब</div><div><b>${G.kills}</b>ठग पकड़े</div><div><b>${acc}%</b>निशाना</div><div><b>${Math.round(G.hp)}</b>बची हेल्थ</div><div><b>${xp}</b>XP</div></div>
- <div class="help"><b>याद रखिए:</b> “Digital Arrest” कोई कानूनी प्रक्रिया नहीं है। कानून आपको वीडियो कॉल पर कैद नहीं करता। डराकर पैसे माँगने वाला अधिकारी नहीं, ठग है। ठगी हो तो तुरंत <b>1930</b> पर कॉल करें और <a href="https://www.cybercrime.gov.in" rel="noopener">www.cybercrime.gov.in</a> पर शिकायत दर्ज करें।</div>
- <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px"><button class="go" id="nxS">अगला स्टेज: Honey Trap</button><button id="re">फिर से खेलें</button><button id="lb">लॉबी</button></div>
- ${first?`<p style="color:var(--cy)">स्टेज 2 अनलॉक हो गया है (अगले अपडेट में खेलने योग्य)।</p>`:""}</div>`);
- $("re").onclick=()=>{closeModal2();newMatch()};$("lb").onclick=()=>{closeModal2();toLobby()};$("nxS").onclick=()=>{closeModal2();sel=2;toLobby()}}
-function toLobby(){mode="lobby";if(G)G.paused=true;clearMatch();G=null;plane.visible=false;PL.g.visible=false;zoneM.visible=false;
- ["hud","touch","resume"].forEach(i=>$(i).classList.add("hide"));$("lobby").classList.remove("hide");drawLobby()}
-/* ---------------- lobby ---------------- */
-function drawLobby(){$("pXP").textContent=P.xp;$("pRank").textContent=rankOf(P.xp);$("pClr").textContent=P.cleared.length+"/101";
- let h="";PNAME.forEach((nm,k)=>{h+=`<div class="ph" style="color:${PCOL[k]}">${nm}</div>`;for(let n=[1,36,72][k];n<=[35,71,101][k];n++){const open=n===1||P.cleared.includes(n-1),d=P.cleared.includes(n),pl=open&&PLAYABLE.includes(n);
-  h+=`<button class="sb ${n===sel?"on":""} ${d?"done":""} ${pl?"play":""}" data-n="${n}" aria-disabled="${!open}"><span>${n}</span>${STAGES[n-1]}<i>${d?"क्लियर":pl?"खेलें":open?"जल्द":"लॉक"}</i></button>`}});
- $("stages").innerHTML=h;const n=sel,open=n===1||P.cleared.includes(n-1);
- $("selInfo").innerHTML=n===1?`<b style="color:var(--ink)">केस 1: Digital Arrest स्कैम.</b> चार दिन की अदृश्य कैद। विमान से कूदें, ठगों को पकड़ें, 5 टास्क पूरे करें और फाइनल सर्कल में फर्जी IPS अधिकारी को हराएँ।${P.best[1]?` बेस्ट: ${P.best[1]} XP`:""}`
-  :open?`<b style="color:var(--ink)">${STAGES[n-1]}</b> अगले अपडेट में आ रहा है।`:`<b style="color:var(--ink)">${STAGES[n-1]}</b> लॉक है। पिछला स्टेज क्लियर करें।`;
- $("play").disabled=!PLAYABLE.includes(n)||!open}
-$("stages").addEventListener("click",e=>{const b=e.target.closest(".sb");if(b){sel=+b.dataset.n;drawLobby()}});
-$("play").onclick=()=>{briefing()};
-function briefing(){$("lobby").classList.add("hide");mode="brief";
- $("mc").innerHTML=`<span class="tag hot">केस 1 · असली केस फाइल</span><h2 style="margin:8px 0">Digital Arrest: चार दिन की अदृश्य कैद</h2><p>${CASE1.brief}</p><p style="font-size:13px;color:var(--dim)">संदर्भ: Navbharat Times, सितंबर 2025 (पुस्तक “साइबर जाल” का अध्याय 1)</p>
- <div class="help" style="background:#0f2a30;border-color:#2f6f7c"><b>आपका मिशन:</b> विमान से कूदकर द्वीप पर उतरें। कॉल टावर पर ठग की कॉल का सामना करें, पुलिस चौकी में नकली FIR जाँचें, साइबर सेल में सही-गलत पहचानें, 6 सप्लाई क्रेट से बचाव गियर लूटें और 5 ठग पकड़ें। फिर फाइनल सर्कल में फर्जी IPS अधिकारी का “डर-कवच” सही जवाबों से तोड़कर उसे हराएँ। नीला जाल-ज़ोन सिकुड़ता है, उसके बाहर हेल्थ घटती है।</div>
- ${coarse?`<p style="color:var(--sand);font-size:14px">टिप: बेहतर अनुभव के लिए फोन को आड़ा (landscape) करके खेलें।</p>`:""}<div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap"><button class="go" id="board">विमान में चढ़ें</button><button id="bk">वापस</button></div>`;
- $("modal").classList.remove("hide");$("board").focus();
- $("board").onclick=()=>{closeModal2();mode="game";newMatch()};$("bk").onclick=()=>{closeModal2();mode="lobby";$("lobby").classList.remove("hide")}}
-
-/* ---------------- input ---------------- */
-let lockOK=!coarse&&!!cv.requestPointerLock,locked=false;
-const look=(dx,dy,s)=>{yaw-=dx*s;pitch=Math.max(-.75,Math.min(.85,pitch-dy*s))};
-document.addEventListener("pointerlockchange",()=>{locked=document.pointerLockElement===cv;if(locked)$("resume").classList.add("hide");else if(G&&mode==="game"&&!G.paused&&lockOK){G.paused=true;$("resume").classList.remove("hide")}});
-let hinted=0;const noLock=()=>{lockOK=false;if(!hinted&&G){hinted=1;msg("माउस दबाकर घुमाएँ","इस विंडो में माउस-लॉक उपलब्ध नहीं। बायाँ बटन दबाकर खींचें: निशाना और फायर।")}};
-function tryLock(){try{const p=cv.requestPointerLock();if(p&&p.catch)p.catch(noLock)}catch(e){noLock()}setTimeout(()=>{if(!locked&&lockOK)noLock()},700)}
-$("resume").onclick=()=>{$("resume").classList.add("hide");if(G&&G.mode!=="dead")G.paused=false;if(lockOK)tryLock()};
-cv.addEventListener("mousedown",e=>{if(coarse||mode!=="game"||!G||G.paused)return;if(!locked&&lockOK){tryLock();return}if(e.button===0)firing=true;if(e.button===2)aiming=true});
-addEventListener("mouseup",e=>{if(e.button===0)firing=false;if(e.button===2)aiming=false});
-cv.addEventListener("contextmenu",e=>e.preventDefault());
-addEventListener("mousemove",e=>{if(mode!=="game"||!G||G.paused||coarse)return;if(locked||(!lockOK&&e.buttons))look(e.movementX,e.movementY,aiming?.0011:.0022)});
-addEventListener("keydown",e=>{if(mode!=="game"||!G)return;K[e.code]=true;if(G.paused)return;
- if(e.code==="Space"){e.preventDefault();if(G.mode==="plane")jump();else if(onGround&&G.mode==="ground"){vy=8;onGround=false}}
- if(e.code==="KeyE")use();if(e.code==="KeyR")reload();if(e.code==="KeyH")heal()});
-addEventListener("keyup",e=>{K[e.code]=false});
-addEventListener("blur",()=>{for(const k in K)K[k]=false;firing=false});
-$("jump").onclick=()=>jump();
-const tl=$("tl"),tr=$("tr"),knob=$("knob");let jt=null,lt=null;
-tl.addEventListener("touchstart",e=>{const t=e.changedTouches[0];jt={id:t.identifier,x:t.clientX,y:t.clientY};knob.style.display="block";knob.style.left=t.clientX-55+"px";knob.style.top=t.clientY-55+"px";e.preventDefault()},{passive:false});
-tl.addEventListener("touchmove",e=>{for(const t of e.changedTouches)if(jt&&t.identifier===jt.id){let dx=(t.clientX-jt.x)/50,dy=(t.clientY-jt.y)/50;const l=Math.hypot(dx,dy);if(l>1){dx/=l;dy/=l}joy={x:dx,y:-dy};knob.firstChild.style.transform=`translate(${dx*35}px,${dy*35}px)`}e.preventDefault()},{passive:false});
-const jend=e=>{for(const t of e.changedTouches)if(jt&&t.identifier===jt.id){jt=null;joy={x:0,y:0};knob.style.display="none";knob.firstChild.style.transform=""}};tl.addEventListener("touchend",jend);tl.addEventListener("touchcancel",jend);
-tr.addEventListener("touchstart",e=>{const t=e.changedTouches[0];lt={id:t.identifier,x:t.clientX,y:t.clientY};e.preventDefault()},{passive:false});
-tr.addEventListener("touchmove",e=>{for(const t of e.changedTouches)if(lt&&t.identifier===lt.id){if(G&&!G.paused)look(t.clientX-lt.x,t.clientY-lt.y,aiming?.0025:.005);lt.x=t.clientX;lt.y=t.clientY}e.preventDefault()},{passive:false});
-tr.addEventListener("touchend",()=>{lt=null});
-const tb=(id,down,up)=>{const b=$(id);b.addEventListener("touchstart",e=>{e.preventDefault();down()},{passive:false});b.addEventListener("touchend",e=>{e.preventDefault();up&&up()},{passive:false});b.addEventListener("click",()=>{down();up&&setTimeout(up,120)})};
-tb("bFire",()=>{firing=true},()=>{firing=false});tb("bJump",()=>{if(!G)return;if(G.mode==="plane")jump();else if(onGround){vy=8;onGround=false}});tb("bUse",()=>use());tb("bRel",()=>reload());tb("bMed",()=>heal());tb("bAim",()=>{aiming=!aiming});
-
-/* ---------------- actions ---------------- */
-function jump(){if(!G||G.mode!=="plane")return;G.mode="fall";pos.copy(plane.position);pos.y-=3;vy=0;pitch=-.55;PL.g.visible=true;G.chute=false;$("jump").classList.add("hide");msg("फ्री-फॉल!","W/A/S/D से दिशा बदलें। पैराशूट अपने आप खुलेगा।")}
-function reload(){if(!G||G.reload>0||G.ammo>=30||G.res<=0)return;G.reload=1.5}
-function heal(){if(!G||G.meds<=0||G.hp>=100)return;G.meds--;G.hp=Math.min(100,G.hp+50);feed("मेडकिट: <b>+50 हेल्थ</b>")}
-function use(){if(!G||G.paused||G.mode!=="ground")return;if(G.near)G.near.act()}
-let AC=null,NB=null;function snd(f=1800,v=.22){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(!NB){NB=AC.createBuffer(1,AC.sampleRate*.14,AC.sampleRate);const d=NB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,3)}
- const s=AC.createBufferSource(),g=AC.createGain(),q=AC.createBiquadFilter();s.buffer=NB;q.type="lowpass";q.frequency.value=f;g.gain.value=v;s.connect(q).connect(g).connect(AC.destination);s.start()}catch(e){}}
-const ray=new T.Raycaster(),C0=new T.Vector2(0,0),tmp=new T.Vector3(),tmp2=new T.Vector3();
-function shoot(){G.fire=.12;G.ammo--;G.shots++;snd();pitch=Math.min(.85,pitch+.006);
- ray.setFromCamera(C0,cam);ray.far=260;const tg=solids.slice();enemies.forEach(e=>{if(!e.dying)tg.push(...e.parts)});
- const h=ray.intersectObjects(tg,false).find(h=>h.distance>3);const end=h?h.point:ray.ray.at(200,tmp2.clone());
- PL.muzzle.getWorldPosition(tmp);const g=new T.BufferGeometry().setFromPoints([tmp.clone(),end]);const l=new T.Line(g,new T.LineBasicMaterial({color:0xfff3a0,transparent:true}));scene.add(l);fx.push({m:l,t:.06});
- const fl=new T.Mesh(new T.SphereGeometry(.16,6,4),new T.MeshBasicMaterial({color:0xffd27a}));fl.position.copy(tmp);scene.add(fl);fx.push({m:fl,t:.05});
- if(h&&h.object.userData.e){const e=h.object.userData.e;if(e.shield){msg("डर-कवच!","गोलियाँ असर नहीं कर रहीं। पास जाकर E दबाएँ और सही जवाब दें।");snd(600,.15);return}
-  e.hp-=h.object.userData.head?50:25;G.hits++;$("cross").classList.add("hit");setTimeout(()=>$("cross").classList.remove("hit"),120);snd(900,.12);if(e.hp<=0)kill(e)}}
-function kill(e){e.dying=.01;G.kills++;
- if(e.boss){feed(`<b>फर्जी IPS अधिकारी</b> पकड़ा गया · 1930 पर रिपोर्ट`);setTimeout(win,1400);msg("डिजिटल अरेस्ट का जाल टूटा!","");return}
- feed(`<b>${e.name}</b> पकड़ा · ${e.tip}`);objDraw();checkBoss();
- const pm=new T.Mesh(new T.BoxGeometry(.6,.4,.4),mat(Math.random()<.5?0xc0392b:0x6b8e23));pm.position.set(e.x,H(e.x,e.z)+.3,e.z);scene.add(pm);pickups.push({m:pm,x:e.x,z:e.z,ty:pm.material.color.getHex()===0xc0392b?"med":"ammo"})}
-function collide(p,r){for(const c of cols){if(p.y>c.top)continue;if(p.x>c.x0-r&&p.x<c.x1+r&&p.z>c.z0-r&&p.z<c.z1+r){const a=p.x-(c.x0-r),b=(c.x1+r)-p.x,d=p.z-(c.z0-r),f=(c.z1+r)-p.z,m=Math.min(a,b,d,f);if(m===a)p.x=c.x0-r;else if(m===b)p.x=c.x1+r;else if(m===d)p.z=c.z0-r;else p.z=c.z1+r}}
- for(const t of treeCols){const dx=p.x-t[0],dz=p.z-t[1],d=Math.hypot(dx,dz),m=r+t[2];if(d<m&&d>0){p.x=t[0]+dx/d*m;p.z=t[1]+dz/d*m}}
- const d=Math.hypot(p.x,p.z);if(d>ISL-14){p.x*=(ISL-14)/d;p.z*=(ISL-14)/d}}
-const inBuild=(x,y,z)=>cols.some(c=>y<c.top&&x>c.x0&&x<c.x1&&z>c.z0&&z<c.z1);
-/* ---------------- update ---------------- */
-const fwd=new T.Vector3(),rgt=new T.Vector3();
-function update(dt){G.t+=dt;fwd.set(-Math.sin(yaw),0,-Math.cos(yaw));rgt.set(Math.cos(yaw),0,-Math.sin(yaw));
- let ix=(K.KeyD?1:0)-(K.KeyA?1:0)+joy.x,iz=(K.KeyW?1:0)-(K.KeyS?1:0)+joy.y;const il=Math.hypot(ix,iz);if(il>1){ix/=il;iz/=il}
- if(G.mode==="plane"){G.pt=(G.pt||0)+dt/22;plane.position.lerpVectors(G.pa,G.pb,G.pt);plane.lookAt(G.pb);plane.rotateY(Math.PI);if(G.pt>.93)jump()}
- else if(G.mode==="fall"){if(G.pt<1){G.pt+=dt/22;plane.position.lerpVectors(G.pa,G.pb,G.pt)}else plane.visible=false;
-  const gh=H(pos.x,pos.z);if(!G.chute&&pos.y-gh<75){G.chute=true;chute.visible=true;feed("पैराशूट खुला")}
-  const vs=G.chute?8:40,hs=G.chute?14:24;pos.addScaledVector(fwd,iz*hs*dt).addScaledVector(rgt,ix*hs*dt);pos.y-=vs*dt;
-  PL.g.rotation.x=G.chute?0:-1.1;
-  if(pos.y<=gh){collide(pos,.5);pos.y=H(pos.x,pos.z);G.mode="ground";pitch=-.1;chute.visible=false;PL.g.rotation.x=0;msg("लैंडिंग सफल","बीकन वाली जगहों पर जाएँ। नारंगी: कॉल टावर, पीली: पुलिस चौकी, नीली: साइबर सेल।")}}
- else if(G.mode==="ground"){const sp=(K.ShiftLeft||K.ShiftRight||il>.97&&coarse)&&!aiming?10.5:aiming?3.5:6.5;
-  pos.addScaledVector(fwd,iz*sp*dt).addScaledVector(rgt,ix*sp*dt);collide(pos,.5);
-  vy-=24*dt;pos.y+=vy*dt;const gh=H(pos.x,pos.z);if(pos.y<=gh){pos.y=gh;vy=0;onGround=true}
-  const mv=il>.1;PL.legs[0].rotation.x=mv?Math.sin(G.t*11)*.6:0;PL.legs[1].rotation.x=-PL.legs[0].rotation.x;
-  G.fire-=dt;if(G.reload>0){G.reload-=dt;if(G.reload<=0){const n=Math.min(30-G.ammo,G.res);G.ammo+=n;G.res-=n}}
-  if(firing&&G.fire<=0&&G.reload<=0){if(G.ammo>0)shoot();else{reload();firing=coarse?firing:false}}
-  // zone
-  const Z=G.zone;if(Z.shr){Z.shr.k+=dt/Z.shr.dur;const k=Math.min(1,Z.shr.k);Z.cx=Z.shr.fx+(Z.shr.tx-Z.shr.fx)*k;Z.cz=Z.shr.fz+(Z.shr.tz-Z.shr.fz)*k;Z.r=Z.shr.fr+(Z.shr.tr-Z.shr.fr)*k;if(k>=1){Z.shr=null;Z.ph++;Z.timer=55}}
-  else if(!Z.final&&Z.ph<2){Z.timer-=dt;if(Z.timer<=0){Z.shr={fx:Z.cx,fz:Z.cz,fr:Z.r,tx:0,tz:0,tr:[175,125][Z.ph],k:0,dur:30};msg("जाल-ज़ोन सिकुड़ रहा है!","नीली दीवार के अंदर रहें।")}}
-  const out=Math.hypot(pos.x-Z.cx,pos.z-Z.cz)>Z.r;$("zoneVig").style.opacity=out?.8:0;if(out)hurt((1.5+Z.ph)*dt,false);
-  // interact
-  G.near=null;for(const o of INT){if(!o.done&&Math.hypot(pos.x-o.x,pos.z-o.z)<o.r){G.near=o;break}}
-  const B=G.boss;if(B&&!B.dying){if(B.shT>0){B.shT-=dt;if(B.shT<=0){B.shield=true;B.sh.visible=true;msg("डर-कवच वापस!","फिर से सही जवाब देकर तोड़ें।")}}B.qcd-=dt;
-   if(B.shield&&B.qcd<=0&&Math.hypot(pos.x-B.x,pos.z-B.z)<24)G.near={t:"डर-कवच तोड़ें: सवाल का जवाब दें",act:bossModal}}
-  const pr=$("prompt");if(G.near){pr.innerHTML=(coarse?"E बटन":"<kbd>E</kbd>")+" "+G.near.t;pr.classList.remove("hide")}else pr.classList.add("hide")}
- // enemies
- for(const e of enemies){if(e.dying){e.dying+=dt;e.g.rotation.x=Math.min(1.5,e.dying*3);if(e.dying>2.5&&!e.gone){e.gone=1;scene.remove(e.g)}continue}
-  const dx=pos.x-e.x,dz=pos.z-e.z,d=Math.hypot(dx,dz),act=G.mode==="ground"&&d<(e.boss?70:48);let mx=0,mz=0,sp=0;
-  if(act){e.g.rotation.y=Math.atan2(-dx,-dz);if(d>(e.boss?12:15)){mx=dx/d;mz=dz/d;sp=e.boss?3:4.2}else{e.wt-=dt;if(e.wt<=0){e.side*=-1;e.wt=1+Math.random()*2}mx=-dz/d*e.side;mz=dx/d*e.side;sp=2.4}
-   e.cd-=dt;if(e.cd<=0){e.cd=e.boss?.8:1.3+Math.random()*1.3;const o=new T.Vector3(e.x,H(e.x,e.z)+1.6*(e.boss?1.3:1),e.z),tgt=new T.Vector3(pos.x,pos.y+1.3,pos.z),spr=.03*d;tgt.x+=(Math.random()-.5)*spr;tgt.z+=(Math.random()-.5)*spr;tgt.y+=(Math.random()-.5)*spr*.5;
-    const v=tgt.sub(o).normalize().multiplyScalar(e.boss?34:28);const m=new T.Mesh(new T.SphereGeometry(e.boss?.26:.18,8,6),new T.MeshBasicMaterial({color:e.boss?0xffb020:0xff3b1f}));m.position.copy(o);scene.add(m);projs.push({m,v,t:3,dmg:e.boss?11:7})}}
-  else{const tx=e.tx-e.x,tz=e.tz-e.z,td=Math.hypot(tx,tz);if(td<1.5){const a=Math.random()*6.283,r=Math.random()*20;e.tx=e.home[0]+Math.cos(a)*r;e.tz=e.home[1]+Math.sin(a)*r}else{mx=tx/td;mz=tz/td;sp=2;e.g.rotation.y=Math.atan2(-mx,-mz)}}
-  if(sp){const p={x:e.x+mx*sp*dt,z:e.z+mz*sp*dt,y:0};collide(p,.5);e.x=p.x;e.z=p.z;e.legs[0].rotation.x=Math.sin(G.t*10+e.home[0])*.55;e.legs[1].rotation.x=-e.legs[0].rotation.x}
-  e.g.position.set(e.x,H(e.x,e.z),e.z)}
- for(let i=projs.length-1;i>=0;i--){const p=projs[i];p.t-=dt;p.m.position.addScaledVector(p.v,dt);const q=p.m.position;
-  let rm=p.t<=0||inBuild(q.x,q.y,q.z)||q.y<H(q.x,q.z);if(!rm&&G.mode==="ground"&&Math.hypot(q.x-pos.x,q.z-pos.z)<.7&&q.y>pos.y&&q.y<pos.y+2.1){hurt(p.dmg);rm=true}
-  if(rm){scene.remove(p.m);projs.splice(i,1)}}
- for(let i=fx.length-1;i>=0;i--){fx[i].t-=dt;if(fx[i].t<=0){scene.remove(fx[i].m);fx.splice(i,1)}}
- for(let i=pickups.length-1;i>=0;i--){const p=pickups[i];p.m.rotation.y+=dt*2;if(G.mode==="ground"&&Math.hypot(p.x-pos.x,p.z-pos.z)<2.2){if(p.ty==="med"){G.hp=Math.min(100,G.hp+20);feed("पट्टी: <b>+20 हेल्थ</b>")}else{G.res+=30;feed("गोलियाँ: <b>+30</b>")}scene.remove(p.m);pickups.splice(i,1)}}
- PL.g.position.copy(pos);PL.g.rotation.y=yaw;
- zoneM.scale.set(G.zone.r,1,G.zone.r);zoneM.position.x=G.zone.cx;zoneM.position.z=G.zone.cz;
- if(msgT>0){msgT-=dt;if(msgT<=0)$("msg").style.opacity=0}
- hud()}
-function camUpdate(){const tgt=new T.Vector3();
- if(G&&G.mode==="plane"){tgt.copy(plane.position)}else tgt.set(pos.x,pos.y+1.7,pos.z);
- const dist=G&&G.mode==="plane"?30:G&&G.mode==="fall"?9:aiming?2.6:5.2,fov=aiming&&G&&G.mode==="ground"?(G.scope?30:48):70;
- if(cam.fov!==fov){cam.fov+=(fov-cam.fov)*.3;if(Math.abs(cam.fov-fov)<.5)cam.fov=fov;cam.updateProjectionMatrix()}
- if(G&&G.mode==="ground")tgt.addScaledVector(rgt,aiming?.7:.9);
- const dir=new T.Vector3(-Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),-Math.cos(yaw)*Math.cos(pitch));
- let dd=dist;do{cam.position.copy(tgt).addScaledVector(dir,-dd);dd-=.4}while(dd>.8&&inBuild(cam.position.x,cam.position.y,cam.position.z));const gh=H(cam.position.x,cam.position.z)+.4;if(cam.position.y<gh)cam.position.y=gh;
- cam.lookAt(tgt.clone().addScaledVector(dir,20));
- const c=G&&G.mode==="plane"?plane.position:pos;sun.position.set(c.x+40,c.y+90,c.z+30);sun.target.position.copy(c)}
-/* hud drawing */
-const mini=$("mini").getContext("2d"),comp=$("comp").getContext("2d");
-function hud(){$("hpI").style.width=Math.max(0,G.hp)+"%";$("hpI").className=G.hp<35?"low":"";$("ammo").textContent=G.reload>0?"रीलोड":G.ammo;$("res").textContent="/ "+G.res;$("meds").textContent=G.meds;if(G.meds!==hud.m){hud.m=G.meds;$("bMed").textContent="मेड "+G.meds}
- $("gH").classList.toggle("on",G.helm);$("gV").classList.toggle("on",G.vest);$("gS").classList.toggle("on",G.scope);$("gR").classList.toggle("on",G.radio);
- const Z=G.zone;$("zt").textContent=G.mode==="plane"||G.mode==="fall"?"जाल-ज़ोन: लैंडिंग के बाद शुरू":Z.shr?"जाल-ज़ोन सिकुड़ रहा है!":Z.final?"फाइनल सर्कल":Z.ph<2?`जाल-ज़ोन ${Math.ceil(Z.timer)} सेकंड में सिकुड़ेगा`:"जाल-ज़ोन स्थिर";
- // minimap
- const W=340,s=W/420,mx=x=>(x+210)*s,my=z=>(z+210)*s;mini.clearRect(0,0,W,W);mini.fillStyle="#1f5f70";mini.fillRect(0,0,W,W);
- mini.fillStyle="#6f8f45";mini.beginPath();mini.arc(mx(0),my(0),(ISL-14)*s,0,7);mini.fill();
- mini.strokeStyle="#5aa9ff";mini.lineWidth=4;mini.beginPath();mini.arc(mx(Z.cx),my(Z.cz),Z.r*s,0,7);mini.stroke();
- if(Z.shr){mini.strokeStyle="#fff";mini.lineWidth=2;mini.beginPath();mini.arc(mx(Z.shr.tx),my(Z.shr.tz),Z.shr.tr*s,0,7);mini.stroke()}
- for(const c of cols){mini.fillStyle="#d8ccb0";mini.fillRect(mx(c.x0),my(c.z0),(c.x1-c.x0)*s,(c.z1-c.z0)*s)}
- for(const o of INT){if(o.done)continue;mini.fillStyle="#"+o.col.toString(16).padStart(6,"0");mini.beginPath();mini.arc(mx(o.x),my(o.z),o.k==="crate"?6:10,0,7);mini.fill();mini.strokeStyle="#000";mini.lineWidth=2;mini.stroke()}
- if(G.boss&&!G.boss.dying){mini.fillStyle="#ff2a00";mini.fillRect(mx(G.boss.x)-9,my(G.boss.z)-9,18,18)}
- if(G.radio)for(const e of enemies)if(!e.dying&&!e.boss){mini.fillStyle="#ff3b1f";mini.beginPath();mini.arc(mx(e.x),my(e.z),5,0,7);mini.fill()}
- const pp=G.mode==="plane"?plane.position:pos;mini.save();mini.translate(mx(pp.x),my(pp.z));mini.rotate(-yaw);mini.fillStyle="#fff";mini.beginPath();mini.moveTo(0,-13);mini.lineTo(9,10);mini.lineTo(0,5);mini.lineTo(-9,10);mini.closePath();mini.fill();mini.restore();
- // compass
- const hd=((-yaw*180/Math.PI)%360+360)%360;comp.clearRect(0,0,360,30);comp.fillStyle="#0008";comp.fillRect(0,0,360,30);comp.fillStyle="#fff";comp.font="600 18px Teko, sans-serif";comp.textAlign="center";
- const N={0:"N",45:"NE",90:"E",135:"SE",180:"S",225:"SW",270:"W",315:"NW"};
- for(let a=Math.floor((hd-60)/15)*15;a<=hd+60;a+=15){const x=180+(a-hd)*3,aa=((a%360)+360)%360;if(N[aa]!=null){comp.fillStyle=aa===0?"#ff5a1f":"#fff";comp.fillText(N[aa],x,21)}else{comp.fillStyle="#fff9";comp.fillRect(x-1,16,2,10)}}
- comp.fillStyle="#e3cc94";comp.fillRect(179,0,2,8)}
-/* ---------------- loop ---------------- */
-let last=performance.now(),ang=0;
-function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;
- if(mode!=="game"||!G){ang+=dt*.05;cam.position.set(Math.cos(ang)*250,120,Math.sin(ang)*250);if(cam.fov!==60){cam.fov=60;cam.updateProjectionMatrix()}cam.lookAt(0,0,0);sun.position.set(60,140,40);sun.target.position.set(0,0,0)}
- else{if(!G.paused&&G.mode!=="dead"&&G.mode!=="win")update(dt);camUpdate()}
- R.render(scene,cam)}
-const boot=()=>{buildWorld();drawLobby();requestAnimationFrame(loop)};
-window.claude?.hot?.snapshot?.(()=>({P}));
-const fontsReady=Promise.race([Promise.all([document.fonts.load("600 60px Teko","कट"),document.fonts.load("16px Hind","क")]),new Promise(r=>setTimeout(r,2500))]).catch(()=>{});
-const start=d=>{if(d&&d.P&&Array.isArray(d.P.cleared))P=d.P;fontsReady.then(boot)};
-window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
-}
-}
-</script>
+<script src="js/data.js"></script>
+<script src="js/phone.js"></script>
+<script src="js/case1.js"></script>
+<script src="js/game.js"></script>
 </body>
 </html>
