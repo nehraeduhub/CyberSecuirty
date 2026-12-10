@@ -1,5 +1,5 @@
 /* Cyber Jaal voice-over engine.
-   1. Plays pre-recorded neural voice clips (packed in audio/*.bin, made offline by tools/voice) when one exists.
+   1. Plays pre-recorded neural voice clips (packed in audio/v*.mp3, made offline by tools/voice) when one exists.
    2. Otherwise falls back to the device's own Hindi speech (speechSynthesis), with pitch/speed per speaker.
    Everything is free and works offline: no paid service, no API key.
    Speaker profiles: nar (narrator), f, girl, ivr (helpline), me (player), m, cop, scam, boss, old, boy (young man), fscam (woman caller on a phone line). */

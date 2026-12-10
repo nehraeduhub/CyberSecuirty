@@ -39,7 +39,7 @@ This does three things:
 2. `build.py` turns each line into a clip, `tools/voice/clips/<id>.mp3`.
    - Clips that already exist are kept.
    - Delete `tools/voice/clips/` to redo all of them, for example after changing a speaker profile.
-3. `build.py` then joins the clips the game uses into packs of about 1 MB, `audio/v<n>-<hash>.bin`,
+3. `build.py` then joins the clips the game uses into packs of about 1 MB, `audio/v<n>-<hash>.mp3` (joined mp3 frames, itself a playable mp3),
    and writes `js/voice-index.js` with each clip's pack, offset and length.
    - The game fetches a pack the first time one of its clips plays.
    - A few packs load faster than hundreds of small files and keep the game easy to host.

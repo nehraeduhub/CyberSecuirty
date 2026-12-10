@@ -7,7 +7,7 @@ Speakers are made distinct with pitch, speed and a phone-line filter (ffmpeg).
 Usage: python3 build.py lines.json VOICE_DIR GAME_DIR
   VOICE_DIR holds hi_IN-pratham-medium.onnx(.json) and hi_IN-priyamvada-medium.onnx(.json)
   Writes each clip to tools/voice/clips/<id>.mp3 (clips that already exist are kept), then joins the clips
-  the game uses into a few packs, GAME_DIR/audio/v<n>-<hash>.bin, and writes GAME_DIR/js/voice-index.js
+  the game uses into a few packs, GAME_DIR/audio/v<n>-<hash>.mp3, and writes GAME_DIR/js/voice-index.js
   with each clip's pack, offset and length. Few files load faster and keep the game small to host.
 """
 import json, os, subprocess, sys, tempfile, wave
@@ -75,14 +75,14 @@ for i, ln in enumerate(lines):
 ids = sorted({ln["id"] for ln in lines if os.path.exists(os.path.join(audio, ln["id"] + ".mp3"))})
 # join the clips into packs of about PACK_BYTES; the pack name carries a hash so browsers never mix old and new
 for f in os.listdir(packdir):
-    if f.endswith(".bin"):
+    if f.endswith((".bin", ".mp3")):
         os.remove(os.path.join(packdir, f))
 packs, index, buf, part = [], [], bytearray(), []
 def flush():
     global buf, part
     if not buf:
         return
-    name = f"v{len(packs)}-{hashlib.sha1(buf).hexdigest()[:8]}.bin"
+    name = f"v{len(packs)}-{hashlib.sha1(buf).hexdigest()[:8]}.mp3"  # joined mp3 frames are themselves a valid mp3
     with open(os.path.join(packdir, name), "wb") as f:
         f.write(buf)
     packs.append(name)
