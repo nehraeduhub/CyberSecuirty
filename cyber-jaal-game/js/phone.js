@@ -11,7 +11,27 @@ const now=()=>{const d=new Date();return String(d.getHours()).padStart(2,"0")+":
 CJ.now=now;
 
 /* voice + sounds */
-CJ.voice={on:true,speak(t){if(!this.on||!window.speechSynthesis)return;try{speechSynthesis.cancel();const s=String(t).replace(/<[^>]+>/g,"").replace(/\([^)]*\)/g,"").trim();if(!s)return;const u=new SpeechSynthesisUtterance(s);u.lang="hi-IN";const v=speechSynthesis.getVoices().find(v=>/^hi/i.test(v.lang));if(v)u.voice=v;u.rate=1.02;speechSynthesis.speak(u)}catch(e){}},stop(){try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}}};
+/* Voice-over: each speaker has a profile. Male/female voices are picked from the device's Hindi voices by name;
+   if the device has only one Hindi voice, pitch and speed make the speakers sound different. */
+CJ.voice=(function(){const SY=window.speechSynthesis;let VS=[],cur=null,Q=[];
+ const FEM=/swara|kalpana|lekha|heera|aditi|veena|female|woman|zira|google\s*(हिन्दी|hindi)|neerja|ananya|kajal|priya/i,MAL=/madhur|hemant|rishi|prabhat|male|\bman\b|aarav|arjun|kunal|ravi/i;
+ const load=()=>{try{VS=SY?SY.getVoices().filter(v=>/^hi/i.test(v.lang)):[]}catch(e){VS=[]}};load();if(SY&&SY.addEventListener)SY.addEventListener("voiceschanged",load);
+ const pick=g=>{if(!VS.length)return null;const re=g==="m"?MAL:FEM,o=g==="m"?FEM:MAL;return VS.find(v=>re.test(v.name)&&!o.test(v.name))||(g==="m"?VS.find(v=>!FEM.test(v.name)):VS.find(v=>!MAL.test(v.name)))||VS[0]};
+ /* g = gender, p = pitch, r = rate */
+ const PR={nar:{g:"f",p:1.05,r:1.02,n:"सूत्रधार"},f:{g:"f",p:1.12,r:1,n:""},girl:{g:"f",p:1.32,r:1.06,n:""},m:{g:"m",p:.82,r:1,n:""},old:{g:"m",p:.68,r:.9,n:""},
+  scam:{g:"m",p:.72,r:1.08,n:""},boss:{g:"m",p:.6,r:.96,n:""},ivr:{g:"f",p:1.02,r:.94,n:""},cop:{g:"m",p:.88,r:1,n:""}};
+ const clean=t=>String(t).replace(/<[^>]+>/g," ").replace(/\([^)]*\)/g,"").replace(/[‘’“”]/g,"").replace(/\s+/g," ").trim();
+ const V={on:true,profiles:PR,
+  /* speak(text, profile, onEnd, {low, queue}) — low: skip if busy; queue: wait for the current line */
+  speak(t,prof="nar",onEnd,o={}){const done=()=>{if(onEnd){const f=onEnd;onEnd=null;f()}};
+   if(!this.on||!SY){done();return false}const s=clean(t);if(!s){done();return false}
+   try{const busy=!!cur||SY.speaking;if(o.low&&busy)return false;if(o.queue&&busy){if(Q.length<4)Q.push([s,prof]);return true}if(!o.keep)Q=[];SY.cancel();const P=PR[prof]||PR.nar,u=new SpeechSynthesisUtterance(s);u.lang="hi-IN";const v=pick(P.g);if(v)u.voice=v;
+    /* one shared voice: lean harder on pitch so male and female still differ */
+    const same=VS.length<2||pick("m")===pick("f");u.pitch=same?P.p:(P.g==="m"?Math.min(1,P.p+.12):P.p);u.rate=P.r;
+    u.onend=u.onerror=()=>{if(cur===u){cur=null;done();if(!cur&&Q.length){const q=Q.shift();setTimeout(()=>{if(!cur)V.speak(q[0],q[1],null,{keep:1})},250)}}};cur=u;SY.speak(u);return true}catch(e){done();return false}},
+  stop(){cur=null;Q=[];try{SY&&SY.cancel()}catch(e){}},
+  speaking(){try{return !!(SY&&SY.speaking)}catch(e){return false}}};
+ return V})();
 let AC=null;
 function tone(f,d,v=.1,type="sine"){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,AC.currentTime);g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d+.02)}catch(e){}}
 CJ.tone=tone;
@@ -119,12 +139,15 @@ CJ.makePhone=function(el,cb){
   const c=S.call;c.miss=setTimeout(()=>{if(S.call===c&&c.stage==="incoming"){ringStop();addRecent(c,"missed");D().missed++;S.call=null;render();badges();emit("call:missed",{id:c.id})}},30000)}
  function addRecent(c,type){D().recents.unshift({name:c.name,num:c.num,col:c.col,type,video:c.kind==="video",t:now(),dur:c.dur})}
  function dial(num,name){num=String(num).trim();if(!num)return;const r=D().dial(num)||{};
-  S.call={id:r.id||"dial:"+digits(num),stage:"outgoing",kind:"voice",name:r.name||name||num,num,col:r.col,script:r.script,lines:[],kp:"",reached:{},dir:"out"};open();render();emit("call:out",{id:S.call.id,num});
+  S.call={id:r.id||"dial:"+digits(num),stage:"outgoing",kind:"voice",name:r.name||name||num,num,col:r.col,script:r.script,voice:r.voice,lines:[],kp:"",reached:{},dir:"out"};open();render();emit("call:out",{id:S.call.id,num});
   const c=S.call;let k=0;const rt=()=>{if(S.call!==c||c.stage!=="outgoing")return;tone(425,.8,.05);if(++k<3)setTimeout(rt,1500)};rt();
   setTimeout(()=>{if(S.call!==c||c.stage!=="outgoing")return;if(!c.script){c.script={start:"x",nodes:{x:{say:["यह नंबर मौजूद नहीं है। कृपया नंबर जाँचकर फिर से डायल करें।"],end:true}}}}c.stage="active";c.t0=Date.now();runNode(c.script.start)},3200*SP())}
  function runNode(id){const c=S.call;if(!c)return;const n=c.script.nodes[id];if(!n){endCall("them");return}c.node=id;c.reached[id]=1;c.opts=null;c.busy=true;c.kp="";if(n.ev)emit(n.ev,{id:c.id});emit("call:node",{id:c.id,node:id});
   const L=(typeof n.say==="function"?n.say():n.say)||[];let k=0;
-  const step=()=>{if(S.call!==c||c.stage!=="active")return;if(k<L.length){c.lines.push({t:L[k]});CJ.voice.speak(L[k]);render();const d=(1100+String(L[k]).length*48)*SP();k++;c.tm=setTimeout(step,d)}
+  const step=()=>{if(S.call!==c||c.stage!=="active")return;if(k<L.length){const line=L[k];c.lines.push({t:line});render();k++;
+    const base=(1100+String(line).length*48)*SP();let gone=false;const nx=()=>{if(gone)return;gone=true;clearTimeout(c.tm);c.tm=setTimeout(step,350*SP())};
+    const talking=CJ.speed&&CJ.speed<1?false:CJ.voice.speak(line,c.voice||(c.script&&c.script.voice)||"m",nx);
+    c.tm=setTimeout(nx,talking?Math.max(base,String(line).length*110+2500):base)}
    else{c.busy=false;if(n.end){render();c.tm=setTimeout(()=>endCall("them"),1400*SP())}else{c.opts=n.opts||[];render()}}};
   render();c.tm=setTimeout(step,500*SP())}
  function endCall(by){const c=S.call;if(!c||c.stage==="ended")return;clearTimeout(c.tm);clearTimeout(c.miss);CJ.voice.stop();ringStop();

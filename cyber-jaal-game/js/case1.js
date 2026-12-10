@@ -80,7 +80,7 @@ CJ.cases[1]={
  brief:`रात का सन्नाटा। रमेश जी के फोन पर कॉल आती है: <b>“पुलिस मुख्यालय से बोल रहा हूँ। आपके नाम से आतंकी गतिविधियों को पैसा भेजने का मामला दर्ज है।”</b> कुछ ही पलों में मैसेज पर FIR आती है, जिसमें उनका सही नाम, पता और पहचान-पत्र नंबर है। फिर वर्दी पहने “अधिकारी” की वीडियो कॉल: “फोन मत काटिए, किसी से बात मत कीजिए।” चार दिन वे अपने ही घर में डर के कैदी रहे और ₹50 लाख “सुरक्षित खाते” में भेज दिए। न कोई पुलिस थी, न FIR, न गिरफ्तारी।`,
  source:"संदर्भ: Navbharat Times, सितंबर 2025 (पुस्तक “साइबर जाल” का अध्याय 1)",
  mission:"आप रमेश जी की जगह हैं, उसी द्वीप-शहर में। फोन बजेगा, मैसेज आएँगे, वीडियो कॉल आएगी। हर बार असली ज़िंदगी की तरह खुद फैसला कीजिए: फोन के ऐप चलाइए, लोगों से मिलिए, शिकायत दर्ज कीजिए और फोन की सेटिंग्स बदलिए। ऊपर बाएँ अगला काम दिखेगा; अटकें तो ‘संकेत’ दबाएँ।",
- npcs:[{id:"officer",name:"हेड कांस्टेबल यादव",place:"police",look:"police"},{id:"family",name:"अंजलि (बेटी)",place:"home",look:"girl"},{id:"sharma",name:"विनोद शर्मा (पड़ोसी)",place:"neighbor",look:"old"},{id:"cyber",name:"इंस्पेक्टर मीरा (साइबर सेल)",place:"cell",look:"police2"}],
+ npcs:[{id:"officer",name:"हेड कांस्टेबल यादव",place:"police",look:"police",voice:"cop"},{id:"family",name:"अंजलि (बेटी)",place:"home",look:"girl",voice:"girl"},{id:"sharma",name:"विनोद शर्मा (पड़ोसी)",place:"neighbor",look:"old",voice:"old"},{id:"cyber",name:"इंस्पेक्टर मीरा (साइबर सेल)",place:"cell",look:"police2",voice:"f"}],
  phoneData(){return {
   homeTip:"याद रखें: पुलिस, CBI या RBI कभी वीडियो कॉल पर गिरफ्तारी नहीं करते और पैसे नहीं माँगते।",
   missed:0,recents:[{name:"सुनीता (पत्नी)",num:"+91 9•••• ••204",col:"#db2777",type:"in",t:"09:12"}],
@@ -97,15 +97,15 @@ CJ.cases[1]={
   set:{dp:0,groups:0,silence:false,twostep:false,spam:false,unknownApps:true,scan:false,autoupd:false,intl:true,limit:false},
   settings:SETTINGS,
   dial(num){const d=dg(num);
-   if(num==="+91 9•••• ••101")return {id:"anjali",name:"अंजलि (बेटी)",col:"#0891b2",script:FAMILY};
-   if(num==="+91 9•••• ••204")return {id:"wife",name:"सुनीता (पत्नी)",col:"#db2777",script:WIFE};
-   if(num==="+91 9•••• ••318")return {id:"sharmac",name:"शर्मा जी (पड़ोसी)",col:"#65a30d",script:{start:"n1",nodes:{n1:{say:["हाँ बेटा, मैं घर पर ही हूँ। आ जाओ।"],end:true}}}};
-   if(num==="बैंक हेल्पलाइन")return {id:"bank",name:"बैंक ग्राहक सेवा",col:"#7c3aed",script:BANKCARE};
-   if(d==="112")return {id:"c112",name:"112 आपातकालीन सेवा",col:"#b91c1c",script:C112};
-   if(d==="1930")return {id:"c1930",name:"1930 साइबर हेल्पलाइन",col:"#0f766e",script:CJ.case1Flags&&CJ.case1Flags.neighbor?IVR:IVR_INFO};
-   if(d===dg(AD)||d===dg(AD).slice(2))return {id:"ad",name:"Cyber Police Helpline",col:"#b45309",script:ADCALL};
-   if(isScamNum(num))return {id:"back",name:num,col:"#7f1d1d",script:BACK};
-   if(d==="100")return {id:"c100",name:"पुलिस 100",col:"#b91c1c",script:{start:"n1",nodes:{n1:{say:["अब पुलिस, फायर और एम्बुलेंस के लिए एक ही आपातकालीन नंबर 112 है। कृपया 112 डायल करें।"],end:true}}}};
+   if(num==="+91 9•••• ••101")return {id:"anjali",name:"अंजलि (बेटी)",col:"#0891b2",voice:"girl",script:FAMILY};
+   if(num==="+91 9•••• ••204")return {id:"wife",name:"सुनीता (पत्नी)",col:"#db2777",voice:"f",script:WIFE};
+   if(num==="+91 9•••• ••318")return {id:"sharmac",name:"शर्मा जी (पड़ोसी)",col:"#65a30d",voice:"old",script:{start:"n1",nodes:{n1:{say:["हाँ बेटा, मैं घर पर ही हूँ। आ जाओ।"],end:true}}}};
+   if(num==="बैंक हेल्पलाइन")return {id:"bank",name:"बैंक ग्राहक सेवा",col:"#7c3aed",voice:"f",script:BANKCARE};
+   if(d==="112")return {id:"c112",name:"112 आपातकालीन सेवा",col:"#b91c1c",voice:"f",script:C112};
+   if(d==="1930")return {id:"c1930",name:"1930 साइबर हेल्पलाइन",col:"#0f766e",voice:"ivr",script:CJ.case1Flags&&CJ.case1Flags.neighbor?IVR:IVR_INFO};
+   if(d===dg(AD)||d===dg(AD).slice(2))return {id:"ad",name:"Cyber Police Helpline",col:"#b45309",voice:"scam",script:ADCALL};
+   if(isScamNum(num))return {id:"back",name:num,col:"#7f1d1d",voice:"scam",script:BACK};
+   if(d==="100")return {id:"c100",name:"पुलिस 100",col:"#b91c1c",voice:"ivr",script:{start:"n1",nodes:{n1:{say:["अब पुलिस, फायर और एम्बुलेंस के लिए एक ही आपातकालीन नंबर 112 है। कृपया 112 डायल करें।"],end:true}}}};
    return null},
   web:{suggest:["नज़दीकी पुलिस स्टेशन नंबर","डिजिटल अरेस्ट सच या झूठ","चक्षु संदिग्ध कॉल रिपोर्ट","साइबर अपराध शिकायत ऑनलाइन"],
    search(q){q=q.toLowerCase();const R={
@@ -145,7 +145,7 @@ CJ.cases[1]={
  steps:[
   {id:"land",obj:"विमान से कूदकर द्वीप-शहर में उतरें",hint:"Space दबाकर या ‘विमान से कूदें’ बटन से छलाँग लगाएँ।",on:t=>t==="world:land"},
   {id:"call1",obj:"फोन बज रहा है: एक अनजान नंबर",hint:"कॉल उठाकर सुनें या सीधे काट दें। कुछ भी निजी जानकारी न दें; धमकी मिले तो लाल बटन से कॉल काटें।",
-   enter:W=>W.after(2500,()=>W.phone.ring({id:"scam1",name:SCAM1,num:SCAM1,label:"मोबाइल · अनजान नंबर",col:"#b91c1c",script:CALL1})),
+   enter:W=>W.after(2500,()=>W.phone.ring({id:"scam1",name:SCAM1,num:SCAM1,label:"मोबाइल · अनजान नंबर",col:"#b91c1c",voice:"scam",script:CALL1})),
    on:(t,d,W)=>{if(d.id!=="scam1")return;if(t==="call:decline"||t==="call:missed"){W.good("अनजान नंबर की कॉल काटना पूरी तरह ठीक है। ज़रूरी होगा तो असली संस्था लिखित में संपर्क करेगी।",40);return true}
     if(t==="call:end"){if(d.by==="me")W.good("आपने खुद कॉल काटी। डर पैदा करने वाली कॉल पर बात लंबी न करें।",60);return true}}},
   {id:"fir",obj:"नया मैसेज आया है: उसमें भेजी ‘FIR’ खोलकर उसके झूठ पकड़ें",hint:"फोन खोलें (P) > संदेश > ‘Mumbai Police HQ’ > PDF पर टैप करें। जो पंक्ति शक पैदा करे उस पर टैप करें (5 रेड फ्लैग)।",
@@ -159,7 +159,7 @@ CJ.cases[1]={
    on:(t,d,W)=>{const th=W.phone.thread("scam");return th.blocked&&th.reported}},
   {id:"verify",obj:"खुद सत्यापन करें: पुलिस चौकी जाएँ या 112 पर पूछें",place:"police",hint:"नक्शे पर पीली रोशनी वाली ‘पुलिस चौकी’ तक चलें और कांस्टेबल से बात करें (E)। या फोन > कीपैड पर 112 डायल करें। इंटरनेट पर दिखे ‘हेल्पलाइन’ विज्ञापनों से सावधान!",on:t=>t==="verified"},
   {id:"video",obj:"नई वीडियो कॉल आ रही है…",hint:"वर्दी, लोगो और ‘LIVE’ लिखा होना असली होने का सबूत नहीं है। कॉल काटें; कैमरा ऑन न रखें, स्क्रीन शेयर न करें।",
-   enter:W=>W.after(3500,()=>W.phone.ring({id:"vid",kind:"video",name:"IPS आर. के. सिंह (CBI)",num:SCAM3,label:"संदेश ऐप वीडियो कॉल · "+SCAM3,col:"#1e3a8a",script:VIDEO})),
+   enter:W=>W.after(3500,()=>W.phone.ring({id:"vid",kind:"video",name:"IPS आर. के. सिंह (CBI)",num:SCAM3,label:"संदेश ऐप वीडियो कॉल · "+SCAM3,col:"#1e3a8a",voice:"boss",script:VIDEO})),
    on:(t,d,W)=>{if(d.id!=="vid")return;if(t==="call:decline"||t==="call:missed"){W.good("वीडियो कॉल न उठाना सही था। कानून आपको वीडियो कॉल पर कैद नहीं करता।",50);return true}
     if(t==="call:end"){if(d.by==="me")W.good("कॉल काटना ही ‘डिजिटल अरेस्ट’ का इलाज है।",50);return true}},
    done:W=>W.after(3000,()=>{const t=W.phone.thread("scam3");t.replies=[{t:"ठीक है सर, अभी भेजता हूँ।",ev:"agree"}];
@@ -169,7 +169,7 @@ CJ.cases[1]={
    done:W=>W.after(2500,()=>W.phone.typeMsg("family",{text:"पापा, सबसे पहले उस नंबर की रिपोर्ट करो: ब्राउज़र में ‘चक्षु’ खोजो। ठग का नंबर फोन > हाल की कॉल से कॉपी कर लेना।"},1600))},
   {id:"chakshu",obj:"ठग के नंबर की रिपोर्ट ‘चक्षु’ पर करें",hint:"फोन > फोन ऐप > हाल की कॉल > ठग का नंबर > ‘नंबर कॉपी करें’। फिर ब्राउज़र > ‘चक्षु’ खोजें > फॉर्म भरें और ‘चिपकाएँ’ से नंबर डालें।",on:t=>t==="web:chakshu"},
   {id:"neighbor",obj:"शर्मा जी का फोन आया था, उनके घर जाएँ",place:"neighbor",hint:"नक्शे पर हरी रोशनी वाला ‘शर्मा जी का घर’। वहाँ जाकर E दबाएँ।",
-   enter:W=>W.after(2500,()=>W.phone.ring({id:"sharmaring",name:"शर्मा जी (पड़ोसी)",num:"+91 9•••• ••318",label:"मोबाइल",col:"#65a30d",script:SHARMA_CALL})),on:t=>t==="sharmaTalk"},
+   enter:W=>W.after(2500,()=>W.phone.ring({id:"sharmaring",name:"शर्मा जी (पड़ोसी)",num:"+91 9•••• ••318",label:"मोबाइल",col:"#65a30d",voice:"old",script:SHARMA_CALL})),on:t=>t==="sharmaTalk"},
   {id:"c1930",obj:"गोल्डन ऑवर! 1930 पर कॉल करके शर्मा जी के पैसे रुकवाएँ",hint:"फोन > कीपैड > 1 9 3 0 > हरा बटन। 1 दबाएँ, फिर संदेश ऐप में शर्मा जी का भेजा बैंक SMS देखें; UTR नंबर कीपैड पर डालकर # दबाएँ।",
    enter:W=>{CJ.case1Flags.neighbor=1;W.after(1200,()=>W.phone.typeMsg("sharma",{text:"बेटा, बैंक का SMS यह रहा: Rs.2,00,000.00 debited from A/c XX7752 on "+new Date().toLocaleDateString("en-GB")+" by RTGS to A/c XXXXXXXXXX9123 (NATIONAL SAFE CUSTODY). UTR "+UTR+". Not you? Call your bank."},1500));
     W.timer("गोल्डन ऑवर",300,()=>W.mistake("late","1930 पर कॉल में देर","ठगी के बाद पहले एक-दो घंटे (गोल्डन ऑवर) में 1930 पर कॉल करने से पैसा होल्ड होने की संभावना सबसे ज़्यादा होती है।",10))},
@@ -180,7 +180,7 @@ CJ.cases[1]={
    enter:W=>W.after(1500,()=>W.phone.typeMsg("family",{text:"पापा, अब अपने फोन की ये सेटिंग्स बदलो: अनजान कॉलर्स साइलेंट, प्रोफ़ाइल फोटो सिर्फ़ कॉन्टैक्ट्स, टू-स्टेप वेरिफिकेशन, स्पैम सुरक्षा, अनजान ऐप इंस्टॉल बंद और ऐप स्कैन चालू।"},1500)),
    on:(t,d,W)=>(t==="set"||t==="step:enter")&&NEED.every(n=>n[2](W.phone.state.d.set))},
   {id:"cell",obj:"साइबर सेल जाकर इंस्पेक्टर मीरा को सबूत सौंपें",place:"cell",hint:"नक्शे पर नीली रोशनी वाला ‘साइबर सेल 1930’। वहाँ E दबाएँ।",on:t=>t==="cellTalk"},
-  {id:"boss",obj:"फाइनल रेड: ठगों के कॉल सेंटर में ‘फर्जी IPS’ को पकड़ें",place:"boss",hint:"उसका डर-कवच गोलियों से नहीं टूटता। पास जाकर E दबाएँ, सही जवाब दें, फिर 12 सेकंड में फायर करें।",on:t=>t==="boss:dead"}
+  {id:"boss",obj:"फाइनल रेड: ठगों के कॉल सेंटर में ‘फर्जी IPS’ को पकड़ें",place:"boss",hint:"नक्शे पर लाल रोशनी वाला कॉल सेंटर। ‘फर्जी IPS’ के पास जाकर E दबाएँ और 3 सवालों के सही जवाब दें। फिर इंस्पेक्टर मीरा उसे गिरफ्तार करेंगी।",on:t=>t==="boss:dead"}
  ],
 
  any(t,d,W){const M=(k,a,b,dmg)=>W.mistake(k,a,b,dmg);
@@ -232,12 +232,12 @@ CJ.cases[1]={
   ["कौन-सी सेटिंग अनजान नंबर की डराने वाली कॉल्स को रोकने में मदद करती है?",["अनजान कॉलर्स को साइलेंट करना","ब्राइटनेस बढ़ाना","लोकेशन हमेशा ऑन रखना","अनजान ऐप इंस्टॉल की अनुमति"],0,"संदेश ऐप में ‘Silence unknown callers’ और फोन में स्पैम सुरक्षा चालू रखें।"]
  ],
  loot:[
-  ["हेलमेट","कानून का कवच","“Digital Arrest” कोई कानूनी प्रक्रिया नहीं है। ऐसी धमकी सुनते ही समझ जाइए कि यह ठगी है।"],
-  ["बुलेटप्रूफ वेस्ट","पैसा-रोधी कवच","सरकारी अधिकारी के नाम पर कभी पैसे ट्रांसफर न करें।"],
-  ["स्कोप","FIR जाँच दूरबीन","मैसेज पर मिली FIR, ID कार्ड या वर्दी को अपने-आप असली न मानें।"],
-  ["रेडियो","स्वतंत्र सत्यापन","कॉल काटें और 112 या थाने से खुद पुष्टि करें; सर्च के विज्ञापन वाले नंबर पर नहीं।"],
-  ["मेडकिट","परिवार का साथ","जो आपको परिवार से बात करने से रोके, वह अधिकारी नहीं, ठग है।"],
-  ["फ्लेयर गन","1930 SOS","पैसा जाए तो तुरंत 1930 और www.cybercrime.gov.in; संदिग्ध कॉल/मैसेज की रिपोर्ट संचार साथी के ‘चक्षु’ पर।"]
+  ["सुराग 1","कानून का कवच","“Digital Arrest” कोई कानूनी प्रक्रिया नहीं है। ऐसी धमकी सुनते ही समझ जाइए कि यह ठगी है।"],
+  ["सुराग 2","पैसा-रोधी कवच","सरकारी अधिकारी के नाम पर कभी पैसे ट्रांसफर न करें।"],
+  ["सुराग 3","FIR जाँच दूरबीन","मैसेज पर मिली FIR, ID कार्ड या वर्दी को अपने-आप असली न मानें।"],
+  ["सुराग 4","स्वतंत्र सत्यापन","कॉल काटें और 112 या थाने से खुद पुष्टि करें; सर्च के विज्ञापन वाले नंबर पर नहीं।"],
+  ["सुराग 5","परिवार का साथ","जो आपको परिवार से बात करने से रोके, वह अधिकारी नहीं, ठग है।"],
+  ["सुराग 6","1930 SOS","पैसा जाए तो तुरंत 1930 और www.cybercrime.gov.in; संदिग्ध कॉल/मैसेज की रिपोर्ट संचार साथी के ‘चक्षु’ पर।"]
  ],
  recap:["‘डिजिटल अरेस्ट’ कोई कानून नहीं है; वीडियो कॉल पर गिरफ्तारी नहीं होती।","धमकी भरी कॉल पर निजी जानकारी न दें, कॉल काटें।","मैसेज पर आई FIR, ID कार्ड, वर्दी: सब नकली हो सकते हैं।","सत्यापन 112, थाने या .gov.in साइट से करें; सर्च विज्ञापन से नहीं।","परिवार को तुरंत बताएँ; ठग आपको अकेला करना चाहते हैं।","पैसा नहीं गया: चक्षु पर रिपोर्ट। पैसा गया: तुरंत 1930 और cybercrime.gov.in।"]
 };

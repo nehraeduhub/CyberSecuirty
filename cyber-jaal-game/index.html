@@ -132,6 +132,11 @@ kbd{font-family:Teko,sans-serif;font-size:18px;background:#000;border:1px solid 
 #hpB{height:14px;background:#0009;border:1px solid #fff8;border-radius:3px;overflow:hidden}
 #hpI{height:100%;width:100%;background:#f1f1ee;transition:width .2s}
 #hpI.low{background:var(--or)}
+#hpI{background:linear-gradient(90deg,#22c55e,#86efac)}
+#mtL{font-size:15px;text-align:left;margin-bottom:3px;text-shadow:0 1px 3px #000}#mtL b{color:#86efac}
+#taxi{position:absolute;left:50%;bottom:44px;transform:translateX(-50%);pointer-events:auto;background:#f59e0b;color:#1a1206;border:2px solid #fff;border-radius:30px;font-size:18px;font-weight:600;padding:8px 20px;box-shadow:0 4px 14px #0007;white-space:nowrap}#taxi kbd{background:#0003}
+#fade{position:fixed;inset:0;z-index:30;background:#0b0f14;opacity:0;pointer-events:none;transition:opacity .45s;display:grid;place-items:center;text-align:center;color:#fff}#fade.on{opacity:1;pointer-events:auto}#fade b{display:block;font-family:Teko,Hind,sans-serif;font-size:56px;color:#f59e0b}#fade span{font-size:20px}
+.mini{font-size:14px;padding:2px 12px;margin-left:8px;vertical-align:middle}
 #gearRow{display:flex;justify-content:center;gap:6px;margin-bottom:6px}
 #gearRow span{font-size:16px;padding:0 8px;border-radius:4px;background:#0008;color:#fff6;border:1px solid #fff3}
 #gearRow span.on{color:#1a0d05;background:var(--cy);border-color:var(--cy)}
@@ -154,7 +159,7 @@ kbd{font-family:Teko,sans-serif;font-size:18px;background:#000;border:1px solid 
 .tb{position:absolute;pointer-events:auto;border-radius:50%;width:64px;height:64px;padding:0;background:#0007;border:2px solid #fff8;color:#fff;font-family:Teko,Hind,sans-serif;font-size:19px;line-height:1}
 #bFire{right:22px;bottom:110px;width:86px;height:86px;background:#ff5a1f99;font-size:24px}
 #bJump{right:122px;bottom:60px}
-#bUse{right:122px;bottom:150px;background:#62d3ea88}
+#bUse{right:24px;bottom:120px;width:92px;height:92px;font-size:22px;background:#62d3eaaa}
 #bRel{right:24px;bottom:210px}
 #bMed{right:200px;bottom:40px}
 #bAim{right:92px;bottom:226px}
@@ -193,7 +198,7 @@ kbd{font-family:Teko,sans-serif;font-size:18px;background:#000;border:1px solid 
 .pban{position:absolute;left:16px;right:16px;top:40px;background:#fffffff5;color:#111;border-radius:16px;padding:10px 14px;box-shadow:0 8px 24px #0006;z-index:5;cursor:pointer;display:flex;flex-direction:column;animation:drop .3s ease-out}
 .pban b{font-size:14px}.pban span{font-size:13px;color:#374151}
 @keyframes drop{from{transform:translateY(-30px);opacity:0}}
-.ptoast{position:absolute;left:18px;right:18px;bottom:70px;background:#111827f2;color:#f9fafb;border-radius:12px;padding:10px 14px;font-size:14px;line-height:1.45;opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none;z-index:6}
+.ptoast{position:absolute;left:18px;right:18px;top:44px;background:#111827f2;color:#f9fafb;border-radius:12px;padding:10px 14px;font-size:14px;line-height:1.45;opacity:0;transform:translateY(-10px);transition:.25s;pointer-events:none;z-index:6}
 .ptoast.on{opacity:1;transform:none}
 .hm{flex:1;background:linear-gradient(170deg,#0f766e,#1e3a8a 55%,#7c2d12);color:#fff;padding:30px 18px 18px;display:flex;flex-direction:column}
 .hclk{font:600 64px/1 Teko,sans-serif;text-align:center}
@@ -308,11 +313,11 @@ kbd{font-family:Teko,sans-serif;font-size:18px;background:#000;border:1px solid 
 .vbot .ctr p{background:#000a}
 .cv.vid .cctl{position:relative;width:100%;padding:8px 0 14px;background:#000a}
 @media(max-width:600px){#phone{inset:0;transform:none;width:100%;height:100%}.pf{border-radius:0;border:0;padding:0}.pscr{border-radius:0}.psb{padding:4px 12px}}
-@media(max-width:760px),(max-height:500px){#phBtn{left:12px;bottom:46px;font-size:20px;padding:2px 12px}#dlg{bottom:8px}#tmr{top:8px;font-size:20px}}
+@media(max-width:760px),(max-height:500px){#phBtn{left:12px;bottom:66px;font-size:20px;padding:2px 12px}#dlg{bottom:8px}#tmr{top:8px;font-size:20px}}
 @media(prefers-reduced-motion:reduce){.pf.vib,.mouth,.pban{animation:none}}
 
 @media(max-width:760px){.lob{grid-template-columns:minmax(0,1fr)}.lr{display:none}.lp{height:auto;max-height:100%;align-self:end;border-right:0;border-top:1px solid var(--line);background:#0f0c09f0}.stg{max-height:30vh}.arena{grid-template-columns:minmax(0,1fr)}.sort{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:760px),(max-height:500px){#comp,#medBox,#gearRow{display:none}#obj{font-size:13px;width:min(260px,52vw);padding:6px 10px}#obj h4{font-size:18px}#mini{width:112px;height:112px}#feed{top:130px;width:min(260px,56vw);font-size:12px}#ammoBox{top:8px;bottom:auto;right:136px}#ammoBox b{font-size:34px}#ammoBox small{font-size:15px}#msg{top:30%}#msg b{font-size:30px}#msg span{font-size:14px}#bot{left:12px;transform:none;width:40vw;bottom:14px}.tb{width:56px;height:56px;font-size:17px}#bFire{right:16px;bottom:76px;width:76px;height:76px}#bJump{right:104px;bottom:20px}#bUse{right:104px;bottom:104px}#bRel{right:20px;bottom:164px}#bAim{right:90px;bottom:182px}#bMed{right:176px;bottom:20px}#prompt{font-size:19px;top:62%}}
+@media(max-width:760px),(max-height:500px){#comp,#medBox,#gearRow{display:none}#obj{font-size:13px;width:min(260px,52vw);padding:6px 10px}#obj h4{font-size:18px}#mini{width:112px;height:112px}#feed{top:130px;width:min(260px,56vw);font-size:12px}#ammoBox{top:8px;bottom:auto;right:136px}#ammoBox b{font-size:34px}#ammoBox small{font-size:15px}#msg{top:30%}#msg b{font-size:30px}#msg span{font-size:14px}#bot{left:12px;transform:none;width:40vw;bottom:14px}.tb{width:56px;height:56px;font-size:17px}#bFire{right:16px;bottom:76px;width:76px;height:76px}#bJump{right:112px;bottom:18px}#taxi{bottom:64px;font-size:15px;padding:6px 14px}#bUse{right:16px;bottom:70px;width:84px;height:84px;font-size:20px}#bRel{right:20px;bottom:164px}#bAim{right:90px;bottom:182px}#bMed{right:176px;bottom:20px}#prompt{font-size:19px;top:62%}}
 @media(max-width:760px){#ammoBox{top:128px;right:14px}#feed{top:190px}#prompt{top:52%;font-size:17px}}
 @media(prefers-reduced-motion:reduce){#feed div{animation:none}}
 </style>
@@ -326,33 +331,32 @@ kbd{font-family:Teko,sans-serif;font-size:18px;background:#000;border:1px solid 
   <canvas id="comp" width="360" height="30"></canvas>
   <canvas id="mini" width="340" height="340"></canvas>
   <div id="feed"></div>
-  <div id="cross"></div>
   <div id="prompt" class="hide"></div>
   <div id="msg"></div>
-  <div id="bot"><div id="gearRow"><span id="gH">हेलमेट</span><span id="gV">वेस्ट</span><span id="gS">स्कोप</span><span id="gR">रेडियो</span></div><div id="hpB"><div id="hpI"></div></div></div>
-  <div id="ammoBox"><b id="ammo">30</b> <span id="res" style="font-size:26px;color:#fffb">/ 90</span><small>सत्य-ब्लास्टर</small></div>
-  <div id="medBox">मेडकिट <b id="meds">1</b> <kbd class="dk">H</kbd></div>
-  <div id="vig"></div><div id="zoneVig"></div>
+  <div id="bot"><div id="mtL">सतर्कता मीटर <b id="hpV">100%</b></div><div id="hpB"><div id="hpI"></div></div></div>
+  <div id="vig"></div>
   <button id="jump" class="go hide">विमान से कूदें</button>
+  <button id="taxi" class="hide"></button>
 </div>
 
 <button id="phBtn" class="hide" aria-label="फोन खोलें">फोन <kbd class="dk">P</kbd><span id="phBadge" class="hide">0</span></button>
 <div id="dlg" class="hide" role="dialog"></div>
+<div id="fade"></div>
 <div id="phone" class="hide" aria-label="फोन"></div>
 <div id="touch" class="hide">
   <div id="tl"><div id="knob"><i></i></div></div><div id="tr"></div>
-  <button class="tb" id="bFire">फायर</button><button class="tb" id="bJump">कूद</button><button class="tb" id="bUse">E</button><button class="tb" id="bRel">रीलोड</button><button class="tb" id="bMed">मेड</button><button class="tb" id="bAim">स्कोप</button>
+  <button class="tb" id="bUse">बात<br>करें</button><button class="tb" id="bJump">कूद</button>
 </div>
 
 <div id="lobby" class="ov lob">
   <div class="lp">
-    <h1>साइबर जाल<small>Mission 101 · बैटल रॉयल</small></h1>
+    <h1>साइबर जाल<small>Mission 101 · 3D साइबर मिशन</small></h1>
     <div class="pc"><div>रैंक<b id="pRank">रिक्रूट</b></div><div>XP<b id="pXP">0</b></div><div>क्लियर<b id="pClr">0/101</b></div></div>
     <div class="stg" id="stages"></div>
     <div id="selInfo" style="font-size:14px;color:var(--dim)"></div>
     <button class="go" id="play">ड्रॉप करें</button>
   </div>
-  <div class="lr"><h3>कंट्रोल्स</h3><div class="keys"><kbd>W A S D</kbd><span>चलना · <kbd>Shift</kbd> दौड़ना</span><kbd>माउस</kbd><span>निशाना · क्लिक = फायर · राइट-क्लिक = स्कोप</span><kbd>E</kbd><span>कॉल उठाना, क्रेट खोलना, टास्क</span><kbd>Space</kbd><span>कूदना / विमान से छलाँग</span><kbd>R</kbd><span>रीलोड · <kbd>H</kbd> मेडकिट</span></div><p style="margin-top:8px;color:var(--dim)">फोन पर: बायाँ अंगूठा चलने के लिए, दायाँ घुमाने के लिए।</p></div>
+  <div class="lr"><h3>कंट्रोल्स</h3><div class="keys"><kbd>W A S D</kbd><span>चलना (या तीर वाली कुंजियाँ) · <kbd>Shift</kbd> दौड़ना</span><kbd>माउस</kbd><span>दबाकर खींचें: चारों ओर देखें</span><kbd>E</kbd><span>लोगों से बात करें</span><kbd>T</kbd><span>ऑटो-रिक्शा: सीधे अगली मंज़िल</span><kbd>P</kbd><span>फोन · <kbd>G</kbd> संकेत (बोलकर)</span></div><p style="margin-top:8px;color:var(--dim)">कोई लड़ाई या गोली नहीं: सही फैसले ही आपका हथियार हैं। हर किरदार की अपनी आवाज़ है।</p></div>
 </div>
 
 <div id="modal" class="ov md hide"><div class="mc" id="mc" role="dialog" aria-modal="true"></div></div>
