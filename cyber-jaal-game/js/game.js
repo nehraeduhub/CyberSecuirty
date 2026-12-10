@@ -535,7 +535,7 @@ function spawnBoss(){if(G.boss)return;const [x,z]=PLC.boss;const p=mkChar({shirt
  const bz=z+2;p.g.position.set(x,0,bz);scene.add(p.g);G.boss=Object.assign(p,{x,z:bz,sh,lb,taunt:0,done:false});
  INT.push({k:"boss",x,z:bz,r:7,t:"‘फर्जी IPS’ का सामना करें: सवालों के सही जवाब दें",act:bossModal});
  /* Inspector Meera joins the raid */
- const m=NPCS.cyber;if(m){m.x=x-2.6;m.z=bz+3.6;m.g.position.set(m.x,0,m.z);const o=INT.find(o=>o.k==="npc"&&o.id==="cyber");if(o){o.x=m.x;o.z=m.z}}
+ const m=NPCS.cyber;if(m){m.x=x-3.6;m.z=bz+6;m.g.position.set(m.x,0,m.z);const o=INT.find(o=>o.k==="npc"&&o.id==="cyber");if(o){o.x=m.x;o.z=m.z}}
  /* police block the alley: barricade moves aside, jeeps with flashing lights */
  const open=()=>{if(!G)return;HQ.visible=true;BARR[0].position.x=57.4;BARR[1].position.x=66.6;BARR.col.top=-1;BARR.sign.visible=false;
   if(!RAIDJ.length)RAIDJ=[jeep(55.5,-2.6,.35),jeep(60.6,-80,.05)]};open();
@@ -666,7 +666,7 @@ function update(dt){G.t+=dt;
   const mx=fwd.x*iz+rgt.x*ix,mz=fwd.z*iz+rgt.z*ix;pos.x+=mx*sp*dt;pos.z+=mz*sp*dt;collide(pos,.4);
   vy-=22*dt;pos.y+=vy*dt;const gh=H(pos.x,pos.z);if(pos.y<=gh){pos.y=gh;vy=0;onGround=true}
   const mv=il>.1;if(mv)PL.face=angTo(PL.face,Math.atan2(mx,mz),dt*12);PL.play(mv?(run||il>.75?"Run":"Walk"):"Idle",.2);if(PL.act)PL.act.timeScale=mv?(run?1.15:.95):1;
-  G.near=null;let best=1e9;for(const o of INT){if(o.done)continue;const d=Math.hypot(pos.x-o.x,pos.z-o.z);if(d<o.r&&d<best){best=d;G.near=o}}
+  G.near=null;let best=1e9;for(const o of INT){if(o.done)continue;const d=Math.hypot(pos.x-o.x,pos.z-o.z);if(d<o.r&&d-(o.k==="boss"?5:0)<best){best=d-(o.k==="boss"?5:0);G.near=o}}
   if(G.near&&G.near.auto){const o=G.near;G.near=null;o.act()}
   const B=G.boss;if(B&&!B.done){const d=Math.hypot(pos.x-B.x,pos.z-B.z);B.g.rotation.y=Math.atan2(pos.x-B.x,pos.z-B.z);
    if(d<24&&!B.taunt){B.taunt=1;shutterScene(B)}B.sh.rotation.y+=dt}
