@@ -1,0 +1,69 @@
+# Voice-over clips
+
+Every line the game speaks comes from a pre-recorded clip in `audio/`. The clips are made with
+[Piper](https://github.com/rhasspy/piper), a free, open-source text-to-speech engine that runs offline.
+No paid service or API key is needed, now or later.
+
+If a line has no clip (for example a sentence with today's date in it), the game falls back to the
+device's own Hindi voice, so nothing goes silent.
+
+## Speakers
+
+| Profile | Who | Piper voice | Change |
+|---|---|---|---|
+| `nar` | Narrator (tasks, hints, messages, quiz) | priyamvada (female) | none |
+| `f` | Inspector Meera, wife, bank, 112 | priyamvada | pitch ×1.05 |
+| `girl` | Daughter Anjali, Priya | priyamvada | pitch ×1.15, faster |
+| `ivr` | 1930 / 100 helpline | priyamvada | phone-line filter |
+| `me` | The player (Ramesh) | pratham (male) | none |
+| `m` | Rickshaw driver, Raju | pratham | pitch ×0.95 |
+| `cop` | Head Constable Yadav | pratham | pitch ×0.92 |
+| `old` | Sharma ji, Master ji | pratham | pitch ×0.90, slower |
+| `scam` | Scam caller | pratham | pitch ×0.88, phone-line filter |
+| `boss` | Fake IPS officer | pratham | pitch ×0.82, slower |
+
+## Rebuild after changing any text
+
+```bash
+./build.sh
+```
+
+This does three things:
+
+1. `collect.js` gathers every spoken line into `lines.json`:
+   - It walks the case data: calls, chats, dialogs, steps, mistakes, quiz.
+   - It also plays the story in a headless browser with the voice engine in dry mode.
+2. `build.py` turns each line into a clip, `audio/<id>.mp3`.
+   - Clips that already exist are kept.
+   - Delete `audio/` to redo all of them, for example after changing a speaker profile.
+3. `build.py` then writes `js/voice-index.js`, the list of clips the game can use.
+
+The first run downloads the two voices (about 125 MB) from huggingface.co into `tools/voice/.voices/`.
+Set `THREE_JS=/path/to/three.min.js` if the Three.js CDN is not reachable while collecting.
+
+## Pronunciation
+
+Text is read through `CJ.sayable()` in `js/voice.js` before it is spoken:
+
+- Helpline, phone, account and UTR numbers are read digit by digit.
+- Rupee amounts are read the Indian way ("2 लाख रुपये").
+- Abbreviations are spelt out in Hindi letters ("एफ आई आर").
+- Websites are read with "डॉट".
+
+To fix how a word sounds, add it to the `WORDS` list there and rebuild.
+
+## Licence
+
+The Piper Hindi voices `pratham` and `priyamvada` are licensed
+[CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). That means:
+
+- Credit them (the game's lobby already does).
+- Use them only non-commercially.
+- Share the clips under the same licence.
+
+The game is free and non-commercial, so this fits. A paid app or a paid book would need either:
+
+- a voice whose licence allows commercial use, or
+- your own recorded voice.
+
+The pipeline above stays the same either way.

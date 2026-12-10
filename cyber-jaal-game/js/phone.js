@@ -11,27 +11,7 @@ const now=()=>{const d=new Date();return String(d.getHours()).padStart(2,"0")+":
 CJ.now=now;
 
 /* voice + sounds */
-/* Voice-over: each speaker has a profile. Male/female voices are picked from the device's Hindi voices by name;
-   if the device has only one Hindi voice, pitch and speed make the speakers sound different. */
-CJ.voice=(function(){const SY=window.speechSynthesis;let VS=[],cur=null,Q=[];
- const FEM=/swara|kalpana|lekha|heera|aditi|veena|female|woman|zira|google\s*(हिन्दी|hindi)|neerja|ananya|kajal|priya/i,MAL=/madhur|hemant|rishi|prabhat|male|\bman\b|aarav|arjun|kunal|ravi/i;
- const load=()=>{try{VS=SY?SY.getVoices().filter(v=>/^hi/i.test(v.lang)):[]}catch(e){VS=[]}};load();if(SY&&SY.addEventListener)SY.addEventListener("voiceschanged",load);
- const pick=g=>{if(!VS.length)return null;const re=g==="m"?MAL:FEM,o=g==="m"?FEM:MAL;return VS.find(v=>re.test(v.name)&&!o.test(v.name))||(g==="m"?VS.find(v=>!FEM.test(v.name)):VS.find(v=>!MAL.test(v.name)))||VS[0]};
- /* g = gender, p = pitch, r = rate */
- const PR={nar:{g:"f",p:1.05,r:1.02,n:"सूत्रधार"},f:{g:"f",p:1.12,r:1,n:""},girl:{g:"f",p:1.32,r:1.06,n:""},m:{g:"m",p:.82,r:1,n:""},old:{g:"m",p:.68,r:.9,n:""},
-  scam:{g:"m",p:.72,r:1.08,n:""},boss:{g:"m",p:.6,r:.96,n:""},ivr:{g:"f",p:1.02,r:.94,n:""},cop:{g:"m",p:.88,r:1,n:""}};
- const clean=t=>String(t).replace(/<[^>]+>/g," ").replace(/\([^)]*\)/g,"").replace(/[‘’“”]/g,"").replace(/\s+/g," ").trim();
- const V={on:true,profiles:PR,
-  /* speak(text, profile, onEnd, {low, queue}) — low: skip if busy; queue: wait for the current line */
-  speak(t,prof="nar",onEnd,o={}){const done=()=>{if(onEnd){const f=onEnd;onEnd=null;f()}};
-   if(!this.on||!SY){done();return false}const s=clean(t);if(!s){done();return false}
-   try{const busy=!!cur||SY.speaking;if(o.low&&busy)return false;if(o.queue&&busy){if(Q.length<4)Q.push([s,prof]);return true}if(!o.keep)Q=[];SY.cancel();const P=PR[prof]||PR.nar,u=new SpeechSynthesisUtterance(s);u.lang="hi-IN";const v=pick(P.g);if(v)u.voice=v;
-    /* one shared voice: lean harder on pitch so male and female still differ */
-    const same=VS.length<2||pick("m")===pick("f");u.pitch=same?P.p:(P.g==="m"?Math.min(1,P.p+.12):P.p);u.rate=P.r;
-    u.onend=u.onerror=()=>{if(cur===u){cur=null;done();if(!cur&&Q.length){const q=Q.shift();setTimeout(()=>{if(!cur)V.speak(q[0],q[1],null,{keep:1})},250)}}};cur=u;SY.speak(u);return true}catch(e){done();return false}},
-  stop(){cur=null;Q=[];try{SY&&SY.cancel()}catch(e){}},
-  speaking(){try{return !!(SY&&SY.speaking)}catch(e){return false}}};
- return V})();
+/* voice: see js/voice.js */
 let AC=null;
 function tone(f,d,v=.1,type="sine"){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,AC.currentTime);g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d+.02)}catch(e){}}
 CJ.tone=tone;
@@ -61,7 +41,9 @@ CJ.makePhone=function(el,cb){
  el.innerHTML=`<div class="pf" id="pf"><div class="psb"><span class="pclk"></span><span class="pnet">4G <b>▮▮▮▯</b> 82%</span></div><div class="pscr"></div><div class="pban hide"></div><div class="ptoast"></div><div class="pnav"><button data-a="back" aria-label="वापस">‹ वापस</button><button data-a="home" aria-label="होम">होम</button><button data-a="close" aria-label="फोन रखें">फोन रखें ✕</button></div></div>`;
  const scr=el.querySelector(".pscr"),pf=el.querySelector(".pf"),ban=el.querySelector(".pban"),tst=el.querySelector(".ptoast");
  const D=()=>S.d;
- function toast(t,ms=2600){tst.innerHTML=t;tst.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>tst.classList.remove("on"),ms)}
+ function say(parts,prof="nar"){if(S.call&&S.call.stage!=="ended"){(S.later=S.later||[]).push([parts,prof]);return}CJ.voice.speak(parts,prof,null,{queue:1})}
+ const msgSay=m=>m.file?"फ़ाइल आई है: "+m.file.name:(m.text||"")+(m.link?". लिंक: "+m.link.text:"");
+ function toast(t,ms=2600,silent){if(!silent)say(String(t).split(/<br\s*\/?>/i));tst.innerHTML=t;tst.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>tst.classList.remove("on"),ms)}
  function badges(){if(!D())return 0;let n=Object.values(D().threads).reduce((a,t)=>a+t.unread,0)+D().missed;cb.onBadge&&cb.onBadge(n);return n}
  function go(v){S.stack.push(S.view);S.view=v;S.sheet=null;render()}
  function back(){if(S.call&&S.call.stage!=="ended")return;if(S.sheet){S.sheet=null;render();return}S.view=S.stack.pop()||{a:"home"};render()}
@@ -84,7 +66,7 @@ CJ.makePhone=function(el,cb){
  V.recent=v=>{const r=D().recents[v.i];return head("कॉल विवरण")+`<div class="sc"><div class="det">${avatar(r.name,r.col,1)}<h4>${esc(r.name)}</h4><p class="num">${esc(r.num)}</p><p class="mut">${r.t} · ${r.type==="missed"?"मिस्ड कॉल":r.type==="out"?"आउटगोइंग":"इनकमिंग"}${r.dur?" · "+r.dur+" सेकंड":""}</p></div>
   <button class="li" data-a="callnum" data-v="${esc(r.num)}"><span class="lt"><b>कॉल करें</b></span></button><button class="li" data-a="copy" data-v="${esc(r.num)}"><span class="lt"><b>नंबर कॉपी करें</b><small>किसी फॉर्म में चिपकाने के लिए</small></span></button><button class="li" data-a="spam" data-v="${esc(r.num)}"><span class="lt"><b style="color:#dc2626">ब्लॉक करें और स्पैम रिपोर्ट करें</b></span></button></div>`};
  V.msgs=()=>`<div class="ah"><div class="at"><b>संदेश</b></div></div><div class="sc">${Object.values(D().threads).sort((a,b)=>b.last-a.last).map(t=>{const m=t.msgs[t.msgs.length-1]||{};return `<button class="li" data-a="thread" data-v="${t.id}">${avatar(t.name,t.col)}<span class="lt"><b>${esc(t.name)}${t.blocked?' <em class="tg">ब्लॉक</em>':""}</b><small>${esc(m.file?"फ़ाइल: "+m.file.name:m.text||"")}</small></span><span class="lr">${m.time||""}${t.unread?`<i class="bd">${t.unread}</i>`:""}</span></button>`}).join("")||`<p class="emp">कोई संदेश नहीं</p>`}</div>`;
- V.thread=v=>{const t=D().threads[v.id];t.unread=0;badges();
+ V.thread=v=>{const t=D().threads[v.id];if(t.unread>0){const inc=t.msgs.filter(m=>!m.me).slice(-t.unread);const parts=[t.name+" का संदेश"].concat(inc.map(msgSay));setTimeout(()=>say(parts.slice(0,1)),0);setTimeout(()=>say(inc.map(msgSay),t.voice||"m"),0)}t.unread=0;badges();
   const msgs=t.msgs.map(m=>`<div class="bub ${m.me?"me":""}">${m.file?`<button class="fcard" data-a="file" data-v="${m.file.id}"><span class="fic">${m.file.kind==="fir"?"PDF":"IMG"}</span><span><b>${esc(m.file.name)}</b><small>${esc(m.file.size||"1 पेज")} · खोलने के लिए टैप करें</small></span></button>`:""}${m.text?`<p>${linkify(m.text)}</p>`:""}${m.link?`<button class="lnk" data-a="link" data-v="${esc(m.link.url)}">${esc(m.link.text)}</button>`:""}<small>${m.time||""}${m.me?" ✓✓":""}</small></div>`).join("");
   const warn=t.unknown&&!t.blocked?`<div class="unk">यह नंबर आपके संपर्कों में नहीं है।<div><button data-a="block" data-v="${t.id}">ब्लॉक करें</button><button data-a="report" data-v="${t.id}">रिपोर्ट करें</button></div></div>`:"";
   return `<div class="ah"><button class="ab" data-a="back" aria-label="वापस">‹</button>${avatar(t.name,t.col)}<div class="at"><b>${esc(t.name)}</b><small>${t.typing?"टाइप कर रहे हैं…":esc(t.num)}</small></div><button class="ab" data-a="menu" data-v="${t.id}" aria-label="मेनू">⋮</button></div>
@@ -146,14 +128,14 @@ CJ.makePhone=function(el,cb){
   const L=(typeof n.say==="function"?n.say():n.say)||[];let k=0;
   const step=()=>{if(S.call!==c||c.stage!=="active")return;if(k<L.length){const line=L[k];c.lines.push({t:line});render();k++;
     const base=(1100+String(line).length*48)*SP();let gone=false;const nx=()=>{if(gone)return;gone=true;clearTimeout(c.tm);c.tm=setTimeout(step,350*SP())};
-    const talking=CJ.speed&&CJ.speed<1?false:CJ.voice.speak(line,c.voice||(c.script&&c.script.voice)||"m",nx);
+    const talking=CJ.voice.speak(line,c.voice||(c.script&&c.script.voice)||"m",nx);
     c.tm=setTimeout(nx,talking?Math.max(base,String(line).length*110+2500):base)}
    else{c.busy=false;if(n.end){render();c.tm=setTimeout(()=>endCall("them"),1400*SP())}else{c.opts=n.opts||[];render()}}};
   render();c.tm=setTimeout(step,500*SP())}
  function endCall(by){const c=S.call;if(!c||c.stage==="ended")return;clearTimeout(c.tm);clearTimeout(c.miss);CJ.voice.stop();ringStop();
   const wasIn=c.stage==="incoming";c.dur=c.t0?Math.round((Date.now()-c.t0)/1000):0;c.stage="ended";addRecent(c,c.dir==="out"?"out":wasIn?"missed":"in");render();
   emit(wasIn?"call:decline":"call:end",{id:c.id,by,dur:c.dur,node:c.node,reached:c.reached});
-  setTimeout(()=>{if(S.call===c){S.call=null;render()}},1400)}
+  setTimeout(()=>{if(S.call===c){S.call=null;render()}const L=S.later||[];S.later=[];L.forEach(x=>CJ.voice.speak(x[0],x[1],null,{queue:1}))},1400)}
  setInterval(()=>{const c=S.call;el.querySelectorAll(".pclk").forEach(e=>e.textContent=now());if(c&&c.stage==="active"&&c.t0){const s=Math.round((Date.now()-c.t0)/1000),e=el.querySelector(".ctm");if(e)e.textContent=String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");
   if(c.kind==="video"&&c.cam&&s===25&&!c.longcam){c.longcam=1;emit("video:longcam",{id:c.id})}}},1000);
  /* ---------- sheet ---------- */
@@ -171,27 +153,29 @@ CJ.makePhone=function(el,cb){
   recent:v=>go({a:"recent",i:+v}),callnum:v=>dial(v),ccall:v=>{const c=D().contacts[+v];dial(c.num,c.name)},
   copy:v=>{S.clip=v;toast("कॉपी किया गया: "+esc(v));emit("clip",{v})},
   spam:v=>{const t=Object.values(D().threads).find(t=>digits(t.num)===digits(v));if(t){t.blocked=t.reported=true}D().spam=D().spam||{};D().spam[digits(v)]=1;toast("नंबर ब्लॉक हुआ और स्पैम रिपोर्ट किया गया");emit("call:spam",{num:v});render()},
-  thread:v=>go({a:"thread",id:v}),file:v=>{go({a:"file",id:v});emit("file:open",{id:v})},
+  thread:v=>go({a:"thread",id:v}),file:v=>{go({a:"file",id:v});if(D().files[v].kind==="fir")say(["FIR खुल गई है।","जो पंक्ति शक पैदा करे, उस पर टैप करें।"]);emit("file:open",{id:v})},
   menu:v=>{S.sheet={kind:"thread",id:v};render()},
   block:v=>{const t=D().threads[v];t.blocked=!t.blocked;S.sheet=null;toast(t.blocked?"ब्लॉक किया गया। अब यह नंबर संदेश/कॉल नहीं कर पाएगा।":"अनब्लॉक किया गया");emit(t.blocked?"msg:block":"msg:unblock",{id:v});render()},
   report:v=>{const t=D().threads[v];t.reported=true;S.sheet=null;toast("रिपोर्ट भेजी गई। आख़िरी संदेश जाँच के लिए भेजे गए।");emit("msg:report",{id:v});render()},
   blockrep:v=>{const t=D().threads[v];t.blocked=t.reported=true;S.sheet=null;toast("ब्लॉक और रिपोर्ट किया गया");emit("msg:block",{id:v});emit("msg:report",{id:v});render()},
-  reply:v=>{const t=D().threads[S.view.id],r=t.replies[+v];t.msgs.push({me:1,text:r.t,time:now()});t.last=Date.now();t.replies=r.keep?t.replies:t.replies.filter((x,i)=>i!==+v);render();emit("msg:reply",{id:t.id,ev:r.ev})},
+  reply:v=>{const t=D().threads[S.view.id],r=t.replies[+v];t.msgs.push({me:1,text:r.t,time:now()});t.last=Date.now();CJ.voice.speak(r.t,"me");t.replies=r.keep?t.replies:t.replies.filter((x,i)=>i!==+v);render();emit("msg:reply",{id:t.id,ev:r.ev})},
   link:v=>emit("msg:link",{url:v}),
   fir:v=>{const f=D().files[S.view.id],i=+v,l=f.lines[i];if(f.found[i])return;f.found[i]=1;toast((l[1]?"<b style='color:#fca5a5'>रेड फ्लैग!</b> ":"<b style='color:#93c5fd'>यह रेड फ्लैग नहीं:</b> ")+l[2],5200);emit("file:tap",{id:S.view.id,i,flag:!!l[1]});
    if(f.lines.every((x,k)=>!x[1]||f.found[k])&&!f.done){f.done=1;emit("file:done",{id:S.view.id})}render()},
-  search:v=>{go({a:"web",url:"q:"+v});emit("web:search",{q:v})},open:v=>go({a:"web",url:v}),webhome:()=>go({a:"web",url:""}),
+  search:v=>{go({a:"web",url:"q:"+v});say(["खोज के नतीजे आ गए।","हर नतीजे की वेबसाइट का पता ध्यान से पढ़ें।"]);emit("web:search",{q:v})},open:v=>{go({a:"web",url:v});const h=el.querySelector(".wp h3"),w=[...el.querySelectorAll(".wp .warn")].map(e=>e.textContent);if(h)say([h.textContent].concat(w))},webhome:()=>go({a:"web",url:""}),
   showbal:()=>{S.showBal=!S.showBal;render()},bsend:()=>go({a:"bsend"}),bset:()=>go({a:"bset"}),
   paste:v=>{const i=scr.querySelector("#"+v);if(!i)return;if(!S.clip)return toast("क्लिपबोर्ड खाली है। पहले कोई नंबर कॉपी करें।");i.value=S.clip;i.dispatchEvent(new Event("input",{bubbles:true}))},
   bpk:v=>{if(v==="C")S.pin="";else if(v==="✓"){if(S.pin.length<4)return toast("4 अंकों का PIN डालें");const d=S.view;const b=D().bank;b.bal-=Number(d.amt);b.tx.unshift({n:"→ "+(d.name||d.acc),d:"आज "+now()+" · RTGS",a:-Number(d.amt)});S.pin="";emit("bank:send",d);toast("₹"+Number(d.amt).toLocaleString("en-IN")+" भेजे गए");home();return}else if(S.pin.length<4)S.pin+=v;render()},
   tog:v=>{const s=D().set;s[v]=!s[v];const it=findItem("tog",v);const b=(D().bankSettings||[]).find(x=>x.tog===v);const real=(it&&it.real)||(b&&b.real);if(real)toast((s[v]?"चालू: ":"बंद: ")+"असली फोन में यहाँ मिलेगा → "+real,4200);emit("set",{k:v,v:s[v]});render()},
   setgo:v=>go({a:"set",k:v}),radio:v=>go({a:"radio",k:v}),
   radioset:v=>{const [k,i]=v.split("|");D().set[k]=+i;const it=findItem("radio",k);if(it.real)toast("असली फोन में: "+it.real,4200);emit("set",{k,v:+i});render()},
-  pinset:v=>{S.pin="";go({a:"pin",k:v,step:1})},
-  pk:v=>{const p=S.view;if(v==="C")S.pin="";else if(v==="✓"){if(S.pin.length<6)return toast("6 अंक डालें");if(p.step===1){p.first=S.pin;p.step=2;S.pin=""}else if(S.pin===p.first){D().set[p.k]=true;S.pin="";const it=findItem("pin",p.k);toast("टू-स्टेप वेरिफिकेशन चालू! "+(it.real?"असली फोन में → "+it.real:""),4200);emit("set",{k:p.k,v:true})}else{S.pin="";p.step=1;toast("PIN मेल नहीं खाया, फिर से बनाएँ")}}else if(S.pin.length<6)S.pin+=v;render()},
+  pinset:v=>{S.pin="";go({a:"pin",k:v,step:1});say(["6 अंकों का PIN बनाएँ जिसे कोई अंदाज़ा न लगा सके","जन्मतिथि नहीं।"])},
+  pk:v=>{const p=S.view;if(v==="C")S.pin="";else if(v==="✓"){if(S.pin.length<6)return toast("6 अंक डालें");if(p.step===1){p.first=S.pin;p.step=2;S.pin="";say(["PIN दोबारा डालकर पुष्टि करें"])}else if(S.pin===p.first){D().set[p.k]=true;S.pin="";const it=findItem("pin",p.k);toast("टू-स्टेप वेरिफिकेशन चालू! "+(it.real?"असली फोन में → "+it.real:""),4200);emit("set",{k:p.k,v:true})}else{S.pin="";p.step=1;toast("PIN मेल नहीं खाया, फिर से बनाएँ")}}else if(S.pin.length<6)S.pin+=v;render()},
   answer:()=>{const c=S.call;if(!c)return;clearTimeout(c.miss);ringStop();c.stage="active";c.t0=Date.now();emit("call:answer",{id:c.id});runNode(c.script.start)},
   decline:()=>endCall("me"),end:()=>endCall("me"),
-  opt:v=>{const c=S.call,o=c.opts[+v];c.lines.push({me:1,t:esc(o.t)});c.opts=null;emit("call:say",{id:c.id,ev:o.ev||""});render();c.tm=setTimeout(()=>runNode(o.go),700*SP())},
+  opt:v=>{const c=S.call,o=c.opts[+v];c.lines.push({me:1,t:esc(o.t)});c.opts=null;emit("call:say",{id:c.id,ev:o.ev||""});render();
+   let gone=false;const nx=()=>{if(gone)return;gone=true;clearTimeout(c.tm);c.tm=setTimeout(()=>{if(S.call===c&&c.stage==="active")runNode(o.go)},300*SP())};
+   const talking=CJ.voice.speak(o.t,"me",nx);c.tm=setTimeout(nx,talking?Math.max(700,String(o.t).length*110+2500):700*SP())},
   ckey:v=>{const c=S.call,n=c.script.nodes[c.node];tone(900,.08,.05);if(v==="#"){const nx=n.keypad.check(c.kp,c);c.lines.push({me:1,t:"डायल किया: "+esc(c.kp||"-")});runNode(nx);return}if(c.kp.length<20)c.kp+=v;if(n.keypad.instant){const nx=n.keypad.check(c.kp,c);c.lines.push({me:1,t:"दबाया: "+esc(c.kp)});runNode(nx);return}render()},
   cam:()=>{const c=S.call;c.cam=!c.cam;emit("video:cam",{id:c.id,on:c.cam});render()},share:()=>{toast("स्क्रीन शेयर करने से ठग आपके बैंक ऐप और OTP देख सकते हैं!",4000);emit("video:share",{id:S.call.id})},
   mute:()=>{S.call.mute=!S.call.mute;render()},spk:()=>{S.call.spk=!S.call.spk;render()}
@@ -207,8 +191,9 @@ CJ.makePhone=function(el,cb){
   setData(d){S.d=d;S.view={a:"home"};S.stack=[];S.call=null;S.sheet=null;S.dial="";S.clip="";S.showBal=false;ringStop();render()},
   thread(id){return S.d.threads[id]},
   notify(title,text,goView){ban.innerHTML=`<b>${title}</b><span>${text}</span>`;ban.dataset.go=goView?JSON.stringify(goView):"";ban.classList.remove("hide");tone(1250,.12,.07);setTimeout(()=>tone(1550,.14,.07),140);clearTimeout(ban.t);ban.t=setTimeout(()=>ban.classList.add("hide"),5200);cb.onNotify&&cb.onNotify(title,text,goView)},
+  say,
   addMsg(id,m,silent){const t=S.d.threads[id];if(!t)return;if(t.blocked&&!m.me){emit("msg:dropped",{id});return}m.time=m.time||now();t.msgs.push(m);t.last=Date.now();
-   const viewing=S.open&&!S.call&&S.view.a==="thread"&&S.view.id===id;if(!viewing&&!m.me){t.unread++;if(!silent)API.notify(t.name,m.file?"फ़ाइल: "+m.file.name:String(m.text||"").slice(0,70),{a:"thread",id})}if(S.open)render();badges()},
+   const viewing=S.open&&!S.call&&S.view.a==="thread"&&S.view.id===id;if(viewing&&!m.me)say([msgSay(m)],t.voice||"m");if(!viewing&&!m.me){t.unread++;if(!silent)API.notify(t.name,m.file?"फ़ाइल: "+m.file.name:String(m.text||"").slice(0,70),{a:"thread",id})}if(S.open)render();badges()},
   typeMsg(id,m,ms=1800){const t=S.d.threads[id];if(!t||t.blocked)return API.addMsg(id,m);t.typing=true;if(S.open)render();setTimeout(()=>{t.typing=false;API.addMsg(id,m)},ms*SP())},
   badges
  };

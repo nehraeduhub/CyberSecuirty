@@ -110,14 +110,14 @@ plane.visible=false;scene.add(plane);
 /* ---------------- voice-over helpers ---------------- */
 const VO={
  /* narrator: skipped while a phone call is talking, so it never talks over the caller */
- nar(t,force){if(!force&&PHN.inCall())return;CJ.voice.speak(t,"nar",null,{queue:!force})},
+ nar(t,force){if(force)CJ.voice.speak(t,"nar");else PHN.say(Array.isArray(t)?t:[t])},
  npc(name){const n=CASE&&CASE.npcs.find(n=>n.name===name||n.name.startsWith(name+" ")||n.name.startsWith(name));return n&&n.voice||"m"}};
 
 /* ---------------- phone + story machine ---------------- */
 const PHN=CJ.makePhone($("phone"),{emit:(t,d)=>ev(t,d),
  onOpen:b=>{if(!G)return;G.phone=b;for(const k in K)K[k]=false;drag=null;$("phone").classList.toggle("hide",!b);if(b)$("prompt").classList.add("hide")},
  onBadge:n=>{const b=$("phBadge");b.textContent=n;b.classList.toggle("hide",!n)},
- onNotify:(t,x)=>{if(!G)return;if(!G.phone)feed(`<b>${t}</b>: ${esc(String(x).slice(0,60))}`);if(!PHN.inCall())CJ.voice.speak(t+" का नया मैसेज","nar",null,{low:true})}});
+ onNotify:(t,x)=>{if(!G)return;if(!G.phone)feed(`<b>${t}</b>: ${esc(String(x).slice(0,60))}`);if(!G.phone)PHN.say([t+" का नया मैसेज"])}});
 CJ.emit=(t,d)=>ev(t,d);
 const W={phone:PHN,
  after:(ms,fn)=>{const id=MID;setTimeout(()=>{if(G&&MID===id&&G.mode!=="win")fn()},ms*(CJ.speed||1))},
@@ -129,22 +129,21 @@ function ev(t,d={}){if(!G||G.mode==="win")return;G.hist.push({t,d});try{CASE.any
 function advance(){const st=CASE.steps[G.si];G.si++;G.xp+=100;if(st.done)st.done(W);if(st.id!=="land")feed(`चरण पूरा: <b>${esc(st.obj)}</b>`);enterStep()}
 function enterStep(){const st=CASE.steps[G.si];for(const k in PB)PB[k].visible=false;
  if(!st){win();return}if(st.place&&PB[st.place])PB[st.place].visible=true;objDraw();taxiDraw();
- if(G.si>1){if(G.phone)PHN.toast("<b>अगला काम:</b> "+st.obj,4200);else msg("अगला काम",st.obj,true);
-  const si=G.si;setTimeout(()=>{if(G&&G.si===si)VO.nar("अगला काम: "+st.obj)},900)}
+ if(G.si>1){if(G.phone)PHN.toast("<b>अगला काम:</b><br>"+st.obj,4200);else msg("अगला काम",st.obj)}
  if(st.enter)st.enter(W);const si=G.si,id=MID;
  setTimeout(()=>{if(!G||MID!==id||G.si!==si)return;if(st.on&&(st.on("step:enter",{},W)||G.hist.some(h=>st.on(h.t,h.d,W))))advance()},400)}
 function objDraw(){if(!G)return;const st=CASE.steps[G.si];if(!st)return;const n=CASE.steps.length;
  $("objL").innerHTML=`<div class="stp">चरण ${G.si+1}/${n}</div><div class="cur">${esc(st.obj)}</div>${st.progress?`<div class="prg">${st.progress(W)}</div>`:""}<div class="bon">सुराग कार्ड: ${G.crates}/6</div>`}
 function mistake(k,title,fix,dmg=5){if(!G||G.mist[k])return;G.mist[k]={title,fix};feed(`गलती: <b>${esc(title)}</b>`);
- if(G.phone)PHN.toast(`<b style="color:#fca5a5">गलती: ${title}</b><br>${fix}`,6500);else msg("गलती: "+title,fix);
- VO.nar("गलती. "+title+". "+fix);if(dmg)hurt(dmg)}
-function good(text,xp=20){if(!G)return;G.xp+=xp;G.goods++;if(G.phone)PHN.toast(`<b style="color:#86efac">सही! +${xp} XP</b><br>${text}`,4500);else msg("सही फैसला!",text);VO.nar("शाबाश! "+text)}
+ if(G.phone)PHN.toast(`<b style="color:#fca5a5">गलती: ${title}</b><br>${fix}`,6500);else msg("गलती: "+title,fix);if(dmg)hurt(dmg)}
+function good(text,xp=20){if(!G)return;G.xp+=xp;G.goods++;if(G.phone)PHN.toast(`<b style="color:#86efac">सही! +${xp} XP</b><br>${text}`,4500);else msg("सही फैसला!",text)}
 /* NPC dialog: the NPC's own voice reads the line */
+let dlgQ=false;
 function dialog(name,text,opts,voice){if(!G)return;G.dlg=true;for(const k in K)K[k]=false;drag=null;
  const o=opts||[{t:"ठीक है",fn:()=>dialogClose()}];$("dlg").innerHTML=`<b>${esc(name)}</b><p>${text}</p><div>${o.map((x,i)=>`<button data-i="${i}">${esc(x.t)}</button>`).join("")}</div>`;$("dlg").classList.remove("hide");
- CJ.voice.speak(text,voice||VO.npc(name));
- $("dlg").querySelectorAll("button").forEach(b=>b.onclick=()=>o[+b.dataset.i].fn());$("dlg").querySelector("button").focus()}
-function dialogClose(){$("dlg").classList.add("hide");CJ.voice.stop();if(G)G.dlg=false}
+ CJ.voice.speak(text,voice||VO.npc(name),null,{queue:dlgQ});dlgQ=false;
+ $("dlg").querySelectorAll("button").forEach(b=>b.onclick=()=>{const x=o[+b.dataset.i];if(opts){CJ.voice.speak(x.t,"me");dlgQ=true}x.fn();dlgQ=false});$("dlg").querySelector("button").focus()}
+function dialogClose(){$("dlg").classList.add("hide");if(!dlgQ)CJ.voice.stop();if(G)G.dlg=false}
 
 /* ---------------- match state ---------------- */
 /* villagers walk around town; talking to them gives a short safety tip in their own voice */
@@ -168,29 +167,29 @@ function newMatch(){clearMatch();seed=99;MID++;CASE=CJ.cases[1];CASE.reset&&CASE
  const a=Math.random()*6.283;G.pa=new T.Vector3(-Math.cos(a)*200,110,-Math.sin(a)*200);G.pb=new T.Vector3(Math.cos(a)*200,110,Math.sin(a)*200);G.pt=0;
  plane.visible=true;yaw=-a+Math.PI/2;pitch=-.25;
  ["hud","phBtn"].forEach(i=>$(i).classList.remove("hide"));$("jump").classList.remove("hide");$("touch").classList.toggle("hide",!coarse);$("tmr").classList.add("hide");$("dlg").classList.add("hide");
- enterStep();msg("विमान से कूदें!","नीचे आपका शहर है: घर, पुलिस चौकी, साइबर सेल और पड़ोस।");VO.nar("विमान से कूदने के लिए बटन दबाइए। नीचे आपका शहर है।",true)}
+ enterStep();msg("विमान से कूदें!","नीचे आपका शहर है: घर, पुलिस चौकी, साइबर सेल और पड़ोस।",true);CJ.voice.speak(["विमान से कूदें!","नीचे आपका शहर है: घर, पुलिस चौकी, साइबर सेल और पड़ोस।",coarse?"कूदने के लिए नीचे वाला बटन दबाएँ।":"कूदने के लिए स्पेस दबाएँ।"],"nar")}
 /* HUD helpers */
-let msgT=0;function msg(b,s="",quiet){$("msg").innerHTML=`<b>${esc(b)}</b><span>${s}</span>`;$("msg").style.opacity=1;msgT=5}
+let msgT=0;function msg(b,s="",quiet){$("msg").innerHTML=`<b>${esc(b)}</b><span>${s}</span>`;$("msg").style.opacity=1;msgT=5;if(!quiet)PHN.say([b,s])}
 function feed(h){const d=document.createElement("div");d.innerHTML=h;const f=$("feed");f.prepend(d);while(f.children.length>5)f.lastChild.remove();setTimeout(()=>d.remove(),6500)}
 /* awareness meter: mistakes lower it; it never ends the game, it only decides the medal */
 function hurt(d){if(!G||G.mode==="win")return;G.hp=Math.max(10,G.hp-d);$("vig").style.opacity=.6;setTimeout(()=>$("vig").style.opacity=0,220)}
-function hint(){if(!G||!CASE.steps[G.si])return;G.hints++;const h=CASE.steps[G.si].hint;if(G.phone)PHN.toast("<b>संकेत:</b> "+h,8000);else msg("संकेत",h);CJ.voice.speak("संकेत. "+h,"nar")}
+function hint(){if(!G||!CASE.steps[G.si])return;G.hints++;const h=CASE.steps[G.si].hint;if(G.phone)PHN.toast("<b>संकेत:</b> "+h,8000,true);else msg("संकेत",h,true);CJ.voice.speak(["संकेत",h],"nar")}
 /* modals */
 function modal(h){G.paused=true;$("mc").innerHTML=h;$("modal").classList.remove("hide");$("mc").scrollTop=0}
 function closeModal(){$("modal").classList.add("hide");CJ.voice.stop();if(G&&G.mode!=="win")G.paused=false}
 function closeModal2(){$("modal").classList.add("hide");CJ.voice.stop()}
 function crateModal(i){const l=CASE.loot[i];
  modal(`<span class="tag hot">सुराग कार्ड ${i+1}/6</span><h2 style="margin:10px 0 4px">${l[1]}</h2><div class="help" style="background:#0f2a30;border-color:#2f6f7c;font-size:18px"><b>असली ज़िंदगी का बचाव:</b> ${l[2]}</div><p style="color:var(--cy);font-weight:600">+20 XP · सतर्कता +5</p><div style="margin-top:14px"><button class="go" id="nx">समझ गया, आगे बढ़ें</button></div>`);
- CJ.voice.speak(l[1]+". "+l[2],"nar");
+ CJ.voice.speak(["सुराग कार्ड",l[1],l[2]],"nar");
  const o=INT.find(o=>o.k==="crate"&&o.i===i);o.done=true;o.beacon.visible=false;o.meshes.forEach(m=>m.visible=false);G.crates++;G.xp+=20;G.hp=Math.min(100,G.hp+5);objDraw();
  $("nx").onclick=()=>{feed(`सुराग मिला: <b>${l[1]}</b>`);closeModal()};$("nx").focus()}
 
 /* ---------------- auto-rickshaw: one tap takes you to the current task's place ---------------- */
 const PNAMES={police:"पुलिस चौकी",cell:"साइबर सेल",boss:"ठगों का कॉल सेंटर",home:"आपका घर",neighbor:"शर्मा जी का घर"};
 function taxiTarget(){if(!G||G.mode!=="ground")return null;const st=CASE.steps[G.si];if(!st||!st.place)return null;const p=PLC[st.place];if(Math.hypot(pos.x-p[0],pos.z-p[1])<22)return null;return st.place}
-function taxiDraw(){const t=taxiTarget();const b=$("taxi");b.classList.toggle("hide",!t);if(t)b.innerHTML=`ऑटो से जाएँ: <b>${PNAMES[t]}</b> <kbd class="dk">T</kbd>`}
+function taxiDraw(){const t=taxiTarget();const b=$("taxi");b.classList.toggle("hide",!t);if(t){b.innerHTML=`ऑटो से जाएँ: <b>${PNAMES[t]}</b> <kbd class="dk">T</kbd>`;if(G.saidTaxi!==G.si+t&&!G.phone&&!G.dlg){G.saidTaxi=G.si+t;PHN.say(["दूर जाना है? ऑटो से जाएँ: "+PNAMES[t],coarse?"नीचे वाला ऑटो बटन दबाएँ।":"T दबाएँ।"])}}}
 function taxi(){const t=taxiTarget();if(!t||frozen()||G.riding)return;G.riding=1;G.taxis++;beep(520,.18);setTimeout(()=>beep(420,.22),220);
- $("fade").innerHTML=`<div><b>ऑटो-रिक्शा</b><span>${PNAMES[t]} जा रहे हैं…</span></div>`;$("fade").classList.add("on");CJ.voice.speak(PNAMES[t]+" चलो भैया!","m",null,{low:true});
+ $("fade").innerHTML=`<div><b>ऑटो-रिक्शा</b><span>${PNAMES[t]} जा रहे हैं…</span></div>`;$("fade").classList.add("on");CJ.voice.speak(PNAMES[t]+" चलो भैया!","m");
  const id=MID;setTimeout(()=>{if(!G||MID!==id)return;const c=CASE.npcs.find(c=>c.place===t),n=c&&NPCS[c.id];
   let x,z;if(t==="boss"&&G.boss){x=G.boss.x;z=G.boss.z+5.5}else if(n){x=n.x;z=n.z+3}else{x=PLC[t][0];z=PLC[t][1]+14}
   pos.set(x,H(x,z),z);yaw=0;pitch=-.12;vy=0;
@@ -204,24 +203,23 @@ function spawnBoss(){if(G.boss)return;const [x,z]=PLC.boss;const p=person({npc:1
  INT.push({k:"boss",x,z:bz,r:7,t:"‘फर्जी IPS’ का सामना करें: सवालों के सही जवाब दें",act:bossModal});
  /* Inspector Meera joins the raid */
  const m=NPCS.cyber;if(m){m.x=x-4;m.z=bz+6;m.g.position.set(m.x,H(m.x,m.z),m.z);const o=INT.find(o=>o.k==="npc"&&o.id==="cyber");if(o){o.x=m.x;o.z=m.z}}
- PB.boss.visible=true;msg("फाइनल रेड!","ठगों के कॉल सेंटर चलें (ऑटो भी ले सकते हैं)। ‘फर्जी IPS’ का डर-कवच 3 सही जवाबों से टूटेगा।");
- VO.nar("फाइनल रेड! ठगों के कॉल सेंटर चलिए। फर्जी आईपीएस का डर-कवच तीन सही जवाबों से टूटेगा।",true);taxiDraw()}
+ PB.boss.visible=true;msg("फाइनल रेड!","ठगों के कॉल सेंटर चलें। ऑटो भी ले सकते हैं। ‘फर्जी IPS’ का डर-कवच 3 सही जवाबों से टूटेगा।");taxiDraw()}
 const NEED=3;
 function bossModal(){const b=G.boss;if(!b||b.done)return;const qi=G.bqi%CASE.quiz.length,q=CASE.quiz[qi];
  modal(`<span class="tag hot">डर-कवच तोड़ें · सही जवाब ${G.bok}/${NEED}</span><p class="q" style="font-size:22px">${q[0]}</p><div class="choices">${q[1].map((o,j)=>`<button data-j="${j}"><b>${"ABCD"[j]}</b>${o}</button>`).join("")}</div><div class="fb" id="fb"></div>`);
- CJ.voice.speak(G.bqi===0?"तुम मुझे नहीं पकड़ सकते! मैं CBI का अधिकारी हूँ!":"डरो मुझसे! यह सब सच है!","boss",()=>{const fb=$("fb");if(G&&G.paused&&fb&&!fb.innerHTML)CJ.voice.speak(q[0]+" "+q[1].map((o,j)=>"विकल्प "+(j+1)+", "+o).join(". "),"nar")});
+ CJ.voice.speak(G.bqi===0?"तुम मुझे नहीं पकड़ सकते! मैं CBI का अधिकारी हूँ!":"डरो मुझसे! यह सब सच है!","boss",()=>{const fb=$("fb");if(G&&G.paused&&fb&&!fb.innerHTML)CJ.voice.speak([q[0]].concat(q[1].map((o,j)=>"विकल्प "+(j+1)+": "+o)),"nar")});
  $("mc").querySelectorAll(".choices button").forEach(bt=>bt.onclick=()=>{const j=+bt.dataset.j,ok=j===q[2];if(G.bknow[qi]==null)G.bknow[qi]=ok;
   $("mc").querySelectorAll(".choices button").forEach((x,k)=>{x.disabled=true;if(k===q[2])x.style.borderColor="var(--cy)"});if(!ok)bt.style.borderColor="var(--or)";
   if(ok)G.bok++;const last=G.bok>=NEED;
   const fb=$("fb");fb.className="fb "+(ok?"good":"bad");fb.innerHTML=`<h3>${ok?(last?"कवच पूरी तरह टूटा!":"सही! कवच में दरार"):"गलत जवाब · सतर्कता −5"}</h3><p>${q[3]}</p><button class="go" id="nx">${last?"गिरफ्तारी देखें":"अगला सवाल"}</button>`;
-  CJ.voice.speak((ok?"सही जवाब! ":"गलत जवाब. ")+q[3],"nar");
+  CJ.voice.speak([ok?"सही जवाब!":"गलत जवाब।",q[3]],"nar");
   if(!ok)hurt(5);b.sh.material.opacity=.32*(1-G.bok/NEED);
   $("nx").onclick=()=>{G.bqi++;if(last){closeModal();arrest()}else bossModal()};$("nx").focus()})}
 function arrest(){const b=G.boss;b.done=true;b.sh.visible=false;const o=INT.find(o=>o.k==="boss");if(o)o.done=true;
  const m=NPCS.cyber;if(m){m.x=b.x-1.6;m.z=b.z+1.6;m.g.position.set(m.x,H(m.x,m.z),m.z)}
  b.g.position.y-=.45;b.g.children.forEach(c=>{if(c.geometry&&c.geometry.type==="BoxGeometry"&&Math.abs(c.position.x)>.4){c.rotation.z=c.position.x>0?2.8:-2.8;c.position.y=2.1}});
  b.lb.visible=false;const l2=label("गिरफ्तार","#86efac","rgba(15,12,9,.8)",.7);l2.position.y=2.9;b.g.add(l2);
- msg("डिजिटल अरेस्ट का जाल टूटा!","इंस्पेक्टर मीरा ने ठगों के सरगना को गिरफ्तार कर लिया।");feed("<b>फर्जी IPS अधिकारी</b> गिरफ्तार");
+ msg("डिजिटल अरेस्ट का जाल टूटा!","इंस्पेक्टर मीरा ने ठगों के सरगना को गिरफ्तार कर लिया।",true);feed("<b>फर्जी IPS अधिकारी</b> गिरफ्तार");
  const id=MID;CJ.voice.speak("तुम्हारा खेल खत्म! तुम असली कानून के तहत गिरफ्तार हो। लोगों को डराकर ठगना अपराध है।","f",()=>{if(MID===id&&G&&G.mode!=="win")setTimeout(()=>ev("boss:dead",{}),2500)});
  setTimeout(()=>{if(MID===id&&G&&G.si<CASE.steps.length&&CASE.steps[G.si].id==="boss")ev("boss:dead",{})},CJ.speed&&CJ.speed<1?1500:9000)}
 
@@ -240,8 +238,8 @@ function win(){G.mode="win";forceClosePhone();$("tmr").classList.add("hide");$("
  <div class="help"><b>असली ज़िंदगी:</b> पैसा गया हो तो तुरंत <b>1930</b> पर कॉल करें और <a href="https://www.cybercrime.gov.in" rel="noopener">www.cybercrime.gov.in</a> पर शिकायत करें। संदिग्ध कॉल/मैसेज की रिपोर्ट <a href="https://sancharsaathi.gov.in" rel="noopener">sancharsaathi.gov.in</a> (चक्षु) पर करें।</div>
  <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px"><button class="go" id="nxS">अगला स्टेज: Honey Trap</button><button id="re">फिर से खेलें</button><button id="lb">लॉबी</button></div>
  ${first?`<p style="color:var(--cy)">स्टेज 2 अनलॉक हो गया है (अगले अपडेट में खेलने योग्य)।</p>`:""}</div>`);
- const sayRecap=()=>CJ.voice.speak("इस केस की सीख. "+CASE.recap.join(". "),"nar");
- CJ.voice.speak("केस सॉल्व्ड! आपको "+medal[0]+" मेडल मिला है। आप डिजिटल अरेस्ट के जाल से बच निकले।","nar",sayRecap);
+ const sayRecap=()=>CJ.voice.speak(["इस केस की सीख"].concat(CASE.recap),"nar");
+ CJ.voice.speak(["केस सॉल्व्ड!","आपको "+medal[0]+" मेडल मिला है।","आप डिजिटल अरेस्ट के जाल से बच निकले।"],"nar",sayRecap);
  $("say").onclick=sayRecap;
  $("re").onclick=()=>{closeModal2();newMatch()};$("lb").onclick=()=>{closeModal2();toLobby()};$("nxS").onclick=()=>{closeModal2();sel=2;toLobby()}}
 function toLobby(){mode="lobby";MID++;CJ.voice.stop();if(G)G.paused=true;clearMatch();G=null;plane.visible=false;PL.g.visible=false;for(const k in PB)PB[k].visible=false;
@@ -254,7 +252,7 @@ function drawLobby(){$("pXP").textContent=P.xp;$("pRank").textContent=rankOf(P.x
  $("selInfo").innerHTML=n===1?`<b style="color:var(--ink)">केस 1: Digital Arrest स्कैम.</b> असली फोन जैसी कॉल, मैसेज, वीडियो कॉल, शिकायत और सेटिंग्स। हर किरदार की अपनी आवाज़। 14 चरण, लगभग 15 मिनट।${P.best[1]?` बेस्ट: ${P.best[1]} XP`:""}`
   :open?`<b style="color:var(--ink)">${STAGES[n-1]}</b> अगले अपडेट में आ रहा है।`:`<b style="color:var(--ink)">${STAGES[n-1]}</b> लॉक है। पिछला स्टेज क्लियर करें।`;
  $("play").disabled=!PLAYABLE.includes(n)||!open}
-$("stages").addEventListener("click",e=>{const b=e.target.closest(".sb");if(b){sel=+b.dataset.n;drawLobby()}});
+$("stages").addEventListener("click",e=>{const b=e.target.closest(".sb");if(b){sel=+b.dataset.n;drawLobby();CJ.voice.speak(["स्टेज "+sel,$("selInfo").textContent],"nar")}});
 $("play").onclick=()=>briefing();
 function briefing(){const C=CJ.cases[1];$("lobby").classList.add("hide");mode="brief";
  $("mc").innerHTML=`<span class="tag hot">केस 1 · असली केस फाइल</span><h2 style="margin:8px 0">Digital Arrest: चार दिन की अदृश्य कैद</h2><p>${C.brief}</p><p style="font-size:13px;color:var(--dim)">${C.source}</p>
@@ -265,7 +263,9 @@ function briefing(){const C=CJ.cases[1];$("lobby").classList.add("hide");mode="b
  <label class="vt"><input type="checkbox" id="vOn" ${CJ.voice.on?"checked":""}> आवाज़ चालू (हर किरदार की अपनी आवाज़: पुरुष, महिला, बुज़ुर्ग, हेल्पलाइन)</label>
  <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap"><button class="go" id="board">मिशन शुरू करें</button><button id="sayB">कहानी सुनें</button><button id="bk">वापस</button></div>`;
  $("modal").classList.remove("hide");$("board").focus();$("vOn").onchange=e=>{CJ.voice.on=e.target.checked;if(!CJ.voice.on)CJ.voice.stop()};
- const story=()=>CJ.voice.speak(C.brief+" "+C.mission,"nar");story();$("sayB").onclick=story;
+ const CTRL=coarse?["कंट्रोल्स","बायाँ अंगूठा: चलना। दायाँ अंगूठा: घुमाना।","बात करें बटन से लोगों से बात करें।","ऑटो बटन से सीधे मंज़िल पर पहुँचें।","फोन बटन से अपना फोन खोलें।"]
+  :["कंट्रोल्स","W A S D या तीर वाली कुंजियों से चलें।","माउस दबाकर खींचें, चारों ओर देखने के लिए।","E दबाकर लोगों से बात करें।","T दबाकर ऑटो से अगली मंज़िल पर जाएँ।","P से फोन खोलें, और G से संकेत सुनें।"];
+ const story=()=>CJ.voice.speak([C.brief,"आपका मिशन",C.mission].concat(CTRL,["कोई लड़ाई नहीं, कोई गोली नहीं। बस सही फैसले लीजिए।","शुरू करने के लिए, मिशन शुरू करें बटन दबाएँ।"]),"nar");story();$("sayB").onclick=story;
  $("board").onclick=()=>{closeModal2();mode="game";newMatch()};$("bk").onclick=()=>{closeModal2();mode="lobby";$("lobby").classList.remove("hide")}}
 
 /* ---------------- input: no shooting; drag to look, keys or joystick to walk ---------------- */
@@ -296,7 +296,7 @@ tb("bJump",()=>{if(!G)return;if(G.mode==="plane")jump();else if(onGround){vy=8;o
 
 /* ---------------- actions ---------------- */
 function jump(){if(!G||G.mode!=="plane")return;G.mode="fall";pos.copy(plane.position);pos.y-=3;vy=0;pitch=-.55;PL.g.visible=true;G.chute=false;$("jump").classList.add("hide");
- msg("फ्री-फॉल!","पैराशूट अपने आप खुलेगा।");VO.nar("शानदार छलाँग! पैराशूट अपने आप खुलेगा।",true)}
+ msg("फ्री-फॉल!","पैराशूट अपने आप खुलेगा।",true);CJ.voice.speak(["शानदार छलाँग!","पैराशूट अपने आप खुलेगा।"],"nar")}
 function use(){if(frozen()||G.mode!=="ground")return;if(G.near)G.near.act()}
 let AC=null;function beep(f=600,d=.15){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type="square";o.frequency.value=f;g.gain.value=.05;o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
 function collide(p,r){for(const c of cols){if(p.y>c.top)continue;if(p.x>c.x0-r&&p.x<c.x1+r&&p.z>c.z0-r&&p.z<c.z1+r){const a=p.x-(c.x0-r),b=(c.x1+r)-p.x,d=p.z-(c.z0-r),f=(c.z1+r)-p.z,m=Math.min(a,b,d,f);if(m===a)p.x=c.x0-r;else if(m===b)p.x=c.x1+r;else if(m===d)p.z=c.z0-r;else p.z=c.z1+r}}
@@ -314,7 +314,7 @@ function update(dt){G.t+=dt;
   const gh=H(pos.x,pos.z);if(!G.chute&&pos.y-gh<60){G.chute=true;chute.visible=true;feed("पैराशूट खुला")}
   const vs=G.chute?10:40,hs=G.chute?14:24;pos.addScaledVector(fwd,iz*hs*dt).addScaledVector(rgt,ix*hs*dt);pos.y-=vs*dt;PL.g.rotation.x=G.chute?0:-1.1;
   if(pos.y<=gh){collide(pos,.5);pos.y=H(pos.x,pos.z);G.mode="ground";pitch=-.1;chute.visible=false;PL.g.rotation.x=0;plane.visible=false;
-   msg("लैंडिंग सफल","ऊपर बाएँ अपना अगला काम देखें।");ev("world:land");taxiDraw()}}
+   msg("लैंडिंग सफल","ऊपर बाएँ अपना अगला काम देखें। अगला काम आपको बोलकर भी बताया जाएगा।");ev("world:land");taxiDraw()}}
  else if(G.mode==="ground"){const sp=(K.ShiftLeft||K.ShiftRight||(il>.97&&coarse))?11:7.5;
   pos.addScaledVector(fwd,iz*sp*dt).addScaledVector(rgt,ix*sp*dt);collide(pos,.5);
   vy-=24*dt;pos.y+=vy*dt;const gh=H(pos.x,pos.z);if(pos.y<=gh){pos.y=gh;vy=0;onGround=true}
@@ -323,7 +323,7 @@ function update(dt){G.t+=dt;
   if(G.near&&G.near.auto){const o=G.near;G.near=null;o.act()}
   const B=G.boss;if(B&&!B.done){const d=Math.hypot(pos.x-B.x,pos.z-B.z);B.g.rotation.y=Math.atan2(-(pos.x-B.x),-(pos.z-B.z));
    if(d<20&&!B.taunt){B.taunt=1;CJ.voice.speak("रुको! मैं CBI का बड़ा अधिकारी हूँ। मेरे पास मत आना!","boss")}B.sh.rotation.y+=dt}
-  const pr=$("prompt");if(G.near){pr.innerHTML=(coarse?"‘बात करें’ बटन: ":"<kbd>E</kbd> ")+esc(G.near.t);pr.classList.remove("hide")}else pr.classList.add("hide");
+  const pr=$("prompt");if(G.near){pr.innerHTML=(coarse?"‘बात करें’ बटन: ":"<kbd>E</kbd> ")+esc(G.near.t);pr.classList.remove("hide");if(G.saidNear!==G.near){G.saidNear=G.near;CJ.voice.speak([G.near.t,coarse?"बात करें बटन दबाएँ":"ई दबाएँ"],"nar",null,{low:true})}}else{pr.classList.add("hide");G.saidNear=null}
   taxiT-=dt;if(taxiT<=0){taxiT=.5;taxiDraw()}}
  for(const k in NPCS){const n=NPCS[k],dx=pos.x-n.x,dz=pos.z-n.z;if(Math.hypot(dx,dz)<12)n.g.rotation.y=Math.atan2(-dx,-dz)}
  for(const o of INT)if(o.spin&&!o.done){o.spin.rotation.y+=dt*1.6;o.spin.position.y=H(o.x,o.z)+1.4+Math.sin(G.t*2+o.i)*.15}

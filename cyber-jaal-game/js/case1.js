@@ -72,7 +72,9 @@ const FIR=[
 function sel(id,label,opts){return `<label class="fld">${label}<select id="${id}"><option value="">— चुनें —</option>${opts.map((o,i)=>`<option value="${i}">${o}</option>`).join("")}</select></label>`}
 function inp(id,label,ph){return `<label class="fld">${label}<span><input id="${id}" placeholder="${ph}" autocomplete="off"><button type="button" data-a="paste" data-v="${id}">चिपकाएँ</button></span></label>`}
 const PRACT=`<div class="prac">अभ्यास सिमुलेशन: यहाँ भरी जानकारी कहीं नहीं जाती। असली शिकायत के लिए असली वेबसाइट या 1930 का उपयोग करें।</div>`;
-function err(f,m){const e=f.querySelector(".ferr");e.innerHTML=m;e.style.display=m?"block":"none"}
+function err(f,m){const e=f.querySelector(".ferr");e.innerHTML=m;e.style.display=m?"block":"none";if(m)CJ.voice.speak(m,"nar")}
+/* read a result page aloud: heading, then the explanation (reference numbers stay on screen) */
+function shown(r){const h=r.querySelector(".wp h3"),ps=[...r.querySelectorAll(".wp p")].filter(p=>!p.querySelector("b"));CJ.voice.speak([h?h.textContent:""].concat(ps.map(p=>p.textContent)),"nar")}
 
 CJ.cases[1]={
  reset(){CJ.case1Flags={}},
@@ -86,11 +88,11 @@ CJ.cases[1]={
   missed:0,recents:[{name:"सुनीता (पत्नी)",num:"+91 9•••• ••204",col:"#db2777",type:"in",t:"09:12"}],
   contacts:[{name:"अंजलि (बेटी)",num:"+91 9•••• ••101",col:"#0891b2"},{name:"सुनीता (पत्नी)",num:"+91 9•••• ••204",col:"#db2777"},{name:"शर्मा जी (पड़ोसी)",num:"+91 9•••• ••318",col:"#65a30d"},{name:"बैंक ग्राहक सेवा",sub:"डेबिट कार्ड के पीछे लिखा नंबर",num:"बैंक हेल्पलाइन",col:"#7c3aed"}],
   threads:{
-   family:{id:"family",name:"अंजलि (बेटी)",num:"+91 9•••• ••101",col:"#0891b2",msgs:[{text:"पापा, आज शाम खाने पर आ रही हूँ।",time:"08:40"}],unread:0,last:1,replies:[]},
-   scam:{id:"scam",name:"Mumbai Police HQ",num:SCAM2,col:"#1e3a8a",unknown:true,msgs:[],unread:0,last:0,replies:[]},
-   scam3:{id:"scam3",name:SCAM3,num:SCAM3,col:"#7f1d1d",unknown:true,msgs:[],unread:0,last:0,replies:[]},
-   sharma:{id:"sharma",name:"शर्मा जी (पड़ोसी)",num:"+91 9•••• ••318",col:"#65a30d",msgs:[{text:"बेटा, कल पार्क में मिलते हैं।",time:"कल"}],unread:0,last:2,replies:[]},
-   sms1930:{id:"sms1930",name:"CYBER-1930",num:"सरकारी SMS",col:"#334155",msgs:[],unread:0,last:0,replies:[]}},
+   family:{id:"family",voice:"girl",name:"अंजलि (बेटी)",num:"+91 9•••• ••101",col:"#0891b2",msgs:[{text:"पापा, आज शाम खाने पर आ रही हूँ।",time:"08:40"}],unread:0,last:1,replies:[]},
+   scam:{id:"scam",voice:"scam",name:"Mumbai Police HQ",num:SCAM2,col:"#1e3a8a",unknown:true,msgs:[],unread:0,last:0,replies:[]},
+   scam3:{id:"scam3",voice:"boss",name:SCAM3,num:SCAM3,col:"#7f1d1d",unknown:true,msgs:[],unread:0,last:0,replies:[]},
+   sharma:{id:"sharma",voice:"old",name:"शर्मा जी (पड़ोसी)",num:"+91 9•••• ••318",col:"#65a30d",msgs:[{text:"बेटा, कल पार्क में मिलते हैं।",time:"कल"}],unread:0,last:2,replies:[]},
+   sms1930:{id:"sms1930",voice:"ivr",name:"CYBER-1930",num:"सरकारी SMS",col:"#334155",msgs:[],unread:0,last:0,replies:[]}},
   files:{fir:{kind:"fir",name:"FIR_Copy_Confidential.pdf",lines:FIR,found:{}}},
   bank:{name:"आपका बैंक",acc:"XX4410",bal:845320,tx:[{n:"वेतन जमा",d:"1 दिसंबर",a:62000},{n:"बिजली बिल",d:"28 नवंबर",a:-2140}]},
   bankSettings:[{t:"अंतरराष्ट्रीय लेन-देन",sub:"विदेश में कार्ड का उपयोग",tog:"intl",real:"बैंक ऐप > Cards > Manage > International usage बंद"},{t:"ऑनलाइन लेन-देन की दैनिक सीमा ₹25,000",sub:"ठगी होने पर नुकसान सीमित रहता है",tog:"limit",real:"बैंक ऐप > Cards/UPI > Set limits"}],
@@ -130,7 +132,7 @@ CJ.cases[1]={
        if(v("cMed")==="")return err(f,"माध्यम चुनें।");if(v("cCat")!=="2")return err(f,"श्रेणी दोबारा देखें: यह ठग किस बनकर धमका रहा था?");
        if(!isScamNum(v("cNum")))return err(f,"संदिग्ध नंबर सही नहीं। फोन ऐप > हाल की कॉल में ठग का नंबर खोलकर ‘नंबर कॉपी करें’, फिर यहाँ ‘चिपकाएँ’।");
        if(v("cDesc").length<15)return err(f,"विवरण में कम से कम एक वाक्य लिखें या सुझाया गया विवरण जोड़ें।");
-       err(f,"");r.innerHTML=PRACT+`<div class="wp"><h3 style="color:#15803d">रिपोर्ट दर्ज हो गई</h3><p>संदर्भ संख्या: <b>CHK-${Math.floor(1e6+Math.random()*9e6)}</b></p><p>दूरसंचार विभाग ऐसे नंबरों की जाँच करके उन्हें बंद करता है। आपकी एक रिपोर्ट कई लोगों को बचा सकती है।</p></div>`;api.toast("चक्षु पर रिपोर्ट सबमिट हुई");CJ.emit("web:chakshu",{})}}};
+       err(f,"");r.innerHTML=PRACT+`<div class="wp"><h3 style="color:#15803d">रिपोर्ट दर्ज हो गई</h3><p>संदर्भ संख्या: <b>CHK-${Math.floor(1e6+Math.random()*9e6)}</b></p><p>दूरसंचार विभाग ऐसे नंबरों की जाँच करके उन्हें बंद करता है। आपकी एक रिपोर्ट कई लोगों को बचा सकती है।</p></div>`;shown(r);api.toast("चक्षु पर रिपोर्ट सबमिट हुई");CJ.emit("web:chakshu",{})}}};
     if(u==="portal")return {show:"cybercrime.gov.in · अभ्यास",html:PRACT+`<div class="wp"><h3>साइबर अपराध की शिकायत दर्ज करें</h3><form id="porF">${sel("pCat","शिकायत की श्रेणी",["सोशल मीडिया से जुड़ा अपराध","ऑनलाइन वित्तीय धोखाधड़ी","हैकिंग / डेटा चोरी"])}${inp("pAck","1930 की पावती संख्या (यदि हो)","11 अंक")}<label class="fld">पीड़ित का नाम<input id="pName" placeholder="नाम" autocomplete="off"></label><label class="fld">गई हुई राशि (₹)<input id="pAmt" inputmode="numeric" placeholder="0" autocomplete="off"></label>${inp("pUtr","लेन-देन संख्या (UTR)","12 अंक")}${inp("pAcc","जिस खाते में पैसा गया","खाता नंबर")}<p class="ferr"></p><button class="pbtn">शिकायत सबमिट करें</button></form></div>`,
      bind(r,api){const f=r.querySelector("#porF");f.onsubmit=e=>{e.preventDefault();const v=id=>r.querySelector("#"+id).value.trim();
       if(v("pCat")!=="1")return err(f,"श्रेणी: पैसा गया है, तो यह ‘ऑनलाइन वित्तीय धोखाधड़ी’ है।");
@@ -139,7 +141,7 @@ CJ.cases[1]={
       if(dg(v("pAmt"))!=="200000")return err(f,"राशि बैंक SMS से मिलाएँ।");
       if(dg(v("pUtr"))!==UTR)return err(f,"UTR सही नहीं। शर्मा जी के भेजे बैंक SMS में देखें।");
       if(!dg(v("pAcc")).endsWith("9123"))return err(f,"ठग का खाता नंबर बैंक SMS या ठग के मैसेज से लें।");
-      err(f,"");r.innerHTML=PRACT+`<div class="wp"><h3 style="color:#15803d">शिकायत दर्ज हो गई</h3><p>शिकायत संख्या: <b>${new Date().getFullYear()}-CC-${Math.floor(1e5+Math.random()*9e5)}</b></p><p>पुलिस इस संख्या से जाँच करेगी। बैंक से भी लिखित में खाता होल्ड की पुष्टि लें और सारे सबूत (SMS, स्क्रीनशॉट, कॉल लॉग) सँभालकर रखें।</p></div>`;api.toast("पोर्टल पर शिकायत सबमिट हुई");CJ.emit("web:portal",{})}}};
+      err(f,"");r.innerHTML=PRACT+`<div class="wp"><h3 style="color:#15803d">शिकायत दर्ज हो गई</h3><p>शिकायत संख्या: <b>${new Date().getFullYear()}-CC-${Math.floor(1e5+Math.random()*9e5)}</b></p><p>पुलिस इस संख्या से जाँच करेगी। बैंक से भी लिखित में खाता होल्ड की पुष्टि लें और सारे सबूत (SMS, स्क्रीनशॉट, कॉल लॉग) सँभालकर रखें।</p></div>`;shown(r);api.toast("पोर्टल पर शिकायत सबमिट हुई");CJ.emit("web:portal",{})}}};
     return null}}}},
 
  steps:[
