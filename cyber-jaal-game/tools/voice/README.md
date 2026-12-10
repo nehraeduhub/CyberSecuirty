@@ -1,6 +1,6 @@
 # Voice-over clips
 
-Every line the game speaks comes from a pre-recorded clip in `audio/`. The clips are made with
+Every line the game speaks comes from a pre-recorded clip (kept in `tools/voice/clips/`, served from packs in `audio/`). The clips are made with
 [Piper](https://github.com/rhasspy/piper), a free, open-source text-to-speech engine that runs offline.
 No paid service or API key is needed, now or later.
 
@@ -36,10 +36,13 @@ This does three things:
 1. `collect.js` gathers every spoken line into `lines.json`:
    - It walks the data of every case (`js/case1.js` … `js/case6.js`): calls, NPC dialogs at every chapter, the final raid and the quiz.
    - It runs inside a headless browser with the voice engine in dry mode, so the clip keys match the game.
-2. `build.py` turns each line into a clip, `audio/<id>.mp3`.
+2. `build.py` turns each line into a clip, `tools/voice/clips/<id>.mp3`.
    - Clips that already exist are kept.
-   - Delete `audio/` to redo all of them, for example after changing a speaker profile.
-3. `build.py` then writes `js/voice-index.js`, the list of clips the game can use.
+   - Delete `tools/voice/clips/` to redo all of them, for example after changing a speaker profile.
+3. `build.py` then joins the clips the game uses into packs of about 1 MB, `audio/v<n>-<hash>.bin`,
+   and writes `js/voice-index.js` with each clip's pack, offset and length.
+   - The game fetches a pack the first time one of its clips plays.
+   - A few packs load faster than hundreds of small files and keep the game easy to host.
 
 The first run downloads the two voices (about 125 MB) from huggingface.co into `tools/voice/.voices/`.
 Set `THREE_JS=/path/to/three.min.js` if the Three.js CDN is not reachable while collecting.

@@ -1,5 +1,5 @@
 /* Cyber Jaal voice-over engine.
-   1. Plays pre-recorded neural voice clips (audio/<id>.mp3, made offline by tools/voice) when one exists.
+   1. Plays pre-recorded neural voice clips (packed in audio/*.bin, made offline by tools/voice) when one exists.
    2. Otherwise falls back to the device's own Hindi speech (speechSynthesis), with pitch/speed per speaker.
    Everything is free and works offline: no paid service, no API key.
    Speaker profiles: nar (narrator), f, girl, ivr (helpline), me (player), m, cop, scam, boss, old, boy (young man), fscam (woman caller on a phone line). */
@@ -48,7 +48,13 @@ const load=()=>{try{VS=SY?SY.getVoices().filter(v=>/^hi/i.test(v.lang)):[]}catch
 const pick=g=>{if(!VS.length)return null;const re=g==="m"?MAL:FEM,o=g==="m"?FEM:MAL;return VS.find(v=>re.test(v.name)&&!o.test(v.name))||(g==="m"?VS.find(v=>!FEM.test(v.name)):VS.find(v=>!MAL.test(v.name)))||VS[0]};
 const PR={nar:{g:"f",p:1.05,r:1.02},f:{g:"f",p:1.12,r:1},girl:{g:"f",p:1.32,r:1.06},ivr:{g:"f",p:1.02,r:.94},me:{g:"m",p:.95,r:1.02},mef:{g:"f",p:1.08,r:1.02},m:{g:"m",p:.82,r:1},
  cop:{g:"m",p:.88,r:1},old:{g:"m",p:.68,r:.9},scam:{g:"m",p:.72,r:1.08},boss:{g:"m",p:.6,r:.96},boy:{g:"m",p:1.12,r:1.08},fscam:{g:"f",p:.98,r:1.02}};
-const CLIPS=new Set(((window.CJ_AUDIO&&window.CJ_AUDIO.ids)||"").split(" ").filter(Boolean)),DIR=(window.CJ_AUDIO&&window.CJ_AUDIO.dir)||"audio/";
+/* clips live in a few packs: CJ_AUDIO.clips lists "id:pack:offset:length"; a pack is fetched once, the first time one of its clips plays */
+const CA=window.CJ_AUDIO||{},DIR=CA.dir||"audio/",PACKS=CA.packs||[],CLIP=new Map();
+String(CA.clips||"").split(" ").forEach(e=>{const [id,p,o,l]=e.split(":");if(id&&PACKS[+p])CLIP.set(id,[+p,+o,+l])});
+const CLIPS={has:id=>CLIP.has(id)},PB=[],CURL=new Map();
+const packBlob=i=>PB[i]||(PB[i]=fetch(DIR+PACKS[i]).then(r=>{if(!r.ok)throw new Error("pack "+r.status);return r.blob()}).catch(e=>{PB[i]=null;throw e}));
+const clipURL=id=>{if(CURL.has(id))return Promise.resolve(CURL.get(id));const [p,o,l]=CLIP.get(id);
+ return packBlob(p).then(b=>{const u=URL.createObjectURL(b.slice(o,o+l,"audio/mpeg"));CURL.set(id,u);return u})};
 const AU=typeof Audio!=="undefined"?new Audio():null;
 /* mobile browsers only let audio play after a tap: unlock once on the first touch or key */
 const unlock=()=>{removeEventListener("pointerdown",unlock,true);removeEventListener("keydown",unlock,true);
@@ -64,7 +70,7 @@ function ttsPart(text,prof,next,tok,op){if(!SY){next();return}try{const P=PR[pro
   u.onstart=()=>{if(cur===tok)op(est(text))};u.onend=u.onerror=()=>{if(cur===tok)next()};SY.speak(u)}catch(e){next()}}
 function clipPart(id,text,prof,next,tok,op){let fell=false;const fb=()=>{if(fell||cur!==tok)return;fell=true;ttsPart(text,prof,next,tok,op)};
  try{AU.onended=()=>{if(cur===tok&&!fell)next()};AU.onerror=fb;AU.onplaying=()=>{if(cur===tok&&!fell){AU.onplaying=null;op(isFinite(AU.duration)&&AU.duration>0?AU.duration/V.rate:est(text))}};
-  AU.src=DIR+id+".mp3";AU.playbackRate=V.rate;const p=AU.play();if(p&&p.catch)p.catch(fb)}catch(e){fb()}}
+  clipURL(id).then(u=>{if(cur!==tok||fell)return;AU.src=u;AU.playbackRate=V.rate;const p=AU.play();if(p&&p.catch)p.catch(fb)},fb)}catch(e){fb()}}
 /* Voice is used only where someone talks: phone calls, people you meet, and the final quiz.
    Plain narration ("nar") stays silent unless the caller marks it as part of a question-answer scene (o.qa). */
 const V={on:true,dry:false,rate:1.1,profiles:PR,log:new Map(),est,

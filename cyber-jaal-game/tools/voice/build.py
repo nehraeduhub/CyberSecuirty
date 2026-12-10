@@ -6,15 +6,21 @@ Speakers are made distinct with pitch, speed and a phone-line filter (ffmpeg).
 
 Usage: python3 build.py lines.json VOICE_DIR GAME_DIR
   VOICE_DIR holds hi_IN-pratham-medium.onnx(.json) and hi_IN-priyamvada-medium.onnx(.json)
-  Writes GAME_DIR/audio/<id>.mp3 and GAME_DIR/js/voice-index.js. Clips that already exist are kept.
+  Writes each clip to tools/voice/clips/<id>.mp3 (clips that already exist are kept), then joins the clips
+  the game uses into a few packs, GAME_DIR/audio/v<n>-<hash>.bin, and writes GAME_DIR/js/voice-index.js
+  with each clip's pack, offset and length. Few files load faster and keep the game small to host.
 """
 import json, os, subprocess, sys, tempfile, wave
 from piper import PiperVoice
 from piper.config import SynthesisConfig
 
 lines_path, vdir, game = sys.argv[1], sys.argv[2], sys.argv[3]
-audio = os.path.join(game, "audio")
+import hashlib
+audio = os.path.join(os.path.dirname(os.path.abspath(__file__)), "clips")
+packdir = os.path.join(game, "audio")
 os.makedirs(audio, exist_ok=True)
+os.makedirs(packdir, exist_ok=True)
+PACK_BYTES = 1_000_000
 
 PHONE = "highpass=f=300,lowpass=f=3400"
 # profile: voice, pitch factor, speaking length (>1 = slower), extra ffmpeg filter
@@ -67,8 +73,30 @@ for i, ln in enumerate(lines):
         print(f"{made} clips made…", flush=True)
 
 ids = sorted({ln["id"] for ln in lines if os.path.exists(os.path.join(audio, ln["id"] + ".mp3"))})
+# join the clips into packs of about PACK_BYTES; the pack name carries a hash so browsers never mix old and new
+for f in os.listdir(packdir):
+    if f.endswith(".bin"):
+        os.remove(os.path.join(packdir, f))
+packs, index, buf, part = [], [], bytearray(), []
+def flush():
+    global buf, part
+    if not buf:
+        return
+    name = f"v{len(packs)}-{hashlib.sha1(buf).hexdigest()[:8]}.bin"
+    with open(os.path.join(packdir, name), "wb") as f:
+        f.write(buf)
+    packs.append(name)
+    index.extend(part)
+    buf, part = bytearray(), []
+for i in ids:
+    data = open(os.path.join(audio, i + ".mp3"), "rb").read()
+    part.append(f"{i}:{len(packs)}:{len(buf)}:{len(data)}")
+    buf += data
+    if len(buf) >= PACK_BYTES:
+        flush()
+flush()
 with open(os.path.join(game, "js", "voice-index.js"), "w", encoding="utf-8") as f:
-    f.write("/* Made by tools/voice/build.py: ids of the pre-recorded voice clips in audio/. "
-            "Voices: Piper Hindi pratham + priyamvada, CC BY-NC-SA 4.0. */\n")
-    f.write('window.CJ_AUDIO={dir:"audio/",ids:"' + " ".join(ids) + '"};\n')
-print(f"made {made}, kept {kept}, index has {len(ids)} clips")
+    f.write("/* Made by tools/voice/build.py: the pre-recorded voice clips, joined into packs in audio/. "
+            "Each entry is id:pack:offset:length. Voices: Piper Hindi pratham + priyamvada, CC BY-NC-SA 4.0. */\n")
+    f.write('window.CJ_AUDIO={dir:"audio/",packs:' + json.dumps(packs) + ',clips:"' + " ".join(index) + '"};\n')
+print(f"made {made}, kept {kept}, {len(ids)} clips in {len(packs)} packs")
