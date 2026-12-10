@@ -57,28 +57,42 @@ const unlock=()=>{removeEventListener("pointerdown",unlock,true);removeEventList
 addEventListener("pointerdown",unlock,true);addEventListener("keydown",unlock,true);
 
 let cur=null,Q=[];
-function ttsPart(text,prof,next,tok){if(!SY){next();return}try{const P=PR[prof]||PR.nar,u=new SpeechSynthesisUtterance(sayable(text));u.lang="hi-IN";const v=pick(P.g);if(v)u.voice=v;
-  const same=VS.length<2||pick("m")===pick("f");u.pitch=same?P.p:(P.g==="m"?Math.min(1,P.p+.12):P.p);u.rate=P.r;
-  u.onend=u.onerror=()=>{if(cur===tok)next()};SY.speak(u)}catch(e){next()}}
-function clipPart(id,text,prof,next,tok){let fell=false;const fb=()=>{if(fell||cur!==tok)return;fell=true;ttsPart(text,prof,next,tok)};
- try{AU.onended=()=>{if(cur===tok&&!fell)next()};AU.onerror=fb;AU.src=DIR+id+".mp3";AU.playbackRate=1;const p=AU.play();if(p&&p.catch)p.catch(fb)}catch(e){fb()}}
-const V={on:true,dry:false,profiles:PR,log:new Map(),
+/* estimated speaking time of a line in seconds (used when the real length is not known) */
+const est=t=>Math.max(.8,clean(t).length*.072/V.rate);
+function ttsPart(text,prof,next,tok,op){if(!SY){next();return}try{const P=PR[prof]||PR.nar,u=new SpeechSynthesisUtterance(sayable(text));u.lang="hi-IN";const v=pick(P.g);if(v)u.voice=v;
+  const same=VS.length<2||pick("m")===pick("f");u.pitch=same?P.p:(P.g==="m"?Math.min(1,P.p+.12):P.p);u.rate=P.r*V.rate;
+  u.onstart=()=>{if(cur===tok)op(est(text))};u.onend=u.onerror=()=>{if(cur===tok)next()};SY.speak(u)}catch(e){next()}}
+function clipPart(id,text,prof,next,tok,op){let fell=false;const fb=()=>{if(fell||cur!==tok)return;fell=true;ttsPart(text,prof,next,tok,op)};
+ try{AU.onended=()=>{if(cur===tok&&!fell)next()};AU.onerror=fb;AU.onplaying=()=>{if(cur===tok&&!fell){AU.onplaying=null;op(isFinite(AU.duration)&&AU.duration>0?AU.duration/V.rate:est(text))}};
+  AU.src=DIR+id+".mp3";AU.playbackRate=V.rate;const p=AU.play();if(p&&p.catch)p.catch(fb)}catch(e){fb()}}
+/* Voice is used only where someone talks: phone calls, people you meet, and the final quiz.
+   Plain narration ("nar") stays silent unless the caller marks it as part of a question-answer scene (o.qa). */
+const V={on:true,dry:false,rate:1.1,profiles:PR,log:new Map(),est,
  has:(prof,t)=>CLIPS.has(keyOf(prof,t)),
- /* speak(text | [parts], profile, onEnd, {low, queue, keep}) — low: skip if busy; queue: after the current line */
+ /* speak(text | [parts], profile, onEnd, {low, queue, keep, qa, onPart}) — low: skip if busy; queue: after the current line;
+    qa: narration that belongs to a question-answer scene; onPart(i, seconds): called as part i starts, with its length */
  speak(t,prof="nar",onEnd,o={}){const done=()=>{if(onEnd){const f=onEnd;onEnd=null;f()}};
+  if(prof==="nar"&&!o.qa){done();return false}
   const parts=(Array.isArray(t)?t:[t]).map(clean).filter(Boolean);
   for(const p of parts){const k=prof+"|"+p;if(!this.log.has(k))this.log.set(k,{prof,text:p,id:keyOf(prof,p)})}
   if(!this.on||!parts.length){done();return false}
-  if(this.dry){setTimeout(done,30);return true}
+  if(this.dry){if(o.onPart)parts.forEach((p,i)=>o.onPart(i,.03));setTimeout(done,30);return true}
   const busy=this.speaking();if(o.low&&busy)return false;
-  if(o.queue&&busy){if(Q.length<6)Q.push([parts,prof]);return true}
+  if(o.queue&&busy){if(Q.length<6)Q.push([parts,prof,o]);return true}
   if(!o.keep)Q=[];this._cut();
   const tok={};cur=tok;let i=0;
-  const next=()=>{if(cur!==tok)return;if(i>=parts.length){cur=null;done();if(!cur&&Q.length){const q=Q.shift();setTimeout(()=>{if(!cur)V.speak(q[0],q[1],null,{keep:1})},220)}return}
-   const p=parts[i++],id=keyOf(prof,p);if(AU&&CLIPS.has(id))clipPart(id,p,prof,next,tok);else ttsPart(p,prof,next,tok)};
+  const next=()=>{if(cur!==tok)return;if(i>=parts.length){cur=null;done();if(!cur&&Q.length){const q=Q.shift();setTimeout(()=>{if(!cur)V.speak(q[0],q[1],null,Object.assign({},q[2],{keep:1,queue:0}))},160)}return}
+   const k=i,p=parts[i++],id=keyOf(prof,p),op=d=>{try{o.onPart&&o.onPart(k,d)}catch(e){}};if(AU&&CLIPS.has(id))clipPart(id,p,prof,next,tok,op);else ttsPart(p,prof,next,tok,op)};
   next();return true},
  _cut(){cur=null;try{if(AU){AU.onended=AU.onerror=null;AU.pause()}}catch(e){}try{SY&&SY.cancel()}catch(e){}},
  stop(){Q=[];this._cut()},
  speaking(){return !!cur}};
 CJ.voice=V;
+
+/* karaoke: words of el light up one by one over `secs` seconds, so the text keeps pace with the voice.
+   secs===0 only prepares the words (all dim) and waits for the real start. */
+CJ.karaoke=function(el,secs){if(!el)return;if(!el.dataset.kw){el.dataset.kw=1;const tw=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),ns=[];while(tw.nextNode())ns.push(tw.currentNode);
+  for(const n of ns){if(!n.nodeValue.trim())continue;const f=document.createDocumentFragment();n.nodeValue.split(/(\s+)/).forEach(w=>{if(!w)return;if(/^\s+$/.test(w)){f.appendChild(document.createTextNode(w));return}const s=document.createElement("span");s.className="kw";s.textContent=w;f.appendChild(s)});n.parentNode.replaceChild(f,n)}}
+ const ws=[...el.querySelectorAll(".kw")];el.classList.remove("kgo");if(secs===0)return;void el.offsetWidth;const per=Math.max(.02,(secs||est(el.textContent))/Math.max(1,ws.length));
+ ws.forEach((w,i)=>w.style.transitionDelay=(i*per).toFixed(3)+"s");el.classList.add("kgo")};
 })();

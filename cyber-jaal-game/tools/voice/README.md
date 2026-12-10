@@ -11,7 +11,7 @@ device's own Hindi voice, so nothing goes silent.
 
 | Profile | Who | Piper voice | Change |
 |---|---|---|---|
-| `nar` | Narrator (tasks, hints, messages, quiz) | priyamvada (female) | none |
+| `nar` | Quiz reader (final raid question-answer scene only; other instructions are shown as text) | priyamvada (female) | none |
 | `f` | Inspector Meera, wife, bank, 112 | priyamvada | pitch ×1.05 |
 | `girl` | Daughter Anjali, Priya | priyamvada | pitch ×1.15, faster |
 | `ivr` | 1930 / 100 helpline | priyamvada | phone-line filter |

@@ -48,8 +48,8 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .sb.play i{color:var(--or);font-weight:600}
 .sb.done i{color:var(--cy)}
 .sb[aria-disabled=true]{opacity:.5}
-.lr{align-self:end;justify-self:end;margin:20px;pointer-events:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 18px;max-width:380px;font-size:14px}
-.lr h3{color:var(--sand)}
+.lob>.lr{align-self:end;justify-self:end;margin:20px;pointer-events:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 18px;max-width:380px;font-size:14px}
+.lob>.lr h3{color:var(--sand)}
 .keys{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin-top:6px}
 kbd{font-family:Teko,sans-serif;font-size:18px;background:#000;border:1px solid var(--line);border-radius:4px;padding:0 6px;color:var(--sand)}
 /* modal */
@@ -135,7 +135,7 @@ kbd{font-family:Teko,sans-serif;font-size:18px;background:#000;border:1px solid 
 #hpI{background:linear-gradient(90deg,#22c55e,#86efac)}
 #mtL{font-size:15px;text-align:left;margin-bottom:3px;text-shadow:0 1px 3px #000}#mtL b{color:#86efac}
 #taxi{position:absolute;left:50%;bottom:44px;transform:translateX(-50%);pointer-events:auto;background:#f59e0b;color:#1a1206;border:2px solid #fff;border-radius:30px;font-size:18px;font-weight:600;padding:8px 20px;box-shadow:0 4px 14px #0007;white-space:nowrap}#taxi kbd{background:#0003}
-#fade{position:fixed;inset:0;z-index:30;background:#0b0f14;opacity:0;pointer-events:none;transition:opacity .45s;display:grid;place-items:center;text-align:center;color:#fff}#fade.on{opacity:1;pointer-events:auto}#fade b{display:block;font-family:Teko,Hind,sans-serif;font-size:56px;color:#f59e0b}#fade span{font-size:20px}
+#fade{position:fixed;inset:0;z-index:30;background:#0b0f14;opacity:0;pointer-events:none;transition:opacity .3s;display:grid;place-items:center;text-align:center;color:#fff}#fade.on{opacity:1;pointer-events:auto}#fade b{display:block;font-family:Teko,Hind,sans-serif;font-size:56px;color:#f59e0b}#fade span{font-size:20px}
 .mini{font-size:14px;padding:2px 12px;margin-left:8px;vertical-align:middle}
 #gearRow{display:flex;justify-content:center;gap:6px;margin-bottom:6px}
 #gearRow span{font-size:16px;padding:0 8px;border-radius:4px;background:#0008;color:#fff6;border:1px solid #fff3}
@@ -218,7 +218,7 @@ kbd{font-family:Teko,sans-serif;font-size:18px;background:#000;border:1px solid 
 .pad{padding:14px}
 .li{display:flex;align-items:center;gap:12px;width:100%;padding:10px 14px;background:#fff;border:0;border-bottom:1px solid #eef0f3;border-radius:0!important;text-align:left;min-height:60px}
 .lt{flex:1;min-width:0}.lt b{display:block;font-size:15px;font-weight:600}.lt small{color:#6b7280;font-size:12.5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.lr{font-size:12px;color:#6b7280;display:flex;align-items:center;gap:4px}
+#phone .lr{font-size:12px;color:#6b7280;display:flex;align-items:center;gap:4px}
 .pav{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;flex:none}
 .pav.big{width:88px;height:88px;font-size:36px;margin:0 auto}
 .tg{font-style:normal;font-size:11px;background:#fee2e2;color:#b91c1c;padding:0 6px;border-radius:6px}
@@ -316,10 +316,69 @@ kbd{font-family:Teko,sans-serif;font-size:18px;background:#000;border:1px solid 
 @media(max-width:760px),(max-height:500px){#phBtn{left:12px;bottom:66px;font-size:20px;padding:2px 12px}#dlg{bottom:8px}#tmr{top:8px;font-size:20px}}
 @media(prefers-reduced-motion:reduce){.pf.vib,.mouth,.pban{animation:none}}
 
-@media(max-width:760px){.lob{grid-template-columns:minmax(0,1fr)}.lr{display:none}.lp{height:auto;max-height:100%;align-self:end;border-right:0;border-top:1px solid var(--line);background:#0f0c09f0}.stg{max-height:30vh}.arena{grid-template-columns:minmax(0,1fr)}.sort{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.lob{grid-template-columns:minmax(0,1fr)}.lob>.lr{display:none}.lp{height:auto;max-height:100%;align-self:end;border-right:0;border-top:1px solid var(--line);background:#0f0c09f0}.stg{max-height:30vh}.arena{grid-template-columns:minmax(0,1fr)}.sort{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:760px),(max-height:500px){#comp,#medBox,#gearRow{display:none}#obj{font-size:13px;width:min(260px,52vw);padding:6px 10px}#obj h4{font-size:18px}#mini{width:112px;height:112px}#feed{top:130px;width:min(260px,56vw);font-size:12px}#ammoBox{top:8px;bottom:auto;right:136px}#ammoBox b{font-size:34px}#ammoBox small{font-size:15px}#msg{top:30%}#msg b{font-size:30px}#msg span{font-size:14px}#bot{left:12px;transform:none;width:40vw;bottom:14px}.tb{width:56px;height:56px;font-size:17px}#bFire{right:16px;bottom:76px;width:76px;height:76px}#bJump{right:112px;bottom:18px}#taxi{bottom:64px;font-size:15px;padding:6px 14px}#bUse{right:16px;bottom:70px;width:84px;height:84px;font-size:20px}#bRel{right:20px;bottom:164px}#bAim{right:90px;bottom:182px}#bMed{right:176px;bottom:20px}#prompt{font-size:19px;top:62%}}
 @media(max-width:760px){#ammoBox{top:128px;right:14px}#feed{top:190px}#prompt{top:52%;font-size:17px}}
 @media(prefers-reduced-motion:reduce){#feed div{animation:none}}
+/* ---- story look: glass HUD, chapters, karaoke text synced with the voice ---- */
+#obj{background:linear-gradient(135deg,#1e1b4bd9,#0f172ad9);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid #a5b4fc33;border-radius:14px;box-shadow:0 8px 24px #0006}
+#obj h4{color:#fbbf77}#obj .stp{color:#fbbf77;letter-spacing:.3px}
+#mini{border-radius:14px;border-color:#a5b4fc55;box-shadow:0 8px 24px #0006}
+#feed div{background:#0f172acc;border-left:3px solid #fb923c;border-radius:8px}
+#chap{position:absolute;left:50%;top:46px;transform:translateX(-50%);display:flex;gap:4px;align-items:center;background:#0f172aa6;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);padding:5px 10px;border-radius:20px;border:1px solid #ffffff22}
+#chap i{width:16px;height:6px;border-radius:3px;background:#ffffff26}
+#chap i.ok{background:linear-gradient(90deg,#22d3ee,#a78bfa)}
+#chap i.cur{background:#fb923c;box-shadow:0 0 10px #fb923c;animation:pulse 1s infinite alternate}
+#chap b{font:600 17px Teko,sans-serif;color:#fde68a;margin-left:6px}
+@keyframes pulse{to{opacity:.45}}
+#chcard{position:fixed;left:0;right:0;top:30%;z-index:60;text-align:center;pointer-events:none;opacity:0;padding:16px 10px 18px;background:linear-gradient(90deg,transparent,#0b0a1fe8 18%,#0b0a1fe8 82%,transparent)}
+#chcard::before,#chcard::after{content:"";position:absolute;left:15%;right:15%;height:1px;background:linear-gradient(90deg,transparent,#fbbf77,transparent);top:0}#chcard::after{top:auto;bottom:0}
+#chcard small{display:block;font:600 20px Teko,Hind,sans-serif;color:#fbbf77}
+#chcard b{display:block;font:600 clamp(42px,7vw,76px)/1.05 Teko,Hind,sans-serif;background:linear-gradient(90deg,#fde68a,#fb923c,#f472b6);-webkit-background-clip:text;background-clip:text;color:transparent}
+#chcard span{display:block;font-size:17px;color:#e0e7ff;font-style:italic;margin-top:4px}
+#chcard.on{animation:chin 2.7s ease forwards}
+@keyframes chin{0%{opacity:0;transform:scaleY(.3)}10%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0;transform:translateY(-16px)}}
+#msg{top:19%;opacity:0;background:linear-gradient(135deg,#0f172ae6,#312e81dd);border:1px solid #a5b4fc44;border-left:5px solid #fb923c;border-radius:14px;padding:12px 18px;text-shadow:none;box-shadow:0 10px 30px #0007;width:min(560px,90vw);transition:opacity .4s;pointer-events:none}
+#msg b{font-size:clamp(26px,3.6vw,38px);color:#fde68a}#msg span{font-size:16px;color:#e0e7ff}
+#msg.pop{animation:pop .35s ease}
+@keyframes pop{from{transform:translateX(-50%) scale(.86);opacity:.2}}
+#prompt{background:#0f172ae6;border:1px solid #fbbf77;border-radius:30px;box-shadow:0 0 18px #fb923c55}
+#taxi{animation:tx 1.4s infinite alternate}@keyframes tx{to{box-shadow:0 0 22px #f59e0b}}
+#hpB{border-radius:8px;border-color:#a5b4fc66}#mtL{text-shadow:0 1px 4px #000}
+#dlg{background:linear-gradient(160deg,#111827f5,#1e1b4bf5);border:1px solid #a5b4fc55;border-radius:18px;box-shadow:0 14px 40px #000a}
+#dlg .dh{display:flex;align-items:center;gap:10px}
+.dav{width:42px;height:42px;border-radius:50%;display:inline-grid;place-items:center;color:#fff;font-weight:700;font-size:20px;flex:none;box-shadow:0 0 0 3px #ffffff22}
+#dlg.talk .dav,.cv.talk .pav{animation:ring 1s infinite}
+@keyframes ring{0%{box-shadow:0 0 0 0 #fb923ccc}100%{box-shadow:0 0 0 14px #fb923c00}}
+.wave{display:none!important;gap:3px;align-items:flex-end;height:18px;margin-left:auto}#dlg.talk .wave{display:flex!important}
+.wave i{width:4px;height:6px;background:#fb923c;border-radius:2px;animation:wv .45s infinite alternate}
+.wave i:nth-child(2){animation-delay:.12s}.wave i:nth-child(3){animation-delay:.24s}.wave i:nth-child(4){animation-delay:.06s}.wave i:nth-child(5){animation-delay:.18s}
+@keyframes wv{to{height:18px}}
+#dlg .dt{font-size:18px;cursor:pointer;line-height:1.55}
+#dlg .dop{max-height:420px;transition:opacity .3s,transform .3s,max-height .3s}
+#dlg.wait .dop{opacity:0;transform:translateY(8px);pointer-events:none;max-height:0;overflow:hidden}
+#dlg .skip{display:none;color:#a5b4fc;font-size:12px;cursor:pointer}#dlg.wait .skip{display:block}
+.kw{opacity:.22;transition:opacity .16s}.kgo .kw,.kall .kw{opacity:1}.kall .kw{transition-delay:0s!important}
+.mouth{animation:none}.cv.talk .mouth{animation:mouth .23s infinite alternate}
+.qtop{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.shield{display:flex;gap:6px}.shield i{width:26px;height:30px;background:linear-gradient(#fb923c,#b91c1c);clip-path:polygon(50% 0,100% 18%,90% 70%,50% 100%,10% 70%,0 18%)}
+.shield i.br{background:#334155;opacity:.5}.shield i.crack{animation:crk .7s}
+@keyframes crk{0%{transform:scale(1.6) rotate(-12deg);filter:brightness(2.5);opacity:1}}
+.taunt{display:flex;gap:10px;align-items:center;background:#450a0a99;border:1px solid #f8717155;border-radius:12px;padding:8px 12px;margin:10px 0}.taunt p{margin:0}
+.choices button{transition:opacity .35s,transform .35s,box-shadow .3s}
+.choices.wait button:not(.in){opacity:0;transform:translateY(10px);pointer-events:none}
+.choices button.rd{box-shadow:0 0 0 2px #fbbf77,0 0 18px #fb923c88}
+.skipq{margin:10px 0 0}
+.unl{display:flex;gap:12px;align-items:center;justify-content:center;margin-top:14px;background:#0f2a30;border:1px solid #62d3ea66;border-radius:12px;padding:10px;animation:pop2 .7s}.unl span{display:block;font-size:13px;color:var(--dim)}
+@keyframes pop2{from{transform:scale(.7);opacity:0}}
+.sb.lk{color:#ffffff66}.sb.lk i{color:#ffffff66}
+.cmh{font-size:15px;margin:12px 0 6px;color:var(--sand)}
+.cmap{display:grid;grid-template-columns:repeat(auto-fill,minmax(122px,1fr));gap:6px}
+.cmap div{border-radius:10px;padding:5px 8px;font-size:13px;background:#ffffff0d;border:1px solid #ffffff1a;display:flex;gap:6px;align-items:center;min-height:34px}
+.cmap small{font:600 16px Teko,sans-serif;color:var(--dim)}
+.cmap .ok{background:#0f2a30;border-color:#62d3ea66;color:#cffafe}.cmap .nx{border-color:#fb923c;color:#fdba74;animation:pulse 1s infinite alternate}.cmap .lk{color:#ffffff55}
+@media(max-width:760px),(max-height:500px){#chap{left:auto;right:12px;transform:none;top:130px;padding:4px 7px;gap:2px}#chap i{width:7px;height:5px}#chap b{font-size:14px}#feed{top:158px}#msg{top:16%}#chcard{top:18%;padding:8px 10px 10px}#chcard b{font-size:44px}#chcard span{font-size:14px}}
+@media(prefers-reduced-motion:reduce){#chcard.on,#msg.pop,#taxi,#chap i.cur,.cmap .nx,#dlg.talk .dav,.cv.talk .pav,.wave i,.unl{animation:none}#chcard.on{opacity:1}}
 </style>
 </head>
 <body>
@@ -328,6 +387,7 @@ kbd{font-family:Teko,sans-serif;font-size:18px;background:#000;border:1px solid 
 <div id="hud" class="hide">
   <div id="obj"><h4>केस 1: Digital Arrest</h4><div id="objL"></div><button id="hintB">संकेत (G)</button></div>
   <div id="tmr" class="hide"></div>
+  <div id="chap" aria-label="अध्याय प्रगति"></div>
   <canvas id="comp" width="360" height="30"></canvas>
   <canvas id="mini" width="340" height="340"></canvas>
   <div id="feed"></div>
@@ -342,6 +402,7 @@ kbd{font-family:Teko,sans-serif;font-size:18px;background:#000;border:1px solid 
 <button id="phBtn" class="hide" aria-label="फोन खोलें">फोन <kbd class="dk">P</kbd><span id="phBadge" class="hide">0</span></button>
 <div id="dlg" class="hide" role="dialog"></div>
 <div id="fade"></div>
+<div id="chcard" aria-live="polite"></div>
 <div id="phone" class="hide" aria-label="फोन"></div>
 <div id="touch" class="hide">
   <div id="tl"><div id="knob"><i></i></div></div><div id="tr"></div>
@@ -356,7 +417,7 @@ kbd{font-family:Teko,sans-serif;font-size:18px;background:#000;border:1px solid 
     <div id="selInfo" style="font-size:14px;color:var(--dim)"></div>
     <button class="go" id="play">ड्रॉप करें</button>
   </div>
-  <div class="lr"><h3>कंट्रोल्स</h3><div class="keys"><kbd>W A S D</kbd><span>चलना (या तीर वाली कुंजियाँ) · <kbd>Shift</kbd> दौड़ना</span><kbd>माउस</kbd><span>दबाकर खींचें: चारों ओर देखें</span><kbd>E</kbd><span>लोगों से बात करें</span><kbd>T</kbd><span>ऑटो-रिक्शा: सीधे अगली मंज़िल</span><kbd>P</kbd><span>फोन · <kbd>G</kbd> संकेत (बोलकर)</span></div><p style="margin-top:8px;color:var(--dim)">कोई लड़ाई या गोली नहीं: सही फैसले ही आपका हथियार हैं। हर किरदार की अपनी आवाज़ है।</p><p style="margin-top:6px;color:var(--dim);font-size:12px">आवाज़ें: <a href="https://github.com/rhasspy/piper" rel="noopener" style="color:inherit">Piper TTS</a> की हिंदी आवाज़ें pratham और priyamvada (<a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" rel="noopener" style="color:inherit">CC BY-NC-SA 4.0</a>), गेम के लिए बदली गई पिच के साथ। यह गेम मुफ़्त और गैर-व्यावसायिक है।</p></div>
+  <div class="lr"><h3>कंट्रोल्स</h3><div class="keys"><kbd>W A S D</kbd><span>चलना (या तीर वाली कुंजियाँ) · <kbd>Shift</kbd> दौड़ना</span><kbd>माउस</kbd><span>दबाकर खींचें: चारों ओर देखें</span><kbd>E</kbd><span>लोगों से बात करें</span><kbd>T</kbd><span>ऑटो-रिक्शा: सीधे अगली मंज़िल</span><kbd>P</kbd><span>फोन · <kbd>G</kbd> संकेत</span></div><p style="margin-top:8px;color:var(--dim)">कोई लड़ाई या गोली नहीं: सही फैसले ही आपका हथियार हैं। कॉल और बातचीत में हर किरदार की अपनी आवाज़ है; बाकी निर्देश स्क्रीन पर लिखे आते हैं। कहानियाँ एक-एक करके खुलती हैं।</p><p style="margin-top:6px;color:var(--dim);font-size:12px">आवाज़ें: <a href="https://github.com/rhasspy/piper" rel="noopener" style="color:inherit">Piper TTS</a> की हिंदी आवाज़ें pratham और priyamvada (<a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" rel="noopener" style="color:inherit">CC BY-NC-SA 4.0</a>), गेम के लिए बदली गई पिच के साथ। यह गेम मुफ़्त और गैर-व्यावसायिक है।</p></div>
 </div>
 
 <div id="modal" class="ov md hide"><div class="mc" id="mc" role="dialog" aria-modal="true"></div></div>

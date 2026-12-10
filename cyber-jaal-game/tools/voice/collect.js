@@ -22,7 +22,7 @@ async function staticLines(p){
  const mist=lit(/(?:\bM|W\.mistake)\("[^"]+","([^"]+)","([^"]+)"/g,2);
  const goods=[...SRC.case1.matchAll(/W\.good\("([^"]+)"(?:,(\d+))?/g)].map(m=>[m[1],m[2]||"20"]);
  const folk=[...SRC.game.matchAll(/\["([^"]+)","(\w+)",\{[^}]*\},"([^"]+)"\]/g)].map(m=>[m[1],m[2],m[3]]);
- return p.evaluate(({mist,goods,folk})=>{const V=CJ.voice,S=(t,pf)=>V.speak(t,pf);const C=CJ.cases[1];C.reset&&C.reset();const D=C.phoneData();
+ return p.evaluate(({mist,goods,folk})=>{const V=CJ.voice,S=(t,pf,o)=>V.speak(t,pf,null,o);const C=CJ.cases[1];C.reset&&C.reset();const D=C.phoneData();
   /* calls */
   const calls=[];const seen=new Set();
   const call=o=>{if(!o||!o.script||seen.has(o.script))return;seen.add(o.script);const v=o.voice||(o.script.voice)||"m";
@@ -36,14 +36,12 @@ async function staticLines(p){
    dialog:(n,t,o)=>dlg.push([n,t,o]),
    phone:{ring:o=>call(o),typeMsg:(id,m)=>tm(id,m),addMsg:(id,m)=>tm(id,m),thread:id=>D.threads[id]||{replies:[]},state:{d:D},toast:t=>S(String(t).split(/<br\s*\/?>/i),"nar"),
     say:(x,pf)=>S(x,pf||"nar"),open(){},close(){},notify(){},inCall:()=>false,setData(){}}};
-  const msgSay=m=>m.file?"फ़ाइल आई है: "+m.file.name:(m.text||"")+(m.link?". लिंक: "+m.link.text:"");
-  function tm(id,m){const t=D.threads[id];if(!t)return;S(msgSay(m),t.voice||"m")}
-  for(const id in D.threads){const t=D.threads[id];S(t.name+" का संदेश","nar");S(t.name+" का नया मैसेज","nar");t.msgs.forEach(m=>S(msgSay(m),t.voice||"m"))}
+  /* chat messages are read on screen, not spoken */
+  function tm(){}
   const ev=["call:decline","call:missed","call:end","step:enter","file:done","set","web:portal","web:chakshu","cellTalk","sharmaTalk","boss:dead"];
   for(const st of C.steps){cur=st.id;S(["अगला काम:",st.obj],"nar");S(["अगला काम",st.obj],"nar");S(["संकेत",st.hint],"nar");
    try{st.enter&&st.enter(W)}catch(e){}try{st.done&&st.done(W)}catch(e){}
    for(const t of ev)for(const by of ["me","them"])try{st.on&&st.on(t,{id:"scam1",by},W);st.on&&st.on(t,{id:"vid",by},W)}catch(e){}}
-  for(const id in D.threads)(D.threads[id].replies||[]).forEach(r=>S(r.t,"me"));
   /* NPC dialogs: every NPC, at every step, every branch */
   const npcV=n=>{const x=C.npcs.find(c=>c.name===n||c.name.startsWith(n));return x&&x.voice||"m"};
   const walk=(d,depth)=>{const [n,t,o]=d;S(t,npcV(n));if(depth>5)return;(o||[]).forEach(x=>{S(x.t,"me");const before=dlg.length;try{x.fn()}catch(e){}dlg.splice(before).forEach(z=>walk(z,depth+1))})};
@@ -52,14 +50,15 @@ async function staticLines(p){
   /* mistakes and praise written as literals in the case */
   mist.forEach(([t,f])=>{S(["गलती: "+t,f],"nar")});goods.forEach(([t,xp])=>{S(["सही! +"+xp+" XP",t],"nar");S(["सही फैसला!",t],"nar")});
   /* quiz, clue cards, recap, briefing */
-  C.quiz.forEach(q=>{S([q[0]].concat(q[1].map((o,j)=>"विकल्प "+(j+1)+": "+o)),"nar");S(["सही जवाब!",q[3]],"nar");S(["गलत जवाब।",q[3]],"nar")});
+  /* narration is spoken only in the question-answer scene of the final raid */
+  const qa={qa:1};C.quiz.forEach(q=>{S([q[0]].concat(q[1].map((o,j)=>"विकल्प "+(j+1)+": "+o)),"nar",qa);S(["सही जवाब!",q[3]],"nar",qa);S(["गलत जवाब।",q[3]],"nar",qa)});
   C.loot.forEach(l=>S(["सुराग कार्ड",l[1],l[2]],"nar"));S(["इस केस की सीख"].concat(C.recap),"nar");S([C.brief,"आपका मिशन",C.mission],"nar");
   ["गोल्ड","सिल्वर","ब्रॉन्ज़"].forEach(m=>S(["केस सॉल्व्ड!","आपको "+m+" मेडल मिला है।","आप डिजिटल अरेस्ट के जाल से बच निकले।"],"nar"));
   /* villagers */
   folk.forEach(([n,v,tip])=>{S(tip,v);S(["बात करें: "+n,"ई दबाएँ"],"nar");S(["बात करें: "+n,"बात करें बटन दबाएँ"],"nar")});
   /* auto-rickshaw */
   const PN=["पुलिस चौकी","साइबर सेल","ठगों का कॉल सेंटर","आपका घर","शर्मा जी का घर"];
-  PN.forEach(n=>{S(n+" चलो भैया!","m");S(["दूर जाना है? ऑटो से जाएँ: "+n,"T दबाएँ।"],"nar");S(["दूर जाना है? ऑटो से जाएँ: "+n,"नीचे वाला ऑटो बटन दबाएँ।"],"nar")});
+  PN.forEach(n=>{S(["दूर जाना है? ऑटो से जाएँ: "+n,"T दबाएँ।"],"nar");S(["दूर जाना है? ऑटो से जाएँ: "+n,"नीचे वाला ऑटो बटन दबाएँ।"],"nar")});
   return V.log.size},{mist,goods,folk})}
 
 /* ---------- the main story, played with real clicks (dry voice) ---------- */
