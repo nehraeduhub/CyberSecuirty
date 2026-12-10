@@ -379,6 +379,18 @@ kbd{font-family:Teko,sans-serif;font-size:18px;background:#000;border:1px solid 
 .cmap .ok{background:#0f2a30;border-color:#62d3ea66;color:#cffafe}.cmap .nx{border-color:#fb923c;color:#fdba74;animation:pulse 1s infinite alternate}.cmap .lk{color:#ffffff55}
 @media(max-width:760px),(max-height:500px){#chap{left:auto;right:12px;transform:none;top:130px;padding:4px 7px;gap:2px}#chap i{width:7px;height:5px}#chap b{font-size:14px}#feed{top:158px}#msg{top:16%}#chcard{top:18%;padding:8px 10px 10px}#chcard b{font-size:44px}#chcard span{font-size:14px}}
 @media(prefers-reduced-motion:reduce){#chcard.on,#msg.pop,#taxi,#chap i.cur,.cmap .nx,#dlg.talk .dav,.cv.talk .pav,.wave i,.unl{animation:none}#chcard.on{opacity:1}}
+/* v7 cinematics: letterbox bars, caption, skip */
+#cine{position:fixed;inset:0;pointer-events:none;z-index:24}
+#cine:before,#cine:after{content:"";position:absolute;left:0;right:0;height:9vh;background:#000;animation:cbar .6s ease-out}
+#cine:before{top:0}#cine:after{bottom:0}
+@keyframes cbar{from{transform:scaleY(0)}to{transform:none}}
+#cineCap{position:absolute;left:5vw;bottom:calc(9vh + 26px);max-width:80vw;color:#fff;text-shadow:0 2px 14px #000,0 0 3px #000;opacity:0;transform:translateY(10px);transition:opacity .6s,transform .6s}
+#cineCap.on{opacity:1;transform:none}
+#cineCap b{display:block;font:600 clamp(34px,5.6vw,64px)/1.05 Teko,Hind,sans-serif;color:#ffe2b0}
+#cineCap span{display:block;margin-top:4px;font:500 clamp(15px,2vw,21px)/1.35 Hind,sans-serif}
+#cineSkip{position:absolute;right:18px;bottom:calc(9vh + 14px);pointer-events:auto;background:#000a;color:#fff;border:1px solid #fff6;border-radius:999px;padding:8px 18px;font:600 16px Hind,sans-serif;cursor:pointer}
+body.cin #hud,body.cin #phBtn,body.cin #touch,body.cin #taxi{opacity:0;pointer-events:none}
+#play:disabled{opacity:.75;cursor:progress}
 </style>
 </head>
 <body>
@@ -403,6 +415,7 @@ kbd{font-family:Teko,sans-serif;font-size:18px;background:#000;border:1px solid 
 <div id="dlg" class="hide" role="dialog"></div>
 <div id="fade"></div>
 <div id="chcard" aria-live="polite"></div>
+<div id="cine" class="hide"><div id="cineCap" aria-live="polite"></div><button id="cineSkip">आगे ▸</button></div>
 <div id="phone" class="hide" aria-label="फोन"></div>
 <div id="touch" class="hide">
   <div id="tl"><div id="knob"><i></i></div></div><div id="tr"></div>
@@ -415,15 +428,20 @@ kbd{font-family:Teko,sans-serif;font-size:18px;background:#000;border:1px solid 
     <div class="pc"><div>रैंक<b id="pRank">रिक्रूट</b></div><div>XP<b id="pXP">0</b></div><div>क्लियर<b id="pClr">0/101</b></div></div>
     <div class="stg" id="stages"></div>
     <div id="selInfo" style="font-size:14px;color:var(--dim)"></div>
-    <button class="go" id="play">ड्रॉप करें</button>
+    <button class="go" id="play" disabled>शहर बन रहा है…</button>
   </div>
-  <div class="lr"><h3>कंट्रोल्स</h3><div class="keys"><kbd>W A S D</kbd><span>चलना (या तीर वाली कुंजियाँ) · <kbd>Shift</kbd> दौड़ना</span><kbd>माउस</kbd><span>दबाकर खींचें: चारों ओर देखें</span><kbd>E</kbd><span>लोगों से बात करें</span><kbd>T</kbd><span>ऑटो-रिक्शा: सीधे अगली मंज़िल</span><kbd>P</kbd><span>फोन · <kbd>G</kbd> संकेत</span></div><p style="margin-top:8px;color:var(--dim)">कोई लड़ाई या गोली नहीं: सही फैसले ही आपका हथियार हैं। कॉल और बातचीत में हर किरदार की अपनी आवाज़ है; बाकी निर्देश स्क्रीन पर लिखे आते हैं। कहानियाँ एक-एक करके खुलती हैं।</p><p style="margin-top:6px;color:var(--dim);font-size:12px">आवाज़ें: <a href="https://github.com/rhasspy/piper" rel="noopener" style="color:inherit">Piper TTS</a> की हिंदी आवाज़ें pratham और priyamvada (<a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" rel="noopener" style="color:inherit">CC BY-NC-SA 4.0</a>), गेम के लिए बदली गई पिच के साथ। यह गेम मुफ़्त और गैर-व्यावसायिक है।</p></div>
+  <div class="lr"><h3>कंट्रोल्स</h3><div class="keys"><kbd>W A S D</kbd><span>चलना (या तीर वाली कुंजियाँ) · <kbd>Shift</kbd> दौड़ना</span><kbd>माउस</kbd><span>दबाकर खींचें: चारों ओर देखें</span><kbd>E</kbd><span>लोगों से बात करें</span><kbd>T</kbd><span>ऑटो-रिक्शा: सीधे अगली मंज़िल</span><kbd>P</kbd><span>फोन · <kbd>G</kbd> संकेत</span></div><p style="margin-top:8px;color:var(--dim)">कोई लड़ाई या गोली नहीं: सही फैसले ही आपका हथियार हैं। कॉल और बातचीत में हर किरदार की अपनी आवाज़ है; बाकी निर्देश स्क्रीन पर लिखे आते हैं। कहानियाँ एक-एक करके खुलती हैं।</p><p style="margin-top:6px;color:var(--dim);font-size:12px">आवाज़ें: <a href="https://github.com/rhasspy/piper" rel="noopener" style="color:inherit">Piper TTS</a> की हिंदी आवाज़ें pratham और priyamvada (<a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" rel="noopener" style="color:inherit">CC BY-NC-SA 4.0</a>), गेम के लिए बदली गई पिच के साथ। यह गेम मुफ़्त और गैर-व्यावसायिक है। 3D: <a href="https://polyhaven.com" rel="noopener" style="color:inherit">Poly Haven</a> के असली फोटो-स्कैन टेक्सचर, मॉडल और आसमान, और <a href="https://quaternius.com" rel="noopener" style="color:inherit">Quaternius</a> का किरदार (सभी CC0, हमेशा मुफ़्त)।</p></div>
 </div>
 
 <div id="modal" class="ov md hide"><div class="mc" id="mc" role="dialog" aria-modal="true"></div></div>
 <div id="resume" class="ov hide"><div><h2 style="color:var(--sand)">खेल रुका है</h2><p>जारी रखने के लिए क्लिक करें</p></div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="js/lib/GLTFLoader.js"></script>
+<script src="js/lib/RGBELoader.js"></script>
+<script src="js/lib/meshopt_decoder.js"></script>
+<script src="js/lib/SkeletonUtils.js"></script>
+<script src="js/lib/BufferGeometryUtils.js"></script>
 <script src="js/data.js"></script>
 <script src="js/voice-index.js"></script>
 <script src="js/voice.js"></script>
