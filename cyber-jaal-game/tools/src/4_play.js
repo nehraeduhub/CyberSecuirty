@@ -23,8 +23,8 @@ function seatOf(k){if(k==="rock"){const p=ROCK.position;return {x:p.x,z:p.z,y:p.
 function introShots(s,h){const {x,z}=s;return [{d:5,p:[x-74,58,z+98],p2:[x-38,26,z+42],l:[x-6,2,z-1.6],l2:[x-2.2,2,z-.6],cap:h.cap1||"शाम",sub:h.sub1||"शहर की एक शांत कॉलोनी"},
  {d:4,p:[x+3.3,4.6,z+14.9],p2:[x+2,2.4,z+6.4],l:[x-.2,1.3,z-.4],l2:[x,1.1,z],cap:h.cap2||"",sub:h.sub2||""},
  {d:2.2,p:[x+2.2,1.5,z+3.2],p2:[x+1.8,1.7,z+3.8],l:[x,1.05,z],l2:[x-.8,1.5,z+1.4],fn:()=>PL.play("Standing",.4,true)}]}
-function newMatch(){clearMatch();seed=99;MID++;CASE=CJ.cases[sel]||CJ.cases[1];CASE.reset&&CASE.reset();$("objH").textContent="केस "+CASE.id+": "+CASE.title;const Wd=WD(),h=Wd.hero||{};CJ.meF=!!(h.look&&h.look.f);
- G={mode:"ground",t:0,hp:100,crates:0,xp:0,goods:0,hints:0,taxis:0,mist:{},si:0,hist:[],boss:null,bqi:0,bok:0,bknow:{},paused:false,phone:false,dlg:false,cine:false,cq:[],sit:true,tmr:null,start:Date.now(),flags:{}};
+function newMatch(){clearMatch();seed=99;MID++;CASE=CJ.cases[sel]||CJ.cases[1];CASE.reset&&CASE.reset();$("objH").textContent="केस "+CASE.id+": "+(TEASE[CASE.id]||CASE.title);const Wd=WD(),h=Wd.hero||{};CJ.meF=!!(h.look&&h.look.f);
+ G={mode:"ground",t:0,hp:100,crates:0,xp:0,goods:0,hints:0,taxis:0,mist:{},si:0,hist:[],boss:null,bqi:0,bok:0,bknow:{},paused:false,phone:false,dlg:false,cine:false,cq:[],sit:true,tmr:null,start:Date.now(),flags:{},snaps:[]};
  INT.forEach(o=>{o.done=false;if(o.beacon)o.beacon.visible=true;if(o.meshes)o.meshes.forEach(m=>m.visible=true)});
  mkPlayer(h.look);for(const k in PLATES)setPlate(k,(Wd.plates||{})[k]||"");hqArt((Wd.boss||{}).hq||"cbi");
  resetSets();placeNPCs();spawnFolk();PHN.setData(CASE.phoneData());$("phone").classList.add("hide");
@@ -165,45 +165,52 @@ function arrest(){const b=G.boss,B=BS(),cid=B.cop||"cyber",cop=NPCS[cid];b.done=
 function forceClosePhone(){try{PHN.state.call=null;PHN.close()}catch(e){}$("phone").classList.add("hide");dialogClose()}
 function win(){G.mode="win";forceClosePhone();$("tmr").classList.add("hide");$("taxi").classList.add("hide");endCine();
  const c=pos.clone();PL.g.rotation.y=PL.face=Math.atan2(G.boss?G.boss.x-c.x:0,G.boss?G.boss.z-c.z:1)+0;PL.play("Clapping",.3);const cp=NPCS[BS().cop||"cyber"];if(cp)cp.play("Clapping",.3);
- cine([{d:3.6,p:[c.x+3.4,2,c.z+3],p2:[c.x-2.6,1.8,c.z+3.4],l:[c.x,1.3,c.z],cap:"केस सॉल्व्ड!",sub:BS().winSub||"ठगी का जाल टूट गया"}],winCard)}
+ cine([{d:3.6,p:[c.x+3.4,2,c.z+3],p2:[c.x-2.6,1.8,c.z+3.4],l:[c.x,1.3,c.z],cap:"केस सॉल्व्ड!",sub:BS().winSub||"ठगी का जाल टूट गया"}],winReel)}
+/* the crime is named only now, in the case reel; the report card follows it */
+function winReel(){if(!G)return;const n=CASE.id;if(!P.cleared.includes(n)){P.cleared.push(n);G.first=true;save()}
+ if(!CJ.reel||!CJ.reel.play(n,{snaps:G.snaps,onClose:()=>winCard()}))winCard()}
 function winCard(){if(!G)return;
  const m=Object.values(G.mist),qk=Object.values(G.bknow).filter(Boolean).length,mins=Math.max(1,Math.round((Date.now()-G.start)/60000));
  const medal=m.length<=1?["गोल्ड","#f2c14e"]:m.length<=4?["सिल्वर","#cfd6dc"]:["ब्रॉन्ज़","#c07a43"];
- const xp=Math.max(100,300+G.xp+qk*40+Math.round(G.hp)*2-m.length*40),n=CASE.id,first=!P.cleared.includes(n);if(first)P.cleared.push(n);P.ch=P.ch||{};P.ch[n]=CASE.steps.length+1;chapBar();
- if(xp>(P.best[n]||0)){P.xp+=xp-(P.best[n]||0);P.best[n]=xp}save();const nx=STAGES[n],nxp=PLAYABLE.includes(n+1);
+ const xp=Math.max(100,300+G.xp+qk*40+Math.round(G.hp)*2-m.length*40),n=CASE.id,first=G.first||!P.cleared.includes(n);if(!P.cleared.includes(n))P.cleared.push(n);P.ch=P.ch||{};P.ch[n]=CASE.steps.length+1;chapBar();
+ if(xp>(P.best[n]||0)){P.xp+=xp-(P.best[n]||0);P.best[n]=xp}save();const nx=n<101?TEASE[n+1]||"??? रहस्यमय केस":"",nxp=PLAYABLE.includes(n+1);
  modal(`<div class="res"><svg width="90" height="108" viewBox="0 0 110 130"><path d="M30 0h22l-8 40H22zM58 0h22l-8 40H50z" fill="#c0563a"/><circle cx="55" cy="82" r="42" fill="${medal[1]}" stroke="#000" stroke-width="3"/><circle cx="55" cy="82" r="31" fill="none" stroke="#0005" stroke-width="3"/><path d="M55 60l7 14 15 2-11 10 3 15-14-7-14 7 3-15-11-10 15-2z" fill="#0004"/></svg>
  <div class="big">केस सॉल्व्ड!</div><h2 style="margin:6px 0">${medal[0]} मेडल · आप ${esc(BS().escaped||CASE.title)} के जाल से बच निकले</h2>
  <div class="grid3"><div><b>${m.length}</b>गलतियाँ</div><div><b>${G.goods}</b>सही फैसले</div><div><b>${Math.round(G.hp)}%</b>सतर्कता</div><div><b>${G.crates}/6</b>सुराग फाइलें</div><div><b>${mins} मि.</b>समय</div><div><b>${xp}</b>XP</div></div>
  <div class="rev"><h3>${m.length?"आपकी गलतियाँ और सही तरीका":"कोई गलती नहीं! शानदार।"}</h3>${m.map(x=>`<p><b>${esc(x.title)}</b><br>${x.fix}</p>`).join("")}</div>
  <div class="rev ok"><h3>इस केस की 6 सीख</h3><ol>${CASE.recap.map(r=>`<li>${r}</li>`).join("")}</ol></div>
  <div class="help"><b>असली ज़िंदगी:</b> पैसा गया हो तो तुरंत <b>1930</b> पर कॉल करें और <a href="https://www.cybercrime.gov.in" rel="noopener">www.cybercrime.gov.in</a> पर शिकायत करें। संदिग्ध कॉल/मैसेज की रिपोर्ट <a href="https://sancharsaathi.gov.in" rel="noopener">sancharsaathi.gov.in</a> (चक्षु) पर करें।</div>
- <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px">${nx?`<button class="go" id="nxS">अगला स्टेज: ${esc(nx)}</button>`:""}<button id="re">फिर से खेलें</button><button id="lb">लॉबी</button></div>
+ <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px">${nx?`<button class="go" id="nxS"> अगला केस: ${esc(nx)}</button>`:""}${CJ.reels&&CJ.reels[n]?`<button id="rl">🎬 केस रील फिर देखें</button>`:""}<button id="re">फिर से खेलें</button><button id="lb">लॉबी</button></div>
  ${first&&nx?`<div class="unl"><svg width="34" height="34" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2" fill="#62d3ea"/><path d="M8 11V7a4 4 0 0 1 7.6-1.7" stroke="#62d3ea" stroke-width="2.2" fill="none"/></svg><div><b>नई कहानी अनलॉक!</b><span>केस ${n+1}: ${esc(nx||"")} · ${nxp?"अब खेलने के लिए तैयार!":"अगले अपडेट में खेलने योग्य"}</span></div></div>`:""}</div>`);
- $("re").onclick=()=>{closeModal2();newMatch()};$("lb").onclick=()=>{closeModal2();toLobby()};if($("nxS"))$("nxS").onclick=()=>{closeModal2();sel=n+1;toLobby()}}
+ $("re").onclick=()=>{closeModal2();newMatch()};if($("rl"))$("rl").onclick=()=>{$("modal").classList.add("hide");CJ.reel.play(n,{snaps:G&&G.snaps,onClose:()=>$("modal").classList.remove("hide")})};$("lb").onclick=()=>{closeModal2();toLobby()};if($("nxS"))$("nxS").onclick=()=>{closeModal2();sel=n+1;onBoard=true;tab=PART(sel);toLobby()}}
 function toLobby(){mode="lobby";MID++;CJ.voice.stop();if(G)G.paused=true;clearMatch();G=null;if(PL)PL.g.visible=false;for(const k in PB)PB[k].visible=false;resetSets();setTime("sunset");
  ["hud","touch","phBtn","phone","dlg","tmr","taxi"].forEach(i=>$(i).classList.add("hide"));$("lobby").classList.remove("hide");drawLobby()}
-/* lobby */
+/* lobby: a start screen (brand, language, play) and the case board. A case shows only a teaser title
+   until it is solved; then it shows the crime's name and its reel. There is no story briefing: the player
+   finds out what is happening by playing. */
 const LOCK=`<svg width="14" height="16" viewBox="0 0 12 14" aria-label="लॉक"><rect x="1" y="6" width="10" height="8" rx="1.5" fill="currentColor"/><path d="M3.5 6V4a2.5 2.5 0 0 1 5 0v2" stroke="currentColor" stroke-width="1.6" fill="none"/></svg>`;
-function drawLobby(){$("pXP").textContent=P.xp;$("pRank").textContent=rankOf(P.xp);$("pClr").textContent=P.cleared.length+"/101";
- let h="";PNAME.forEach((nm,k)=>{h+=`<div class="ph" style="color:${PCOL[k]}">${nm}</div>`;for(let n=[1,36,72][k];n<=[35,71,101][k];n++){const open=n===1||P.cleared.includes(n-1),d=P.cleared.includes(n),pl=open&&PLAYABLE.includes(n);
-  h+=`<button class="sb ${n===sel?"on":""} ${d?"done":""} ${pl?"play":""} ${open?"":"lk"}" data-n="${n}" aria-disabled="${!open}"><span>${n}</span>${open?STAGES[n-1]:"??? रहस्यमय केस"}<i>${d?"क्लियर":pl?"खेलें":open?"जल्द":LOCK}</i></button>`}});
- $("stages").innerHTML=h;const n=sel,open=n===1||P.cleared.includes(n-1);
- const C=CJ.cases[n];$("selInfo").innerHTML=C&&open?`<b style="color:var(--ink)">केस ${n}: ${esc(C.title)}.</b> ${C.lobby||""} ${C.steps.length} अध्याय, जो एक-एक करके खुलते हैं (लगभग ${C.mins||10} मिनट)। अध्याय खुले: ${Math.min(C.steps.length,(P.ch&&P.ch[n])||0)}/${C.steps.length}${P.best[n]?` · बेस्ट: ${P.best[n]} XP`:""}`
-  :open?`<b style="color:var(--ink)">${STAGES[n-1]}</b> अनलॉक हो गया! यह कहानी अगले अपडेट में आ रही है।`:`<b style="color:var(--ink)">??? रहस्यमय केस</b> यह कहानी लॉक है। पिछली कहानी पूरी करें, तब इसका नाम और रहस्य खुलेगा।`;
- if(!LD.ok){loadDraw();return}$("play").textContent="केस शुरू करें";$("play").disabled=!PLAYABLE.includes(n)||!open}
-$("stages").addEventListener("click",e=>{const b=e.target.closest(".sb");if(b){sel=+b.dataset.n;drawLobby()}});
-$("play").onclick=()=>{if(LD.ok)briefing()};
-function briefing(){const C=CJ.cases[sel]||CJ.cases[1],cn=C.id;$("lobby").classList.add("hide");mode="brief";
- $("mc").innerHTML=`<span class="tag hot">केस ${cn} · असली केस फाइल</span><h2 style="margin:8px 0">${esc(C.headline||C.title)}</h2><p>${C.brief}</p><p style="font-size:13px;color:var(--dim)">${C.source}</p>
- <div class="help" style="background:#0f2a30;border-color:#2f6f7c"><b>आपका मिशन:</b> ${C.mission}</div>
- <div class="keys2">${coarse?`<span>बायाँ अंगूठा: चलना</span><span>दायाँ अंगूठा: घुमाना</span><span><b>बात करें</b> बटन</span><span><b>ऑटो</b> बटन: सीधे मंज़िल पर</span><span><b>फोन</b> बटन</span>`
-  :`<span><kbd>W A S D</kbd> / तीर: चलना</span><span>माउस खींचें: घुमाना</span><span><kbd>E</kbd> बात करें</span><span><kbd>T</kbd> ऑटो से जाएँ</span><span><kbd>P</kbd> फोन</span><span><kbd>G</kbd> संकेत</span>`}</div>
- <p style="color:var(--sand);font-size:14px">कोई लड़ाई नहीं, कोई गोली नहीं। बस सही फैसले लीजिए। हर गलती पर सही तरीका बताया जाएगा।${coarse?" टिप: फोन को आड़ा (landscape) करके खेलें।":""}</p>
- <h3 class="cmh">अध्याय (हर अध्याय पिछले के बाद खुलता है)</h3><div class="cmap">${C.steps.map((st,i)=>{const r=(P.ch&&P.ch[cn])||0,seen=i<r,nx=i===r;return `<div class="${seen?"ok":nx?"nx":"lk"}"><small>${i+1}</small>${seen?esc(chOf(st)[0]):nx?"??? अगला रहस्य":LOCK}</div>`}).join("")}</div>
- <label class="vt"><input type="checkbox" id="vOn" ${CJ.voice.on?"checked":""}> आवाज़ चालू (कॉल, बातचीत और सवाल-जवाब में हर किरदार की अपनी आवाज़)</label>
- <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap"><button class="go" id="board">मिशन शुरू करें</button><button id="bk">वापस</button></div>`;
- $("modal").classList.remove("hide");$("board").focus();$("vOn").onchange=e=>{CJ.voice.on=e.target.checked;if(!CJ.voice.on)CJ.voice.stop()};
- $("board").onclick=()=>{closeModal2();mode="game";newMatch()};$("bk").onclick=()=>{closeModal2();mode="lobby";$("lobby").classList.remove("hide")}}
+const caseName=n=>P.cleared.includes(n)?STAGES[n-1]:TEASE[n]||"??? रहस्यमय केस";
+let tab=0,onBoard=false;
+document.querySelectorAll(".lang button").forEach(b=>{b.classList.toggle("on",b.dataset.l===(CJ.lang||"hi"));b.onclick=()=>{if(b.dataset.l===(CJ.lang||"hi"))return;try{localStorage.setItem("cjLang",b.dataset.l)}catch(e){}location.reload()}});
+$("vOn").checked=CJ.voice.on;$("vOn").onchange=e=>{CJ.voice.on=e.target.checked;if(!CJ.voice.on)CJ.voice.stop()};
+$("start").onclick=()=>{onBoard=true;tab=PART(sel);drawLobby()};$("back").onclick=()=>{onBoard=false;drawLobby()};
+function drawLobby(){$("splash").classList.toggle("hide",onBoard);$("cboard").classList.toggle("hide",!onBoard);
+ $("pXP").textContent=P.xp;$("pRank").textContent=rankOf(P.xp);$("pClr").textContent=P.cleared.length+"/101";
+ $("tabs").innerHTML=PNAME.map((nm,k)=>`<button role="tab" data-t="${k}" class="${k===tab?"on":""}" aria-selected="${k===tab}">${esc(nm)}</button>`).join("");
+ let h="";for(let n=[1,36,72][tab];n<=[35,71,101][tab];n++){const open=n===1||P.cleared.includes(n-1),d=P.cleared.includes(n),pl=open&&PLAYABLE.includes(n),C=CJ.cases[n];
+  const ch=C?Math.min(C.steps.length,(P.ch&&P.ch[n])||0):0,pr=d?100:C?Math.round(ch/C.steps.length*100):0;
+  h+=`<button class="cc ${n===sel?"on":""} ${d?"done":pl?"play":open?"":"lk"}" data-n="${n}" aria-disabled="${!open}"><span class="cn">केस ${String(n).padStart(2,"0")}</span><span class="ct">${open?esc(caseName(n)):"??? रहस्यमय केस"}</span>
+   <span class="cs">${d?"सॉल्व्ड · 🎬 रील खुली":pl?(ch?"जारी रखें ▸":"नया केस ▸"):open?"जल्द आ रहा है":LOCK}</span><span class="cp"><i style="width:${pr}%"></i></span></button>`}
+ $("stages").innerHTML=h;const n=sel,open=n===1||P.cleared.includes(n-1),C=CJ.cases[n],d=P.cleared.includes(n);
+ $("selInfo").innerHTML=C&&open?`<b style="color:var(--ink);font-size:16px">केस ${n}: ${esc(caseName(n))}</b><br>${d?`आपने यह केस सुलझा लिया है। ${P.best[n]?`बेस्ट: ${P.best[n]} XP · `:""}रील में पूरे केस का रिवीज़न देखिए।`:`एक आम दिन, एक अनजान खतरा। खेलते-खेलते समझिए क्या हो रहा है। ${C.steps.length} अध्याय, लगभग ${C.mins||10} मिनट।`}`
+  :open?`<b style="color:var(--ink)">केस ${n}</b> अनलॉक हो गया! यह केस अगले अपडेट में आ रहा है।`:`<b style="color:var(--ink)">??? रहस्यमय केस</b> पिछला केस सुलझाइए, तब यह खुलेगा।`;
+ $("reelB").classList.toggle("hide",!(d&&CJ.reels&&CJ.reels[n]));
+ $("howp").innerHTML=coarse?"बायाँ अंगूठा: चलना · दायाँ अंगूठा: घुमाना · <b>बात करें</b> · <b>ऑटो</b>: सीधे मंज़िल पर · <b>फोन</b> · <b>संकेत</b> में तैयार सामग्री":"<kbd>W A S D</kbd> चलना · माउस खींचें: घुमाना · <kbd>E</kbd> बात करें · <kbd>T</kbd> ऑटो से जाएँ · <kbd>P</kbd> फोन · <kbd>G</kbd> संकेत और तैयार सामग्री · कोई लड़ाई नहीं, सही फैसले ही हथियार हैं";
+ if(!LD.ok){loadDraw();return}$("play").textContent=d?"फिर से खेलें":"केस शुरू करें ▸";$("play").disabled=!PLAYABLE.includes(n)||!open}
+$("tabs").addEventListener("click",e=>{const b=e.target.closest("[data-t]");if(b){tab=+b.dataset.t;drawLobby()}});
+$("stages").addEventListener("click",e=>{const b=e.target.closest(".cc");if(b){sel=+b.dataset.n;drawLobby()}});
+$("reelB").onclick=()=>CJ.reel.play(sel,{});
+$("play").onclick=()=>{if(!LD.ok)return;$("lobby").classList.add("hide");mode="game";newMatch()};
 
 /* ---------------- input: no shooting; drag to look, keys or joystick to walk ---------------- */
 const frozen=()=>!G||G.paused||G.phone||G.dlg||G.riding||G.cine||G.mode==="win";
@@ -306,7 +313,11 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
   if(PL&&PL.phone)PL.phone.visible=!!G.phone;
   if(msgT>0){msgT-=dt;if(msgT<=0)$("msg").style.opacity=0}objT-=dt;if(objT<=0){objT=.5;objDraw()}if(!CINE)camUpdate();hud()}
  lampT-=dt;if(lampT<=0){lampT=.5;lampPool(cam.position)}
- R.render(scene,cam)}
+ R.render(scene,cam);if(G&&G.snapAt&&performance.now()>=G.snapAt){G.snapAt=0;snap()}}
+/* a vertical frame of the scene for the case reel, taken a moment after each chapter starts */
+const SNC=document.createElement("canvas");SNC.width=270;SNC.height=480;
+function snap(){try{const w=cv.width,h=cv.height,sw=Math.min(w,h*9/16),x=(w-sw)/2,g=SNC.getContext("2d");g.drawImage(cv,x,0,sw,h,0,0,270,480);
+ const st=CASE.steps[G.si];G.snaps.push({u:SNC.toDataURL("image/jpeg",.72),t:st?chOf(st)[0]:""});if(G.snaps.length>16)G.snaps.splice(1,1)}catch(e){}}
 CJ._dbg={R,scene,get G(){return G},pos,NPCS,PHN,cam,setTime,cine,get CINE(){return CINE},endCine,get PL(){return PL},get yaw(){return yaw},set yaw(v){yaw=v},set pitch(v){pitch=v},spawnBoss:()=>spawnBoss(),get folk(){return folk}};/*DBG*/
 const boot=()=>{drawLobby();requestAnimationFrame(loop);
  loadAll().then(()=>{try{buildWorld();mkPlayer()}catch(e){console.error(e)}LD.ok=true;drawLobby();setTimeout(()=>{lsky("dusk");lsky("night")},400)})};

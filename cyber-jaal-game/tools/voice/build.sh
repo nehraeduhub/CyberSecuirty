@@ -11,5 +11,10 @@ for v in pratham priyamvada; do
     [ -s "$VDIR/$f" ] || curl -fL "https://huggingface.co/rhasspy/piper-voices/resolve/main/hi/hi_IN/$v/medium/$f" -o "$VDIR/$f"
   done
 done
+for v in arctic l2arctic; do
+  for f in "en_US-$v-medium.onnx" "en_US-$v-medium.onnx.json"; do
+    [ -s "$VDIR/$f" ] || curl -fL "https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/$v/medium/$f" -o "$VDIR/$f"
+  done
+done
 node "$HERE/collect.js" "$HERE/lines.json"
 python3 -W ignore "$HERE/build.py" "$HERE/lines.json" "$VDIR" "$GAME"

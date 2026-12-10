@@ -21,8 +21,10 @@ const WORDS={digital:"डिजिटल",arrest:"अरेस्ट",mumbai:"�
  usage:"यूसेज",manage:"मैनेज",block:"ब्लॉक",report:"रिपोर्ट",help:"हेल्प",xp:"एक्स पी",gold:"गोल्ड",honey:"हनी",trap:"ट्रैप",mission:"मिशन",wasd:"डब्ल्यू ए एस डी",
  shift:"शिफ्ट",enter:"एंटर",esc:"एस्केप",escape:"एस्केप",of:"ऑफ",the:"द",and:"एंड",or:"ऑर",help24x7:"हेल्प चौबीस घंटे",
  gov:"गव",in:"इन",com:"कॉम",www:"डब्ल्यू डब्ल्यू डब्ल्यू",cybercrime:"साइबर क्राइम",sancharsaathi:"संचार साथी",statepolice:"स्टेट पुलिस",cyberpolicehelp:"साइबर पुलिस हेल्प",
- battery:"बैटरी",space:"स्पेस",store:"स्टोर",with:"विद",optimization:"ऑप्टिमाइज़ेशन",android:"एंड्रॉयड",iphone:"आईफोन",ios:"आई ओ एस",dp:"डी पी"};
-const clean=t=>String(t==null?"":t).replace(/<br\s*\/?>/gi,"। ").replace(/<\/(p|div|li|h\d)>/gi,"। ").replace(/<[^>]+>/g," ").replace(/&nbsp;/g," ").replace(/&amp;/g,"और").replace(/&[a-z]+;/g," ")
+ battery:"बैटरी",space:"स्पेस",store:"स्टोर",with:"विद",optimization:"ऑप्टिमाइज़ेशन",android:"एंड्रॉयड",iphone:"आईफोन",ios:"आई ओ एस",dp:"डी पी",nehra:"नेहरा",rj:"आर जे"};
+/* the game language: Hindi (default) or English, chosen on the start screen */
+const EN=CJ.lang==="en";
+const clean=t=>String(t==null?"":t).replace(/<br\s*\/?>/gi,"। ").replace(/<\/(p|div|li|h\d)>/gi,"। ").replace(/<[^>]+>/g," ").replace(/&nbsp;/g," ").replace(/&amp;/g,EN?" and ":"और").replace(/&[a-z]+;/g," ")
  .replace(/\([^)]*\)/g," ").replace(/[‘’“”"]/g,"").replace(/\s+/g," ").replace(/(।\s*)+/g,"। ").replace(/^[\s।]+|[\s।]+$/g,"").trim();
 /* rupee amounts in Indian style: 845320 -> "8 लाख 45 हज़ार 3 सौ 20" (small numbers are read fine by any voice) */
 const amt=n=>{n=+n;if(!n)return "शून्य";const o=[];const cr=Math.floor(n/1e7);n%=1e7;const l=Math.floor(n/1e5);n%=1e5;const h=Math.floor(n/1e3);n%=1e3;const sa=Math.floor(n/100);n%=100;
@@ -37,14 +39,29 @@ function sayable(t){let s=clean(t);
  s=s.replace(/\d{3,}/g,m=>digits(m));
  s=s.replace(/[A-Za-z]+/g,w=>{const k=w.toLowerCase();if(WORDS[k])return WORDS[k];if(/^[A-Z]{1,6}$/.test(w)||w.length===1)return w.toUpperCase().split("").map(c=>LT[c]).join(" ");return w});
  return s.replace(/\s+/g," ").trim()}
+/* English: numbers in Indian style (lakh, crore), long numbers digit by digit, short forms letter by letter */
+const DGE=["zero","one","two","three","four","five","six","seven","eight","nine"];
+const amtE=n=>{n=+n;if(!n)return "zero";const o=[];const cr=Math.floor(n/1e7);n%=1e7;const l=Math.floor(n/1e5);n%=1e5;const h=Math.floor(n/1e3);n%=1e3;
+ if(cr)o.push("§"+cr+" crore");if(l)o.push("§"+l+" lakh");if(h)o.push("§"+h+" thousand");if(n)o.push("§"+n);return o.join(" ")};
+const WE={PIN:"pin",LIVE:"live",OK:"okay",HQ:"headquarters",CONFIDENTIAL:"confidential",DIGITAL:"digital",ARREST:"arrest",NATIONAL:"national",SAFE:"safe",CUSTODY:"custody",
+ REC:"rec",HD:"H D",IMPS:"I M P S",RTGS:"R T G S",NSCB:"N S C B",RATHORE:"Rathore",TRADERS:"traders",CYBER:"cyber",INDIA:"India",NEHRA:"Nehra"};
+function sayableEn(t){let s=clean(t).replace(/।/g,".");
+ s=s.replace(/https?:\/\//gi,"").replace(/([A-Za-z0-9-]+)\.(?=(?:gov|in|com|online|example|org)\b)/g,"$1 dot ");
+ s=s.replace(/\s*(>|→|›)\s*/g,", then, ").replace(/\s*[·|]\s*/g,", ").replace(/[•‘’“”"]/g,"").replace(/\+91/g,"plus nine one ").replace(/\+44/g,"plus four four ");
+ s=s.replace(/X{3,}/g,"").replace(/24x7/gi,"twenty four by seven").replace(/Rs\.?\s*/g,"rupees ").replace(/(\d)\.00\b/g,"$1").replace(/A\/c/g,"account");
+ s=s.replace(/₹\s*([\d,]+)(\s*(?:lakh|crore|thousand))?/g,(m,n,u)=>" "+(u?n.replace(/,/g,"")+u:amtE(n.replace(/,/g,"")))+" rupees ").replace(/\b\d{1,3}(?:,\d{2,3})+\b/g,m=>amtE(m.replace(/,/g,"")));
+ /* amounts are marked with § so they keep their value; phone, account, UTR and helpline numbers are read digit by digit (years stay) */
+ s=s.replace(/§?\d{4,}|\b(?:112|100)\b/g,m=>m[0]==="§"||/^20\d\d$/.test(m)?m:m.split("").map(d=>DGE[+d]).join(" ")).replace(/§/g,"");
+ s=s.replace(/\b[A-Z]{2,}\b/g,w=>WE[w]||w.split("").join(" "));
+ return s.replace(/\s+/g," ").trim()}
 const fnv=s=>{let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36)};
 const keyOf=(prof,t)=>fnv(prof+"|"+clean(t));
-CJ.clean=clean;CJ.sayable=sayable;CJ.voiceKey=keyOf;
+CJ.clean=clean;CJ.sayable=EN?sayableEn:sayable;CJ.voiceKey=keyOf;
 
 /* ---------- playback ---------- */
 const SY=window.speechSynthesis;let VS=[];
-const FEM=/swara|kalpana|lekha|heera|aditi|veena|female|woman|zira|google\s*(हिन्दी|hindi)|neerja|ananya|kajal|priya/i,MAL=/madhur|hemant|rishi|prabhat|male|\bman\b|aarav|arjun|kunal|ravi/i;
-const load=()=>{try{VS=SY?SY.getVoices().filter(v=>/^hi/i.test(v.lang)):[]}catch(e){VS=[]}};load();if(SY&&SY.addEventListener)SY.addEventListener("voiceschanged",load);
+const FEM=/samantha|victoria|karen|moira|tessa|susan|hazel|libby|sonia|neerja|swara|kalpana|lekha|heera|aditi|veena|female|woman|zira|google\s*(हिन्दी|hindi)|neerja|ananya|kajal|priya/i,MAL=/daniel|alex\b|fred|david|mark|george|ryan|prabhat|madhur|hemant|rishi|prabhat|male|\bman\b|aarav|arjun|kunal|ravi/i;
+const load=()=>{try{VS=SY?SY.getVoices().filter(v=>EN?/^en/i.test(v.lang):/^hi/i.test(v.lang)):[];if(EN)VS.sort((a,b)=>/IN/i.test(b.lang)-/IN/i.test(a.lang))}catch(e){VS=[]}};load();if(SY&&SY.addEventListener)SY.addEventListener("voiceschanged",load);
 const pick=g=>{if(!VS.length)return null;const re=g==="m"?MAL:FEM,o=g==="m"?FEM:MAL;return VS.find(v=>re.test(v.name)&&!o.test(v.name))||(g==="m"?VS.find(v=>!FEM.test(v.name)):VS.find(v=>!MAL.test(v.name)))||VS[0]};
 const PR={nar:{g:"f",p:1.05,r:1.02},f:{g:"f",p:1.12,r:1},girl:{g:"f",p:1.32,r:1.06},ivr:{g:"f",p:1.02,r:.94},me:{g:"m",p:.95,r:1.02},mef:{g:"f",p:1.08,r:1.02},m:{g:"m",p:.82,r:1},
  cop:{g:"m",p:.88,r:1},old:{g:"m",p:.68,r:.9},scam:{g:"m",p:.72,r:1.08},boss:{g:"m",p:.6,r:.96},boy:{g:"m",p:1.12,r:1.08},fscam:{g:"f",p:.98,r:1.02}};
@@ -65,7 +82,7 @@ addEventListener("pointerdown",unlock,true);addEventListener("keydown",unlock,tr
 let cur=null,Q=[];
 /* estimated speaking time of a line in seconds (used when the real length is not known) */
 const est=t=>Math.max(.8,clean(t).length*.072/V.rate);
-function ttsPart(text,prof,next,tok,op){if(!SY){next();return}try{const P=PR[prof]||PR.nar,u=new SpeechSynthesisUtterance(sayable(text));u.lang="hi-IN";const v=pick(P.g);if(v)u.voice=v;
+function ttsPart(text,prof,next,tok,op){if(!SY){next();return}try{const P=PR[prof]||PR.nar,u=new SpeechSynthesisUtterance(CJ.sayable(text));u.lang=EN?"en-IN":"hi-IN";const v=pick(P.g);if(v)u.voice=v;
   const same=VS.length<2||pick("m")===pick("f");u.pitch=same?P.p:(P.g==="m"?Math.min(1,P.p+.12):P.p);u.rate=P.r*V.rate;
   u.onstart=()=>{if(cur===tok)op(est(text))};u.onend=u.onerror=()=>{if(cur===tok)next()};SY.speak(u)}catch(e){next()}}
 function clipPart(id,text,prof,next,tok,op){let fell=false;const fb=()=>{if(fell||cur!==tok)return;fell=true;ttsPart(text,prof,next,tok,op)};

@@ -31,25 +31,56 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .go:hover{background:#ff7a45}
 .hide{display:none!important}
 .ov{position:fixed;inset:0;z-index:20}
-/* lobby */
-.lob{display:grid;grid-template-columns:minmax(0,440px) 1fr;grid-template-rows:minmax(0,100%);pointer-events:none}
-.lp{pointer-events:auto;background:linear-gradient(90deg,#0f0c09f2,#0f0c09d9);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:20px 22px;gap:12px;height:100%}
-.lp h1{font-size:clamp(40px,6vw,58px);color:var(--sand)}
-.lp h1 small{display:block;font-size:22px;color:var(--ink);font-weight:500}
-.pc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.pc div{background:#ffffff0d;border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:13px;color:var(--dim)}
-.pc b{display:block;font-family:Teko,sans-serif;font-size:24px;color:var(--ink);font-weight:600;line-height:1.1}
-.stg{flex:1;min-height:0;overflow:auto;border:1px solid var(--line);border-radius:10px;background:#00000040;padding:6px}
-.ph{font-family:Teko,Hind,sans-serif;font-size:20px;padding:8px 8px 2px;position:sticky;top:-6px;background:#15110d}
-.sb{display:flex;width:100%;align-items:center;gap:10px;text-align:left;margin:3px 0;background:transparent;border-color:transparent;min-height:40px;padding:6px 8px;font-size:15px}
-.sb span{font-family:Teko,sans-serif;font-size:20px;width:2em;color:var(--dim);flex:none}
-.sb i{margin-left:auto;font-style:normal;font-size:13px;color:var(--dim);flex:none}
-.sb.on{background:#3a1d0f;border-color:var(--or)}
-.sb.play i{color:var(--or);font-weight:600}
-.sb.done i{color:var(--cy)}
-.sb[aria-disabled=true]{opacity:.5}
-.lob>.lr{align-self:end;justify-self:end;margin:20px;pointer-events:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 18px;max-width:380px;font-size:14px}
-.lob>.lr h3{color:var(--sand)}
+/* start screen and case board */
+.lob{display:grid;place-items:center;background:radial-gradient(ellipse at 50% 40%,#0000 0,#05070bcc 70%,#05070bf2);overflow:auto}
+.lob:before{content:"";position:fixed;inset:-50%;pointer-events:none;background:repeating-linear-gradient(60deg,#62d3ea12 0 1px,transparent 1px 54px),repeating-linear-gradient(-60deg,#62d3ea12 0 1px,transparent 1px 54px);animation:lnet 30s linear infinite}
+@keyframes lnet{to{transform:translate(54px,94px)}}
+.spl{position:relative;text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px;padding:24px;max-width:640px}
+.brand{display:flex;align-items:center;gap:10px;text-align:left;animation:fin .8s both}
+.brand b{display:block;font-family:Teko,sans-serif;font-size:26px;letter-spacing:3px;line-height:1;color:#fff}
+.brand small{font-size:13px;color:var(--dim);letter-spacing:1px}
+.rjb{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font:700 24px Teko,sans-serif;color:#fff;background:radial-gradient(#111 58%,#0000 60%),conic-gradient(#ff5a1f,#f2c14e,#62d3ea,#ff5a1f);box-shadow:0 0 24px #ff5a1f66}
+.ttl{font-size:clamp(64px,13vw,128px);line-height:.85;color:#fff;letter-spacing:1px;animation:fin .8s .15s both}
+.ttl span{background:linear-gradient(180deg,#fff 30%,#ffb38f);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 6px 30px #ff5a1f66)}
+.ttl small{display:block;font-size:.3em;letter-spacing:.5em;color:var(--cy);margin-top:6px}
+.tagl{margin:0;color:var(--sand);font-size:17px;animation:fin .8s .3s both}
+@keyframes fin{from{opacity:0;transform:translateY(16px)}}
+.lang{display:flex;flex-direction:column;gap:6px;align-items:center;font-size:13px;color:var(--dim);animation:fin .8s .45s both}
+.lang div{display:flex;background:#0009;border:1px solid var(--line);border-radius:30px;padding:3px}
+.lang button{border:0;border-radius:26px;background:transparent;min-height:40px;padding:4px 22px;font-size:17px;color:var(--ink)}
+.lang button.on{background:var(--cy);color:#04202a;font-weight:700}
+#start{font-size:34px;padding:6px 54px;border-radius:40px;box-shadow:0 0 0 0 #ff5a1f99;animation:fin .8s .6s both,pulse 2s 1.4s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 18px #ff5a1f00}100%{box-shadow:0 0 0 0 #ff5a1f00}}
+.vt{font-size:14px;color:var(--dim);display:flex;gap:6px;align-items:center}
+.cred{font-size:11.5px;color:#a99d88;max-width:520px;margin:4px 0 0}.cred a{color:inherit}
+.brd{position:relative;width:min(1100px,100%);height:100%;max-height:100%;display:flex;flex-direction:column;gap:10px;padding:14px 16px;background:#0b0d12e6;border-left:1px solid #ffffff14;border-right:1px solid #ffffff14}
+.bh{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.bh #back{min-height:40px;width:44px;padding:0;font-size:20px}
+.bt b{display:block;font-family:Teko,Hind,sans-serif;font-size:32px;line-height:1;color:#fff}.bt small{color:var(--dim);font-size:12px}
+.pc{display:grid;grid-template-columns:repeat(3,auto);gap:8px;margin-left:auto}
+.pc div{background:#ffffff0d;border:1px solid var(--line);border-radius:8px;padding:4px 12px;font-size:12px;color:var(--dim)}
+.pc b{display:block;font-family:Teko,sans-serif;font-size:22px;color:var(--ink);font-weight:600;line-height:1.1}
+.ctabs{display:flex;gap:6px;overflow-x:auto}
+.ctabs button{flex:none;min-height:36px;font-size:14px;border-radius:20px;padding:3px 14px;background:#ffffff0a}
+.ctabs button.on{background:#3a1d0f;border-color:var(--or);color:#fff}
+.cards{flex:1;min-height:0;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;align-content:start;padding:2px}
+.cc{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;min-height:122px;padding:10px 12px;border-radius:12px;background:linear-gradient(160deg,#1d2230,#11141b);border:1px solid #ffffff1c;overflow:hidden}
+.cc:after{content:"";position:absolute;right:-30px;bottom:-30px;width:110px;height:110px;border-radius:50%;background:radial-gradient(#ff5a1f33,#0000 70%)}
+.cc .cn{font:600 16px Teko,sans-serif;letter-spacing:2px;color:var(--dim)}
+.cc .ct{font:600 22px/1.05 Teko,Hind,sans-serif;color:#fff}
+.cc .cs{margin-top:auto;font-size:12.5px;color:var(--dim)}
+.cc .cp{width:100%;height:3px;border-radius:2px;background:#ffffff1a;overflow:hidden}.cc .cp i{display:block;height:100%;background:var(--or)}
+.cc.play .cs{color:var(--or);font-weight:600}
+.cc.done{background:linear-gradient(160deg,#12302b,#0d1a19)}.cc.done .cs{color:var(--cy)}.cc.done .cp i{background:var(--cy)}
+.cc.done .ct:before{content:"✅ ";font-size:.8em}
+.cc.lk{opacity:.5}.cc.lk .ct{color:var(--dim)}
+.cc.on{outline:2px solid var(--or);outline-offset:1px;box-shadow:0 0 30px #ff5a1f40}
+.selb{display:flex;gap:12px;align-items:center;flex-wrap:wrap;position:sticky;bottom:8px;z-index:2;box-shadow:0 -6px 24px #0009;backdrop-filter:blur(8px);background:#141a26f0;border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+#selInfo{flex:1;min-width:220px;font-size:14px;color:var(--dim)}
+.sbtn{display:flex;gap:8px;flex-wrap:wrap}
+.howp{margin:0;font-size:12.5px;color:#a99d88}
+@media (max-width:640px){.pc{margin-left:0}.cards{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}}
+@media (prefers-reduced-motion:reduce){.lob:before,#start{animation:none}}
 .keys{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin-top:6px}
 kbd{font-family:Teko,sans-serif;font-size:18px;background:#000;border:1px solid var(--line);border-radius:4px;padding:0 6px;color:var(--sand)}
 /* modal */
@@ -332,7 +363,7 @@ kbd{font-family:Teko,sans-serif;font-size:18px;background:#000;border:1px solid 
 @media(max-width:760px),(max-height:500px){#phBtn{left:12px;bottom:66px;font-size:20px;padding:2px 12px}#dlg{bottom:8px}#tmr{top:8px;font-size:20px}}
 @media(prefers-reduced-motion:reduce){.pf.vib,.mouth,.pban{animation:none}}
 
-@media(max-width:760px){.lob{grid-template-columns:minmax(0,1fr)}.lob>.lr{display:none}.lp{height:auto;max-height:100%;align-self:end;border-right:0;border-top:1px solid var(--line);background:#0f0c09f0}.stg{max-height:30vh}.arena{grid-template-columns:minmax(0,1fr)}.sort{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.arena{grid-template-columns:minmax(0,1fr)}.sort{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:760px),(max-height:500px){#comp,#medBox,#gearRow{display:none}#obj{font-size:13px;width:min(260px,52vw);padding:6px 10px}#obj h4{font-size:18px}#mini{width:112px;height:112px}#feed{top:130px;width:min(260px,56vw);font-size:12px}#ammoBox{top:8px;bottom:auto;right:136px}#ammoBox b{font-size:34px}#ammoBox small{font-size:15px}#msg{top:30%}#msg b{font-size:30px}#msg span{font-size:14px}#bot{left:12px;transform:none;width:40vw;bottom:14px}.tb{width:56px;height:56px;font-size:17px}#bFire{right:16px;bottom:76px;width:76px;height:76px}#bJump{right:112px;bottom:18px}#taxi{bottom:64px;font-size:15px;padding:6px 14px}#bUse{right:16px;bottom:70px;width:84px;height:84px;font-size:20px}#bRel{right:20px;bottom:164px}#bAim{right:90px;bottom:182px}#bMed{right:176px;bottom:20px}#prompt{font-size:19px;top:62%}}
 @media(max-width:760px){#ammoBox{top:128px;right:14px}#feed{top:190px}#prompt{top:52%;font-size:17px}}
 @media(prefers-reduced-motion:reduce){#feed div{animation:none}}
@@ -457,14 +488,23 @@ body.cin #hud,body.cin #phBtn,body.cin #touch,body.cin #taxi{opacity:0;pointer-e
 </div>
 
 <div id="lobby" class="ov lob">
-  <div class="lp">
-    <h1>साइबर जाल<small>Mission 101 · 3D साइबर मिशन</small></h1>
-    <div class="pc"><div>रैंक<b id="pRank">रिक्रूट</b></div><div>XP<b id="pXP">0</b></div><div>क्लियर<b id="pClr">0/101</b></div></div>
-    <div class="stg" id="stages"></div>
-    <div id="selInfo" style="font-size:14px;color:var(--dim)"></div>
-    <button class="go" id="play" disabled>शहर बन रहा है…</button>
+  <div id="splash" class="spl">
+    <div class="brand"><span class="rjb">RJ</span><span><b>RJ Nehra</b><small>प्रस्तुत करते हैं</small></span></div>
+    <h1 class="ttl"><span>साइबर जाल</span><small>MISSION 101</small></h1>
+    <p class="tagl">क्राइम + इन्वेस्टिगेशन गेम · खेलिए, सुराग जोड़िए, ठग को पकड़िए</p>
+    <div class="lang" role="group" aria-label="भाषा चुनें / Choose language"><span>भाषा / Language</span><div><button data-l="hi" lang="hi">हिंदी</button><button data-l="en" lang="en">English</button></div></div>
+    <button class="go" id="start">▶ खेलें</button>
+    <label class="vt"><input type="checkbox" id="vOn" checked> आवाज़ चालू</label>
+    <p class="cred">जागरूकता के लिए एक मुफ़्त गेम, पुस्तक “साइबर जाल” के 101 अध्यायों पर आधारित। सभी नाम, नंबर और फॉर्म काल्पनिक हैं (अभ्यास)।<br>आवाज़ें: <a href="https://github.com/rhasspy/piper" rel="noopener">Piper TTS</a> (<a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" rel="noopener">CC BY-NC-SA 4.0</a>), English: <a href="http://festvox.org/cmu_arctic/" rel="noopener">CMU ARCTIC</a>, <a href="https://psi.engr.tamu.edu/l2-arctic-corpus/" rel="noopener">L2-ARCTIC</a> (<a href="https://creativecommons.org/licenses/by-nc/4.0/" rel="noopener">CC BY-NC 4.0</a>) · 3D: <a href="https://polyhaven.com" rel="noopener">Poly Haven</a>, <a href="https://quaternius.com" rel="noopener">Quaternius</a> (CC0)</p>
   </div>
-  <div class="lr"><h3>कंट्रोल्स</h3><div class="keys"><kbd>W A S D</kbd><span>चलना (या तीर वाली कुंजियाँ) · <kbd>Shift</kbd> दौड़ना</span><kbd>माउस</kbd><span>दबाकर खींचें: चारों ओर देखें</span><kbd>E</kbd><span>लोगों से बात करें</span><kbd>T</kbd><span>ऑटो-रिक्शा: सीधे अगली मंज़िल</span><kbd>P</kbd><span>फोन · <kbd>G</kbd> संकेत</span></div><p style="margin-top:8px;color:var(--dim)">कोई लड़ाई या गोली नहीं: सही फैसले ही आपका हथियार हैं। कॉल और बातचीत में हर किरदार की अपनी आवाज़ है; बाकी निर्देश स्क्रीन पर लिखे आते हैं। कहानियाँ एक-एक करके खुलती हैं।</p><p style="margin-top:6px;color:var(--dim);font-size:12px">आवाज़ें: <a href="https://github.com/rhasspy/piper" rel="noopener" style="color:inherit">Piper TTS</a> की हिंदी आवाज़ें pratham और priyamvada (<a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" rel="noopener" style="color:inherit">CC BY-NC-SA 4.0</a>), गेम के लिए बदली गई पिच के साथ। यह गेम मुफ़्त और गैर-व्यावसायिक है। 3D: <a href="https://polyhaven.com" rel="noopener" style="color:inherit">Poly Haven</a> के असली फोटो-स्कैन टेक्सचर, मॉडल और आसमान, और <a href="https://quaternius.com" rel="noopener" style="color:inherit">Quaternius</a> का किरदार (सभी CC0, हमेशा मुफ़्त)।</p></div>
+  <div id="cboard" class="brd hide">
+    <div class="bh"><button id="back" aria-label="वापस">◂</button><div class="bt"><b>केस बोर्ड</b><small>RJ Nehra · साइबर जाल</small></div>
+      <div class="pc"><div>रैंक<b id="pRank">रिक्रूट</b></div><div>XP<b id="pXP">0</b></div><div>सॉल्व्ड<b id="pClr">0/101</b></div></div></div>
+    <div class="ctabs" id="tabs" role="tablist"></div>
+    <div class="cards" id="stages"></div>
+    <div class="selb"><div id="selInfo"></div><div class="sbtn"><button id="reelB" class="hide">🎬 केस रील</button><button class="go" id="play" disabled>शहर बन रहा है…</button></div></div>
+    <p class="howp" id="howp"></p>
+  </div>
 </div>
 
 <div id="modal" class="ov md hide"><div class="mc" id="mc" role="dialog" aria-modal="true"></div></div>
@@ -475,17 +515,11 @@ body.cin #hud,body.cin #phBtn,body.cin #touch,body.cin #taxi{opacity:0;pointer-e
 <script src="js/lib/meshopt_decoder.js"></script>
 <script src="js/lib/SkeletonUtils.js"></script>
 <script src="js/lib/BufferGeometryUtils.js"></script>
-<script src="js/data.js"></script>
-<script src="js/voice-index.js"></script>
-<script src="js/voice.js"></script>
-<script src="js/phone.js"></script>
-<script src="js/case1.js"></script>
-<script src="js/kit.js"></script>
-<script src="js/case2.js"></script>
-<script src="js/case3.js"></script>
-<script src="js/case4.js"></script>
-<script src="js/case5.js"></script>
-<script src="js/case6.js"></script>
-<script src="js/game.js"></script>
+<script>
+/* language: Hindi files are in js/, the English ones (made by tools/i18n) in js/en/. The choice is kept on this device. */
+(function(){var L="hi";try{L=localStorage.getItem("cjLang")||"hi"}catch(e){}if(L!=="en")L="hi";window.CJ=window.CJ||{};CJ.lang=L;document.documentElement.lang=L;
+ var d=L==="en"?"js/en/":"js/",F=["data.js","@voice-index.js","@voice.js"].concat(L==="en"?["html.js"]:[],["phone.js","case1.js","kit.js","case2.js","case3.js","case4.js","case5.js","case6.js","reels.js","reel.js","game.js"]);
+ F.forEach(function(f){document.write('<script src="'+(f[0]==="@"?"js/"+f.slice(1):d+f)+'"><\/script>')})})();
+</script>
 </body>
 </html>

@@ -7,9 +7,10 @@
 const {chromium,devices}=require("playwright");
 const fs=require("fs"),path=require("path");
 const GAME=path.resolve(__dirname,"../.."),OUT=process.argv[2]||path.join(__dirname,"lines.json");
-const SRC={game:fs.readFileSync(GAME+"/js/game.js","utf8")};
+const SRC={};
 
-async function page(ctx){const p=await ctx.newPage();
+async function page(ctx,lang){const p=await ctx.newPage();
+ await p.addInitScript(l=>{try{localStorage.setItem("cjLang",l)}catch(e){}},lang);
  if(process.env.THREE_JS)await p.route("**/three.min.js",r=>r.fulfill({body:fs.readFileSync(process.env.THREE_JS),contentType:"application/javascript"}));
  await p.route("https://fonts.googleapis.com/**",r=>r.fulfill({body:"",contentType:"text/css"}));
  p.on("pageerror",e=>console.error("page error:",e.message));
@@ -18,12 +19,12 @@ async function page(ctx){const p=await ctx.newPage();
 
 /* ---------- static walk, inside the page so the real clean() and keys are used ---------- */
 const CASES=[1,2,3,4,5,6].filter(n=>fs.existsSync(GAME+`/js/case${n}.js`));
-SRC.cases=CASES.map(n=>fs.readFileSync(GAME+`/js/case${n}.js`,"utf8")).join("\n");
-async function staticLines(p){
+async function staticLines(p,lang){const dir=GAME+(lang==="en"?"/js/en/":"/js/");
+ SRC.game=fs.readFileSync(dir+"game.js","utf8");SRC.cases=CASES.map(n=>fs.readFileSync(dir+`case${n}.js`,"utf8")).join("\n");
  const mist=[...SRC.cases.matchAll(/(?:\bM|W\.mistake)\((?:"[^"]+"|d\.ev),(?:"([^"]+)"|d\.ev===?"\w+"\?"([^"]+)":"([^"]+)"),"([^"]+)"/g)].flatMap(m=>[m[1],m[2],m[3]].filter(Boolean).map(t=>[t,m[4]]));
  const goods=[...SRC.cases.matchAll(/W\.good\("([^"]+)"(?:,(\d+))?/g)].map(m=>[m[1],m[2]||"20"]);
  const folk=[...SRC.game.matchAll(/\["([^"]+)","(\w+)",\{[^}]*\},"([^"]+)"/g)].map(m=>[m[1],m[2],m[3]]);
- return p.evaluate(({mist,goods,folk,CASES})=>{const V=CJ.voice,S=(t,pf,o)=>V.speak(t,pf,null,o);
+ return p.evaluate(({mist,goods,folk,CASES})=>{const EN=CJ.lang==="en",V=CJ.voice,S=(t,pf,o)=>V.speak(t,pf,null,o);
   const ALL=new Proxy({},{get:(o,k)=>k in o?o[k]:1,set:(o,k,v)=>{o[k]=v;return true}});
   for(const cn of CASES){const C=CJ.cases[cn];const HL=C.world&&C.world.hero&&C.world.hero.look;CJ.meF=!!(HL&&HL.f);C.reset&&C.reset();const D=C.phoneData();const FK="case"+cn+"Flags";
   /* calls: every line may be text or {t,v} (a line in another voice) */
@@ -54,19 +55,23 @@ async function staticLines(p){
   CJ[FK]={};
   /* the final raid: the boss shouts and taunts, the officer makes the arrest */
   const B=(C.world&&C.world.boss)||{};const bv=B.voice||"boss";if(B.shout)S(B.shout,bv);(B.taunts||[]).forEach(t=>S(t,bv));
-  if(B.copLine){const cop=C.npcs.find(n=>n.id===B.cop);S(B.copLine,cop?cop.voice||"m":"m");S("केस पूरा करें","me")}
+  if(B.copLine){const cop=C.npcs.find(n=>n.id===B.cop);S(B.copLine,cop?cop.voice||"m":"m");S(EN?"Complete the case":"केस पूरा करें","me")}
   /* quiz: narration is spoken only in the question-answer scene of the final raid */
-  const qa={qa:1};C.quiz.forEach(q=>{S([q[0]].concat(q[1].map((o,j)=>"विकल्प "+(j+1)+": "+o)),"nar",qa);S(["सही जवाब!",q[3]],"nar",qa);S(["गलत जवाब।",q[3]],"nar",qa)})}
+  const qa={qa:1};C.quiz.forEach(q=>{S([q[0]].concat(q[1].map((o,j)=>(EN?"Option ":"विकल्प ")+(j+1)+": "+o)),"nar",qa);S([EN?"Right answer!":"सही जवाब!",q[3]],"nar",qa);S([EN?"Wrong answer.":"गलत जवाब।",q[3]],"nar",qa)})
+  /* the case reel, played after the case is solved: every slide is narrated */
+  if(CJ.reel&&CJ.reel.slides)CJ.reel.slides(cn).forEach(sl=>S(sl.say,"nar",qa))}
   /* villagers */
   folk.forEach(([n,v,tip])=>S(tip,v));
   return V.log.size},{mist,goods,folk,CASES})}
 
-(async()=>{const b=await chromium.launch({args:["--use-gl=swiftshader","--ignore-gpu-blocklist"]});
+(async()=>{const b=await chromium.launch({args:["--use-gl=swiftshader","--ignore-gpu-blocklist"]});const out=[];
+ for(const lang of ["hi","en"]){
  const all=new Map();const take=async p=>{for(const x of await p.evaluate(()=>[...CJ.voice.log.values()]))all.set(x.prof+"|"+x.text,x)};
- const desk=await b.newContext({viewport:{width:1280,height:800}});const p=await page(desk);
- console.error("static lines:",await staticLines(p));await take(p);
+ const desk=await b.newContext({viewport:{width:1280,height:800}});const p=await page(desk,lang);
+ console.error(lang,"static lines:",await staticLines(p,lang));await take(p);
  /* touch device: different control hints */
- const mob=await b.newContext({...devices["Pixel 7 landscape"]});const p3=await page(mob);
- try{await p3.tap("#play");await p3.waitForTimeout(600);await p3.tap("#board");await p3.waitForTimeout(1500)}catch(e){}await take(p3);
- const out=await p.evaluate(L=>L.map(x=>Object.assign(x,{say:CJ.sayable(x.text)})),[...all.values()]);
+ const mob=await b.newContext({...devices["Pixel 7 landscape"]});const p3=await page(mob,lang);
+ try{await p3.tap("#start");await p3.waitForTimeout(600);await p3.tap("#play");await p3.waitForTimeout(1500)}catch(e){}await take(p3);
+ out.push(...await p.evaluate(([L,lang])=>L.map(x=>Object.assign(x,{lang,say:CJ.sayable(x.text)})),[[...all.values()],lang]));
+ await desk.close();await mob.close()}
  fs.writeFileSync(OUT,JSON.stringify(out,null,0));console.error("lines:",out.length,"→",OUT);await b.close()})();

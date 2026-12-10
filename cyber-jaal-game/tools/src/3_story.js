@@ -48,7 +48,7 @@ function enterStep(){const st=CASE.steps[G.si];for(const k in PB)PB[k].visible=f
  if(st.place&&st.place!=="boss"&&G.si>0){const p=PLC[st.place];if(Math.hypot(pos.x-p[0],pos.z-p[1])>30)cineQ(placeShot(st.place),null,G.si)}
  P.ch=P.ch||{};if((P.ch[CASE.id]||0)<G.si+1){P.ch[CASE.id]=G.si+1;save()}chapCard(G.si);
  if(G.si>1){if(G.phone)PHN.toast("<b>अगला काम:</b><br>"+st.obj,4200);else setTimeout(()=>{if(G&&CASE.steps[G.si]===st)msg("अगला काम",st.obj)},1500)}
- if(st.enter)st.enter(W);const si=G.si,id=MID;
+ if(st.enter)st.enter(W);const si=G.si,id=MID;if(st.id!=="boss")G.snapAt=performance.now()+2600;
  setTimeout(()=>{if(!G||MID!==id||G.si!==si)return;if(st.on&&(st.on("step:enter",{},W)||G.hist.some(h=>st.on(h.t,h.d,W))))advance()},400)}
 function objDraw(){if(!G)return;const st=CASE.steps[G.si];if(!st)return;const n=CASE.steps.length;
  $("objL").innerHTML=`<div class="stp">अध्याय ${G.si+1}/${n} · ${esc(chOf(st)[0])}</div><div class="cur">${esc(st.obj)}</div>${st.progress?`<div class="prg">${st.progress(W)}</div>`:""}<div class="bon">सुराग कार्ड: ${G.crates}/6</div>`}

@@ -6,6 +6,8 @@ const PCOL=["#e3cc94","#d08a3c","#c0563a"];
 const PNAME=["भाग 1: राष्ट्र के रक्षक भी निशाने पर","भाग 2: आम भारतीय कैसे बनते हैं शिकार","भाग 3: डिजिटल भविष्य, उभरते खतरे"];
 const BOSS=[35,71,101];
 const PLAYABLE=[1,2,3,4,5,6];
+/* what a case is called before it is solved: the crime itself is revealed only at the end */
+const TEASE={1:"रात की वो कॉल",2:"नई दोस्ती",3:"आधी रात की वीडियो कॉल",4:"वायरल वीडियो",5:"पापा, मुझे बचा लो!",6:"छह अंकों का कोड"};
 const RANKS=[[0,"रिक्रूट"],[150,"कैडेट"],[300,"साइबर स्काउट"],[600,"साइबर कमांडो"],[1500,"साइबर जनरल"]];
-return {STAGES,PART,PCOL,PNAME,BOSS,PLAYABLE,RANKS};
+return {TEASE,STAGES,PART,PCOL,PNAME,BOSS,PLAYABLE,RANKS};
 })();
