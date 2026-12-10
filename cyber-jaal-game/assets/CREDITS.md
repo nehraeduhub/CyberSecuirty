@@ -14,13 +14,13 @@ Every 3D asset in this folder is **CC0 (public domain)**. Anyone may use these f
 | rusted_shutter | dirty_concrete | floor_tiles_06 |
 | concrete_floor | rusty_corrugated_iron | painted_brick |
 
-**Skies (`sky/`).** These come as a 1k HDR for lighting plus a 2k JPG for the background:
+**Skies (`sky/`).** Each is a 2k JPG that is used both as the background and as the scene's image-based light:
 
 - belfast_sunset_puresky
 - qwantani_dusk_2_puresky
 - qwantani_night_puresky
 
-**Models (`m/`).** These were simplified and compressed (meshopt) for the web:
+**Models (`m/`).** These were simplified, compressed (meshopt) and stored as glTF JSON with embedded data for the web:
 
 | Model | Model | Model |
 |---|---|---|
@@ -34,10 +34,10 @@ Every 3D asset in this folder is **CC0 (public domain)**. Anyone may use these f
 
 ## Quaternius (https://quaternius.com), CC0
 
-- `ch/worker.glb`: the animated "Worker" man, from the Ultimate Animated Character pack. The game re-dresses it per role (trousers, kurti, cap, belt, hair).
+- `ch/worker.json`: the animated "Worker" man, from the Ultimate Animated Character pack. The game re-dresses it per role (trousers, kurti, cap, belt, hair).
 
 ## Code libraries (`../js/lib/`), MIT
 
-The game uses these three.js r128 add-ons: GLTFLoader, RGBELoader, SkeletonUtils, BufferGeometryUtils and meshopt_decoder.
+The game uses these three.js r128 add-ons: GLTFLoader, SkeletonUtils, BufferGeometryUtils and meshopt_decoder.
 
 Buildings, roads, poles, wires, trees, jeeps and the auto-rickshaw are generated in code (`js/game.js`) and use the textures listed above.

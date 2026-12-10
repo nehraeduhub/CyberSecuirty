@@ -55,13 +55,12 @@ function ltex(u,srgb){return new Promise(r=>TL.load(u,t=>{t.wrapS=t.wrapT=T.Repe
 function lglb(u){return new Promise(r=>{if(!GLL)return r(null);GLL.load(u,g=>r(g),undefined,()=>r(null))})}
 const PM=new T.PMREMGenerator(R);
 function lsky(k){if(SKY[k])return Promise.resolve(SKY[k]);const n=SKYN[k];
- return Promise.all([ltex(`assets/sky/${n}.jpg`,1),new Promise(r=>{if(!T.RGBELoader)return r(null);new T.RGBELoader().load(`assets/sky/${n}.hdr`,t=>r(t),undefined,()=>r(null))})]).then(([bg,hdr])=>{
-  if(bg){bg.mapping=T.EquirectangularReflectionMapping;bg.wrapS=T.RepeatWrapping}
-  let env=null;if(hdr){env=PM.fromEquirectangular(hdr).texture;hdr.dispose()}return SKY[k]={bg,env}})}
+ /* the photographed sky is both the background and the image-based light */
+ return ltex(`assets/sky/${n}.jpg`,1).then(bg=>{let env=null;if(bg){bg.mapping=T.EquirectangularReflectionMapping;env=PM.fromEquirectangular(bg).texture}return SKY[k]={bg,env}})}
 function loadAll(){const ps=[];
  TEXN.forEach(n=>ps.push(track(Promise.all(["diff","nor","arm"].map((s,i)=>ltex(`assets/t/${n}_${s}.jpg`,i===0))).then(([d,nn,a])=>{TX[n]={d,n:nn,a}}))));
- MODN.forEach(n=>ps.push(track(lglb(`assets/m/${n}.glb`).then(g=>{if(!g)return;g.scene.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true;if(o.geometry.attributes.uv&&!o.geometry.attributes.uv2)o.geometry.setAttribute("uv2",o.geometry.attributes.uv)}});GLB[n]=g.scene}))));
- ps.push(track(lglb("assets/ch/worker.glb").then(g=>{if(g)prepChar(g)})));
+ MODN.forEach(n=>ps.push(track(lglb(`assets/m/${n}.json`).then(g=>{if(!g)return;g.scene.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true;if(o.geometry.attributes.uv&&!o.geometry.attributes.uv2)o.geometry.setAttribute("uv2",o.geometry.attributes.uv)}});GLB[n]=g.scene}))));
+ ps.push(track(lglb("assets/ch/worker.json").then(g=>{if(g)prepChar(g)})));
  ps.push(track(lsky("sunset")));
  return Promise.all(ps)}
 function loadDraw(){const b=$("play");if(!b||LD.ok)return;const p=LD.n?Math.round(LD.d/LD.n*100):0;b.disabled=true;b.textContent=`शहर बन रहा है… ${p}%`}
