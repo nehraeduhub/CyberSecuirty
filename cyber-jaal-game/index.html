@@ -407,12 +407,30 @@ kbd{font-family:Teko,sans-serif;font-size:18px;background:#000;border:1px solid 
 #cineSkip{position:absolute;right:18px;bottom:calc(9vh + 14px);pointer-events:auto;background:#000a;color:#fff;border:1px solid #fff6;border-radius:999px;padding:8px 18px;font:600 16px Hind,sans-serif;cursor:pointer}
 body.cin #hud,body.cin #phBtn,body.cin #touch,body.cin #taxi{opacity:0;pointer-events:none}
 #play:disabled{opacity:.75;cursor:progress}
+/* hint panel with ready-to-use material */
+#hintP{position:fixed;left:12px;bottom:84px;z-index:60;width:min(340px,calc(100vw - 24px));max-height:min(62vh,520px);overflow:auto;pointer-events:auto;
+ background:rgba(17,20,28,.96);border:1px solid var(--or);border-radius:10px;padding:10px 12px 12px;color:#f3f4f6;font-family:Hind,sans-serif;font-size:14px;line-height:1.45;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+#hintP .ht{display:block;color:#fbbf77;font-size:15px;margin:2px 0}
+#hintP p{margin:0 0 8px}
+#hintP small{display:block;color:#9ca3af;margin-bottom:4px}
+#hintP .hx{position:absolute;right:6px;top:4px;width:30px;height:30px;border:0;background:none;color:#e5e7eb;font-size:22px;cursor:pointer}
+#hintP .hc{display:flex;gap:8px;align-items:center;justify-content:space-between;background:#1f2937;border-radius:7px;padding:6px 8px;margin:5px 0}
+#hintP .hc span{min-width:0;word-break:break-word;font-weight:600}
+#hintP .hc i{display:block;font-style:normal;font-weight:400;font-size:12px;color:#9ca3af}
+#hintP .hc button{flex:none;min-height:34px;padding:0 12px;border:0;border-radius:6px;background:#0e7490;color:#fff;font:600 14px Hind,sans-serif;cursor:pointer}
+#hintP .hq{display:block;width:100%;min-height:42px;margin-top:8px;border:0;border-radius:8px;background:linear-gradient(90deg,#f59e0b,#ea580c);color:#111;font:700 15px Hind,sans-serif;cursor:pointer}
+#hintB.glow{animation:hglow 1.6s ease-in-out infinite}
+@keyframes hglow{50%{box-shadow:0 0 0 4px rgba(245,158,11,.45);background:#5a2d0f}}
+#phone .pbtn.glow{animation:pglow 1.4s ease-in-out infinite}
+@keyframes pglow{50%{box-shadow:0 0 0 5px rgba(245,158,11,.55)}}
+@media (prefers-reduced-motion:reduce){#hintB.glow,#phone .pbtn.glow{animation:none}}
 </style>
 </head>
 <body>
 <canvas id="c" aria-label="3D गेम मैदान"></canvas>
 
 <div id="hud" class="hide">
+  <div id="hintP" class="hide" role="dialog" aria-label="संकेत"></div>
   <div id="obj"><h4 id="objH">केस 1: Digital Arrest</h4><div id="objL"></div><button id="hintB">संकेत (G)</button></div>
   <div id="tmr" class="hide"></div>
   <div id="chap" aria-label="अध्याय प्रगति"></div>

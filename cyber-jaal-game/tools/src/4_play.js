@@ -43,7 +43,32 @@ let msgT=0;function msg(b,s="",long){const m=$("msg");m.innerHTML=`<b>${esc(b)}<
 function feed(h){const d=document.createElement("div");d.innerHTML=h;const f=$("feed");f.prepend(d);while(f.children.length>5)f.lastChild.remove();setTimeout(()=>d.remove(),6500)}
 /* awareness meter: mistakes lower it; it never ends the game, it only decides the medal */
 function hurt(d){if(!G||G.mode==="win")return;G.hp=Math.max(10,G.hp-d);$("vig").style.opacity=.6;setTimeout(()=>$("vig").style.opacity=0,220)}
-function hint(){if(!G||!CASE.steps[G.si])return;G.hints++;const h=CASE.steps[G.si].hint;if(G.phone)PHN.toast("<b>संकेत:</b> "+h,8000,true);else msg("संकेत",h,true)}
+/* hint panel: the hint, plus ready-to-use material for the current chapter
+   step.copy  [[label,value],…] or W=>[…]   values to copy, then paste in the phone ("चिपकाएँ")
+   step.form  {url, vals:{fieldId:value|"@sug"}}  opens the practice form in the phone browser and fills it
+   step.quick {t, fn(W)}                     one tap that does the routine part (e.g. all safety settings) */
+const rdy=st=>{if(!st)return {};const f=x=>typeof x==="function"?x(W):x;return {copy:f(st.copy)||[],form:f(st.form),quick:f(st.quick)}};
+function hintRefresh(){const b=$("hintB"),st=G&&CASE.steps[G.si],r=rdy(st),extra=r.copy.length||r.form||r.quick;
+ b.innerHTML=extra?"संकेत + तैयार सामग्री ⚡ (G)":"संकेत (G)";b.classList.toggle("glow",!!extra);$("hintP").classList.add("hide");
+ /* chapters with ready material open the panel by themselves, so the player sees what is ready */
+ if(extra){const si=G.si,id=MID;setTimeout(()=>{if(G&&MID===id&&G.si===si&&G.mode!=="win")hint(true)},1800)}}
+function phoneUp(){if(!G.phone&&!G.dlg&&!G.cine)PHN.open();return PHN.isOpen()}
+function fillForm(fm){if(!phoneUp())return msg("थोड़ा रुकें","यह दृश्य खत्म होने दें, फिर दोबारा दबाएँ।");PHN.act("open",fm.url);
+ setTimeout(()=>{const r=PHN.el;let n=0;for(const [id,v] of Object.entries(fm.vals||{})){const e=r.querySelector("#"+id);if(!e)continue;
+   if(v==="@sug"){const b=r.querySelector("#cSug,#pSug");if(b){b.click();n++}continue}e.value=v;e.dispatchEvent(new Event("input",{bubbles:true}));n++}
+  const sb=r.querySelector("form .pbtn");if(sb){sb.classList.add("glow");sb.scrollIntoView({block:"center"})}
+  PHN.toast(n?"फॉर्म भर दिया गया। एक बार पढ़ लें, फिर <b>सबमिट</b> दबाएँ।":"फॉर्म खुल गया।",4200,true)},250)}
+function hint(auto){if(!G||!CASE.steps[G.si])return;if(auto!==true)G.hints++;const st=CASE.steps[G.si],r=rdy(st),P2=$("hintP");
+ let h=`<button class="hx" aria-label="बंद करें">×</button><b class="ht">संकेत</b><p>${st.hint}</p>`;
+ if(r.copy.length)h+=`<b class="ht">तैयार सामग्री</b><small>कॉपी करें, फिर फोन में ‘चिपकाएँ’ दबाएँ</small>`+r.copy.map((c,i)=>`<div class="hc"><span><i>${esc(c[0])}</i>${esc(c[1])}</span><button data-c="${i}">कॉपी</button></div>`).join("");
+ if(r.form)h+=`<button class="hq" data-q="form">⚡ फॉर्म खोलें और अपने-आप भरें</button>`;
+ if(r.quick)h+=`<button class="hq" data-q="quick">⚡ ${esc(r.quick.t)}</button>`;
+ P2.innerHTML=h;P2.classList.remove("hide");
+ P2.onclick=e=>{const b=e.target.closest("button");if(!b)return;
+  if(b.classList.contains("hx")){P2.classList.add("hide");return}
+  if(b.dataset.c!=null){const v=r.copy[+b.dataset.c][1];PHN.clip=v;try{navigator.clipboard&&navigator.clipboard.writeText(v).catch(()=>{})}catch(x){}b.textContent="✔ कॉपी";setTimeout(()=>b.textContent="कॉपी",1500);if(G.phone)PHN.toast("कॉपी किया गया: "+esc(v),2200);return}
+  if(b.dataset.q==="form")fillForm(r.form);
+  if(b.dataset.q==="quick"){r.quick.fn(W);P2.classList.add("hide")}}}
 /* modals */
 function modal(h){G.paused=true;$("mc").innerHTML=h;$("modal").classList.remove("hide");$("mc").scrollTop=0}
 function closeModal(){$("modal").classList.add("hide");CJ.voice.stop();talker=null;if(G&&G.mode!=="win")G.paused=false}

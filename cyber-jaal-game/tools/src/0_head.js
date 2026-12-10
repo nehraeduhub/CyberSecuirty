@@ -9,6 +9,6 @@ const save=()=>{try{localStorage.setItem("cj101",JSON.stringify(P))}catch(e){}};
 const rankOf=x=>RANKS.filter(r=>x>=r[0]).pop()[1];
 let sel=1,mode="lobby",G=null,CASE=null,MID=0;
 /* game pace: every story delay is multiplied by this (lower = faster) */
-if(CJ.speed==null)CJ.speed=.65;
+if(CJ.speed==null)CJ.speed=.5;
 if(!T){$("selInfo").innerHTML="<b style='color:#ff5a1f'>3D इंजन लोड नहीं हुआ। इंटरनेट जाँचकर पेज फिर से खोलें।</b>";return}
 

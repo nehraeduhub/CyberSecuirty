@@ -4,7 +4,7 @@ const WD=()=>(CASE&&CASE.world)||{};
 const chOf=st=>(WD().ch||{})[st.id]||[st.obj,""];
 function chapCard(i){const st=CASE.steps[i];if(!st)return;const [t,tz]=chOf(st),n=CASE.steps.length,c=$("chcard");
  c.innerHTML=`<small>अध्याय ${i+1} / ${n}</small><b>${esc(t)}</b><span>${esc(tz)}</span>`;c.classList.remove("on");void c.offsetWidth;c.classList.add("on");
- clearTimeout(chapCard.t);chapCard.t=setTimeout(()=>c.classList.remove("on"),2700);CJ.tone&&CJ.tone(523,.25,.05);setTimeout(()=>CJ.tone&&CJ.tone(784,.35,.05),160)}
+ clearTimeout(chapCard.t);chapCard.t=setTimeout(()=>c.classList.remove("on"),2000);CJ.tone&&CJ.tone(523,.25,.05);setTimeout(()=>CJ.tone&&CJ.tone(784,.35,.05),160)}
 function chapBar(){const n=CASE.steps.length;$("chap").innerHTML=CASE.steps.map((st,i)=>`<i class="${i<G.si?"ok":i===G.si?"cur":""}" title="${i<=G.si?esc(chOf(st)[0]):"???"}"></i>`).join("")+`<b>${Math.min(G.si+1,n)}/${n}</b>`}
 
 /* ---------------- voice-over helpers ---------------- */
@@ -26,6 +26,9 @@ const W={phone:PHN,
  timer:(label,secs,onEnd)=>{G.tmr={label,left:secs,onEnd}},stopTimer:()=>{G.tmr=null;$("tmr").classList.add("hide")},
  /* story staging: camera shots, moving and animating people */
  cine:(shots,done)=>cineQ(shots,done,G.si),shot:(k,cap,sub,o)=>placeShot(k,cap,sub,o),npcShot:(id,cap,sub,o)=>npcShot(id,cap,sub,o),
+ /* apply safety settings in one go (the hint panel's quick button); the toast says where each one is on a real phone */
+ applySet:(o,names)=>{const st=PHN.state.d.set;for(const k in o){st[k]=o[k];CJ.emit("set",{k,v:o[k]})}PHN.open();PHN.go({a:"set"});
+  PHN.toast("सेटिंग्स लग गईं"+(names?": "+names:"")+"<br>असली फोन में हर सेटिंग का रास्ता सेटिंग्स में उसके नीचे लिखा है।",5200,true)},
  npc:id=>NPCS[id],put:(id,k,dx,dz,ry)=>putNPC(id,k,dx,dz,ry),show:(id,v)=>showNPC(id,v),
  anim:(id,a,once)=>{const n=id==="me"?PL:NPCS[id];if(n)n.play(a,.35,once)},face:(id,tid)=>{const n=NPCS[id],t=tid==="me"?{x:pos.x,z:pos.z}:NPCS[tid];if(n&&t)n.g.rotation.y=Math.atan2(t.x-n.x,t.z-n.z)},
  hq:k=>hqArt(k),plate:(k,t)=>setPlate(k,t),boom:up=>{if(BOOM)BOOM.userData.up=up?1:0},flag:k=>{G.flags=G.flags||{};return G.flags},
@@ -40,7 +43,7 @@ function ev(t,d={}){if(!G||G.mode==="win")return;G.hist.push({t,d});try{CASE.any
  const st=CASE.steps[G.si];if(st&&st.on&&st.on(t,d,W))advance();else objDraw()}
 function advance(){const st=CASE.steps[G.si];G.si++;G.xp+=100;if(st.done)st.done(W);if(st.id!=="land")feed(`चरण पूरा: <b>${esc(st.obj)}</b>`);enterStep()}
 function enterStep(){const st=CASE.steps[G.si];for(const k in PB)PB[k].visible=false;chapBar();
- if(!st){win();return}if(st.place&&PB[st.place])PB[st.place].visible=true;objDraw();taxiDraw();
+ if(!st){win();return}if(st.place&&PB[st.place])PB[st.place].visible=true;objDraw();taxiDraw();hintRefresh();
  const tk=(WD().tod||{})[st.id];if(tk&&tk!==TODK)setTime(tk);npcVis();
  if(st.place&&st.place!=="boss"&&G.si>0){const p=PLC[st.place];if(Math.hypot(pos.x-p[0],pos.z-p[1])>30)cineQ(placeShot(st.place),null,G.si)}
  P.ch=P.ch||{};if((P.ch[CASE.id]||0)<G.si+1){P.ch[CASE.id]=G.si+1;save()}chapCard(G.si);

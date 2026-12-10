@@ -128,7 +128,7 @@ CJ.cases[2]={
   {id:"evidence",obj:"सबूत सहेजें: ‘रिया’ की चैट सेव करें, फिर ब्लॉक और रिपोर्ट करें",hint:"संदेश > ‘रिया ❤️’ > ऊपर ⋮ > ‘सबूत सेव करें’, फिर ‘ब्लॉक करें और रिपोर्ट करें’। पहले सेव, फिर ब्लॉक। चैट डिलीट न करें।",
    progress:W=>{const t=W.phone.thread("riya");return `${t.saved?"✔":"○"} सबूत सेव   ${t.blocked?"✔":"○"} ब्लॉक   ${t.reported?"✔":"○"} रिपोर्ट`},
    on:(t,d,W)=>{const th=W.phone.thread("riya");return th.saved&&th.blocked&&th.reported}},
-  {id:"privacy",obj:"अपनी सोशल प्रोफ़ाइल को सुरक्षित करें: 6 सेटिंग्स",hint:"फोन > सेटिंग्स > ‘मित्रबुक (सोशल ऐप)’ (या सोशल ऐप में ऊपर ⚙)।",
+  {id:"privacy",quick:{t:"सारी सुरक्षा सेटिंग्स एक साथ लगाएँ",fn:W=>W.applySet({lock:true,frq:1,flist:1,phonevis:1,oldnum:true,geo:false},"प्रोफ़ाइल लॉक, रिक्वेस्ट और फ्रेंड लिस्ट सीमित, नंबर छिपाया, पुरानी पोस्ट सीमित, लोकेशन बंद")},obj:"अपनी सोशल प्रोफ़ाइल को सुरक्षित करें: 6 सेटिंग्स",hint:"फोन > सेटिंग्स > ‘मित्रबुक (सोशल ऐप)’ (या सोशल ऐप में ऊपर ⚙)।",
    progress:W=>{const s=W.phone.state.d.set;return NEED.map(n=>(n[2](s)?"✔ ":"○ ")+n[1]).join("<br>")},
    on:(t,d,W)=>(t==="set"||t==="step:enter")&&NEED.every(n=>n[2](W.phone.state.d.set))},
   {id:"cell",obj:"साइबर सेल जाकर इंस्पेक्टर मीरा को सबूत सौंपें",place:"cell",hint:"नक्शे पर नीली रोशनी वाला ‘साइबर सेल’। वहाँ E दबाएँ।",on:t=>t==="cellTalk"},

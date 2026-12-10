@@ -208,7 +208,7 @@ CJ.makePhone=function(el,cb){
   if(f==="bsend"){const g=id=>(scr.querySelector("#"+id).value||"").trim();const d={a:"bpin",acc:g("bAcc"),ifsc:g("bIfsc"),name:g("bName"),amt:digits(g("bAmt"))};if(!d.acc||!d.amt)return toast("खाता नंबर और राशि भरें");S.pin="";go(d)}});
  ban.addEventListener("click",()=>{const g=ban.dataset.go;ban.classList.add("hide");if(g){const v=JSON.parse(g);open(v);if(v.a==="thread")emit("msg:open",{id:v.id});else emit("app:open",{a:v.a})}});
  const API={
-  el,render,open,close,go,toast,ring,dial,end:()=>endCall("me"),
+  el,render,open,close,go,toast,ring,dial,end:()=>endCall("me"),act:(a,v)=>{const f=ACT[a];if(f)f(v)},
   isOpen:()=>S.open,inCall:()=>!!(S.call&&S.call.stage!=="ended"),get clip(){return S.clip},set clip(v){S.clip=v},state:S,
   setData(d){S.d=d;S.view={a:"home"};S.stack=[];S.call=null;S.sheet=null;S.dial="";S.clip="";S.showBal=false;ringStop();render()},
   thread(id){return S.d.threads[id]},
