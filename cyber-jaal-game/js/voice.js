@@ -2,7 +2,7 @@
    1. Plays pre-recorded neural voice clips (audio/<id>.mp3, made offline by tools/voice) when one exists.
    2. Otherwise falls back to the device's own Hindi speech (speechSynthesis), with pitch/speed per speaker.
    Everything is free and works offline: no paid service, no API key.
-   Speaker profiles: nar (narrator), f, girl, ivr (helpline), me (player), m, cop, scam, boss, old. */
+   Speaker profiles: nar (narrator), f, girl, ivr (helpline), me (player), m, cop, scam, boss, old, boy (young man), fscam (woman caller on a phone line). */
 (function(){
 const CJ=window.CJ=window.CJ||{};
 
@@ -46,8 +46,8 @@ const SY=window.speechSynthesis;let VS=[];
 const FEM=/swara|kalpana|lekha|heera|aditi|veena|female|woman|zira|google\s*(हिन्दी|hindi)|neerja|ananya|kajal|priya/i,MAL=/madhur|hemant|rishi|prabhat|male|\bman\b|aarav|arjun|kunal|ravi/i;
 const load=()=>{try{VS=SY?SY.getVoices().filter(v=>/^hi/i.test(v.lang)):[]}catch(e){VS=[]}};load();if(SY&&SY.addEventListener)SY.addEventListener("voiceschanged",load);
 const pick=g=>{if(!VS.length)return null;const re=g==="m"?MAL:FEM,o=g==="m"?FEM:MAL;return VS.find(v=>re.test(v.name)&&!o.test(v.name))||(g==="m"?VS.find(v=>!FEM.test(v.name)):VS.find(v=>!MAL.test(v.name)))||VS[0]};
-const PR={nar:{g:"f",p:1.05,r:1.02},f:{g:"f",p:1.12,r:1},girl:{g:"f",p:1.32,r:1.06},ivr:{g:"f",p:1.02,r:.94},me:{g:"m",p:.95,r:1.02},m:{g:"m",p:.82,r:1},
- cop:{g:"m",p:.88,r:1},old:{g:"m",p:.68,r:.9},scam:{g:"m",p:.72,r:1.08},boss:{g:"m",p:.6,r:.96}};
+const PR={nar:{g:"f",p:1.05,r:1.02},f:{g:"f",p:1.12,r:1},girl:{g:"f",p:1.32,r:1.06},ivr:{g:"f",p:1.02,r:.94},me:{g:"m",p:.95,r:1.02},mef:{g:"f",p:1.08,r:1.02},m:{g:"m",p:.82,r:1},
+ cop:{g:"m",p:.88,r:1},old:{g:"m",p:.68,r:.9},scam:{g:"m",p:.72,r:1.08},boss:{g:"m",p:.6,r:.96},boy:{g:"m",p:1.12,r:1.08},fscam:{g:"f",p:.98,r:1.02}};
 const CLIPS=new Set(((window.CJ_AUDIO&&window.CJ_AUDIO.ids)||"").split(" ").filter(Boolean)),DIR=(window.CJ_AUDIO&&window.CJ_AUDIO.dir)||"audio/";
 const AU=typeof Audio!=="undefined"?new Audio():null;
 /* mobile browsers only let audio play after a tap: unlock once on the first touch or key */
@@ -72,7 +72,7 @@ const V={on:true,dry:false,rate:1.1,profiles:PR,log:new Map(),est,
  /* speak(text | [parts], profile, onEnd, {low, queue, keep, qa, onPart}) — low: skip if busy; queue: after the current line;
     qa: narration that belongs to a question-answer scene; onPart(i, seconds): called as part i starts, with its length */
  speak(t,prof="nar",onEnd,o={}){const done=()=>{if(onEnd){const f=onEnd;onEnd=null;f()}};
-  if(prof==="nar"&&!o.qa){done();return false}
+  if(prof==="me"&&CJ.meF)prof="mef";if(prof==="nar"&&!o.qa){done();return false}
   const parts=(Array.isArray(t)?t:[t]).map(clean).filter(Boolean);
   for(const p of parts){const k=prof+"|"+p;if(!this.log.has(k))this.log.set(k,{prof,text:p,id:keyOf(prof,p)})}
   if(!this.on||!parts.length){done();return false}

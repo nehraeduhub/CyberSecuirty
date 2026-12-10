@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Cyber Jaal Mission 101</title>
-<meta name="claude:search" content="A 3D third-person cyber-crime awareness game in Hindi with a working in-game smartphone. Players parachute onto an island town and live through the Digital Arrest scam step by step: answer or cut scam calls, inspect a fake FIR, block and report numbers, verify at a police post, refuse a fake officer video call, tell family, report on a practice Chakshu form, help a neighbour call 1930 in the golden hour, file a practice portal complaint and change phone privacy settings, then raid the scam call centre. Battle-royale style HUD, minimap and boss fight.">
+<meta name="claude:search" content="A 3D third-person cyber-crime awareness game in Hindi with a working in-game smartphone. Players parachute onto an island town and live through the Digital Arrest scam step by step: answer or cut scam calls, inspect a fake FIR, block and report numbers, verify at a police post, refuse a fake officer video call, tell family, report on a practice Chakshu form, help a neighbour call 1930 in the golden hour, file a practice portal complaint and change phone privacy settings, then raid the scam call centre. Battle-royale style HUD, minimap and boss fight. Cases 2 to 6 follow the book's next chapters: Honey Trap (a soldier and a fake social profile), Sextortion (a recorded video call and blackmail), Deepfake (a fake officer video and a neighbourhood group), AI Voice Clone (a son's cloned voice and a ransom call) and WhatsApp Hijacking (a shared OTP and a friend's stolen account). Each case unlocks after the previous one.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Teko:wght@500;600;700&family=Hind:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -255,6 +255,22 @@ kbd{font-family:Teko,sans-serif;font-size:18px;background:#000;border:1px solid 
 .sht{position:absolute;inset:0;background:#0006;display:flex;align-items:flex-end;z-index:4}
 .shb{background:#fff;width:100%;border-radius:18px 18px 0 0;padding:14px;display:flex;flex-direction:column;gap:6px}
 .shb button{background:#f3f4f6;border:0;min-height:46px;text-align:left;font-size:15px;padding:0 14px}
+.socah{background:#0866ff;color:#fff}.socah small{color:#dbeafe}.socah .ab{color:#fff;font-size:20px}
+.sc.soc{background:#e9ebee;padding:8px 0}
+.sreq{display:flex;gap:10px;background:#fff;margin:0 8px 8px;padding:10px;border-radius:10px;align-items:flex-start}
+.sbt{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.sbt button{min-height:36px;padding:4px 10px;font-size:13px;background:#e4e6eb;color:#111;border:0;border-radius:8px}
+.sbt button.pri{background:#0866ff;color:#fff}.sbt button.red,.sact button.red{color:#dc2626}
+.spost{background:#fff;margin:0 0 8px;padding:8px 0 0}.spost>p{margin:4px 12px 8px;white-space:pre-wrap}
+.sph{display:flex;gap:8px;align-items:center;padding:0 8px 0 12px}.sph .lt{flex:1}.sph .ab{color:#555}
+.vtk{font-style:normal;color:#0866ff;font-size:12px}.sfw{color:#6b7280;font-size:12px!important}
+.smed{display:block;position:relative;width:100%;padding:0;border:0;border-radius:0;background:#000}.smed svg{display:block;width:100%;height:auto}
+.splay{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:54px;height:54px;border-radius:50%;background:#000a;color:#fff;font-size:24px;display:flex;align-items:center;justify-content:center}
+.sact{display:flex;gap:6px;align-items:center;padding:6px 12px 10px;border-top:1px solid #eee;margin-top:6px}.sact span{flex:1;color:#555;font-size:13px}
+.sact button{min-height:34px;padding:2px 10px;font-size:13px;background:#f0f2f5;color:#111;border:0;border-radius:8px}
+.socdoc{background:#fff;border-radius:10px;box-shadow:0 1px 3px #0002}.socdoc .fl{font-family:inherit}
+.ptop{background:#fff;border-radius:10px;margin-bottom:10px;overflow:hidden;box-shadow:0 1px 3px #0002}.ptop svg{display:block;width:100%;height:auto}
+.ptop .pti{display:flex;gap:10px;align-items:center;padding:8px 12px}.ptop .pti b{font-size:17px}.ptop small{color:#65676b}
+.frm{display:block;font-size:12px;margin-bottom:2px}
 .firdoc{background:#fffdf7;color:#2a2116;padding:16px 14px;position:relative;box-shadow:0 2px 8px #0006}
 .firdoc h4{text-align:center;margin:0;font-size:19px}.fs{text-align:center;font-size:12px;color:#6b5a40;margin:2px 0 8px}
 .fl{display:block;width:100%;text-align:left;border:1px dashed #b9a682!important;background:transparent;margin:6px 0;padding:8px 10px;font-size:14px;border-radius:4px!important}
@@ -397,7 +413,7 @@ body.cin #hud,body.cin #phBtn,body.cin #touch,body.cin #taxi{opacity:0;pointer-e
 <canvas id="c" aria-label="3D गेम मैदान"></canvas>
 
 <div id="hud" class="hide">
-  <div id="obj"><h4>केस 1: Digital Arrest</h4><div id="objL"></div><button id="hintB">संकेत (G)</button></div>
+  <div id="obj"><h4 id="objH">केस 1: Digital Arrest</h4><div id="objL"></div><button id="hintB">संकेत (G)</button></div>
   <div id="tmr" class="hide"></div>
   <div id="chap" aria-label="अध्याय प्रगति"></div>
   <canvas id="comp" width="360" height="30"></canvas>
@@ -446,6 +462,12 @@ body.cin #hud,body.cin #phBtn,body.cin #touch,body.cin #taxi{opacity:0;pointer-e
 <script src="js/voice.js"></script>
 <script src="js/phone.js"></script>
 <script src="js/case1.js"></script>
+<script src="js/kit.js"></script>
+<script src="js/case2.js"></script>
+<script src="js/case3.js"></script>
+<script src="js/case4.js"></script>
+<script src="js/case5.js"></script>
+<script src="js/case6.js"></script>
 <script src="js/game.js"></script>
 </body>
 </html>

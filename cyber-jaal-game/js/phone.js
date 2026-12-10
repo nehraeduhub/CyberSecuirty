@@ -27,13 +27,14 @@ const IC={
  mic:'<rect x="10.5" y="4" width="7" height="12" rx="3.5" fill="#fff"/><path d="M7 13a7 7 0 0 0 14 0M14 20v4" stroke="#fff" stroke-width="2" fill="none"/>',
  spk:'<path d="M5 11h4l6-5v16l-6-5H5z" fill="#fff"/><path d="M18 10a5 5 0 0 1 0 8M20.5 7a9 9 0 0 1 0 14" stroke="#fff" stroke-width="2" fill="none"/>',
  kp:[0,1,2].map(r=>[0,1,2].map(c=>`<circle cx="${8+c*6}" cy="${8+r*6}" r="1.9" fill="#fff"/>`).join("")).join(""),
+ soc:'<circle cx="10" cy="10" r="4" fill="#fff"/><circle cx="19" cy="11" r="3.2" fill="#fff"/><path d="M3 23c0-5 3.2-8 7-8s7 3 7 8zM15.5 23c.3-3.6 1.6-6 3.6-6 2.6 0 5 2.4 5 6z" fill="#fff"/>',
  share:'<rect x="4" y="5" width="20" height="14" rx="2" fill="none" stroke="#fff" stroke-width="2"/><path d="M14 16V9m-3.5 3L14 8.5l3.5 3.5M9 23h10" stroke="#fff" stroke-width="2" fill="none"/>'
 };
 const svg=(k,s=28)=>`<svg width="${s}" height="${s}" viewBox="0 0 28 28" aria-hidden="true">${IC[k]}</svg>`;
-const APPS=[["phone","फोन","#16a34a"],["msgs","संदेश","#2563eb"],["web","ब्राउज़र","#ea580c"],["bank","बैंक","#7c3aed"],["set","सेटिंग्स","#6b7280"]];
+const APPS=[["phone","फोन","#16a34a"],["msgs","संदेश","#2563eb"],["soc","सोशल","#0866ff"],["web","ब्राउज़र","#ea580c"],["bank","बैंक","#7c3aed"],["set","सेटिंग्स","#6b7280"]];
 const avatar=(name,col,big)=>`<span class="pav${big?" big":""}" style="background:${col||"#64748b"}">${esc(String(name||"?").replace(/^\+/,"").trim().charAt(0)||"?")}</span>`;
 /* make tokens like UTR / account numbers tappable to copy */
-const linkify=t=>esc(t).replace(/\b([A-Z0-9][A-Z0-9 ]{5,}[0-9])\b/g,(m)=>/\d{4}/.test(m.replace(/ /g,""))?`<span class="cpy" data-a="copy" data-v="${m.replace(/ /g,"")}">${m}</span>`:m);
+const linkify=t=>esc(t).replace(/\b([A-Z0-9][A-Z0-9 ]{5,}[0-9])\b/g,(m)=>/\d{4}/.test(m.replace(/ /g,""))?`<span class="cpy" data-a="copy" data-v="${m.replace(/ /g,"")}">${m}</span>`:m).replace(/(^|[\s:])([a-z][a-z0-9.]{2,}@[a-z]{3,})(?=$|[\s,।])/g,(m,a,u)=>`${a}<span class="cpy" data-a="copy" data-v="${u}">${u}</span>`);
 
 CJ.makePhone=function(el,cb){
  const S={open:false,view:{a:"home"},stack:[],call:null,sheet:null,d:null,clip:"",dial:"",showBal:false};
@@ -43,7 +44,7 @@ CJ.makePhone=function(el,cb){
  const D=()=>S.d;
  function say(parts,prof="nar"){if(S.call&&S.call.stage!=="ended"){(S.later=S.later||[]).push([parts,prof]);return}CJ.voice.speak(parts,prof,null,{queue:1})}
   function toast(t,ms=2600,silent){if(!silent)say(String(t).split(/<br\s*\/?>/i));tst.innerHTML=t;tst.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>tst.classList.remove("on"),ms)}
- function badges(){if(!D())return 0;let n=Object.values(D().threads).reduce((a,t)=>a+t.unread,0)+D().missed;cb.onBadge&&cb.onBadge(n);return n}
+ function badges(){if(!D())return 0;let n=Object.values(D().threads).reduce((a,t)=>a+t.unread,0)+D().missed+((D().social&&D().social.unread)||0);cb.onBadge&&cb.onBadge(n);return n}
  function go(v){S.stack.push(S.view);S.view=v;S.sheet=null;render()}
  function back(){if(S.call&&S.call.stage!=="ended")return;if(S.sheet){S.sheet=null;render();return}S.view=S.stack.pop()||{a:"home"};render()}
  function home(){S.stack=[];S.view={a:"home"};S.sheet=null;render()}
@@ -52,9 +53,9 @@ CJ.makePhone=function(el,cb){
  /* ---------- views ---------- */
  const head=(t,sub,extra="")=>`<div class="ah"><button class="ab" data-a="back" aria-label="वापस">‹</button><div class="at"><b>${t}</b>${sub?`<small>${sub}</small>`:""}</div>${extra}</div>`;
  const V={};
- V.home=()=>{const n=(id)=>id==="msgs"?Object.values(D().threads).reduce((a,t)=>a+t.unread,0):id==="phone"?D().missed:0;const d=new Date();
+ V.home=()=>{const n=(id)=>id==="msgs"?Object.values(D().threads).reduce((a,t)=>a+t.unread,0):id==="phone"?D().missed:id==="soc"&&D().social?D().social.unread||0:0;const d=new Date();
   return `<div class="hm"><div class="hclk">${now()}</div><div class="hdt">${d.toLocaleDateString("hi-IN",{weekday:"long",day:"numeric",month:"long"})}</div>
-  <div class="hgrid">${APPS.map(a=>`<button class="happ" data-a="app" data-v="${a[0]}"><span class="hic" style="background:${a[2]}">${svg(a[0])}${n(a[0])?`<i>${n(a[0])}</i>`:""}</span>${a[1]}</button>`).join("")}</div>
+  <div class="hgrid">${APPS.filter(a=>a[0]!=="soc"||D().social).map(a=>`<button class="happ" data-a="app" data-v="${a[0]}"><span class="hic" style="background:${a[2]}">${svg(a[0])}${n(a[0])?`<i>${n(a[0])}</i>`:""}</span>${a[1]}</button>`).join("")}</div>
   <div class="hdock">${D().homeTip||"टिप: अनजान नंबर से आई धमकी भरी कॉल पर घबराएँ नहीं।"}</div></div>`};
  V.phone=v=>{const tab=v.tab||"keypad";const tabs=`<div class="tabs">${[["keypad","कीपैड"],["recents","हाल की कॉल"],["contacts","संपर्क"]].map(t=>`<button data-a="tab" data-v="${t[0]}" class="${t[0]===tab?"on":""}">${t[1]}${t[0]==="recents"&&D().missed?` <i class="bd">${D().missed}</i>`:""}</button>`).join("")}</div>`;
   let b="";
@@ -66,16 +67,21 @@ CJ.makePhone=function(el,cb){
   <button class="li" data-a="callnum" data-v="${esc(r.num)}"><span class="lt"><b>कॉल करें</b></span></button><button class="li" data-a="copy" data-v="${esc(r.num)}"><span class="lt"><b>नंबर कॉपी करें</b><small>किसी फॉर्म में चिपकाने के लिए</small></span></button><button class="li" data-a="spam" data-v="${esc(r.num)}"><span class="lt"><b style="color:#dc2626">ब्लॉक करें और स्पैम रिपोर्ट करें</b></span></button></div>`};
  V.msgs=()=>`<div class="ah"><div class="at"><b>संदेश</b></div></div><div class="sc">${Object.values(D().threads).sort((a,b)=>b.last-a.last).map(t=>{const m=t.msgs[t.msgs.length-1]||{};return `<button class="li" data-a="thread" data-v="${t.id}">${avatar(t.name,t.col)}<span class="lt"><b>${esc(t.name)}${t.blocked?' <em class="tg">ब्लॉक</em>':""}</b><small>${esc(m.file?"फ़ाइल: "+m.file.name:m.text||"")}</small></span><span class="lr">${m.time||""}${t.unread?`<i class="bd">${t.unread}</i>`:""}</span></button>`}).join("")||`<p class="emp">कोई संदेश नहीं</p>`}</div>`;
  V.thread=v=>{const t=D().threads[v.id];t.unread=0;badges();
-  const msgs=t.msgs.map(m=>`<div class="bub ${m.me?"me":""}">${m.file?`<button class="fcard" data-a="file" data-v="${m.file.id}"><span class="fic">${m.file.kind==="fir"?"PDF":"IMG"}</span><span><b>${esc(m.file.name)}</b><small>${esc(m.file.size||"1 पेज")} · खोलने के लिए टैप करें</small></span></button>`:""}${m.text?`<p>${linkify(m.text)}</p>`:""}${m.link?`<button class="lnk" data-a="link" data-v="${esc(m.link.url)}">${esc(m.link.text)}</button>`:""}<small>${m.time||""}${m.me?" ✓✓":""}</small></div>`).join("");
+  const msgs=t.msgs.map(m=>`<div class="bub ${m.me?"me":""}">${m.from?`<b class="frm" style="color:${m.fc||"#0f766e"}">${esc(m.from)}</b>`:""}${m.file?`<button class="fcard" data-a="file" data-v="${m.file.id}"><span class="fic">${m.file.icon||(m.file.kind==="fir"?"PDF":"IMG")}</span><span><b>${esc(m.file.name)}</b><small>${esc(m.file.size||"1 पेज")} · खोलने के लिए टैप करें</small></span></button>`:""}${m.text?`<p>${linkify(m.text)}</p>`:""}${m.link?`<button class="lnk" data-a="link" data-v="${esc(m.link.url)}">${esc(m.link.text)}</button>`:""}<small>${m.time||""}${m.me?" ✓✓":""}</small></div>`).join("");
   const warn=t.unknown&&!t.blocked?`<div class="unk">यह नंबर आपके संपर्कों में नहीं है।<div><button data-a="block" data-v="${t.id}">ब्लॉक करें</button><button data-a="report" data-v="${t.id}">रिपोर्ट करें</button></div></div>`:"";
   return `<div class="ah"><button class="ab" data-a="back" aria-label="वापस">‹</button>${avatar(t.name,t.col)}<div class="at"><b>${esc(t.name)}</b><small>${t.typing?"टाइप कर रहे हैं…":esc(t.num)}</small></div><button class="ab" data-a="menu" data-v="${t.id}" aria-label="मेनू">⋮</button></div>
   <div class="sc chat">${warn}${msgs}${t.typing?`<div class="bub typ"><p>• • •</p></div>`:""}</div>
   <div class="cin">${t.blocked?`<p class="mut" style="text-align:center;width:100%">आपने इस संपर्क को ब्लॉक किया है${t.reported?" और रिपोर्ट किया है":""}।</p>`:`<div class="qr">${(t.replies||[]).map((r,i)=>`<button data-a="reply" data-v="${i}">${esc(r.t)}</button>`).join("")}</div><div class="fake">संदेश लिखें…</div>`}</div>`};
  V.file=v=>{const f=D().files[v.id];
-  if(f.kind==="fir"){const n=f.lines.filter(l=>l[1]).length,got=Object.keys(f.found).filter(k=>f.lines[k][1]).length;
-   return head(esc(f.name),`रेड फ्लैग मिले: ${got}/${n}`)+`<div class="sc" style="background:#525659;padding:12px"><div class="firdoc"><h4>प्रथम सूचना रिपोर्ट (FIR)</h4><p class="fs">CONFIDENTIAL · केवल अभियुक्त के लिए</p>${f.lines.map((l,i)=>`<button class="fl ${f.found[i]?(l[1]?"hit":"miss"):""}" data-a="fir" data-v="${i}">${l[0]}</button>`).join("")}<div class="stamp">SEAL</div></div><p class="fhelp">जो पंक्ति शक पैदा करे, उस पर टैप करें।</p></div>`}
+  if(f.kind==="fir"){const n=f.lines.filter(l=>l[1]).length,got=Object.keys(f.found).filter(k=>f.lines[k][1]).length,soc=f.style==="soc";
+   return head(esc(f.name),`रेड फ्लैग मिले: ${got}/${n}`)+`<div class="sc" style="background:${soc?"#e9ebee":"#525659"};padding:12px">${f.top||""}<div class="firdoc${soc?" socdoc":""}">${soc?"":`<h4>${f.title||"प्रथम सूचना रिपोर्ट (FIR)"}</h4><p class="fs">${f.sub||"CONFIDENTIAL · केवल अभियुक्त के लिए"}</p>`}${f.lines.map((l,i)=>`<button class="fl ${f.found[i]?(l[1]?"hit":"miss"):""}" data-a="fir" data-v="${i}">${l[0]}</button>`).join("")}${soc?"":`<div class="stamp">SEAL</div>`}</div><p class="fhelp">${f.help||"जो पंक्ति शक पैदा करे, उस पर टैप करें।"}</p></div>`}
   if(f.kind==="sms")return head(esc(f.name))+`<div class="sc" style="padding:14px"><div class="smsimg">${f.html}</div></div>`;
   return head(esc(f.name))+`<div class="sc" style="padding:14px">${f.html}</div>`};
+ V.soc=v=>{const s=D().social;s.unread=0;badges();const tab=v.tab||"feed",rq=s.requests.filter(r=>!r.gone);
+  const tabs=`<div class="tabs">${[["feed","फ़ीड"],["req","फ्रेंड रिक्वेस्ट"]].map(t=>`<button data-a="stab" data-v="${t[0]}" class="${t[0]===tab?"on":""}">${t[1]}${t[0]==="req"&&rq.length?` <i class="bd">${rq.length}</i>`:""}</button>`).join("")}</div>`;
+  let b="";if(tab==="req")b=rq.length?rq.map(r=>`<div class="sreq">${avatar(r.name,r.col)}<div class="lt"><b>${esc(r.name)}</b><small>${esc(r.sub||"")}</small><div class="sbt">${r.file?`<button data-a="sprof" data-v="${r.id}">प्रोफ़ाइल देखें</button>`:""}<button class="pri" data-a="sacc" data-v="${r.id}">स्वीकार करें</button><button data-a="sdel" data-v="${r.id}">हटाएँ</button><button class="red" data-a="srep" data-v="${r.id}">रिपोर्ट</button></div></div></div>`).join(""):`<p class="emp">कोई नई फ्रेंड रिक्वेस्ट नहीं।</p>`;
+  else b=s.posts.filter(p=>!p.gone).map(p=>`<div class="spost"><div class="sph">${avatar(p.name,p.col)}<span class="lt"><b>${esc(p.name)}${p.tick?' <em class="vtk">✔</em>':""}</b><small>${esc(p.time||"अभी")}${p.ad?" · प्रायोजित":""}</small></span><button class="ab" data-a="spmenu" data-v="${p.id}" aria-label="मेनू">⋮</button></div>${p.from?`<p class="sfw">${esc(p.from)}</p>`:""}<p>${esc(p.text)}</p>${p.media?`<button class="smed" data-a="smed" data-v="${p.id}">${p.media}<span class="splay">▶</span></button>`:""}<div class="sact"><span>👍 ${p.likes||0}</span><button data-a="sshare" data-v="${p.id}">शेयर करें</button><button class="red" data-a="sprep" data-v="${p.id}">रिपोर्ट करें</button></div>${p.reported?`<p class="mut" style="padding:0 12px 8px">आपने यह पोस्ट रिपोर्ट की है।</p>`:""}</div>`).join("")||`<p class="emp">फ़ीड खाली है।</p>`;
+  return `<div class="ah socah"><div class="at"><b>${esc(s.app||"मित्रबुक")}</b><small>${esc(s.me||"")}</small></div><button class="ab" data-a="setgo" data-v="${s.setKey||"root"}" aria-label="प्राइवेसी">⚙</button></div>${tabs}<div class="sc soc">${b}</div>`};
  V.web=v=>{const W=D().web;let body="",bar=v.url||"";
   if(!v.url){body=`<div class="srch"><div class="slogo">खोज</div><form data-f="search"><input id="wq" placeholder="खोजें या वेब पता लिखें" autocomplete="off"><button class="sbtn">खोजें</button></form><div class="sug">${(W.suggest||[]).map(s=>`<button data-a="search" data-v="${esc(s)}">${esc(s)}</button>`).join("")}</div></div>`;bar="खोज"}
   else if(v.url.startsWith("q:")){const q=v.url.slice(2),res=W.search(q);bar="खोज: "+q;
@@ -99,7 +105,7 @@ CJ.makePhone=function(el,cb){
  V.pin=v=>{const it=findItem("pin",v.k);return head(it.t)+`<div class="sc pad">${D().set[v.k]?`<p class="ok">टू-स्टेप वेरिफिकेशन चालू है।</p>`:`<p class="mut">${v.step===2?"PIN दोबारा डालकर पुष्टि करें":"एक 6 अंकों का PIN बनाएँ जिसे कोई अंदाज़ा न लगा सके (जन्मतिथि नहीं)।"}</p><div class="dsp">${"●".repeat(S.pin.length)||"<span style='color:#9aa1ac'>6 अंक</span>"}</div><div class="kpd">${"123456789C0✓".split("").map(k=>`<button data-a="pk" data-v="${k}">${k}</button>`).join("")}</div>`}</div>`};
  function findItem(kind,k){for(const n of Object.values(D().settings))for(const it of n.items)if(it[kind]===k)return it;return {t:k,opts:[]}}
  /* ---------- calls ---------- */
- function videoScene(c){return `<svg class="vsc" viewBox="0 0 300 420" preserveAspectRatio="xMidYMid slice"><rect width="300" height="420" fill="#1e3a5f"/><rect y="270" width="300" height="150" fill="#5b4632"/><circle cx="150" cy="95" r="62" fill="#284b77" stroke="#c9a54a" stroke-width="5"/><path d="m150 55 11 24 26 3-19 18 5 26-23-13-23 13 5-26-19-18 26-3z" fill="#c9a54a"/><rect x="20" y="40" width="40" height="150" fill="#ff9933" opacity=".7"/><rect x="20" y="90" width="40" height="50" fill="#fff" opacity=".7"/><rect x="20" y="140" width="40" height="50" fill="#138808" opacity=".7"/>
+ function videoScene(c){if(c.scene)return typeof c.scene==="function"?c.scene(c):c.scene;return `<svg class="vsc" viewBox="0 0 300 420" preserveAspectRatio="xMidYMid slice"><rect width="300" height="420" fill="#1e3a5f"/><rect y="270" width="300" height="150" fill="#5b4632"/><circle cx="150" cy="95" r="62" fill="#284b77" stroke="#c9a54a" stroke-width="5"/><path d="m150 55 11 24 26 3-19 18 5 26-23-13-23 13 5-26-19-18 26-3z" fill="#c9a54a"/><rect x="20" y="40" width="40" height="150" fill="#ff9933" opacity=".7"/><rect x="20" y="90" width="40" height="50" fill="#fff" opacity=".7"/><rect x="20" y="140" width="40" height="50" fill="#138808" opacity=".7"/>
   <g class="ofc"><path d="M90 420c0-70 25-120 60-120s60 50 60 120z" fill="#b49a6a"/><rect x="140" y="290" width="20" height="22" fill="#c08a60"/><ellipse cx="150" cy="255" rx="34" ry="42" fill="#c68e5d"/><path d="M112 232c4-30 72-30 76 0z" fill="#3b4a2a"/><rect x="108" y="226" width="84" height="12" rx="5" fill="#2c3820"/><ellipse cx="137" cy="252" rx="4" ry="3" fill="#222"/><ellipse cx="163" cy="252" rx="4" ry="3" fill="#222"/><path d="M138 238h-12M174 238h-12" stroke="#222" stroke-width="3"/><ellipse class="mouth" cx="150" cy="278" rx="10" ry="3" fill="#7a2e2e"/><rect x="104" y="340" width="26" height="8" fill="#c9a54a"/><rect x="170" y="340" width="24" height="10" fill="#1e3a5f"/><text x="182" y="348" font-size="7" fill="#fff" text-anchor="middle">IPS</text></g>
   <rect x="0" y="380" width="300" height="40" fill="#0008"/><text x="12" y="405" font-size="14" fill="#ff4d4d" font-weight="700">● LIVE · DIGITAL ARREST · DO NOT DISCONNECT</text></svg>`}
  V.call=()=>{const c=S.call;
@@ -125,10 +131,10 @@ CJ.makePhone=function(el,cb){
   setTimeout(()=>{if(S.call!==c||c.stage!=="outgoing")return;if(!c.script){c.script={start:"x",nodes:{x:{say:["यह नंबर मौजूद नहीं है। कृपया नंबर जाँचकर फिर से डायल करें।"],end:true}}}}c.stage="active";c.t0=Date.now();runNode(c.script.start)},3200*SP())}
  function runNode(id){const c=S.call;if(!c)return;const n=c.script.nodes[id];if(!n){endCall("them");return}c.node=id;c.reached[id]=1;c.opts=null;c.busy=true;c.kp="";if(n.ev)emit(n.ev,{id:c.id});emit("call:node",{id:c.id,node:id});
   const L=(typeof n.say==="function"?n.say():n.say)||[];let k=0;
-  const step=()=>{if(S.call!==c||c.stage!=="active")return;if(k<L.length){const line=L[k];c.lines.push({t:line});render();k++;
+  const step=()=>{if(S.call!==c||c.stage!=="active")return;if(k<L.length){const L0=L[k],line=typeof L0==="object"?L0.t:L0,lv=typeof L0==="object"?L0.v:null;c.lines.push({t:line});render();k++;
     const base=(900+String(line).length*40)*SP();let gone=false;const nx=()=>{if(gone)return;gone=true;talk(false);clearTimeout(c.tm);c.tm=setTimeout(step,250*SP())};
     const pEl=lastLine();let on=false;CJ.karaoke(pEl,0);talk(true);
-    const talking=CJ.voice.speak(line,c.voice||(c.script&&c.script.voice)||"m",nx,{onPart:(i,d)=>{on=true;CJ.karaoke(pEl,d)}});
+    const talking=CJ.voice.speak(line,lv||c.voice||(c.script&&c.script.voice)||"m",nx,{onPart:(i,d)=>{on=true;CJ.karaoke(pEl,d)}});
     setTimeout(()=>{if(!on)CJ.karaoke(pEl,base/1000)},talking?1200:0);
     c.tm=setTimeout(nx,talking?Math.max(base,String(line).length*110+2500):base)}
    else{c.busy=false;if(n.end){render();c.tm=setTimeout(()=>endCall("them"),1400*SP())}else{c.opts=n.opts||[];render()}}};
@@ -141,29 +147,40 @@ CJ.makePhone=function(el,cb){
   emit(wasIn?"call:decline":"call:end",{id:c.id,by,dur:c.dur,node:c.node,reached:c.reached});
   setTimeout(()=>{if(S.call===c){S.call=null;render()}const L=S.later||[];S.later=[];L.forEach(x=>CJ.voice.speak(x[0],x[1],null,{queue:1}))},1400)}
  setInterval(()=>{const c=S.call;el.querySelectorAll(".pclk").forEach(e=>e.textContent=now());if(c&&c.stage==="active"&&c.t0){const s=Math.round((Date.now()-c.t0)/1000),e=el.querySelector(".ctm");if(e)e.textContent=String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");
-  if(c.kind==="video"&&c.cam&&s===25&&!c.longcam){c.longcam=1;emit("video:longcam",{id:c.id})}}},1000);
+  if(c.kind==="video"&&c.cam&&s===(c.longAt||25)&&!c.longcam){c.longcam=1;emit("video:longcam",{id:c.id})}}},1000);
  /* ---------- sheet ---------- */
  function sheet(){const s=S.sheet;if(!s)return "";if(s.kind==="thread"){const t=D().threads[s.id];
-  return `<div class="sht"><div class="shb"><b>${esc(t.name)}</b><button data-a="block" data-v="${t.id}">${t.blocked?"अनब्लॉक करें":"ब्लॉक करें"}</button><button data-a="report" data-v="${t.id}">रिपोर्ट करें</button><button data-a="blockrep" data-v="${t.id}" style="color:#dc2626">ब्लॉक करें और रिपोर्ट करें</button><button data-a="shclose">रद्द करें</button></div></div>`}return ""}
+  return `<div class="sht"><div class="shb"><b>${esc(t.name)}</b><button data-a="block" data-v="${t.id}">${t.blocked?"अनब्लॉक करें":"ब्लॉक करें"}</button><button data-a="report" data-v="${t.id}">रिपोर्ट करें</button><button data-a="blockrep" data-v="${t.id}" style="color:#dc2626">ब्लॉक करें और रिपोर्ट करें</button><button data-a="export" data-v="${t.id}">सबूत सेव करें (चैट + स्क्रीनशॉट)</button><button data-a="shclose">रद्द करें</button></div></div>`}
+  if(s.kind==="post"){const p=D().social.posts.find(x=>x.id===s.id);return `<div class="sht"><div class="shb"><b>${esc(p.name)} की पोस्ट</b>${(p.reasons||["झूठी जानकारी","धोखाधड़ी / स्कैम","किसी और का रूप धारण (नकली पहचान)"]).map((r,i)=>`<button data-a="spr" data-v="${p.id}|${i}">रिपोर्ट: ${esc(r)}</button>`).join("")}<button data-a="shclose">रद्द करें</button></div></div>`}return ""}
  /* ---------- render ---------- */
  function render(){if(!D())return;S.after=null;const v=S.view;const h=S.call?V.call():(V[v.a]||V.home)(v);scr.innerHTML=h+sheet();
   const sc=scr.querySelector(".chat,.ctr");if(sc)sc.scrollTop=sc.scrollHeight;if(S.after)S.after(scr);el.querySelectorAll(".pclk").forEach(e=>e.textContent=now());badges()}
  /* ---------- actions ---------- */
  const ACT={
   back,home,close,shclose:()=>{S.sheet=null;render()},
-  app:v=>go({a:v}),tab:v=>{S.view.tab=v;render()},
+  app:v=>{go({a:v});emit("app:open",{a:v})},tab:v=>{S.view.tab=v;render()},
   key:v=>{if(S.dial.length<16){S.dial+=v;tone(700+Number(v||5)*40,.08,.05)}render()},del:()=>{S.dial=S.dial.slice(0,-1);render()},
   dialcall:()=>{if(!S.dial)return toast("पहले नंबर डायल करें");const n=S.dial;S.dial="";dial(n)},
   recent:v=>go({a:"recent",i:+v}),callnum:v=>dial(v),ccall:v=>{const c=D().contacts[+v];dial(c.num,c.name)},
   copy:v=>{S.clip=v;toast("कॉपी किया गया: "+esc(v));emit("clip",{v})},
   spam:v=>{const t=Object.values(D().threads).find(t=>digits(t.num)===digits(v));if(t){t.blocked=t.reported=true}D().spam=D().spam||{};D().spam[digits(v)]=1;toast("नंबर ब्लॉक हुआ और स्पैम रिपोर्ट किया गया");emit("call:spam",{num:v});render()},
-  thread:v=>go({a:"thread",id:v}),file:v=>{go({a:"file",id:v});if(D().files[v].kind==="fir")say(["FIR खुल गई है।","जो पंक्ति शक पैदा करे, उस पर टैप करें।"]);emit("file:open",{id:v})},
+  thread:v=>{go({a:"thread",id:v});emit("msg:open",{id:v})},file:v=>{go({a:"file",id:v});const f=D().files[v];if(f.kind==="fir")say(f.say||["FIR खुल गई है।","जो पंक्ति शक पैदा करे, उस पर टैप करें।"]);emit("file:open",{id:v})},
   menu:v=>{S.sheet={kind:"thread",id:v};render()},
   block:v=>{const t=D().threads[v];t.blocked=!t.blocked;S.sheet=null;toast(t.blocked?"ब्लॉक किया गया। अब यह नंबर संदेश/कॉल नहीं कर पाएगा।":"अनब्लॉक किया गया");emit(t.blocked?"msg:block":"msg:unblock",{id:v});render()},
   report:v=>{const t=D().threads[v];t.reported=true;S.sheet=null;toast("रिपोर्ट भेजी गई। आख़िरी संदेश जाँच के लिए भेजे गए।");emit("msg:report",{id:v});render()},
   blockrep:v=>{const t=D().threads[v];t.blocked=t.reported=true;S.sheet=null;toast("ब्लॉक और रिपोर्ट किया गया");emit("msg:block",{id:v});emit("msg:report",{id:v});render()},
   reply:v=>{const t=D().threads[S.view.id],r=t.replies[+v];t.msgs.push({me:1,text:r.t,time:now()});t.last=Date.now();t.replies=r.keep?t.replies:t.replies.filter((x,i)=>i!==+v);render();emit("msg:reply",{id:t.id,ev:r.ev})},
   link:v=>emit("msg:link",{url:v}),
+  export:v=>{const t=D().threads[v];t.saved=true;S.sheet=null;toast("सबूत सेव हुआ: पूरी चैट, नंबर और स्क्रीनशॉट गैलरी में। इन्हें डिलीट न करें।",4200);emit("msg:export",{id:v});render()},
+  stab:v=>{S.view.tab=v;render()},
+  sprof:v=>{const r=D().social.requests.find(x=>x.id===v);ACT.file(r.file)},
+  sacc:v=>{const r=D().social.requests.find(x=>x.id===v);r.gone=1;r.acc=1;toast(esc(r.name)+" अब आपकी फ्रेंड लिस्ट में हैं");emit("soc:accept",{id:v});render()},
+  sdel:v=>{const r=D().social.requests.find(x=>x.id===v);r.gone=1;toast("रिक्वेस्ट हटा दी गई");emit("soc:decline",{id:v});render()},
+  srep:v=>{const r=D().social.requests.find(x=>x.id===v);r.gone=1;r.rep=1;toast("प्रोफ़ाइल रिपोर्ट हुई: ‘नकली प्रोफ़ाइल’। रिक्वेस्ट हटा दी गई।",3600);emit("soc:report",{id:v,req:1});emit("soc:decline",{id:v});render()},
+  smed:v=>{const p=D().social.posts.find(x=>x.id===v);emit("soc:play",{id:v});if(p.file)ACT.file(p.file)},
+  spmenu:v=>{S.sheet={kind:"post",id:v};render()},sprep:v=>{S.sheet={kind:"post",id:v};render()},
+  spr:v=>{const [id,i]=v.split("|");const p=D().social.posts.find(x=>x.id===id);p.reported=true;S.sheet=null;toast("पोस्ट रिपोर्ट हुई। प्लेटफ़ॉर्म इसकी जाँच करेगा।",3200);emit("soc:report",{id,why:+i});render()},
+  sshare:v=>{toast("बिना जाँचे शेयर करना = ठगी को आगे बढ़ाना",3200);emit("soc:share",{id:v})},
   fir:v=>{const f=D().files[S.view.id],i=+v,l=f.lines[i];if(f.found[i])return;f.found[i]=1;toast((l[1]?"<b style='color:#fca5a5'>रेड फ्लैग!</b> ":"<b style='color:#93c5fd'>यह रेड फ्लैग नहीं:</b> ")+l[2],5200);emit("file:tap",{id:S.view.id,i,flag:!!l[1]});
    if(f.lines.every((x,k)=>!x[1]||f.found[k])&&!f.done){f.done=1;emit("file:done",{id:S.view.id})}render()},
   search:v=>{go({a:"web",url:"q:"+v});say(["खोज के नतीजे आ गए।","हर नतीजे की वेबसाइट का पता ध्यान से पढ़ें।"]);emit("web:search",{q:v})},open:v=>{go({a:"web",url:v});const h=el.querySelector(".wp h3"),w=[...el.querySelectorAll(".wp .warn")].map(e=>e.textContent);if(h)say([h.textContent].concat(w))},webhome:()=>go({a:"web",url:""}),
@@ -189,7 +206,7 @@ CJ.makePhone=function(el,cb){
  el.addEventListener("submit",e=>{e.preventDefault();const f=e.target.dataset.f;
   if(f==="search"){const q=(e.target.querySelector("#wq").value||"").trim();if(q)ACT.search(q)}
   if(f==="bsend"){const g=id=>(scr.querySelector("#"+id).value||"").trim();const d={a:"bpin",acc:g("bAcc"),ifsc:g("bIfsc"),name:g("bName"),amt:digits(g("bAmt"))};if(!d.acc||!d.amt)return toast("खाता नंबर और राशि भरें");S.pin="";go(d)}});
- ban.addEventListener("click",()=>{const g=ban.dataset.go;ban.classList.add("hide");if(g){open(JSON.parse(g))}});
+ ban.addEventListener("click",()=>{const g=ban.dataset.go;ban.classList.add("hide");if(g){const v=JSON.parse(g);open(v);if(v.a==="thread")emit("msg:open",{id:v.id});else emit("app:open",{a:v.a})}});
  const API={
   el,render,open,close,go,toast,ring,dial,end:()=>endCall("me"),
   isOpen:()=>S.open,inCall:()=>!!(S.call&&S.call.stage!=="ended"),get clip(){return S.clip},set clip(v){S.clip=v},state:S,
@@ -200,7 +217,10 @@ CJ.makePhone=function(el,cb){
   addMsg(id,m,silent){const t=S.d.threads[id];if(!t)return;if(t.blocked&&!m.me){emit("msg:dropped",{id});return}m.time=m.time||now();t.msgs.push(m);t.last=Date.now();
    const viewing=S.open&&!S.call&&S.view.a==="thread"&&S.view.id===id;if(!viewing&&!m.me){t.unread++;if(!silent)API.notify(t.name,m.file?"फ़ाइल: "+m.file.name:String(m.text||"").slice(0,70),{a:"thread",id})}if(S.open)render();badges()},
   typeMsg(id,m,ms=1800){const t=S.d.threads[id];if(!t||t.blocked)return API.addMsg(id,m);t.typing=true;if(S.open)render();setTimeout(()=>{t.typing=false;API.addMsg(id,m)},ms*SP())},
-  badges
+  badges,
+  social:()=>S.d.social,
+  addPost(p,silent){const s=S.d.social;if(!s)return;s.posts.unshift(p);s.unread=(s.unread||0)+1;if(!silent)API.notify(s.app||"मित्रबुक",esc(p.name)+": "+String(p.text).slice(0,60),{a:"soc"});if(S.open)render();badges()},
+  addReq(r,silent){const s=S.d.social;if(!s)return;s.requests.unshift(r);s.unread=(s.unread||0)+1;if(!silent)API.notify(s.app||"मित्रबुक","नई फ्रेंड रिक्वेस्ट: "+esc(r.name),{a:"soc",tab:"req"});if(S.open)render();badges()}
  };
  return API};
 })();

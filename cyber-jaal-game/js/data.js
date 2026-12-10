@@ -5,7 +5,7 @@ const PART=n=>n<=35?0:n<=71?1:2;
 const PCOL=["#e3cc94","#d08a3c","#c0563a"];
 const PNAME=["भाग 1: राष्ट्र के रक्षक भी निशाने पर","भाग 2: आम भारतीय कैसे बनते हैं शिकार","भाग 3: डिजिटल भविष्य, उभरते खतरे"];
 const BOSS=[35,71,101];
-const PLAYABLE=[1];
+const PLAYABLE=[1,2,3,4,5,6];
 const RANKS=[[0,"रिक्रूट"],[150,"कैडेट"],[300,"साइबर स्काउट"],[600,"साइबर कमांडो"],[1500,"साइबर जनरल"]];
 return {STAGES,PART,PCOL,PNAME,BOSS,PLAYABLE,RANKS};
 })();

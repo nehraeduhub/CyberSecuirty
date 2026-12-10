@@ -24,11 +24,14 @@ PROFILES = {
     "girl": ("priyamvada", 1.15, 0.94, None),   # daughter Anjali, college student
     "ivr":  ("priyamvada", 1.00, 1.06, PHONE),  # 1930 / 100 helpline recording
     "me":   ("pratham",    1.00, 1.00, None),   # the player (Ramesh)
+    "mef":  ("priyamvada", 1.02, 1.00, None),   # the player when the hero is a woman (Anjali, Lakshmi)
     "m":    ("pratham",    0.95, 1.00, None),   # rickshaw driver, chaiwala
     "cop":  ("pratham",    0.92, 1.04, None),   # Head Constable Yadav
     "old":  ("pratham",    0.90, 1.15, None),   # Sharma ji, Master ji
     "scam": ("pratham",    0.88, 0.95, PHONE),  # scam caller on the phone
-    "boss": ("pratham",    0.82, 1.08, None),   # fake IPS officer
+    "boss": ("pratham",    0.82, 1.08, None),   # fake IPS officer, gang leaders
+    "boy":  ("pratham",    1.12, 0.94, None),   # young men: the son in Kota, students
+    "fscam":("priyamvada", 0.97, 1.00, PHONE),  # woman scam caller (honey trap, sextortion) on a phone line
 }
 
 voices = {}

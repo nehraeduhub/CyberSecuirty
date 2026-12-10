@@ -28,9 +28,9 @@ addEventListener("resize",resize);resize();
 /* ---------------- town plan: a small Indian colony (x east, z south) ---------------- */
 const BND=116;
 /* place -> [x, z, facing]: where the person you meet stands, and which way the building faces */
-const PLD={home:[-40,-55.2,0],neighbor:[-64,-54.6,0],police:[-40,59.4,Math.PI],cell:[40,57.6,Math.PI],boss:[62,-91.6,0]};
+const PLD={home:[-40,-55.2,0],neighbor:[-64,-54.6,0],police:[-40,59.4,Math.PI],cell:[40,57.6,Math.PI],boss:[62,-91.6,0],army:[88,59.8,Math.PI],bank:[-95,-7.9,0]};
 const PLC={};for(const k in PLD)PLC[k]=[PLD[k][0],PLD[k][1]];
-const PCOLR={police:0xffd166,cell:0x62d3ea,boss:0xff3b1f,home:0xff7ab6,neighbor:0x9be15d};
+const PCOLR={police:0xffd166,cell:0x62d3ea,boss:0xff3b1f,home:0xff7ab6,neighbor:0x9be15d,army:0xb5d334,bank:0xc084fc};
 const CRATES=[[-84,6.4],[22,-6.4],[92,6.4],[6.2,34],[-18,-48],[95,44.6]];
 /* roads: [x0,z0,x1,z1,width] (all straight, axis aligned) */
 const ROADS=[[-BND,0,BND,0,10],[0,-BND,0,BND,9],[-BND,-48,0,-48,7],[-BND,50,BND,50,8],[62,-4.9,62,-92,5.6]];
@@ -173,15 +173,15 @@ function label(txt,col="#fff",bg="rgba(15,12,9,.72)",sc=1){const c=document.crea
  const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;t.minFilter=T.LinearFilter;const s=new T.Sprite(new T.SpriteMaterial({map:t,transparent:true,toneMapped:false,fog:false}));s.scale.set(w/88*1.6*sc,1.6*sc,1);return s}
 /* police jeep: white body, blue stripe, red-blue light bar that flashes */
 const JEEPS=[];
-function jeep(x,z,ry,par=scene){const g=new T.Group(),b=(w,h,d,m,px,py,pz)=>{const o=new T.Mesh(new T.BoxGeometry(w,h,d),m);o.position.set(px,py,pz);o.castShadow=o.receiveShadow=true;g.add(o);return o};
- const wh=sm(0xf1f1ee,.35,.3),bl=sm(0x1d4ed8,.4,.3),gl=new T.MeshStandardMaterial({color:lin(0x0b1218),roughness:.05,metalness:.9});
+function jeep(x,z,ry,par=scene,army){const g=new T.Group(),b=(w,h,d,m,px,py,pz)=>{const o=new T.Mesh(new T.BoxGeometry(w,h,d),m);o.position.set(px,py,pz);o.castShadow=o.receiveShadow=true;g.add(o);return o};
+ const wh=sm(army?0x4f5a2e:0xf1f1ee,army?.75:.35,army?0:.3),bl=sm(army?0x3b4322:0x1d4ed8,.5,.2),gl=new T.MeshStandardMaterial({color:lin(0x0b1218),roughness:.05,metalness:.9});
  b(2,.9,4.4,wh,0,.95,0);b(1.92,.95,2.6,wh,0,1.85,.35);b(2.02,.22,4.42,bl,0,1.05,0);b(1.8,.62,.06,gl,0,1.95,-.96);[-1,1].forEach(s=>b(.06,.55,2.2,gl,s*.97,1.95,.4));
  b(2.04,.18,.25,sm(0x222222,.6),0,.62,-2.2);b(2.04,.18,.25,sm(0x222222,.6),0,.62,2.2);
  [[-1,-1.4],[1,-1.4],[-1,1.4],[1,1.4]].forEach(([a,c])=>{const w=new T.Mesh(new T.CylinderGeometry(.44,.44,.36,16),sm(0x111111,.9));w.rotation.z=Math.PI/2;w.position.set(a*.98,.44,c);w.castShadow=true;g.add(w)});
  const r=b(.6,.18,.34,glowMat(0xff2222),-.34,2.42,.4),blu=b(.6,.18,.34,glowMat(0x2255ff),.34,2.42,.4);b(.5,.3,.05,glowMat(0xfff3c4),-.62,1.05,-2.23);b(.5,.3,.05,glowMat(0xfff3c4),.62,1.05,-2.23);
- const lbl=label("पुलिस","#fff","rgba(29,78,216,.9)",.2);lbl.position.set(0,1.25,2.32);g.add(lbl);
+ const lbl=label(army?"सेना":"पुलिस","#fff",army?"rgba(59,67,34,.92)":"rgba(29,78,216,.9)",.2);lbl.position.set(0,1.25,2.32);g.add(lbl);
  g.position.set(x,0,z);g.rotation.y=ry;par.add(g);const gr=glow(-.34,2.5,.4,0xff2a2a,7,0,g),gb=glow(.34,2.5,.4,0x2a5bff,7,0,g);
- const o={g,r,bl:blu,gr,gb,col:{x0:x-2.3,x1:x+2.3,z0:z-2.3,z1:z+2.3,top:2.4}};cols.push(o.col);JEEPS.push(o);return o}
+ const o={g,r,bl:blu,gr,gb,army,col:{x0:x-2.3,x1:x+2.3,z0:z-2.3,z1:z+2.3,top:2.4}};if(army){gr.visible=gb.visible=false;r.material=blu.material=sm(0x2b2f1c,.6)}cols.push(o.col);JEEPS.push(o);return o}
 /* auto-rickshaw (parked, decorative) */
 function auto(x,z,ry){const g=new T.Group(),Y=sm(0xd9b310,.45,.2),Gn=sm(0x1f6b3a,.45,.2),K=sm(0x111111,.7),b=(w,h,d,m,px,py,pz)=>{const o=new T.Mesh(new T.BoxGeometry(w,h,d),m);o.position.set(px,py,pz);o.castShadow=true;g.add(o)};
  b(1.3,.5,2.4,Gn,0,.6,0);b(1.36,.08,2.3,K,0,1.75,.1);b(.08,.95,.08,K,-.62,1.25,1.15);b(.08,.95,.08,K,.62,1.25,1.15);b(1.1,.9,.6,Y,0,1.25,-.95);b(1,.5,.05,sm(0x0b1218,.1,.8),0,1.45,-1.26);b(1.2,.55,.6,K,0,1.05,.85);
@@ -222,14 +222,19 @@ const LOOKS={
  police:{shirt:0xb39a62,pants:0xa38b55,skin:SKIN[2],cap:0x8a7448,belt:1},
  police2:{f:1,shirt:0xb39a62,pants:0xa38b55,skin:SKIN[1],hair:0x0e0b09,belt:1},
  girl:{f:1,shirt:0xc7365f,pants:0xf0e2cc,skin:SKIN[3],dupatta:0xf2c14e},
- old:{shirt:0xefede6,pants:0xe8e4da,skin:SKIN[0],hair:0xb9b6b0,sc:.97,anim:"Sitting"}};
+ old:{shirt:0xefede6,pants:0xe8e4da,skin:SKIN[0],hair:0xb9b6b0,sc:.97,anim:"Sitting"},
+ army:{shirt:0x5b6236,pants:0x4b5320,skin:SKIN[2],cap:0x3f4626,belt:1},
+ wife:{f:1,shirt:0x9d174d,pants:0xfbcfe8,skin:SKIN[1],dupatta:0xfde68a},
+ aunty:{f:1,shirt:0x0e7490,pants:0x164e63,skin:SKIN[0],dupatta:0xfef3c7},
+ boy:{shirt:0x2563eb,pants:0x1e293b,skin:SKIN[3],hair:0x0d0a08},
+ guard:{shirt:0x1e3a8a,pants:0x111827,skin:SKIN[4],cap:0x111827,belt:1}};
 const INT=[],NPCS={},PB={};
 let HQ=null,SHUT=null,BARR=[],FAN=null,ROCK=null,RAIDJ=[],FIRE=null,SCAM=[],INTRO=null;
 
 /* ---------------- build the town ---------------- */
 function nearRoadCross(x,z,skip){return ROADS.some((r,i)=>{if(i===skip)return false;const [x0,z0,x1,z1,w]=r,hz=z0===z1;
  return hz?(Math.abs(z-z0)<w/2+9&&x>Math.min(x0,x1)-1&&x<Math.max(x0,x1)+1):(Math.abs(x-x0)<w/2+9&&z>Math.min(z0,z1)-1&&z<Math.max(z0,z1)+1)})}
-const RES=[[-56,-26,-74,-48],[-74,-52,-74,-48],[-52,-26,52,74],[26,56,52,76],[50,76,-112,-92],[-76,-24,10,42],[-10,10,-10,10]];/* reserved x0,x1,z0,z1 */
+const RES=[[70,108,52,84],[-106,-82,-26,-6],[-56,-26,-74,-48],[-74,-52,-74,-48],[-52,-26,52,74],[26,56,52,76],[50,76,-112,-92],[-76,-24,10,42],[-10,10,-10,10]];/* reserved x0,x1,z0,z1 */
 const inRes=(x,z,m=0)=>RES.some(r=>x>r[0]-m&&x<r[1]+m&&z>r[2]-m&&z<r[3]+m);
 function buildWorld(){mkMats();
  /* ground, park, distant skyline */
@@ -266,7 +271,7 @@ function buildWorld(){mkMats();
  poleLine([[65.4,-14,-1,0],[65.4,-38,-1,0],[65.4,-62,-1,0],[65.4,-84,-1,0]]);
  /* trees in the park, along roads and in yards */
  for(let i=0;i<26;i++){const x=PARK[0]+2+rnd()*(PARK[1]-PARK[0]-4),z=PARK[2]+2+rnd()*(PARK[3]-PARK[2]-4);if(Math.abs(z-26)<2)continue;tree(x,z,.85+rnd()*.5)}
- [[-90,-6.6],[-60,-6.6],[38,-6.6],[84,-6.6],[-96,44],[18,44],[74,44],[7.2,-30],[-7.2,70],[-7.2,92]].forEach(([x,z])=>{if(!cols.some(c=>x>c.x0-1&&x<c.x1+1&&z>c.z0-1&&z<c.z1+1))tree(x,z,.9+rnd()*.4)});
+ [[-78,-6.6],[-60,-6.6],[38,-6.6],[84,-6.6],[-96,44],[18,44],[74,44],[7.2,-30],[-7.2,70],[-7.2,92]].forEach(([x,z])=>{if(!cols.some(c=>x>c.x0-1&&x<c.x1+1&&z>c.z0-1&&z<c.z1+1))tree(x,z,.9+rnd()*.4)});
  /* park: path, benches, a tea stall by the road (Raju's) */
  bput(M.walk,boxG(PARK[1]-PARK[0]-2,.05,2.2,2),MX((PARK[0]+PARK[1])/2,.025,26));
  for(const bx of [-66,-50,-34])wbox(M.wood,2,.1,.5,bx,.45,24.4,0,1),wbox(M.iron,.08,.45,.45,bx-.9,0,24.4,0,1),wbox(M.iron,.08,.45,.45,bx+.9,0,24.4,0,1),wbox(M.wood,2,.5,.08,bx,.5,24.1,0,1);
@@ -274,7 +279,7 @@ function buildWorld(){mkMats();
   prop("barrel_stove",x+.8,.95,z-.4,0,.55);prop("plastic_monobloc_chair_01",x-1.2,0,z+1.6,2.6);prop("plastic_monobloc_chair_01",x+1.3,0,z+1.7,3.6);sign("राजू टी स्टॉल",2.6,.6,x,2.35,z-1.42,0,SSTY[3]);
   FIRE=[glow(x+.8,1.6,z-.4,0xff8a3a,1.4,.6)]}
  auto(-24,6.4,1.57);auto(30,-6.2,-1.57);prop("covered_car",-14,0,-6.4,Math.PI/2);prop("covered_car",50,0,6.5,-Math.PI/2);colRect(-14,-6.4,4.4,2,0,1.4);colRect(50,6.5,4.4,2,0,1.4);
- buildHome();buildNeighbor();buildPolice();buildCell();buildHQ();
+ buildHome();buildNeighbor();buildPolice();buildCell();buildHQ();buildArmy();buildBank();
  bflush();SIGN.tex.needsUpdate=true;
  /* place markers: a tall light pillar in the hint colour, a ring and a floating arrow */
  for(const k in PLC){const [x,z]=PLC[k],c=PCOLR[k],g=new T.Group();
@@ -299,7 +304,7 @@ function buildHome(){const x=-40,fz=-58;const b=bld(x,fz-5,0,12,10,2,{wall:M.wal
  FAN=prop("ceiling_fan",x+2,3.05,fz+1.8,0,1);const fl=new T.PointLight(0xffd9a0,0,9,2);fl.position.set(x+1,2.7,fz+1.6);scene.add(fl);LAMPS.push({x:x+1,y:2.7,z:fz+1.6,fixed:fl});
  prop("wall_clock",x+3.6,2.25,fz+.02,0,1.3);prop("planter_box_01",x-5,.25,fz+3,0,1);prop("planter_box_01",x+5,.25,fz+3,0,1);
  prop("plastic_monobloc_chair_01",x+2.2,.25,fz+1.6,.15);prop("plastic_monobloc_chair_01",x+3.6,.25,fz+1.4,-.4);prop("CoffeeTable_01",x+2.9,.25,fz+2.5,0,.7);prop("brass_diya_lantern",x-1.2,.25,fz+3.3,0,1.3);
- sign("रमेश कुमार",1.4,.36,x-1.3,1.7,fz+.06,0,["#1c1917","#f5d08a"]);
+ plate("home",1.4,.36,x-1.3,1.7,fz+.06,0,"#1c1917","#f5d08a");
  /* compound wall with a gate gap */
  const wz=fz+6.3;[[x-4.25,5.5],[x+4.25,5.5]].forEach(([cx,w])=>wbox(M.walls[0],w,1.25,.24,cx,0,wz,0,2,true));[-6.9,6.9].forEach(dx=>wbox(M.walls[0],.24,1.25,6.3,x+dx,0,fz+3.15,0,2,true));
  [-1.5,1.5].forEach(dx=>{wbox(M.paint,.45,1.7,.45,x+dx,0,wz,0,1,true)});for(let k=0;k<8;k++)wbox(M.iron,.03,1.2,.03,x-1.25+k*.18,.1,wz-.3+(k<4?0:0),0,1);
@@ -308,7 +313,7 @@ function buildHome(){const x=-40,fz=-58;const b=bld(x,fz-5,0,12,10,2,{wall:M.wal
 /* Sharma ji's older house: peeling paint, a rocking chair on the porch */
 function buildNeighbor(){const x=-64,fz=-57;bld(x,fz-4.5,0,10,9,1,{wall:M.peel,tank:true,lit:.8});
  wbox(M.conc,10,.22,3,x,0,fz+1.5,0,2);PLAT.push([x-5,x+5,fz,fz+3,.22]);wbox(M.tin,10.4,.08,3.4,x,2.85,fz+1.7,0,2);[-4.8,4.8].forEach(dx=>wbox(M.iron,.1,2.65,.1,x+dx,.2,fz+3.2,0,1,true));
- ROCK=new T.Group();ROCK.position.set(x,.22,fz+2.2);scene.add(ROCK);prop("Rockingchair_01",0,0,0,0,1,ROCK);sign("शर्मा निवास",1.6,.4,x+1.6,1.9,fz+.06,0,["#14532d","#fef3c7"]);
+ ROCK=new T.Group();ROCK.position.set(x,.22,fz+2.2);scene.add(ROCK);prop("Rockingchair_01",0,0,0,0,1,ROCK);plate("neighbor",1.6,.4,x+1.6,1.9,fz+.06,0,"#14532d","#fef3c7");
  prop("planter_box_01",x-3.5,.22,fz+2.6,0,.9);prop("old_tyre",x+4.3,.3,fz+3.6,1.2,1)}
 /* police chowki: tin shed, desk, barricades, a jeep with a light bar */
 function buildPolice(){const x=-40,fz=60.5;const b=bld(x,fz+4.5,Math.PI,14,9,1,{wall:M.walls[4],tank:true,noDoor:false,lit:.9});
@@ -343,9 +348,7 @@ function buildHQ(){const x=62,fz=-94,w=16,d=13,cz=fz-d/2;HQ=new T.Group();scene.
  SHUT=new T.Group();SHUT.position.set(x,2.6,fz+.06);scene.add(SHUT);{const sp=new T.Mesh(planeG(5.2,2.6,2.6),M.shut);sp.position.y=-1.3;sp.castShadow=sp.receiveShadow=true;SHUT.add(sp)}
  wbox(M.shut,5.3,.42,.42,x,2.6,fz+.12,0,1);
  /* inside: a fake 'CBI' studio built to scare people on video calls */
- const bd=panel((k,W,Hh)=>{k.fillStyle="#13284a";k.fillRect(0,0,W,Hh);k.fillStyle="#ff9933";k.fillRect(0,0,W*.18,Hh);k.fillStyle="#138808";k.fillRect(W*.82,0,W*.18,Hh);
-  k.strokeStyle="#e8c35a";k.lineWidth=10;k.beginPath();k.arc(W/2,Hh*.42,Hh*.25,0,7);k.stroke();k.fillStyle="#e8c35a";k.font=`700 ${Hh*.16|0}px Teko, sans-serif`;k.textAlign="center";k.fillText("C B I",W/2,Hh*.47);
-  k.font=`600 ${Hh*.08|0}px Hind`;k.fillStyle="#fff";k.fillText("‘केंद्रीय जाँच’ (नकली सेट)",W/2,Hh*.85)},8,3,1024,384,.25);bd.position.set(x,1.65,fz-d+.35);HQ.add(bd);EMIS.push(bd.material);
+ const bd=panel((k,W,Hh)=>hqDraw(k,W,Hh,"cbi"),8,3,1024,384,.25);HQ.userData.art=bd;bd.position.set(x,1.65,fz-d+.35);HQ.add(bd);EMIS.push(bd.material);
  for(const dx of [-4.5,-1.5,1.5,4.5]){prop("metal_office_desk",x+dx,0,fz-6.5,0,.85,HQ);prop("classic_laptop",x+dx,.67,fz-6.4,0,.75,HQ);prop("plastic_monobloc_chair_01",x+dx,0,fz-7.55,0,1,HQ);const s=mkChar({shirt:[0x334155,0x7f1d1d,0x3f3f46,0x14532d][(dx+4.5)/3|0],pants:0x1f2937,skin:SKIN[((dx+6)|0)%5],headset:1,anim:"Sitting"});s.g.position.set(x+dx,0,fz-7.5);HQ.add(s.g);SCAM.push(s)}
  const tl=prop("mounted_fluorescent_lights",x,3.25,fz-5,0,1.2,HQ);const hl=new T.PointLight(0xc8e0ff,0,16,2);hl.position.set(x,2.9,fz-5);HQ.add(hl);HQ.userData.light=hl;
  prop("security_camera_01",x+3,3.1,fz+.1,0,1.2);prop("security_light",x-3.2,3.1,fz+.05,0,1.4);
@@ -356,6 +359,63 @@ function buildHQ(){const x=62,fz=-94,w=16,d=13,cz=fz-d/2;HQ=new T.Group();scene.
  /* barricade at the alley mouth */
  [[60.2,-7.4],[63.8,-7.4]].forEach(([bx,bz])=>BARR.push(prop("concrete_road_barrier",bx,0,bz,0,1.3)));BARR.col={x0:58.6,x1:65.4,z0:-8,z1:-6.8,top:2};cols.push(BARR.col);
  BARR.sign=label("प्रवेश निषेध · बंद गली","#fff","rgba(185,28,28,.92)",.6);BARR.sign.position.set(62,2.4,-7.4);scene.add(BARR.sign)}
+
+/* house nameplates: each case has its own family */
+const PLATES={};
+function plate(k,w,h,x,y,z,ry,bg,fg){const p=panel(()=>{},w,h,384,96,.05);p.position.set(x,y,z);p.rotation.y=ry;scene.add(p);PLATES[k]={p,bg,fg};EMIS.push(p.material)}
+function setPlate(k,txt){const P=PLATES[k];if(!P)return;const t=P.p.material.map,c=t.image,x=c.getContext("2d");x.fillStyle=P.bg;x.fillRect(0,0,c.width,c.height);x.strokeStyle=P.fg;x.lineWidth=5;x.strokeRect(6,6,c.width-12,c.height-12);
+ x.fillStyle=P.fg;x.textAlign="center";x.textBaseline="middle";let s=58;do{x.font=`700 ${s}px Hind, sans-serif`;s-=4}while(x.measureText(txt).width>c.width-40&&s>20);x.fillText(txt,c.width/2,c.height/2+3);t.needsUpdate=true}
+/* the gang's den looks different in every case: a painted backdrop on the back wall */
+function hqDraw(k,W,Hh,kind){k.save();k.textAlign="center";k.textBaseline="middle";const cap=(t,y,c="#fff",s=.08)=>{k.font=`600 ${Hh*s|0}px Hind`;k.fillStyle=c;k.fillText(t,W/2,y)};
+ if(kind==="honey"){k.fillStyle="#2a1622";k.fillRect(0,0,W,Hh);const nm=["रिया","पूजा","नेहा","सिमरन","काव्या","अनु","प्रीति","सोनम"];
+  for(let i=0;i<8;i++){const x=60+i*(W-120)/7.6,y=Hh*.18+(i%2)*Hh*.26;k.fillStyle="#f9d6e4";k.fillRect(x,y,96,112);k.fillStyle=["#e0a0b8","#d6b48a","#c98f72","#e6c3a3"][i%4];k.beginPath();k.arc(x+48,y+46,26,0,7);k.fill();k.fillRect(x+18,y+76,60,36);
+   k.fillStyle="#831843";k.font=`600 22px Hind`;k.fillText(nm[i],x+48,y+128);k.strokeStyle="#ef4444";k.lineWidth=5;k.beginPath();k.moveTo(x,y);k.lineTo(x+96,y+112);k.stroke()}
+  cap("एक आदमी · आठ ‘लड़कियाँ’ · सब नकली प्रोफ़ाइल",Hh*.84,"#fda4af")}
+ else if(kind==="sext"){k.fillStyle="#140d1f";k.fillRect(0,0,W,Hh);k.strokeStyle="#f5f3ff";k.lineWidth=16;k.beginPath();k.arc(W*.22,Hh*.42,Hh*.24,0,7);k.stroke();
+  for(let i=0;i<6;i++){const x=W*.42+(i%3)*W*.18,y=Hh*.12+Math.floor(i/3)*Hh*.33;k.fillStyle="#1f2937";k.fillRect(x,y,W*.16,Hh*.27);k.fillStyle="#6b21a8";k.filter="blur(6px)";k.fillRect(x+12,y+12,W*.16-24,Hh*.27-24);k.filter="none";k.fillStyle="#ef4444";k.font="700 26px Teko, sans-serif";k.fillText("● REC",x+44,y+26)}
+  cap("रिकॉर्ड की गई वीडियो कॉल · ब्लैकमेल की फाइलें",Hh*.86,"#e9d5ff")}
+ else if(kind==="deep"){k.fillStyle="#16a34a";k.fillRect(0,0,W*.42,Hh);k.fillStyle="#0b1220";k.fillRect(W*.42,0,W*.58,Hh);
+  for(let i=0;i<2;i++){const x=W*.47+i*W*.26,y=Hh*.14;k.fillStyle="#111827";k.fillRect(x,y,W*.22,Hh*.5);k.strokeStyle="#22d3ee";k.lineWidth=2;const cx=x+W*.11,cy=y+Hh*.25;
+   for(let a=0;a<12;a++){k.beginPath();k.ellipse(cx,cy,40+a*3,56,0,0,7);k.stroke()}for(let r=-3;r<=3;r++){k.beginPath();k.moveTo(cx-60,cy+r*14);k.lineTo(cx+60,cy+r*14);k.stroke()}}
+  k.fillStyle="#fff";k.font=`700 ${Hh*.1|0}px Teko, sans-serif`;k.fillText("GREEN SCREEN",W*.21,Hh*.5);cap("AI चेहरा + नकली आवाज़ = डीपफेक",Hh*.82,"#a5f3fc")}
+ else if(kind==="voice"){k.fillStyle="#0c1a2b";k.fillRect(0,0,W,Hh);k.strokeStyle="#38bdf8";k.lineWidth=4;k.beginPath();for(let x=0;x<W;x+=4){const y=Hh*.4+Math.sin(x*.05)*Math.sin(x*.011)*Hh*.22;x?k.lineTo(x,y):k.moveTo(x,y)}k.stroke();
+  k.fillStyle="#fbbf24";k.font=`700 ${Hh*.09|0}px Teko, sans-serif`;["“पापा… बचाओ” · क्लोन 1","आवाज़ का नमूना: 30 सेकंड की रील"].forEach((t,i)=>k.fillText(t,W/2,Hh*(.66+i*.1)));cap("AI वॉइस क्लोन लैब",Hh*.14,"#7dd3fc",.1)}
+ else if(kind==="otp"){k.fillStyle="#111827";k.fillRect(0,0,W,Hh);for(let i=0;i<24;i++){const x=40+(i%12)*(W-80)/12,y=Hh*.12+Math.floor(i/12)*Hh*.32;k.fillStyle="#0f172a";k.fillRect(x,y,60,104);k.fillStyle="#22c55e";k.fillRect(x+6,y+8,48,80);k.fillStyle="#052e16";k.font="700 18px Teko, sans-serif";k.fillText(String(100000+i*37717%899999).slice(0,6),x+30,y+48)}
+  cap("चोरी के व्हाट्सऐप खाते · OTP गिरोह",Hh*.86,"#bbf7d0")}
+ else{k.fillStyle="#13284a";k.fillRect(0,0,W,Hh);k.fillStyle="#ff9933";k.fillRect(0,0,W*.18,Hh);k.fillStyle="#138808";k.fillRect(W*.82,0,W*.18,Hh);
+  k.strokeStyle="#e8c35a";k.lineWidth=10;k.beginPath();k.arc(W/2,Hh*.42,Hh*.25,0,7);k.stroke();k.fillStyle="#e8c35a";k.font=`700 ${Hh*.16|0}px Teko, sans-serif`;k.fillText("C B I",W/2,Hh*.47);
+  cap("‘केंद्रीय जाँच’ (नकली सेट)",Hh*.85)}
+ k.restore()}
+function hqArt(kind){const p=HQ&&HQ.userData.art;if(!p)return;const t=p.material.map,c=t.image;hqDraw(c.getContext("2d"),c.width,c.height,kind);t.needsUpdate=true}
+/* army unit (Honey Trap): compound wall, boom gate, sentry post, flag, barracks */
+let BOOM=null,FLAG=null;
+function buildArmy(){const x=88,fz=58.6,ol=sm(0x4b5320,.8),wh=sm(0xf1efe6,.7);
+ [[78.25,13.5],[97.75,13.5]].forEach(([cx,w])=>{wbox(M.stucco,w,1.9,.32,cx,0,fz,0,2,true);wbox(ol,w,.18,.36,cx,1.9,fz,0,1)});
+ [-1,1].forEach(s=>{wbox(M.stucco,.32,1.9,24,x+s*16,0,fz+12,0,2,true);wbox(ol,.36,.18,24,x+s*16,1.9,fz+12,0,1)});wbox(M.stucco,32,1.9,.32,x,0,fz+24,0,2,true);
+ [-3.2,3.2].forEach(dx=>{wbox(wh,.7,2.8,.7,x+dx,0,fz,0,1,true);wbox(ol,.8,.2,.8,x+dx,2.8,fz,0,1)});
+ sign("सैन्य क्षेत्र · प्रवेश निषेध",6.4,.7,x,3.4,fz-.4,Math.PI,["#3b4322","#fef3c7"]);wbox(M.iron,6.8,.12,.12,x,3.02,fz-.3,0,1);
+ BOOM=new T.Group();BOOM.position.set(x-2.9,1,fz-.5);scene.add(BOOM);for(let i=0;i<6;i++){const b=new T.Mesh(new T.BoxGeometry(.98,.12,.12),i%2?wh:sm(0xb91c1c,.5));b.position.x=.5+i;b.castShadow=true;BOOM.add(b)}
+ /* sentry post with sandbags */
+ const sb=sm(0xa89a6a,.95);for(let r=0;r<3;r++)for(let i=0;i<7;i++){const a=-1.3+i*.43+(r%2)*.2,bx=x-6.2+Math.cos(a)*1.3,bz=fz-1.6+Math.sin(a)*1.3;bput(sb,boxG(.62,.26,.36,1),MX(bx,.13+r*.26,bz,-a+Math.PI/2))}
+ colRect(x-6.2,fz-1.2,2.6,1.6,0,.8);wbox(ol,1.6,2.5,1.6,x+6.4,0,fz+1.4,0,1,true);bput(M.tin,boxG(2.1,.06,2.1,2),MX(x+6.4,2.55,fz+1.4,0,.08));
+ /* parade ground path lined with whitewashed stones, flag pole, barracks */
+ for(let z=fz+1.5;z<fz+8.6;z+=1.1)[-1.5,1.5].forEach(dx=>bput(wh,boxG(.32,.22,.22,1),MX(x+dx,.11,z)));
+ bput(wh,new T.CylinderGeometry(.06,.09,9,10),MX(x-7,4.5,fz+6));bput(ol,boxG(1.6,.5,1.6,1),MX(x-7,.25,fz+6));
+ const fc=document.createElement("canvas");fc.width=192;fc.height=128;{const k=fc.getContext("2d");["#ff9933","#ffffff","#138808"].forEach((c,i)=>{k.fillStyle=c;k.fillRect(0,i*43,192,43)});k.strokeStyle="#000080";k.lineWidth=3;k.beginPath();k.arc(96,64,17,0,7);k.stroke();for(let i=0;i<24;i++){const a=i/24*6.283;k.beginPath();k.moveTo(96,64);k.lineTo(96+Math.cos(a)*17,64+Math.sin(a)*17);k.stroke()}}
+ const ft=new T.CanvasTexture(fc);ft.encoding=T.sRGBEncoding;FLAG=new T.Mesh(new T.PlaneGeometry(2.1,1.4,16,4),new T.MeshStandardMaterial({map:ft,side:T.DoubleSide,roughness:.8}));FLAG.position.set(x-5.9,8.1,fz+6);FLAG.castShadow=true;scene.add(FLAG);FLAG.userData.p0=FLAG.geometry.attributes.position.array.slice();
+ bld(x,fz+19,Math.PI,26,9,1,{wall:M.stucco,tank:false,lit:.9,noDoor:false});wbox(ol,26.1,.5,9.1,x,0,fz+19,0,2);
+ sign("सैन्य इकाई · सुरक्षा कार्यालय",8,.9,x,3.1,fz+14.38,Math.PI,["#3b4322","#ffffff"]);
+ jeep(x+10,fz+7,Math.PI*.9,scene,1);prop("security_light",x+3.2,2.6,fz-.36,Math.PI,1.2);prop("plastic_monobloc_chair_01",x+5.6,0,fz+3,Math.PI*.8)}
+/* bank branch with an ATM (Voice Clone): blue band, glass doors, a guard's chair, a warning poster */
+function buildBank(){const x=-95,fz=-8.6;bld(x,fz-5.5,0,14,11,2,{wall:M.stucco,noDoor:true,lit:.9,tank:true,k0:1,bal:false});
+ wbox(sm(0x1e3a8a,.5),14.1,3.2,11.1,x,0,fz-5.5,0,2);wbox(M.tiles,11,.28,1.5,x,0,fz+.75,0,1.2);PLAT.push([x-5.5,x+5.5,fz,fz+1.5,.28]);
+ bput(M.glass,new T.PlaneGeometry(3.4,2.5),MX(x-1.5,1.55,fz+.07));wbox(M.iron,.08,2.6,.08,x-1.5,.28,fz+.08,0,1);bput(M.shopL,new T.PlaneGeometry(3.3,2.4),MX(x-1.5,1.55,fz+.04));
+ sign("जन सेवा बैंक",9,1.1,x,3.6,fz+.12,0,["#1e3a8a","#ffffff"],"शाखा: कॉलोनी रोड · ATM 24x7");
+ const atm=panel((k,w,h)=>{k.fillStyle="#0f172a";k.fillRect(0,0,w,h);k.fillStyle="#fbbf24";k.font="700 110px Teko, sans-serif";k.textAlign="center";k.fillText("ATM",w/2,120);k.fillStyle="#e0f2fe";k.font="600 30px Hind";k.fillText("पैसे जमा / निकासी",w/2,190)},1.6,1.6,256,256,.8);
+ atm.position.set(x+4,1.5,fz+.08);scene.add(atm);EMIS.push(atm.material);wbox(sm(0x94a3b8,.4,.6),1.9,2.6,.3,x+4,.28,fz-.1,0,1);
+ const ps=panel((k,w,h)=>{k.fillStyle="#fff7ed";k.fillRect(0,0,w,h);k.fillStyle="#b91c1c";k.font="700 46px Hind";k.textAlign="center";k.fillText("सावधान!",w/2,58);k.fillStyle="#111";k.font="600 30px Hind";
+  ["बैंक कभी OTP, PIN","या पासवर्ड नहीं माँगता।","घबराहट में पैसे न भेजें।"].forEach((l,i)=>k.fillText(l,w/2,112+i*42))},1.1,1.1,384,384,.05);ps.position.set(x+1.4,1.6,fz+.06);scene.add(ps);EMIS.push(ps.material);
+ prop("plastic_monobloc_chair_01",x-4.4,.28,fz+.8,.4);prop("planter_box_01",x-5.8,.28,fz+.7,0,.9);prop("security_camera_01",x+6.4,3.1,fz+.1,0,1.1)}
 
 /* ---------------- time of day: real HDR skies; lamps and windows glow as it gets dark ---------------- */
 const TOD={
@@ -377,21 +437,17 @@ function lampPool(c){if(!LP.length)return;const on=LP[0].userData.on||0;const ls
  LP.forEach((p,i)=>{const l=ls[i]&&ls[i][0];if(!l||!on){p.intensity=0;return}p.position.set(l.x,l.y,l.z);p.intensity=on*1.5})}
 
 function placeNPCs(){for(const k in NPCS){const g=NPCS[k].g;if(g.parent)g.parent.remove(g);delete NPCS[k]}for(let i=INT.length-1;i>=0;i--)if(INT[i].k==="npc")INT.splice(i,1);
- for(const n of CASE.npcs){const [x,z,ry]=PLD[n.place],m=mkChar(Object.assign({},LOOKS[n.look]||{}));
-  const lb=label(n.name,"#fff","rgba(15,12,9,.72)",.26);lb.position.y=n.place==="neighbor"?1.6:2.08;m.g.add(lb);
-  if(n.place==="neighbor"&&ROCK){m.g.position.set(0,.02,-.06);ROCK.add(m.g);m.seat=1}else{m.g.position.set(x,H(x,z),z);m.g.rotation.y=ry;scene.add(m.g)}
-  NPCS[n.id]=Object.assign(m,{x,z,ry0:ry,lb});INT.push({k:"npc",id:n.id,x,z,r:3.8,t:"बात करें: "+n.name,act:()=>CASE.talk(n.id,W)})}}
-let PL=null;function mkPlayer(){PL=mkChar({shirt:0x7d9bb8,pants:0x34343f,skin:SKIN[1],hair:0x14100d,phone:1});PL.face=0;scene.add(PL.g);PL.g.visible=false}
+ for(const n of CASE.npcs){const [px,pz,pry]=PLD[n.place],x=px+(n.at?n.at[0]:0),z=pz+(n.at?n.at[1]:0),ry=n.ry!=null?n.ry:pry,lk=typeof n.look==="string"?LOOKS[n.look]:n.look,m=mkChar(Object.assign({},lk||{}));
+  const rock=n.seat==="rock"||(n.seat==null&&n.place==="neighbor"&&lk&&lk.anim==="Sitting");const lb=label(n.name,"#fff","rgba(15,12,9,.72)",.26);lb.position.y=rock?1.6:2.08;m.g.add(lb);
+  if(rock&&ROCK){m.g.position.set(0,.02,-.06);ROCK.add(m.g);m.seat=1}else{m.g.position.set(x,H(x,z),z);m.g.rotation.y=ry;scene.add(m.g)}
+  NPCS[n.id]=Object.assign(m,{x,z,ry0:ry,lb,def:n});INT.push({k:"npc",id:n.id,x,z,r:3.8,t:"बात करें: "+n.name,act:()=>CASE.talk(n.id,W)})}}
+let PL=null,PLK="";const HERO0={shirt:0x7d9bb8,pants:0x34343f,skin:SKIN[1],hair:0x14100d};
+function mkPlayer(look){const o=Object.assign({},look||HERO0,{phone:1}),k=JSON.stringify(o);if(PL&&PLK===k)return;if(PL&&PL.g.parent)PL.g.parent.remove(PL.g);PL=mkChar(o);PLK=k;PL.face=0;scene.add(PL.g);PL.g.visible=false}
 
 /* ---------------- chapters: each story step is a chapter that unlocks in order ---------------- */
-const CH={land:["शाम की चाय","सब कुछ शांत है… पर कोई फोन बजने वाला है।"],call1:["अनजान कॉल","एक भारी आवाज़: ‘आप पर केस दर्ज है!’"],fir:["नकली FIR","कागज़ असली दिखता है… झूठ कहाँ छिपा है?"],
- block:["जाल काटो","ठग का रास्ता बंद करने का समय।"],verify:["सच की जाँच","असली पुलिस इस बारे में क्या कहती है?"],video:["वर्दी वाला वीडियो","कैमरे के उस पार बैठा ‘अफ़सर’ कौन है?"],
- family:["परिवार की ताकत","डर अकेले में बढ़ता है, साथ में टूटता है।"],chakshu:["चक्षु रिपोर्ट","एक रिपोर्ट से हज़ारों लोग बच सकते हैं।"],neighbor:["पड़ोसी की पुकार","शर्मा जी की आवाज़ काँप रही है…"],
- c1930:["गोल्डन ऑवर","घड़ी चल रही है! हर मिनट कीमती है।"],portal:["शिकायत दर्ज","सबूत ही पुलिस को ठग तक पहुँचाएँगे।"],settings:["फोन का कवच","छह सेटिंग्स, एक मज़बूत दीवार।"],
- cell:["साइबर सेल","इंस्पेक्टर मीरा के पास एक बड़ी खबर है।"],boss:["फाइनल रेड","धुंध के पीछे छिपा कॉल सेंटर अब सामने आएगा!"]};
-const chOf=st=>CH[st.id]||[st.obj,""];
-/* light follows the story: sunset, then dusk, then night */
-const TODS={land:"sunset",call1:"sunset",fir:"sunset",block:"sunset",verify:"dusk",video:"dusk",family:"dusk",chakshu:"dusk",neighbor:"night",c1930:"night",portal:"night",settings:"night",cell:"night",boss:"night"};
+/* chapter titles and the light of each step come from the case (CASE.world.ch / CASE.world.tod) */
+const WD=()=>(CASE&&CASE.world)||{};
+const chOf=st=>(WD().ch||{})[st.id]||[st.obj,""];
 function chapCard(i){const st=CASE.steps[i];if(!st)return;const [t,tz]=chOf(st),n=CASE.steps.length,c=$("chcard");
  c.innerHTML=`<small>अध्याय ${i+1} / ${n}</small><b>${esc(t)}</b><span>${esc(tz)}</span>`;c.classList.remove("on");void c.offsetWidth;c.classList.add("on");
  clearTimeout(chapCard.t);chapCard.t=setTimeout(()=>c.classList.remove("on"),2700);CJ.tone&&CJ.tone(523,.25,.05);setTimeout(()=>CJ.tone&&CJ.tone(784,.35,.05),160)}
@@ -413,16 +469,27 @@ const W={phone:PHN,
  after:(ms,fn)=>{const id=MID;setTimeout(()=>{if(G&&MID===id&&G.mode!=="win")fn()},ms*(CJ.speed||1))},
  dialog,dialogClose,mistake,good,spawnBoss:()=>spawnBoss(),msg,feed,
  step:()=>G&&CASE.steps[G.si]?CASE.steps[G.si].id:"",
- timer:(label,secs,onEnd)=>{G.tmr={label,left:secs,onEnd}},stopTimer:()=>{G.tmr=null;$("tmr").classList.add("hide")}};
+ timer:(label,secs,onEnd)=>{G.tmr={label,left:secs,onEnd}},stopTimer:()=>{G.tmr=null;$("tmr").classList.add("hide")},
+ /* story staging: camera shots, moving and animating people */
+ cine:(shots,done)=>cineQ(shots,done,G.si),shot:(k,cap,sub,o)=>placeShot(k,cap,sub,o),npcShot:(id,cap,sub,o)=>npcShot(id,cap,sub,o),
+ npc:id=>NPCS[id],put:(id,k,dx,dz,ry)=>putNPC(id,k,dx,dz,ry),show:(id,v)=>showNPC(id,v),
+ anim:(id,a,once)=>{const n=id==="me"?PL:NPCS[id];if(n)n.play(a,.35,once)},face:(id,tid)=>{const n=NPCS[id],t=tid==="me"?{x:pos.x,z:pos.z}:NPCS[tid];if(n&&t)n.g.rotation.y=Math.atan2(t.x-n.x,t.z-n.z)},
+ hq:k=>hqArt(k),plate:(k,t)=>setPlate(k,t),boom:up=>{if(BOOM)BOOM.userData.up=up?1:0},flag:k=>{G.flags=G.flags||{};return G.flags},
+ get flags(){G.flags=G.flags||{};return G.flags}};
+/* NPCs that appear only from (or until) a certain step */
+function npcVis(){if(!G)return;for(const k in NPCS){const n=NPCS[k],d=n.def||{};if(d.from==null&&d.until==null)continue;const idx=s=>CASE.steps.findIndex(x=>x.id===s);
+ const v=(d.from==null||G.si>=idx(d.from))&&(d.until==null||G.si<idx(d.until));showNPC(k,v)}}
+function showNPC(id,v){const n=NPCS[id];if(!n)return;n.g.visible=v;const o=INT.find(o=>o.k==="npc"&&o.id===id);if(o)o.done=!v}
+function putNPC(id,k,dx=0,dz=0,ry){const n=NPCS[id];if(!n)return;const p=typeof k==="string"?PLD[k]:k;n.x=p[0]+dx;n.z=p[1]+dz;if(n.g.parent!==scene){if(n.g.parent)n.g.parent.remove(n.g);scene.add(n.g);n.seat=0;n.lb.position.y=2.08}
+ n.g.position.set(n.x,H(n.x,n.z),n.z);n.g.rotation.y=n.ry0=ry!=null?ry:p[2];showNPC(id,true);const o=INT.find(o=>o.k==="npc"&&o.id===id);if(o){o.x=n.x;o.z=n.z}}
 function ev(t,d={}){if(!G||G.mode==="win")return;G.hist.push({t,d});try{CASE.any&&CASE.any(t,d,W)}catch(e){console.error(e)}
  const st=CASE.steps[G.si];if(st&&st.on&&st.on(t,d,W))advance();else objDraw()}
 function advance(){const st=CASE.steps[G.si];G.si++;G.xp+=100;if(st.done)st.done(W);if(st.id!=="land")feed(`चरण पूरा: <b>${esc(st.obj)}</b>`);enterStep()}
 function enterStep(){const st=CASE.steps[G.si];for(const k in PB)PB[k].visible=false;chapBar();
  if(!st){win();return}if(st.place&&PB[st.place])PB[st.place].visible=true;objDraw();taxiDraw();
- const tk=TODS[st.id];if(tk&&tk!==TODK)setTime(tk);
- const fam=NPCS.family;if(fam){const v=G.si>=CASE.steps.findIndex(s=>s.id==="video");fam.g.visible=v;const o=INT.find(o=>o.k==="npc"&&o.id==="family");if(o)o.done=!v}
+ const tk=(WD().tod||{})[st.id];if(tk&&tk!==TODK)setTime(tk);npcVis();
  if(st.place&&st.place!=="boss"&&G.si>0){const p=PLC[st.place];if(Math.hypot(pos.x-p[0],pos.z-p[1])>30)cineQ(placeShot(st.place),null,G.si)}
- P.ch=P.ch||{};if((P.ch[1]||0)<G.si+1){P.ch[1]=G.si+1;save()}chapCard(G.si);
+ P.ch=P.ch||{};if((P.ch[CASE.id]||0)<G.si+1){P.ch[CASE.id]=G.si+1;save()}chapCard(G.si);
  if(G.si>1){if(G.phone)PHN.toast("<b>अगला काम:</b><br>"+st.obj,4200);else setTimeout(()=>{if(G&&CASE.steps[G.si]===st)msg("अगला काम",st.obj)},1500)}
  if(st.enter)st.enter(W);const si=G.si,id=MID;
  setTimeout(()=>{if(!G||MID!==id||G.si!==si)return;if(st.on&&(st.on("step:enter",{},W)||G.hist.some(h=>st.on(h.t,h.d,W))))advance()},400)}
@@ -434,7 +501,7 @@ function good(text,xp=20){if(!G)return;G.xp+=xp;G.goods++;if(G.phone)PHN.toast(`
 /* NPC dialog: the NPC's own voice reads the line */
 /* The text lights up word by word with the voice; the answer buttons appear when the speaker has finished (tap the text to skip). */
 let dlgQ=false,dlgTok=0,talker=null;
-const VCOL={f:"#db2777",girl:"#c026d3",old:"#65a30d",cop:"#b45309",m:"#2563eb",ivr:"#0f766e",scam:"#7f1d1d",boss:"#991b1b",me:"#1d4ed8"};
+const VCOL={f:"#db2777",girl:"#c026d3",old:"#65a30d",cop:"#b45309",m:"#2563eb",ivr:"#0f766e",scam:"#7f1d1d",boss:"#991b1b",me:"#1d4ed8",boy:"#0284c7",fscam:"#be185d"};
 function dialog(name,text,opts,voice){if(!G)return;G.dlg=true;for(const k in K)K[k]=false;drag=null;const tok=++dlgTok,vc=voice||VO.npc(name),d=$("dlg");
  const o=opts||[{t:"आगे बढ़ें",fn:()=>dialogClose()}];
  d.innerHTML=`<div class="dh"><span class="dav" style="background:${VCOL[vc]||"#475569"}">${esc(String(name).charAt(0))}</span><b>${esc(name)}</b><span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></div><p class="dt">${text}</p><div class="dop">${o.map((x,i)=>`<button data-i="${i}">${esc(x.t)}</button>`).join("")}</div><small class="skip">आगे बढ़ने के लिए टैप करें</small>`;
@@ -466,21 +533,27 @@ function spawnFolk(){FOLK.forEach(f=>{const [x,z]=f[4],m=mkChar(f[2]);
 function resetSets(){if(SHUT)SHUT.scale.y=1;HQ.visible=false;HQ.userData.open=0;
  if(BARR.length){BARR[0].position.x=60.2;BARR[1].position.x=63.8;BARR.col.top=2;BARR.sign.visible=true}
  RAIDJ.forEach(j=>{scene.remove(j.g);j.col.top=-1;JEEPS.splice(JEEPS.indexOf(j),1)});RAIDJ=[];
- SCAM.forEach(s=>{s.play("Sitting",0)})}
-function newMatch(){clearMatch();seed=99;MID++;CASE=CJ.cases[1];CASE.reset&&CASE.reset();
- G={mode:"ground",t:0,hp:100,crates:0,xp:0,goods:0,hints:0,taxis:0,mist:{},si:0,hist:[],boss:null,bqi:0,bok:0,bknow:{},paused:false,phone:false,dlg:false,cine:false,cq:[],sit:true,tmr:null,start:Date.now()};
+ SCAM.forEach(s=>{s.play("Sitting",0)});if(BOOM){BOOM.rotation.z=0;BOOM.userData.up=0}}
+/* where the hero sits when the story opens: the veranda chair at home, or the rocking chair next door */
+function seatOf(k){if(k==="rock"){const p=ROCK.position;return {x:p.x,z:p.z,y:p.y,rock:1,stand:[p.x+1,p.z+2.4]}}
+ if(k==="chair"||!k){const [x,z]=INTRO.chair;return {x,z,y:.25,ry:.15,stand:INTRO.stand}}return null}
+function introShots(s,h){const {x,z}=s;return [{d:5,p:[x-74,58,z+98],p2:[x-38,26,z+42],l:[x-6,2,z-1.6],l2:[x-2.2,2,z-.6],cap:h.cap1||"शाम",sub:h.sub1||"शहर की एक शांत कॉलोनी"},
+ {d:4,p:[x+3.3,4.6,z+14.9],p2:[x+2,2.4,z+6.4],l:[x-.2,1.3,z-.4],l2:[x,1.1,z],cap:h.cap2||"",sub:h.sub2||""},
+ {d:2.2,p:[x+2.2,1.5,z+3.2],p2:[x+1.8,1.7,z+3.8],l:[x,1.05,z],l2:[x-.8,1.5,z+1.4],fn:()=>PL.play("Standing",.4,true)}]}
+function newMatch(){clearMatch();seed=99;MID++;CASE=CJ.cases[sel]||CJ.cases[1];CASE.reset&&CASE.reset();$("objH").textContent="केस "+CASE.id+": "+CASE.title;const Wd=WD(),h=Wd.hero||{};CJ.meF=!!(h.look&&h.look.f);
+ G={mode:"ground",t:0,hp:100,crates:0,xp:0,goods:0,hints:0,taxis:0,mist:{},si:0,hist:[],boss:null,bqi:0,bok:0,bknow:{},paused:false,phone:false,dlg:false,cine:false,cq:[],sit:true,tmr:null,start:Date.now(),flags:{}};
  INT.forEach(o=>{o.done=false;if(o.beacon)o.beacon.visible=true;if(o.meshes)o.meshes.forEach(m=>m.visible=true)});
+ mkPlayer(h.look);for(const k in PLATES)setPlate(k,(Wd.plates||{})[k]||"");hqArt((Wd.boss||{}).hq||"cbi");
  resetSets();placeNPCs();spawnFolk();PHN.setData(CASE.phoneData());$("phone").classList.add("hide");
- /* opening: Ramesh is having evening tea on his veranda */
- const [cx,cz]=INTRO.chair;PL.g.visible=true;PL.g.position.set(cx,.25,cz);PL.g.rotation.y=.15;PL.play("Sitting",0);PL.face=Math.PI;
- pos.set(INTRO.stand[0],H(INTRO.stand[0],INTRO.stand[1]),INTRO.stand[1]);yaw=Math.PI;pitch=-.12;
+ /* opening: the hero is sitting at home when the story begins */
+ const s=seatOf(h.seat);PL.g.visible=true;PL.face=Math.PI;
+ if(s){if(s.rock){ROCK.add(PL.g);PL.g.position.set(0,.02,-.06);PL.g.rotation.y=0}else{PL.g.position.set(s.x,s.y,s.z);PL.g.rotation.y=s.ry}PL.play("Sitting",0);pos.set(s.stand[0],H(s.stand[0],s.stand[1]),s.stand[1])}
+ else{const [x,z,ry]=h.start;pos.set(x,H(x,z),z);PL.g.position.copy(pos);PL.g.rotation.y=PL.face=ry;PL.play("Idle",0)}
+ yaw=s?Math.PI:h.start[2]+Math.PI;pitch=-.12;
  ["hud","phBtn"].forEach(i=>$(i).classList.remove("hide"));$("jump").classList.add("hide");$("touch").classList.toggle("hide",!coarse);$("tmr").classList.add("hide");$("dlg").classList.add("hide");
  talker=null;enterStep();
- const id=MID,[hx,hz]=PLC.home;
- cine([{d:5,p:[-112,58,42],p2:[-76,26,-14],l:[-44,2,-58],l2:[-40,2,-57],cap:"शाम 6:40",sub:"शहर की एक शांत कॉलोनी"},
-  {d:4,p:[-34.5,4.6,-41.5],p2:[-35.8,2.4,-50],l:[-38,1.3,-56.8],l2:[-37.8,1.1,-56.4],cap:"रमेश कुमार का घर",sub:"बरामदे में शाम की चाय… तभी फोन बजता है"},
-  {d:2.2,p:[-35.6,1.5,-53.2],p2:[-36,1.7,-52.6],l:[-37.8,1.05,-56.4],l2:[-38.6,1.5,-55],fn:()=>PL.play("Standing",.4,true)}],
-  ()=>{if(MID!==id||!G)return;G.sit=false;PL.play("Idle",.3);ev("world:land");taxiDraw()})}
+ const id=MID,shots=h.intro?h.intro():introShots(s||{x:h.start[0],z:h.start[1]},h);
+ cine(shots,()=>{if(MID!==id||!G)return;if(s&&s.rock){ROCK.remove(PL.g);scene.add(PL.g)}G.sit=false;PL.play("Idle",.3);ev("world:land");taxiDraw()})}
 /* HUD helpers */
 /* written instruction card (instructions are shown, not spoken) */
 let msgT=0;function msg(b,s="",long){const m=$("msg");m.innerHTML=`<b>${esc(b)}</b><span>${s}</span>`;m.classList.remove("pop");void m.offsetWidth;m.classList.add("pop");m.style.opacity=1;msgT=long===true?9:6}
@@ -513,51 +586,56 @@ function cineCam(dt){const c=CINE,s=c.shots[c.i];if(!s)return;c.t+=dt;const d=s.
 function cineQ(shots,done,si){if(!G)return;if(G.phone||G.dlg||G.paused||G.cine)G.cq.push([shots,done,si]);else cine(shots,done)}
 $("cineSkip").onclick=()=>endCine(true);
 /* establishing shot when a chapter sends you somewhere new */
-function placeShot(k){const [x,z,ry]=PLD[k],nx=Math.sin(ry),nz=Math.cos(ry),sx=nz,sz=-nx,st=CASE.steps[G.si];
- return [{d:3.4,p:[x+nx*30+sx*12,15,z+nz*30+sz*12],p2:[x+nx*13+sx*4,4.2,z+nz*13+sz*4],l:[x,2.5,z],l2:[x,1.6,z],cap:PNAMES[k],sub:st?chOf(st)[0]+": "+chOf(st)[1]:""}]}
+function placeShot(k,cap,sub,o={}){const [x,z,ry]=PLD[k],nx=Math.sin(ry),nz=Math.cos(ry),sx=nz,sz=-nx,st=CASE.steps[G.si];
+ return [{d:o.d||3.4,p:[x+nx*30+sx*12,15,z+nz*30+sz*12],p2:[x+nx*13+sx*4,4.2,z+nz*13+sz*4],l:[x,2.5,z],l2:[x,1.6,z],cap:cap||pname(k),sub:sub!=null?sub:st?chOf(st)[0]+": "+chOf(st)[1]:"",fn:o.fn}]}
+/* a close shot on one person (NPC id, or "me") */
+function npcShot(id,cap,sub,o={}){const n=id==="me"?{x:pos.x,z:pos.z,g:PL.g}:NPCS[id];if(!n)return [];const g=n.g,v=new T.Vector3();g.getWorldPosition(v);const r=g.rotation.y+(o.side||0),d=o.dist||3.2,hy=o.y||1.55;
+ return [{d:o.d||3,p:[v.x+Math.sin(r)*d+Math.cos(r)*1.2,hy+.15,v.z+Math.cos(r)*d-Math.sin(r)*1.2],p2:[v.x+Math.sin(r)*(d-.9)+Math.cos(r)*.5,hy,v.z+Math.cos(r)*(d-.9)-Math.sin(r)*.5],l:[v.x,hy-.1,v.z],cap,sub,fn:o.fn}]}
 
 /* ---------------- auto-rickshaw: one tap takes you to the current task's place ---------------- */
-const PNAMES={police:"पुलिस चौकी",cell:"साइबर सेल",boss:"ठगों का कॉल सेंटर",home:"आपका घर",neighbor:"शर्मा जी का घर"};
-const ARRD={home:3.2,neighbor:3,police:3.2,cell:3,boss:4.4};
+const PNAMES={police:"पुलिस चौकी",cell:"साइबर सेल",boss:"ठगों का अड्डा",home:"आपका घर",neighbor:"पड़ोसी का घर",army:"सैन्य इकाई",bank:"जन सेवा बैंक"};
+const pname=k=>(WD().places||{})[k]||PNAMES[k];
+const ARRD={home:3.2,neighbor:3,police:3.2,cell:3,boss:4.4,army:3.2,bank:3};
 function taxiTarget(){if(!G||G.mode!=="ground"||G.sit)return null;const st=CASE.steps[G.si];if(!st||!st.place)return null;const p=PLC[st.place];if(Math.hypot(pos.x-p[0],pos.z-p[1])<20)return null;return st.place}
-function taxiDraw(){const t=taxiTarget();const b=$("taxi");b.classList.toggle("hide",!t);if(t){b.innerHTML=`ऑटो से जाएँ: <b>${PNAMES[t]}</b> <kbd class="dk">T</kbd>`;}}
+function taxiDraw(){const t=taxiTarget();const b=$("taxi");b.classList.toggle("hide",!t);if(t){b.innerHTML=`ऑटो से जाएँ: <b>${pname(t)}</b> <kbd class="dk">T</kbd>`;}}
 function taxi(){const t=taxiTarget();if(!t||frozen()||G.riding)return;G.riding=1;G.taxis++;beep(520,.18);setTimeout(()=>beep(420,.22),220);
- $("fade").innerHTML=`<div><b>ऑटो-रिक्शा</b><span>${PNAMES[t]} जा रहे हैं…</span></div>`;$("fade").classList.add("on");
+ $("fade").innerHTML=`<div><b>ऑटो-रिक्शा</b><span>${pname(t)} जा रहे हैं…</span></div>`;$("fade").classList.add("on");
  const id=MID;setTimeout(()=>{if(!G||MID!==id)return;let [x,z,ry]=PLD[t];if(t==="boss"&&G.boss){x=G.boss.x;z=G.boss.z}const d=ARRD[t];x+=Math.sin(ry)*d;z+=Math.cos(ry)*d;
   pos.set(x,H(x,z),z);yaw=ry;pitch=-.12;vy=0;PL.face=ry+Math.PI;
   $("fade").classList.remove("on");G.riding=0;taxiDraw()},1300*(CJ.speed||1))}
 
 /* ---------------- final raid: the fake IPS is beaten with knowledge, not bullets ---------------- */
-function spawnBoss(){if(G.boss)return;const [x,z]=PLC.boss;const p=mkChar({shirt:0x8f7a4a,pants:0x7d6a40,skin:SKIN[2],cap:0x6d5a34,belt:1,sc:1.06});
+const BS=()=>WD().boss||{};
+function spawnBoss(){if(G.boss)return;const B=BS(),[x,z]=PLC.boss;const p=mkChar(Object.assign({sc:1.06},B.look||{shirt:0x8f7a4a,pants:0x7d6a40,skin:SKIN[2],cap:0x6d5a34,belt:1}));
  const sh=new T.Mesh(new T.SphereGeometry(1.25,24,16),new T.MeshBasicMaterial({color:0xff8a3c,transparent:true,opacity:.3,depthWrite:false,toneMapped:false}));sh.position.y=1;p.g.add(sh);
- const lb=label("फर्जी IPS अधिकारी","#ffd166","rgba(15,12,9,.72)",.3);lb.position.y=2.2;p.g.add(lb);
+ const lb=label(B.name||"ठगों का सरगना","#ffd166","rgba(15,12,9,.72)",.3);lb.position.y=2.2;p.g.add(lb);
  const bz=z+2;p.g.position.set(x,0,bz);scene.add(p.g);G.boss=Object.assign(p,{x,z:bz,sh,lb,taunt:0,done:false});
- INT.push({k:"boss",x,z:bz,r:7,t:"‘फर्जी IPS’ का सामना करें: सवालों के सही जवाब दें",act:bossModal});
+ INT.push({k:"boss",x,z:bz,r:7,t:"‘"+(B.short||"सरगना")+"’ का सामना करें: सवालों के सही जवाब दें",act:bossModal});
  /* Inspector Meera joins the raid */
- const m=NPCS.cyber;if(m){m.x=x-3.6;m.z=bz+6;m.g.position.set(m.x,0,m.z);const o=INT.find(o=>o.k==="npc"&&o.id==="cyber");if(o){o.x=m.x;o.z=m.z}}
+ if(NPCS[B.cop||"cyber"])putNPC(B.cop||"cyber",[x-3.6,bz+6,Math.PI]);(B.join||[]).forEach((j,i)=>{if(NPCS[j])putNPC(j,[x+3.4-i*1.6,bz+6.6,Math.PI])});
  /* police block the alley: barricade moves aside, jeeps with flashing lights */
  const open=()=>{if(!G)return;HQ.visible=true;BARR[0].position.x=57.4;BARR[1].position.x=66.6;BARR.col.top=-1;BARR.sign.visible=false;
   if(!RAIDJ.length)RAIDJ=[jeep(55.5,-2.6,.35),jeep(60.6,-80,.05)]};open();
- PB.boss.visible=true;msg("फाइनल रेड!","ठगों के कॉल सेंटर चलें (ऑटो भी ले सकते हैं)। ‘फर्जी IPS’ का डर-कवच 3 सही जवाबों से टूटेगा।");taxiDraw();
- cineQ([{d:3.8,p:[52,9,8],p2:[59.5,4.6,-5],l:[62,1.6,-36],l2:[62,1.4,-60],cap:"फाइनल रेड",sub:"पुलिस ने ठगों की गली घेर ली"}])}
+ PB.boss.visible=true;msg("फाइनल रेड!","ठगों के अड्डे पर चलें (ऑटो भी ले सकते हैं)। ‘"+(B.short||"सरगना")+"’ का डर-कवच 3 सही जवाबों से टूटेगा।");taxiDraw();
+ cineQ([{d:3.8,p:[52,9,8],p2:[59.5,4.6,-5],l:[62,1.6,-36],l2:[62,1.4,-60],cap:"फाइनल रेड",sub:B.raid||"पुलिस ने ठगों की गली घेर ली"}])}
 /* the shutter rolls up when you reach the call centre */
-function shutterScene(B){const id=MID;
+function shutterScene(Bo){const id=MID,B=BS();
  cine([{d:2.8,p:[66.5,2.3,-81],p2:[64.6,2,-85.5],l:[62,1.7,-94],l2:[62,1.5,-94],cap:"शटर उठ रहा है…",fn:()=>{HQ.userData.open=1;beep(180,.5)}},
-  {d:3.2,p:[66,1.8,-88.6],p2:[64.8,1.75,-91.2],l:[61,1.5,-101],l2:[60.5,1.4,-102],cap:"अंदर: नकली ‘CBI’ स्टूडियो",sub:"यहीं से ‘पुलिस अफ़सर’ बनकर वीडियो कॉल होते थे"},
-  {d:2,p:[B.x+2.2,1.7,B.z+3.4],p2:[B.x+1.4,1.65,B.z+2.6],l:[B.x,1.55,B.z],fn:()=>{SHUT.scale.y=.06;talker=B;CJ.voice.speak("रुको! मैं CBI का बड़ा अधिकारी हूँ। मेरे पास मत आना!","boss")}}],
-  ()=>{if(MID===id&&G)msg("डर-कवच तोड़ें","‘फर्जी IPS’ के पास जाएँ और "+(coarse?"‘बात करें’ बटन":"<kbd>E</kbd>")+" दबाएँ। 3 सही जवाब उसका झूठ तोड़ देंगे।")})}
+  {d:3.2,p:[66,1.8,-88.6],p2:[64.8,1.75,-91.2],l:[61,1.5,-101],l2:[60.5,1.4,-102],cap:B.inCap||"अंदर: ठगों का अड्डा",sub:B.inSub||""},
+  {d:2,p:[Bo.x+2.2,1.7,Bo.z+3.4],p2:[Bo.x+1.4,1.65,Bo.z+2.6],l:[Bo.x,1.55,Bo.z],fn:()=>{SHUT.scale.y=.06;talker=Bo;CJ.voice.speak(B.shout||"रुको! मेरे पास मत आना!",B.voice||"boss")}}],
+  ()=>{if(MID===id&&G)msg("डर-कवच तोड़ें","‘"+(B.short||"सरगना")+"’ के पास जाएँ और "+(coarse?"‘बात करें’ बटन":"<kbd>E</kbd>")+" दबाएँ। 3 सही जवाब उसका झूठ तोड़ देंगे।")})}
 const NEED=3;
-function bossModal(){const b=G.boss;if(!b||b.done)return;const qi=G.bqi%CASE.quiz.length,q=CASE.quiz[qi];
- const taunt=G.bqi===0?"तुम मुझे नहीं पकड़ सकते! मैं CBI का अधिकारी हूँ!":"डरो मुझसे! यह सब सच है!";
+function bossModal(){const b=G.boss;if(!b||b.done)return;const B=BS(),qi=G.bqi%CASE.quiz.length,q=CASE.quiz[qi],tt=B.taunts||["तुम मुझे नहीं पकड़ सकते!","डरो मुझसे!"];
+ const taunt=G.bqi===0?tt[0]:tt[1+(G.bqi-1)%(tt.length-1||1)]||tt[0];
  modal(`<div class="qtop"><span class="tag hot">डर-कवच तोड़ें · सवाल ${G.bqi+1} · सही जवाब ${G.bok}/${NEED}</span><div class="shield">${[0,1,2].map(k=>`<i class="${k<G.bok?"br":""}"></i>`).join("")}</div></div>
-  <div class="taunt"><span class="dav" style="background:#991b1b">फ</span><p><b>फर्जी IPS:</b> <span id="tnt">${taunt}</span></p></div>
+  <div class="taunt"><span class="dav" style="background:#991b1b">${esc((B.short||"स").charAt(0))}</span><p><b>${esc(B.short||"सरगना")}:</b> <span id="tnt">${taunt}</span></p></div>
   <p class="q" id="qq" style="font-size:22px">${q[0]}</p><div class="choices wait">${q[1].map((o,j)=>`<button data-j="${j}"><b>${"ABCD"[j]}</b>${o}</button>`).join("")}</div><button class="mini skipq" id="skq">सारे विकल्प अभी दिखाएँ</button><div class="fb" id="fb"></div>`);
  const ch=$("mc").querySelector(".choices"),bs=[...ch.querySelectorAll("button")],qq=$("qq"),tn=$("tnt"),showAll=()=>{ch.classList.remove("wait");bs.forEach(b=>b.classList.add("in"));bs.forEach(b=>b.classList.remove("rd"));const k=$("skq");if(k)k.remove()};
  CJ.karaoke(tn,0);CJ.karaoke(qq,0);$("skq").onclick=()=>{CJ.voice.stop();CJ.karaoke(qq,.01);CJ.karaoke(tn,.01);showAll()};
  const readQ=()=>{const fb=$("fb");if(!(G&&G.paused&&fb&&!fb.innerHTML))return;
   const ok=CJ.voice.speak([q[0]].concat(q[1].map((o,j)=>"विकल्प "+(j+1)+": "+o)),"nar",showAll,{qa:1,onPart:(i,d)=>{if(i===0)CJ.karaoke(qq,d);else{bs.forEach(b=>b.classList.remove("rd"));const b=bs[i-1];if(b)b.classList.add("in","rd")}}});
   if(!ok){CJ.karaoke(qq,.6);showAll()}};
- if(!CJ.voice.speak(taunt,"boss",readQ,{onPart:(i,d)=>CJ.karaoke(tn,d)})){CJ.karaoke(tn,.4);readQ()}
+ if(!CJ.voice.speak(taunt,B.voice||"boss",readQ,{onPart:(i,d)=>CJ.karaoke(tn,d)})){CJ.karaoke(tn,.4);readQ()}
  bs.forEach(bt=>bt.onclick=()=>{if(!bt.classList.contains("in"))return;const j=+bt.dataset.j,ok=j===q[2];if(G.bknow[qi]==null)G.bknow[qi]=ok;
   $("mc").querySelectorAll(".choices button").forEach((x,k)=>{x.disabled=true;if(k===q[2])x.style.borderColor="var(--cy)"});if(!ok)bt.style.borderColor="var(--or)";
   if(ok)G.bok++;const last=G.bok>=NEED;
@@ -565,35 +643,35 @@ function bossModal(){const b=G.boss;if(!b||b.done)return;const qi=G.bqi%CASE.qui
   showAll();CJ.voice.speak([ok?"सही जवाब!":"गलत जवाब।",q[3]],"nar",null,{qa:1});if(ok){const sh=$("mc").querySelectorAll(".shield i")[G.bok-1];if(sh)sh.classList.add("br","crack")}
   if(!ok)hurt(5);b.sh.material.opacity=.3*(1-G.bok/NEED);
   $("nx").onclick=()=>{G.bqi++;if(last){closeModal();arrest()}else bossModal()};$("nx").focus()})}
-function arrest(){const b=G.boss;b.done=true;b.sh.visible=false;const o=INT.find(o=>o.k==="boss");if(o)o.done=true;
- const m=NPCS.cyber;if(m){m.x=b.x-1.3;m.z=b.z+1.2;m.g.position.set(m.x,0,m.z);m.g.rotation.y=Math.atan2(b.x-m.x,b.z-m.z)}
+function arrest(){const b=G.boss,B=BS(),cid=B.cop||"cyber",cop=NPCS[cid];b.done=true;b.sh.visible=false;const o=INT.find(o=>o.k==="boss");if(o)o.done=true;
+ if(cop){putNPC(cid,[b.x-1.3,b.z+1.2,Math.atan2(1.3,-1.2)])}
  b.g.rotation.y=Math.atan2(pos.x-b.x,pos.z-b.z);b.play("Idle");SCAM.forEach((s,i)=>setTimeout(()=>s.play("Idle",.5),i*250));
  b.lb.visible=false;const l2=label("गिरफ्तार","#86efac","rgba(15,12,9,.8)",.32);l2.position.y=2.2;b.g.add(l2);
- msg("डिजिटल अरेस्ट का जाल टूटा!","इंस्पेक्टर मीरा ने ठगों के सरगना को गिरफ्तार कर लिया।",true);feed("<b>फर्जी IPS अधिकारी</b> गिरफ्तार");
- const id=MID;talker=NPCS.cyber||null;
- cine([{d:7,p:[b.x+4.2,2.4,b.z+4.6],p2:[b.x-3.6,1.9,b.z+4.4],l:[b.x-.5,1.3,b.z],cap:"गिरफ्तार!",sub:"असली पुलिस, असली कानून"}]);
- dialog("इंस्पेक्टर मीरा","तुम्हारा खेल खत्म! तुम असली कानून के तहत गिरफ्तार हो। लोगों को डराकर ठगना अपराध है।",[{t:"केस पूरा करें",fn:()=>{dialogClose();if(MID===id&&G&&G.mode!=="win")setTimeout(()=>ev("boss:dead",{}),600)}}],"f");
+ msg(B.arrestT||"जाल टूटा!",B.arrestS||"ठगों का सरगना गिरफ्तार।",true);feed("<b>"+esc(B.name||"सरगना")+"</b> गिरफ्तार");
+ const id=MID;talker=cop||null;
+ cine([{d:7,p:[b.x+4.2,2.4,b.z+4.6],p2:[b.x-3.6,1.9,b.z+4.4],l:[b.x-.5,1.3,b.z],cap:"गिरफ्तार!",sub:B.arrestCap||"असली पुलिस, असली कानून"}]);
+ dialog(cop?cop.def.name:"पुलिस",B.copLine||"तुम्हारा खेल खत्म! तुम असली कानून के तहत गिरफ्तार हो।",[{t:"केस पूरा करें",fn:()=>{dialogClose();if(MID===id&&G&&G.mode!=="win")setTimeout(()=>ev("boss:dead",{}),600)}}],cop?cop.def.voice:"f");
  setTimeout(()=>{if(MID===id&&G&&G.si<CASE.steps.length&&CASE.steps[G.si].id==="boss")ev("boss:dead",{})},CJ.speed&&CJ.speed<.3?1500:25000)}
 
 /* end screen: a short celebration shot, then the report card */
 function forceClosePhone(){try{PHN.state.call=null;PHN.close()}catch(e){}$("phone").classList.add("hide");dialogClose()}
 function win(){G.mode="win";forceClosePhone();$("tmr").classList.add("hide");$("taxi").classList.add("hide");endCine();
- const c=pos.clone();PL.g.rotation.y=PL.face=Math.atan2(G.boss?G.boss.x-c.x:0,G.boss?G.boss.z-c.z:1)+0;PL.play("Clapping",.3);if(NPCS.cyber)NPCS.cyber.play("Clapping",.3);
- cine([{d:3.6,p:[c.x+3.4,2,c.z+3],p2:[c.x-2.6,1.8,c.z+3.4],l:[c.x,1.3,c.z],cap:"केस सॉल्व्ड!",sub:"डिजिटल अरेस्ट का जाल टूट गया"}],winCard)}
+ const c=pos.clone();PL.g.rotation.y=PL.face=Math.atan2(G.boss?G.boss.x-c.x:0,G.boss?G.boss.z-c.z:1)+0;PL.play("Clapping",.3);const cp=NPCS[BS().cop||"cyber"];if(cp)cp.play("Clapping",.3);
+ cine([{d:3.6,p:[c.x+3.4,2,c.z+3],p2:[c.x-2.6,1.8,c.z+3.4],l:[c.x,1.3,c.z],cap:"केस सॉल्व्ड!",sub:BS().winSub||"ठगी का जाल टूट गया"}],winCard)}
 function winCard(){if(!G)return;
  const m=Object.values(G.mist),qk=Object.values(G.bknow).filter(Boolean).length,mins=Math.max(1,Math.round((Date.now()-G.start)/60000));
  const medal=m.length<=1?["गोल्ड","#f2c14e"]:m.length<=4?["सिल्वर","#cfd6dc"]:["ब्रॉन्ज़","#c07a43"];
- const xp=Math.max(100,300+G.xp+qk*40+Math.round(G.hp)*2-m.length*40),first=!P.cleared.includes(1);if(first)P.cleared.push(1);P.ch=P.ch||{};P.ch[1]=CASE.steps.length+1;chapBar();
- if(xp>(P.best[1]||0)){P.xp+=xp-(P.best[1]||0);P.best[1]=xp}save();
+ const xp=Math.max(100,300+G.xp+qk*40+Math.round(G.hp)*2-m.length*40),n=CASE.id,first=!P.cleared.includes(n);if(first)P.cleared.push(n);P.ch=P.ch||{};P.ch[n]=CASE.steps.length+1;chapBar();
+ if(xp>(P.best[n]||0)){P.xp+=xp-(P.best[n]||0);P.best[n]=xp}save();const nx=STAGES[n],nxp=PLAYABLE.includes(n+1);
  modal(`<div class="res"><svg width="90" height="108" viewBox="0 0 110 130"><path d="M30 0h22l-8 40H22zM58 0h22l-8 40H50z" fill="#c0563a"/><circle cx="55" cy="82" r="42" fill="${medal[1]}" stroke="#000" stroke-width="3"/><circle cx="55" cy="82" r="31" fill="none" stroke="#0005" stroke-width="3"/><path d="M55 60l7 14 15 2-11 10 3 15-14-7-14 7 3-15-11-10 15-2z" fill="#0004"/></svg>
- <div class="big">केस सॉल्व्ड!</div><h2 style="margin:6px 0">${medal[0]} मेडल · आप Digital Arrest के जाल से बच निकले</h2>
+ <div class="big">केस सॉल्व्ड!</div><h2 style="margin:6px 0">${medal[0]} मेडल · आप ${esc(BS().escaped||CASE.title)} के जाल से बच निकले</h2>
  <div class="grid3"><div><b>${m.length}</b>गलतियाँ</div><div><b>${G.goods}</b>सही फैसले</div><div><b>${Math.round(G.hp)}%</b>सतर्कता</div><div><b>${G.crates}/6</b>सुराग फाइलें</div><div><b>${mins} मि.</b>समय</div><div><b>${xp}</b>XP</div></div>
  <div class="rev"><h3>${m.length?"आपकी गलतियाँ और सही तरीका":"कोई गलती नहीं! शानदार।"}</h3>${m.map(x=>`<p><b>${esc(x.title)}</b><br>${x.fix}</p>`).join("")}</div>
  <div class="rev ok"><h3>इस केस की 6 सीख</h3><ol>${CASE.recap.map(r=>`<li>${r}</li>`).join("")}</ol></div>
  <div class="help"><b>असली ज़िंदगी:</b> पैसा गया हो तो तुरंत <b>1930</b> पर कॉल करें और <a href="https://www.cybercrime.gov.in" rel="noopener">www.cybercrime.gov.in</a> पर शिकायत करें। संदिग्ध कॉल/मैसेज की रिपोर्ट <a href="https://sancharsaathi.gov.in" rel="noopener">sancharsaathi.gov.in</a> (चक्षु) पर करें।</div>
- <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px"><button class="go" id="nxS">अगला स्टेज: Honey Trap</button><button id="re">फिर से खेलें</button><button id="lb">लॉबी</button></div>
- ${first?`<div class="unl"><svg width="34" height="34" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2" fill="#62d3ea"/><path d="M8 11V7a4 4 0 0 1 7.6-1.7" stroke="#62d3ea" stroke-width="2.2" fill="none"/></svg><div><b>नई कहानी अनलॉक!</b><span>केस 2: Honey Trap · अगले अपडेट में खेलने योग्य</span></div></div>`:""}</div>`);
- $("re").onclick=()=>{closeModal2();newMatch()};$("lb").onclick=()=>{closeModal2();toLobby()};$("nxS").onclick=()=>{closeModal2();sel=2;toLobby()}}
+ <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px">${nx?`<button class="go" id="nxS">अगला स्टेज: ${esc(nx)}</button>`:""}<button id="re">फिर से खेलें</button><button id="lb">लॉबी</button></div>
+ ${first&&nx?`<div class="unl"><svg width="34" height="34" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2" fill="#62d3ea"/><path d="M8 11V7a4 4 0 0 1 7.6-1.7" stroke="#62d3ea" stroke-width="2.2" fill="none"/></svg><div><b>नई कहानी अनलॉक!</b><span>केस ${n+1}: ${esc(nx||"")} · ${nxp?"अब खेलने के लिए तैयार!":"अगले अपडेट में खेलने योग्य"}</span></div></div>`:""}</div>`);
+ $("re").onclick=()=>{closeModal2();newMatch()};$("lb").onclick=()=>{closeModal2();toLobby()};if($("nxS"))$("nxS").onclick=()=>{closeModal2();sel=n+1;toLobby()}}
 function toLobby(){mode="lobby";MID++;CJ.voice.stop();if(G)G.paused=true;clearMatch();G=null;if(PL)PL.g.visible=false;for(const k in PB)PB[k].visible=false;resetSets();setTime("sunset");
  ["hud","touch","phBtn","phone","dlg","tmr","taxi"].forEach(i=>$(i).classList.add("hide"));$("lobby").classList.remove("hide");drawLobby()}
 /* lobby */
@@ -602,18 +680,18 @@ function drawLobby(){$("pXP").textContent=P.xp;$("pRank").textContent=rankOf(P.x
  let h="";PNAME.forEach((nm,k)=>{h+=`<div class="ph" style="color:${PCOL[k]}">${nm}</div>`;for(let n=[1,36,72][k];n<=[35,71,101][k];n++){const open=n===1||P.cleared.includes(n-1),d=P.cleared.includes(n),pl=open&&PLAYABLE.includes(n);
   h+=`<button class="sb ${n===sel?"on":""} ${d?"done":""} ${pl?"play":""} ${open?"":"lk"}" data-n="${n}" aria-disabled="${!open}"><span>${n}</span>${open?STAGES[n-1]:"??? रहस्यमय केस"}<i>${d?"क्लियर":pl?"खेलें":open?"जल्द":LOCK}</i></button>`}});
  $("stages").innerHTML=h;const n=sel,open=n===1||P.cleared.includes(n-1);
- $("selInfo").innerHTML=n===1?`<b style="color:var(--ink)">केस 1: Digital Arrest स्कैम.</b> असली फोन जैसी कॉल, मैसेज, वीडियो कॉल, शिकायत और सेटिंग्स। 14 अध्याय, जो एक-एक करके खुलते हैं (लगभग 10 मिनट)। अध्याय खुले: ${Math.min(14,(P.ch&&P.ch[1])||0)}/14${P.best[1]?` · बेस्ट: ${P.best[1]} XP`:""}`
+ const C=CJ.cases[n];$("selInfo").innerHTML=C&&open?`<b style="color:var(--ink)">केस ${n}: ${esc(C.title)}.</b> ${C.lobby||""} ${C.steps.length} अध्याय, जो एक-एक करके खुलते हैं (लगभग ${C.mins||10} मिनट)। अध्याय खुले: ${Math.min(C.steps.length,(P.ch&&P.ch[n])||0)}/${C.steps.length}${P.best[n]?` · बेस्ट: ${P.best[n]} XP`:""}`
   :open?`<b style="color:var(--ink)">${STAGES[n-1]}</b> अनलॉक हो गया! यह कहानी अगले अपडेट में आ रही है।`:`<b style="color:var(--ink)">??? रहस्यमय केस</b> यह कहानी लॉक है। पिछली कहानी पूरी करें, तब इसका नाम और रहस्य खुलेगा।`;
  if(!LD.ok){loadDraw();return}$("play").textContent="केस शुरू करें";$("play").disabled=!PLAYABLE.includes(n)||!open}
 $("stages").addEventListener("click",e=>{const b=e.target.closest(".sb");if(b){sel=+b.dataset.n;drawLobby()}});
 $("play").onclick=()=>{if(LD.ok)briefing()};
-function briefing(){const C=CJ.cases[1];$("lobby").classList.add("hide");mode="brief";
- $("mc").innerHTML=`<span class="tag hot">केस 1 · असली केस फाइल</span><h2 style="margin:8px 0">Digital Arrest: चार दिन की अदृश्य कैद</h2><p>${C.brief}</p><p style="font-size:13px;color:var(--dim)">${C.source}</p>
+function briefing(){const C=CJ.cases[sel]||CJ.cases[1],cn=C.id;$("lobby").classList.add("hide");mode="brief";
+ $("mc").innerHTML=`<span class="tag hot">केस ${cn} · असली केस फाइल</span><h2 style="margin:8px 0">${esc(C.headline||C.title)}</h2><p>${C.brief}</p><p style="font-size:13px;color:var(--dim)">${C.source}</p>
  <div class="help" style="background:#0f2a30;border-color:#2f6f7c"><b>आपका मिशन:</b> ${C.mission}</div>
  <div class="keys2">${coarse?`<span>बायाँ अंगूठा: चलना</span><span>दायाँ अंगूठा: घुमाना</span><span><b>बात करें</b> बटन</span><span><b>ऑटो</b> बटन: सीधे मंज़िल पर</span><span><b>फोन</b> बटन</span>`
   :`<span><kbd>W A S D</kbd> / तीर: चलना</span><span>माउस खींचें: घुमाना</span><span><kbd>E</kbd> बात करें</span><span><kbd>T</kbd> ऑटो से जाएँ</span><span><kbd>P</kbd> फोन</span><span><kbd>G</kbd> संकेत</span>`}</div>
  <p style="color:var(--sand);font-size:14px">कोई लड़ाई नहीं, कोई गोली नहीं। बस सही फैसले लीजिए। हर गलती पर सही तरीका बताया जाएगा।${coarse?" टिप: फोन को आड़ा (landscape) करके खेलें।":""}</p>
- <h3 class="cmh">अध्याय (हर अध्याय पिछले के बाद खुलता है)</h3><div class="cmap">${C.steps.map((st,i)=>{const r=(P.ch&&P.ch[1])||0,seen=i<r,nx=i===r;return `<div class="${seen?"ok":nx?"nx":"lk"}"><small>${i+1}</small>${seen?esc(chOf(st)[0]):nx?"??? अगला रहस्य":LOCK}</div>`}).join("")}</div>
+ <h3 class="cmh">अध्याय (हर अध्याय पिछले के बाद खुलता है)</h3><div class="cmap">${C.steps.map((st,i)=>{const r=(P.ch&&P.ch[cn])||0,seen=i<r,nx=i===r;return `<div class="${seen?"ok":nx?"nx":"lk"}"><small>${i+1}</small>${seen?esc(chOf(st)[0]):nx?"??? अगला रहस्य":LOCK}</div>`}).join("")}</div>
  <label class="vt"><input type="checkbox" id="vOn" ${CJ.voice.on?"checked":""}> आवाज़ चालू (कॉल, बातचीत और सवाल-जवाब में हर किरदार की अपनी आवाज़)</label>
  <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap"><button class="go" id="board">मिशन शुरू करें</button><button id="bk">वापस</button></div>`;
  $("modal").classList.remove("hide");$("board").focus();$("vOn").onchange=e=>{CJ.voice.on=e.target.checked;if(!CJ.voice.on)CJ.voice.stop()};
@@ -703,8 +781,10 @@ function hud(){$("hpI").style.width=Math.max(0,G.hp)+"%";$("hpI").className=G.hp
 /* ---------------- loop ---------------- */
 let last=performance.now(),ang=0,objT=0,lampT=0;
 /* living world: fan, rocking chair, fires, siren lights, markers, the speaker's head nods with the voice */
-function fx(t,dt){JEEPS.forEach((j,i)=>{const a=Math.sin(t*9+i)>0;j.gr.material.opacity=a?.95:.05;j.gb.material.opacity=a?.05:.95});
- if(FAN)FAN.rotation.y+=dt*9;if(ROCK)ROCK.rotation.x=Math.sin(t*1.5)*.05;
+function fx(t,dt){JEEPS.forEach((j,i)=>{if(j.army)return;const a=Math.sin(t*9+i)>0;j.gr.material.opacity=a?.95:.05;j.gb.material.opacity=a?.05:.95});
+ if(FAN)FAN.rotation.y+=dt*9;
+ if(FLAG){const a=FLAG.geometry.attributes.position,p0=FLAG.userData.p0;for(let i=0;i<a.count;i++){const x=p0[i*3]+1.05;a.setZ(i,Math.sin(x*2.6-t*5)*.13*x)}a.needsUpdate=true}
+ if(BOOM){const u=BOOM.userData.up?1.35:0;BOOM.rotation.z+=(u-BOOM.rotation.z)*Math.min(1,dt*2.5)}if(ROCK)ROCK.rotation.x=Math.sin(t*1.5)*.05;
  (Array.isArray(FIRE)?FIRE:[FIRE]).forEach((f,i)=>{if(f){const k=.75+Math.sin(t*17+i)*.12+Math.sin(t*7.3+i*2)*.1;f.scale.set(1.8*k,2.2*k,1);f.material.opacity=.55+k*.25}});
  for(const k in PB){const g=PB[k];if(!g.visible)continue;const u=g.userData,s=1+((t*.8)%1)*.6;u.ring.scale.set(s,s,s);u.ring.material.opacity=.9*(1-((t*.8)%1));u.ar.position.y=3.2+Math.sin(t*3)*.25;u.ar.rotation.y=t*2}
  if(SHUT&&HQ.userData.open&&SHUT.scale.y>.06)SHUT.scale.y=Math.max(.06,SHUT.scale.y-dt*.45);

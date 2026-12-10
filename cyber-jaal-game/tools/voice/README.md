@@ -15,7 +15,10 @@ device's own Hindi voice, so nothing goes silent.
 | `f` | Inspector Meera, wife, bank, 112 | priyamvada | pitch ×1.05 |
 | `girl` | Daughter Anjali, Priya | priyamvada | pitch ×1.15, faster |
 | `ivr` | 1930 / 100 helpline | priyamvada | phone-line filter |
-| `me` | The player (Ramesh) | pratham (male) | none |
+| `me` | The player (Ramesh, Amit, Vinod, Mahesh) | pratham (male) | none |
+| `mef` | The player when the hero is a woman (Anjali, Lakshmi) | priyamvada | pitch ×1.02 |
+| `boy` | Son Arjun, Rohan | pratham | pitch ×1.12, faster |
+| `fscam` | Woman scam caller | priyamvada | pitch ×0.97, phone-line filter |
 | `m` | Rickshaw driver, Raju | pratham | pitch ×0.95 |
 | `cop` | Head Constable Yadav | pratham | pitch ×0.92 |
 | `old` | Sharma ji, Master ji | pratham | pitch ×0.90, slower |
@@ -31,8 +34,8 @@ device's own Hindi voice, so nothing goes silent.
 This does three things:
 
 1. `collect.js` gathers every spoken line into `lines.json`:
-   - It walks the case data: calls, chats, dialogs, steps, mistakes, quiz.
-   - It also plays the story in a headless browser with the voice engine in dry mode.
+   - It walks the data of every case (`js/case1.js` … `js/case6.js`): calls, NPC dialogs at every chapter, the final raid and the quiz.
+   - It runs inside a headless browser with the voice engine in dry mode, so the clip keys match the game.
 2. `build.py` turns each line into a clip, `audio/<id>.mp3`.
    - Clips that already exist are kept.
    - Delete `audio/` to redo all of them, for example after changing a speaker profile.
