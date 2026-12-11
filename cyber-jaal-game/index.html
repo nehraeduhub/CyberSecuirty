@@ -2,12 +2,17 @@
 <html lang="hi">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Cyber Jaal Mission 101</title>
-<meta name="claude:search" content="A 3D third-person cyber-crime awareness game in Hindi with a working in-game smartphone. Players parachute onto an island town and live through the Digital Arrest scam step by step: answer or cut scam calls, inspect a fake FIR, block and report numbers, verify at a police post, refuse a fake officer video call, tell family, report on a practice Chakshu form, help a neighbour call 1930 in the golden hour, file a practice portal complaint and change phone privacy settings, then raid the scam call centre. Battle-royale style HUD, minimap and boss fight. Cases 2 to 6 follow the book's next chapters: Honey Trap (a soldier and a fake social profile), Sextortion (a recorded video call and blackmail), Deepfake (a fake officer video and a neighbourhood group), AI Voice Clone (a son's cloned voice and a ransom call) and WhatsApp Hijacking (a shared OTP and a friend's stolen account). Each case unlocks after the previous one.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Teko:wght@500;600;700&family=Hind:wght@400;500;600;700&display=swap" rel="stylesheet">
+<meta name="claude:search" content="Cyber Jaal Mission 101 by RJ Nehra: a 3D crime and investigation awareness game in Hindi and English, based on the book Cyber Jaal (101 chapters). The player lives through a real cyber crime with a working in-game smartphone (calls, chats, fake documents, practice complaint forms, phone settings) without being told the story up front; the crime is named at the end. Six cases are playable: Digital Arrest, Honey Trap, Sextortion, Deepfake, AI Voice Clone and WhatsApp Hijacking. After each solved case a narrated revision reel and a step-by-step guide to the real phone settings (Android and iPhone) unlock. Phone-friendly controls, voice-over, offline-ready web app.">
+<link rel="stylesheet" href="assets/fonts/fonts.css">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b0d12">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/icon/icon-192.png">
+<link rel="apple-touch-icon" href="assets/icon/apple-touch-icon.png">
 <style>
 /* VOICE  occasion: tense, bright survival shooter that teaches; never mocks victims
    IDEA   a battle-royale match: plane drop, loot, shrinking zone, final circle boss = the scam itself
@@ -456,13 +461,85 @@ body.cin #hud,body.cin #phBtn,body.cin #touch,body.cin #taxi{opacity:0;pointer-e
 @keyframes pglow{50%{box-shadow:0 0 0 5px rgba(245,158,11,.55)}}
 @media (prefers-reduced-motion:reduce){#hintB.glow,#phone .pbtn.glow{animation:none}}
 </style>
+<style id="mobcss">
+.selbtn{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto;align-items:center}
+@media (max-height:520px){.selb{padding:6px 10px;gap:8px}.selb #selInfo{font-size:12px;flex:1 1 200px}.selbtn button{min-height:38px}
+ #guide .ghd p{display:none}#guide .gos{padding:6px 12px 2px}#guide .gls{padding:2px 12px 8px}#guide .gi{padding:7px;margin:6px 0}#guide .gi small{margin:1px 0 4px}}
+/* the touch layer sits under the HUD, so the HUD's own buttons (objective, hint, auto) stay tappable */
+#touch{z-index:9}
+/* ---- touch devices: fixed joystick on the left, action buttons on the right, one toggle to hide them ---- */
+#objX{position:absolute;right:6px;top:6px;width:30px;height:30px;border-radius:50%;border:0;background:#ffffff1a;color:#fff;font-size:15px;line-height:30px;padding:0;cursor:pointer;pointer-events:auto;z-index:2}
+#obj{pointer-events:auto}
+#obj h4{padding-right:30px}
+#obj.min{width:auto!important;max-width:60vw;padding:5px 10px!important;cursor:pointer}
+#obj.min h4{font-size:17px!important;margin:0;padding-right:28px}
+#obj.min #objL,#obj.min #hintB{display:none}
+#obj.min.peek #objL{display:block}#obj.min.peek #objL .bon,#obj.min.peek #objL .prg{display:none}
+#obj.min #objX{width:26px;height:26px;line-height:26px;top:4px;right:4px;font-size:13px}
+#hintP .hx{width:40px!important;height:40px!important;right:4px!important;top:2px!important;font-size:26px!important;border-radius:50%;background:#ffffff14!important}
+.gdb{display:block;width:100%;margin-top:14px;padding:12px 16px;border-radius:14px;border:2px solid #22d3ee;background:linear-gradient(135deg,#0e7490,#4338ca);color:#fff;text-align:left;cursor:pointer;font-family:Hind,sans-serif}
+.gdb b{display:block;font-size:17px}.gdb span{font-size:13px;color:#cffafe}
+#knob{position:absolute;left:calc(22px + env(safe-area-inset-left));bottom:22px;width:124px;height:124px;border-radius:50%;border:2px solid #ffffff70;background:radial-gradient(circle,#ffffff14,#0004);display:block;pointer-events:none;transition:opacity .2s}
+#knob i{position:absolute;left:39px;top:39px;width:46px;height:46px;border-radius:50%;background:#ffffffc0;box-shadow:0 2px 10px #0006}
+#knob.act{border-color:#62d3ea}
+#tpad .tb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;width:58px;height:58px;border-radius:50%;background:#0b1220a6;border:2px solid #ffffff80;color:#fff;font:600 12px/1 Hind,sans-serif;-webkit-tap-highlight-color:transparent;touch-action:none;user-select:none;-webkit-user-select:none}
+#tpad .tb b{font-size:22px;line-height:1.05;font-weight:400}
+#tpad .tb span{font-size:11px}
+#tpad .tb:active{transform:scale(.93);background:#62d3ea66}
+#tpad #bUse{right:calc(20px + env(safe-area-inset-right));bottom:24px;width:84px;height:84px;background:#0e7490b3;border-color:#a5f3fc}
+#tpad #bUse b{font-size:30px}#tpad #bUse span{font-size:13px}
+#tpad #bUse.near{background:#f97316d9;border-color:#fff;box-shadow:0 0 0 6px #f9731640}
+#tpad #bJump{right:calc(116px + env(safe-area-inset-right));bottom:16px}
+#tpad #bHint{right:calc(190px + env(safe-area-inset-right));top:12px;bottom:auto;width:44px;height:44px}#tpad #bHint b{font-size:18px}#tpad #bHint span{font-size:9px}
+#ctlT{position:absolute;pointer-events:auto;right:calc(138px + env(safe-area-inset-right));top:12px;width:44px;height:44px;border-radius:50%;border:2px solid #ffffff60;background:#0b1220a6;color:#fff;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font:600 9px/1 Hind,sans-serif}
+#ctlT b{font-size:18px;font-weight:400;line-height:1.1}
+body.ctloff #knob,body.ctloff #bJump,body.ctloff #bHint{opacity:0;pointer-events:none}
+body.ctloff #bUse:not(.near){opacity:0;pointer-events:none}
+body.ctloff #ctlT{opacity:.75}
+body.touch #phBtn{left:auto;right:calc(116px + env(safe-area-inset-right));bottom:86px;padding:2px 12px;font-size:19px;border-radius:24px}
+body.touch #phBtn .dk{display:none}
+body.touch #bot{left:50%;right:auto;transform:translateX(-50%);bottom:6px;top:auto;width:min(200px,26vw)}
+body.touch #bot #mtL{font-size:12px}
+body.touch #hintB{font-size:13px}
+body.touch #hintP{left:10px;top:10px;bottom:auto;max-height:calc(100vh - 20px);width:min(360px,calc(100vw - 20px))}
+body.touch #taxi{bottom:auto;top:58px}
+body.touch #prompt{top:auto;bottom:150px}
+#rot{position:fixed;inset:0;z-index:120;display:flex;align-items:center;justify-content:center;background:#05070cf2;color:#fff;text-align:center;font-family:Hind,sans-serif;padding:24px}
+#rot.hide{display:none}
+#rot b{font-size:56px;display:block;animation:rotp 1.6s ease-in-out infinite}
+#rot h3{font:600 26px Teko,Hind,sans-serif;margin:10px 0 4px}#rot p{margin:0 0 16px;color:#cbd5e1}
+#rot button{min-height:44px;padding:0 20px;border-radius:24px;border:1px solid #ffffff55;background:#ffffff14;color:#fff;font:600 15px Hind,sans-serif}
+@keyframes rotp{0%,100%{transform:rotate(0)}50%{transform:rotate(-90deg)}}
+/* short landscape phones: the phone simulator gets the full height and compact parts, so the call buttons stay on screen */
+@media (max-height:520px){
+ #phone{top:6px;bottom:6px;height:auto;transform:none;width:min(400px,56vw);right:max(8px,env(safe-area-inset-right))}
+ .pf{border-radius:24px;border-width:2px;padding:4px 6px 2px}
+ .pscr{border-radius:18px;font-size:14px}
+ .psb{padding:1px 14px;font-size:11px}
+ .pnav{padding:0}.pnav button{min-height:30px;font-size:13px;padding:2px 10px}
+ .cv{padding:10px 10px 8px}.cvt{margin-bottom:4px;font-size:12px}
+ .pav.big{width:52px;height:52px;font-size:22px}
+ .cvn{font-size:19px;margin-top:4px}.cvl{font-size:12px}
+ .cbtns button{width:58px;height:58px}
+ .cctl{margin-top:6px}.cctl button{width:46px;height:46px}.cctl .cbr{width:52px;height:52px}
+ .cv.vid .cctl{padding:4px 0 6px}
+ #obj,#obj.min{max-width:46vw}
+ #mini{width:96px!important;height:96px!important}
+}
+@media (max-height:520px) and (max-width:700px){#phone{width:min(400px,70vw)}}
+/* on small touch screens the event feed shows only its newest line, just above the alertness meter */
+@media (max-height:520px){body.touch #feed{top:auto;bottom:40px;right:auto;left:50%;transform:translateX(-50%);width:min(300px,34vw);text-align:center;font-size:11px}
+ body.touch #feed div:not(:last-child){display:none}
+ body.touch #chap{top:116px}}
+@media (prefers-reduced-motion:reduce){#rot b{animation:none}}
+</style>
 </head>
 <body>
 <canvas id="c" aria-label="3D गेम मैदान"></canvas>
 
 <div id="hud" class="hide">
   <div id="hintP" class="hide" role="dialog" aria-label="संकेत"></div>
-  <div id="obj"><h4 id="objH">केस 1: Digital Arrest</h4><div id="objL"></div><button id="hintB">संकेत (G)</button></div>
+  <div id="obj"><button id="objX" aria-label="छोटा करें" title="छोटा करें / बड़ा करें">✕</button><h4 id="objH">केस 1: Digital Arrest</h4><div id="objL"></div><button id="hintB">संकेत (G)</button></div>
   <div id="tmr" class="hide"></div>
   <div id="chap" aria-label="अध्याय प्रगति"></div>
   <canvas id="comp" width="360" height="30"></canvas>
@@ -483,9 +560,16 @@ body.cin #hud,body.cin #phBtn,body.cin #touch,body.cin #taxi{opacity:0;pointer-e
 <div id="cine" class="hide"><div id="cineCap" aria-live="polite"></div><button id="cineSkip">आगे ▸</button></div>
 <div id="phone" class="hide" aria-label="फोन"></div>
 <div id="touch" class="hide">
-  <div id="tl"><div id="knob"><i></i></div></div><div id="tr"></div>
-  <button class="tb" id="bUse">बात<br>करें</button><button class="tb" id="bJump">कूद</button>
+  <div id="tl"></div><div id="tr"></div>
+  <div id="knob" aria-hidden="true"><i></i></div>
+  <div id="tpad">
+    <button class="tb" id="bUse" aria-label="बात करें"><b>✋</b><span>बात करें</span></button>
+    <button class="tb" id="bJump" aria-label="कूदें"><b>⤒</b><span>कूद</span></button>
+    <button class="tb" id="bHint" aria-label="संकेत"><b>💡</b><span>संकेत</span></button>
+  </div>
+  <button id="ctlT" aria-label="बटन छिपाएँ या दिखाएँ" aria-pressed="true"><b>🎮</b><span>बटन</span></button>
 </div>
+<div id="rot" class="hide" role="dialog" aria-label="फोन घुमाएँ"><div><b>📱↻</b><h3>फोन को आड़ा (landscape) करें</h3><p>गेम आड़े फोन में सबसे अच्छा चलता है।</p><button id="rotOk">ऐसे ही खेलें</button></div></div>
 
 <div id="lobby" class="ov lob">
   <div id="splash" class="spl">
@@ -495,14 +579,14 @@ body.cin #hud,body.cin #phBtn,body.cin #touch,body.cin #taxi{opacity:0;pointer-e
     <div class="lang" role="group" aria-label="भाषा चुनें / Choose language"><span>भाषा / Language</span><div><button data-l="hi" lang="hi">हिंदी</button><button data-l="en" lang="en">English</button></div></div>
     <button class="go" id="start">▶ खेलें</button>
     <label class="vt"><input type="checkbox" id="vOn" checked> आवाज़ चालू</label>
-    <p class="cred">जागरूकता के लिए एक मुफ़्त गेम, पुस्तक “साइबर जाल” के 101 अध्यायों पर आधारित। सभी नाम, नंबर और फॉर्म काल्पनिक हैं (अभ्यास)।<br>आवाज़ें: <a href="https://github.com/rhasspy/piper" rel="noopener">Piper TTS</a> (<a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" rel="noopener">CC BY-NC-SA 4.0</a>), English: <a href="http://festvox.org/cmu_arctic/" rel="noopener">CMU ARCTIC</a>, <a href="https://psi.engr.tamu.edu/l2-arctic-corpus/" rel="noopener">L2-ARCTIC</a> (<a href="https://creativecommons.org/licenses/by-nc/4.0/" rel="noopener">CC BY-NC 4.0</a>) · 3D: <a href="https://polyhaven.com" rel="noopener">Poly Haven</a>, <a href="https://quaternius.com" rel="noopener">Quaternius</a> (CC0)</p>
+    <p class="cred">जागरूकता के लिए एक मुफ़्त गेम, पुस्तक “साइबर जाल” के 101 अध्यायों पर आधारित। सभी नाम, नंबर और फॉर्म काल्पनिक हैं (अभ्यास)।<br>आवाज़ें: <a href="https://github.com/rhasspy/piper" rel="noopener">Piper TTS</a> (<a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" rel="noopener">CC BY-NC-SA 4.0</a>), English: <a href="http://festvox.org/cmu_arctic/" rel="noopener">CMU ARCTIC</a>, <a href="https://psi.engr.tamu.edu/l2-arctic-corpus/" rel="noopener">L2-ARCTIC</a> (<a href="https://creativecommons.org/licenses/by-nc/4.0/" rel="noopener">CC BY-NC 4.0</a>) · 3D: <a href="https://polyhaven.com" rel="noopener">Poly Haven</a>, <a href="https://quaternius.com" rel="noopener">Quaternius</a> (CC0) · <a href="https://threejs.org" rel="noopener">Three.js</a> (MIT) · Fonts: Hind, Teko (OFL)</p>
   </div>
   <div id="cboard" class="brd hide">
     <div class="bh"><button id="back" aria-label="वापस">◂</button><div class="bt"><b>केस बोर्ड</b><small>RJ Nehra · साइबर जाल</small></div>
       <div class="pc"><div>रैंक<b id="pRank">रिक्रूट</b></div><div>XP<b id="pXP">0</b></div><div>सॉल्व्ड<b id="pClr">0/101</b></div></div></div>
     <div class="ctabs" id="tabs" role="tablist"></div>
     <div class="cards" id="stages"></div>
-    <div class="selb"><div id="selInfo"></div><div class="sbtn"><button id="reelB" class="hide">🎬 केस रील</button><button class="go" id="play" disabled>शहर बन रहा है…</button></div></div>
+    <div class="selb"><div id="selInfo"></div><div class="selbtn"><button id="reelB" class="hide">🎬 केस रील</button><button id="guideB" class="hide">📱 सेटिंग्स गाइड</button><button class="go" id="play" disabled>शहर बन रहा है…</button></div></div>
     <p class="howp" id="howp"></p>
   </div>
 </div>
@@ -510,16 +594,21 @@ body.cin #hud,body.cin #phBtn,body.cin #touch,body.cin #taxi{opacity:0;pointer-e
 <div id="modal" class="ov md hide"><div class="mc" id="mc" role="dialog" aria-modal="true"></div></div>
 <div id="resume" class="ov hide"><div><h2 style="color:var(--sand)">खेल रुका है</h2><p>जारी रखने के लिए क्लिक करें</p></div></div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="js/lib/three.min.js"></script>
 <script src="js/lib/GLTFLoader.js"></script>
 <script src="js/lib/meshopt_decoder.js"></script>
 <script src="js/lib/SkeletonUtils.js"></script>
 <script src="js/lib/BufferGeometryUtils.js"></script>
 <script>
 /* language: Hindi files are in js/, the English ones (made by tools/i18n) in js/en/. The choice is kept on this device. */
-(function(){var L="hi";try{L=localStorage.getItem("cjLang")||"hi"}catch(e){}if(L!=="en")L="hi";window.CJ=window.CJ||{};CJ.lang=L;document.documentElement.lang=L;
- var d=L==="en"?"js/en/":"js/",F=["data.js","@voice-index.js","@voice.js"].concat(L==="en"?["html.js"]:[],["phone.js","case1.js","kit.js","case2.js","case3.js","case4.js","case5.js","case6.js","reels.js","reel.js","game.js"]);
+(function(){var L="hi";try{L=localStorage.getItem("cjLang")||"hi"}catch(e){}if(L!=="en")L="hi";window.CJ=window.CJ||{};CJ.lang=L;CJ.cases=CJ.cases||{};document.documentElement.lang=L;
+ var d=L==="en"?"js/en/":"js/",F=["data.js","@voice-index.js","@voice.js"].concat(L==="en"?["html.js"]:[],["phone.js","kit.js","reels.js","reel.js","guide.js","game.js"]);
+ /* the cases are not in this list: each case file loads when its case is picked (CJ.loadCase), so the app stays light with 101 cases */
+ var LC={};CJ.loadCase=function(n){if(CJ.cases[n])return Promise.resolve(CJ.cases[n]);if(!LC[n])LC[n]=new Promise(function(ok,no){var s=document.createElement("script");s.src=d+"case"+n+".js";
+  s.onload=function(){CJ.cases[n]?ok(CJ.cases[n]):no(new Error("case "+n))};s.onerror=function(){delete LC[n];no(new Error("case "+n))};document.head.appendChild(s)});return LC[n]};
  F.forEach(function(f){document.write('<script src="'+(f[0]==="@"?"js/"+f.slice(1):d+f)+'"><\/script>')})})();
 </script>
+<script>/* offline support when the game runs as its own web app (not inside another page) */
+if("serviceWorker" in navigator&&window.top===window&&(location.protocol==="https:"||location.hostname==="localhost"))addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});</script>
 </body>
 </html>

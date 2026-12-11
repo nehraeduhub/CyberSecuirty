@@ -8,6 +8,9 @@ const BOSS=[35,71,101];
 const PLAYABLE=[1,2,3,4,5,6];
 /* what a case is called before it is solved: the crime itself is revealed only at the end */
 const TEASE={1:"That Night's Call",2:"A New Friend",3:"The Midnight Video Call",4:"The Viral Video",5:"Papa, Save Me!",6:"The Six-Digit Code"};
+/* each playable case: [chapters, minutes]. The case files load only when a case starts, so the case board reads this.
+   Keep it in step with steps.length and mins in js/caseN.js. */
+const META={1:[14,10],2:[10,10],3:[10,9],4:[10,9],5:[12,9],6:[10,8]};
 const RANKS=[[0,"Recruit"],[150,"Cadet"],[300,"Cyber Scout"],[600,"Cyber Commando"],[1500,"Cyber General"]];
-return {TEASE,STAGES,PART,PCOL,PNAME,BOSS,PLAYABLE,RANKS};
+return {META,TEASE,STAGES,PART,PCOL,PNAME,BOSS,PLAYABLE,RANKS};
 })();

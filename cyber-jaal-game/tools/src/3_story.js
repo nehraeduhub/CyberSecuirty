@@ -50,9 +50,9 @@ function enterStep(){const st=CASE.steps[G.si];for(const k in PB)PB[k].visible=f
  if(G.si>1){if(G.phone)PHN.toast("<b>अगला काम:</b><br>"+st.obj,4200);else setTimeout(()=>{if(G&&CASE.steps[G.si]===st)msg("अगला काम",st.obj)},1500)}
  if(st.enter)st.enter(W);const si=G.si,id=MID;if(st.id!=="boss")G.snapAt=performance.now()+2600;
  setTimeout(()=>{if(!G||MID!==id||G.si!==si)return;if(st.on&&(st.on("step:enter",{},W)||G.hist.some(h=>st.on(h.t,h.d,W))))advance()},400)}
-function objDraw(){if(!G)return;const st=CASE.steps[G.si];if(!st)return;const n=CASE.steps.length;
+let objSi=-1;function objDraw(){if(!G)return;const st=CASE.steps[G.si];if(!st)return;const n=CASE.steps.length;if(objSi!==G.si){objSi=G.si;objPeek()}
  $("objL").innerHTML=`<div class="stp">अध्याय ${G.si+1}/${n} · ${esc(chOf(st)[0])}</div><div class="cur">${esc(st.obj)}</div>${st.progress?`<div class="prg">${st.progress(W)}</div>`:""}<div class="bon">सुराग कार्ड: ${G.crates}/6</div>`}
-function mistake(k,title,fix,dmg=5){if(!G||G.mist[k])return;G.mist[k]={title,fix};feed(`गलती: <b>${esc(title)}</b>`);
+function mistake(k,title,fix,dmg=5){if(!G||G.mist[k])return;buzz(180);G.mist[k]={title,fix};feed(`गलती: <b>${esc(title)}</b>`);
  if(G.phone)PHN.toast(`<b style="color:#fca5a5">गलती: ${title}</b><br>${fix}`,6500);else msg("गलती: "+title,fix);if(dmg)hurt(dmg)}
 function good(text,xp=20){if(!G)return;G.xp+=xp;G.goods++;if(G.phone)PHN.toast(`<b style="color:#86efac">सही! +${xp} XP</b><br>${text}`,4500);else msg("सही फैसला!",text)}
 /* NPC dialog: the NPC's own voice reads the line */

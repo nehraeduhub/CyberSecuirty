@@ -15,6 +15,8 @@ async function page(ctx,lang){const p=await ctx.newPage();
  await p.route("https://fonts.googleapis.com/**",r=>r.fulfill({body:"",contentType:"text/css"}));
  p.on("pageerror",e=>console.error("page error:",e.message));
  await p.goto("file://"+GAME+"/index.html");await p.waitForTimeout(2500);
+ /* case files load on demand in the game; here all of them are needed */
+ await p.evaluate(()=>Promise.all(Object.keys(CJ_DATA.META).map(n=>CJ.loadCase(+n))));
  await p.evaluate(()=>{CJ.speed=.08;CJ.voice.dry=true});return p}
 
 /* ---------- static walk, inside the page so the real clean() and keys are used ---------- */

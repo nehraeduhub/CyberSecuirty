@@ -2,7 +2,7 @@
 // Output: { file: [rawSource, ...] } on stdout, or with --count a summary.
 const fs=require("fs"),path=require("path"),acorn=require("acorn");
 const ROOT=path.resolve(__dirname,"../..");
-const FILES=["js/data.js","js/kit.js","js/phone.js","js/game.js",...[1,2,3,4,5,6].map(n=>`js/case${n}.js`),"js/reels.js","js/reel.js"];
+const FILES=["js/data.js","js/kit.js","js/phone.js","js/game.js",...[1,2,3,4,5,6].map(n=>`js/case${n}.js`),"js/reels.js","js/reel.js","js/guide.js"];
 const DEV=/[ऀ-ॿ]/;
 function walk(n,f){if(!n||typeof n.type!=="string")return;f(n);for(const k in n){const v=n[k];if(Array.isArray(v))v.forEach(c=>c&&typeof c.type==="string"&&walk(c,f));else if(v&&typeof v.type==="string"&&k!=="parent")walk(v,f)}}
 function units(src){const ast=acorn.parse(src,{ecmaVersion:2022,ranges:true});const out=[];
