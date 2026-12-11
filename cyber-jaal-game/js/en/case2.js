@@ -46,6 +46,12 @@ const MAJOR={start:"n1",nodes:{n1:{say:["Amit? Tell me, is everything all right?
 const WIFE={start:"n1",nodes:{n1:{say:["Yes? The tea is ready, come quickly."],end:true}}};
 
 CJ.cases[2]={
+ /* shield moments: right after these chapters, the phone asks for the matching safety settings */
+ need:NEED,shield:[
+  ["req",["lock", "flist"],"The unknown ‘Riya’ was looking at your profile and friend list. Lock your profile and hide your friend list from everyone."],
+  ["decide",["frq"],"Stop strangers from even sending requests: friend requests from friends of friends only."],
+  ["chat",["phonevis", "oldnum"],"‘Riya’ got your number from an old post. Set your number to ‘Only me’ and remove it from the old post."],
+  ["report",["geo"],"A photo's location can reveal where the unit is. Turn off geo-tagging in the camera."]],
  reset(){CJ.case2Flags={round:0}},
  id:2,title:"Honey Trap",headline:"Honey Trap: the price of a friend request",mins:10,
  lobby:"A beautiful profile on social media, sweet talk and then questions about the unit. Checking the profile, safe replies, the security officer and the profile's armour.",

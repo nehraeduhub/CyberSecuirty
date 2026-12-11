@@ -36,6 +36,12 @@ const SETTINGS={
  chat:{title:"संदेश ऐप",sub:"प्राइवेसी",items:[K.S.dp,K.S.silence,K.S.twostep]}};
 
 CJ.cases[4]={
+ /* shield moments: right after these chapters, the phone asks for the matching safety settings */
+ need:NEED,shield:[
+  ["feed",["reels", "guard"],"आपकी सार्वजनिक वीडियो और फोटो से ही डीपफेक बनते हैं। रील्स सार्वजनिक न रखें और प्रोफ़ाइल फोटो गार्ड लगाएँ।"],
+  ["group",["tags"],"कोई आपको नकली वीडियो में टैग न कर सके: टैग की समीक्षा चालू करें।"],
+  ["verify",["posts"],"पोस्ट सिर्फ़ फ्रेंड्स को दिखें, ताकि ठग आपकी तस्वीरें न उठा सकें।"],
+  ["report",["lock"],"प्रोफ़ाइल लॉक करें — अजनबी अब आपकी कोई फोटो नहीं देख पाएँगे।"]],
  reset(){CJ.case4Flags={}},
  id:4,title:"Deepfake स्कैम",headline:"Deepfake: जब चेहरा आपका हो, सच आपका न हो",mins:9,
  lobby:"वायरल वीडियो में ‘IPS अधिकारी’ घर बैठे कमाई बता रही हैं। वीडियो की जाँच, सच्चे स्रोत से पुष्टि, रिपोर्ट और मोहल्ले को बचाना।",

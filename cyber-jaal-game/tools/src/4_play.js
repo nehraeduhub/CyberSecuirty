@@ -33,7 +33,7 @@ function newMatch(){clearMatch();seed=99;MID++;CASE=CJ.cases[sel]||CJ.cases[1];C
  if(s){if(s.rock){ROCK.add(PL.g);PL.g.position.set(0,.02,-.06);PL.g.rotation.y=0}else{PL.g.position.set(s.x,s.y,s.z);PL.g.rotation.y=s.ry}PL.play("Sitting",0);pos.set(s.stand[0],H(s.stand[0],s.stand[1]),s.stand[1])}
  else{const [x,z,ry]=h.start;pos.set(x,H(x,z),z);PL.g.position.copy(pos);PL.g.rotation.y=PL.face=ry;PL.play("Idle",0)}
  yaw=s?Math.PI:h.start[2]+Math.PI;pitch=-.12;
- ["hud","phBtn"].forEach(i=>$(i).classList.remove("hide"));$("jump").classList.add("hide");$("touch").classList.toggle("hide",!coarse);$("tmr").classList.add("hide");$("dlg").classList.add("hide");
+ ["hud","phBtn","gearB"].forEach(i=>$(i).classList.remove("hide"));$("jump").classList.add("hide");$("touch").classList.toggle("hide",!coarse);$("tmr").classList.add("hide");$("dlg").classList.add("hide");
  talker=null;enterStep();
  const id=MID,shots=h.intro?h.intro():introShots(s||{x:h.start[0],z:h.start[1]},h);
  cine(shots,()=>{if(MID!==id||!G)return;if(s&&s.rock){ROCK.remove(PL.g);scene.add(PL.g)}G.sit=false;PL.play("Idle",.3);ev("world:land");taxiDraw()})}
@@ -186,7 +186,7 @@ function winCard(){if(!G)return;
  $("re").onclick=()=>{closeModal2();newMatch()};if($("rl"))$("rl").onclick=()=>{$("modal").classList.add("hide");CJ.reel.play(n,{snaps:G&&G.snaps,onClose:()=>$("modal").classList.remove("hide")})};$("lb").onclick=()=>{closeModal2();toLobby()};
  if($("gd"))$("gd").onclick=()=>{$("modal").classList.add("hide");CJ.guide.open(n,{onClose:()=>{$("modal").classList.remove("hide");const d=CJ.guide.done(n),sp=$("gd").querySelector("span");if(sp)sp.innerHTML=sp.innerHTML.replace(/\d+\/\d+/,d[0]+"/"+d[1])}})};if($("nxS"))$("nxS").onclick=()=>{closeModal2();sel=n+1;onBoard=true;tab=PART(sel);toLobby()}}
 function toLobby(){mode="lobby";$("rot").classList.add("hide");MID++;CJ.voice.stop();if(G)G.paused=true;clearMatch();G=null;if(PL)PL.g.visible=false;for(const k in PB)PB[k].visible=false;resetSets();setTime("sunset");
- ["hud","touch","phBtn","phone","dlg","tmr","taxi"].forEach(i=>$(i).classList.add("hide"));$("lobby").classList.remove("hide");drawLobby()}
+ ["hud","touch","phBtn","phone","dlg","tmr","taxi","gearB","pm"].forEach(i=>$(i).classList.add("hide"));$("lobby").classList.remove("hide");drawLobby()}
 /* lobby: a start screen (brand, language, play) and the case board. A case shows only a teaser title
    until it is solved; then it shows the crime's name and its reel. There is no story briefing: the player
    finds out what is happening by playing. */
@@ -194,7 +194,7 @@ const LOCK=`<svg width="14" height="16" viewBox="0 0 12 14" aria-label="लॉ�
 const caseName=n=>P.cleared.includes(n)?STAGES[n-1]:TEASE[n]||"??? रहस्यमय केस";
 let tab=0,onBoard=false;
 document.querySelectorAll(".lang button").forEach(b=>{b.classList.toggle("on",b.dataset.l===(CJ.lang||"hi"));b.onclick=()=>{if(b.dataset.l===(CJ.lang||"hi"))return;try{localStorage.setItem("cjLang",b.dataset.l)}catch(e){}location.reload()}});
-$("vOn").checked=CJ.voice.on;$("vOn").onchange=e=>{CJ.voice.on=e.target.checked;if(!CJ.voice.on)CJ.voice.stop()};
+$("vOn").checked=CJ.voice.on;$("vOn").onchange=e=>{CJ.voice.on=PREF.voice=e.target.checked;prefSave();if(!CJ.voice.on)CJ.voice.stop()};
 $("start").onclick=()=>{onBoard=true;tab=PART(sel);want(sel);drawLobby()};$("back").onclick=()=>{onBoard=false;drawLobby()};
 const cmeta=n=>META[n]?{steps:{length:META[n][0]},mins:META[n][1]}:null;
 function drawLobby(){$("splash").classList.toggle("hide",onBoard);$("cboard").classList.toggle("hide",!onBoard);
@@ -224,14 +224,14 @@ $("play").onclick=()=>{if(!LD.ok)return;goFull();const b=$("play"),t=b.textConte
 const frozen=()=>!G||G.paused||G.phone||G.dlg||G.riding||G.cine||G.mode==="win";
 const look=(dx,dy,s)=>{yaw-=dx*s;pitch=Math.max(-.6,Math.min(.5,pitch-dy*s))};
 cv.addEventListener("pointerdown",e=>{if(coarse||mode!=="game"||frozen())return;drag={x:e.clientX,y:e.clientY};try{cv.setPointerCapture(e.pointerId)}catch(_){}});
-cv.addEventListener("pointermove",e=>{if(!drag||frozen())return;look(e.clientX-drag.x,e.clientY-drag.y,.005);drag.x=e.clientX;drag.y=e.clientY});
+cv.addEventListener("pointermove",e=>{if(!drag||frozen())return;look(e.clientX-drag.x,e.clientY-drag.y,.005*PREF.sens);drag.x=e.clientX;drag.y=e.clientY});
 addEventListener("pointerup",()=>{drag=null});
 cv.addEventListener("contextmenu",e=>e.preventDefault());
 function togglePhone(){if(!G||G.mode==="win"||G.dlg||G.paused||G.cine)return;if(G.phone)PHN.close();else PHN.open()}
 function hop(){if(G&&!frozen()&&!G.sit&&onGround){vy=6.5;onGround=false}}
-addEventListener("keydown",e=>{if(mode!=="game"||!G)return;const tg=e.target&&e.target.tagName;if(tg==="INPUT"||tg==="TEXTAREA"||tg==="SELECT")return;
+addEventListener("keydown",e=>{if(mode!=="game"||!G)return;if(G.pm){if(e.code==="Escape"&&!$("pm").classList.contains("hide"))pmClose();return}const tg=e.target&&e.target.tagName;if(tg==="INPUT"||tg==="TEXTAREA"||tg==="SELECT")return;
  if(G.cine){if(e.code==="Escape"||e.code==="Enter"||e.code==="Space"){e.preventDefault();endCine(true)}return}
- if(G.phone){if(e.code==="Escape"||e.code==="KeyP")PHN.close();return}if(G.dlg||G.paused)return;K[e.code]=true;
+ if(G.phone){if(e.code==="Escape"||e.code==="KeyP")PHN.close();return}if(e.code==="Escape"&&!G.dlg&&!G.paused){pmOpen();return}if(G.dlg||G.paused)return;K[e.code]=true;
  if(e.code==="Space"){e.preventDefault();hop()}
  if(/^Arrow/.test(e.code))e.preventDefault();
  if(e.code==="KeyE"||e.code==="Enter")use();if(e.code==="KeyP")togglePhone();if(e.code==="KeyG")hint();if(e.code==="KeyT")taxi()});
@@ -244,12 +244,12 @@ const tl=$("tl"),tr=$("tr"),knob=$("knob");let jt=null,lt=null;
 const KH=()=>{const r=knob.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2}};
 const knobHome=()=>{knob.style.left=knob.style.top=knob.style.bottom="";knob.classList.remove("act");knob.firstChild.style.transform=""};
 tl.addEventListener("touchstart",e=>{const t=e.changedTouches[0];if(jt){e.preventDefault();return}const h=KH();
- if(Math.hypot(t.clientX-h.x,t.clientY-h.y)>90){knob.style.left=t.clientX-62+"px";knob.style.top=t.clientY-62+"px";knob.style.bottom="auto"}
+ if(Math.hypot(t.clientX-h.x,t.clientY-h.y)>90){const z=PREF.tz;knob.style.left=(t.clientX-62*z)/z+"px";knob.style.top=(t.clientY-62*z)/z+"px";knob.style.bottom="auto"}
  const c=KH();jt={id:t.identifier,x:c.x,y:c.y};knob.classList.add("act");e.preventDefault()},{passive:false});
 tl.addEventListener("touchmove",e=>{for(const t of e.changedTouches)if(jt&&t.identifier===jt.id){let dx=(t.clientX-jt.x)/50,dy=(t.clientY-jt.y)/50;const l=Math.hypot(dx,dy);if(l>1){dx/=l;dy/=l}joy={x:dx,y:-dy};knob.firstChild.style.transform=`translate(${dx*38}px,${dy*38}px)`}e.preventDefault()},{passive:false});
 const jend=e=>{for(const t of e.changedTouches)if(jt&&t.identifier===jt.id){jt=null;joy={x:0,y:0};knobHome()}};tl.addEventListener("touchend",jend);tl.addEventListener("touchcancel",jend);
 tr.addEventListener("touchstart",e=>{const t=e.changedTouches[0];lt={id:t.identifier,x:t.clientX,y:t.clientY};e.preventDefault()},{passive:false});
-tr.addEventListener("touchmove",e=>{for(const t of e.changedTouches)if(lt&&t.identifier===lt.id){if(!frozen())look(t.clientX-lt.x,t.clientY-lt.y,.006);lt.x=t.clientX;lt.y=t.clientY}e.preventDefault()},{passive:false});
+tr.addEventListener("touchmove",e=>{for(const t of e.changedTouches)if(lt&&t.identifier===lt.id){if(!frozen())look(t.clientX-lt.x,t.clientY-lt.y,.006*PREF.sens);lt.x=t.clientX;lt.y=t.clientY}e.preventDefault()},{passive:false});
 tr.addEventListener("touchend",()=>{lt=null});
 const tb=(id,fn)=>{const b=$(id);b.addEventListener("touchstart",e=>{e.preventDefault();fn()},{passive:false});b.addEventListener("click",fn)};
 tb("bJump",()=>hop());tb("bUse",()=>use());tb("bHint",()=>hint());
@@ -257,6 +257,30 @@ let ctlOn=true;try{ctlOn=localStorage.getItem("cjCtl")!=="0"}catch(e){}
 const ctlSet=v=>{ctlOn=v;document.body.classList.toggle("ctloff",!v);$("ctlT").setAttribute("aria-pressed",String(v));try{localStorage.setItem("cjCtl",v?"1":"0")}catch(e){}};
 ctlSet(ctlOn);tb("ctlT",()=>ctlSet(!ctlOn));
 if(coarse)document.body.classList.add("touch");
+/* ⚙️ settings + pause menu (Esc on a keyboard): joystick / buttons can be hidden (they still work), size, left hand,
+   camera speed, graphics, voice, vibration. Everything is kept in localStorage.cjPref. */
+const PREF=Object.assign({joy:true,btn:true,size:1,left:false,sens:1,gfx:1,voice:true,vib:true},(()=>{try{return JSON.parse(localStorage.getItem("cjPref"))||{}}catch(e){return {}}})());
+const DPR0=R.getPixelRatio();
+function prefApply(gfxToo){const b=document.body.classList;b.toggle("nojoy",!PREF.joy);b.toggle("nobtn",!PREF.btn);b.toggle("lefty",PREF.left);
+ PREF.tz=[.82,1,1.2][PREF.size]||1;document.documentElement.style.setProperty("--tz",PREF.tz);
+ CJ.voice.on=PREF.voice;$("vOn").checked=PREF.voice;CJ.vib=PREF.vib;
+ if(gfxToo){const sh=PREF.gfx>0;R.setPixelRatio(PREF.gfx===0?Math.max(.6,DPR0*.65):PREF.gfx===2?Math.min(devicePixelRatio,2):DPR0);
+  if(R.shadowMap.enabled!==sh){R.shadowMap.enabled=sh;scene.traverse(o=>{const m=o.material;if(m)(Array.isArray(m)?m:[m]).forEach(x=>x.needsUpdate=true)})}dispatchEvent(new Event("resize"))}}
+function prefSave(){try{const o=Object.assign({},PREF);delete o.tz;localStorage.setItem("cjPref",JSON.stringify(o))}catch(e){}}
+prefApply(PREF.gfx!==1);
+function pmDraw(){$("pJoy").checked=PREF.joy;$("pBtn").checked=PREF.btn;$("pLeft").checked=PREF.left;$("pSens").value=PREF.sens;$("pSensO").textContent=(+PREF.sens).toFixed(1)+"×";
+ $("pVoice").checked=PREF.voice;$("pVib").checked=PREF.vib;
+ [["pSize","size"],["pGfx","gfx"]].forEach(([id,k])=>$(id).querySelectorAll("button").forEach(b=>b.classList.toggle("on",+b.dataset.v===PREF[k])))}
+function pmOpen(){if(mode!=="game"||!G||G.mode==="win"||G.pm)return;G.pm={was:G.paused};G.paused=true;for(const k in K)K[k]=false;joy={x:0,y:0};CJ.voice.stop();pmDraw();$("pm").classList.remove("hide");$("pmGo").focus()}
+function pmClose(){if(!G||!G.pm)return;G.paused=G.pm.was;G.pm=null;$("pm").classList.add("hide")}
+[["pJoy","joy"],["pBtn","btn"],["pLeft","left"],["pVoice","voice"],["pVib","vib"]].forEach(([id,k])=>$(id).onchange=e=>{PREF[k]=e.target.checked;if(k==="joy"||k==="btn")ctlSet(true);prefApply();prefSave()});
+$("pSens").oninput=e=>{PREF.sens=+e.target.value;$("pSensO").textContent=PREF.sens.toFixed(1)+"×";prefSave()};
+$("pSize").onclick=e=>{const b=e.target.closest("button");if(!b)return;PREF.size=+b.dataset.v;prefApply();prefSave();pmDraw()};
+$("pGfx").onclick=e=>{const b=e.target.closest("button");if(!b)return;PREF.gfx=+b.dataset.v;prefApply(true);prefSave();pmDraw()};
+$("gearB").onclick=()=>pmOpen();$("pmGo").onclick=()=>pmClose();
+$("pmGuide").onclick=()=>{const n=CASE&&CASE.id;$("pm").classList.add("hide");CJ.guide.open(n,{onClose:()=>$("pm").classList.remove("hide")})};
+$("pmExit").onclick=()=>{pmClose();toLobby()};
+$("pm").addEventListener("click",e=>{if(e.target.id==="pm")pmClose()});
 /* the objective card folds into a small title with ✕, and opens again with a tap; a new chapter peeks for a few seconds */
 /* small screens start with it folded; the player's own choice is remembered */
 let objMin=coarse&&innerHeight<420;try{const v=localStorage.getItem("cjObj");if(v!=null)objMin=v==="min"}catch(e){}
@@ -339,7 +363,7 @@ function tickChar(c,dt){if(c.nod&&c.head){c.head.rotateX(-c.nod);c.nod=0}c.tick(
 function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;fx(now/1000,dt);
  if(mode!=="game"||!G){ang+=dt*.04;cam.position.set(Math.cos(ang)*92-10,34,Math.sin(ang)*92-10);if(cam.fov!==55){cam.fov=55;cam.updateProjectionMatrix()}cam.lookAt(-10,2,-10);sunAt(_tg.set(-10,0,-10))}
  else{if(CINE)cineCam(dt);else if(G.cq.length&&!G.phone&&!G.dlg&&!G.paused&&G.mode!=="win"){const [s,d,si]=G.cq.shift();if(si==null||si===G.si)cine(s,d)}
-  if(!frozen())update(dt);if(G.tmr&&G.mode!=="win"){G.tmr.left-=dt;if(G.tmr.left<=0){const f=G.tmr.onEnd;G.tmr=null;$("tmr").classList.add("hide");f&&f()}}
+  if(!frozen())update(dt);if(G.tmr&&G.mode!=="win"&&!G.pm){G.tmr.left-=dt;if(G.tmr.left<=0){const f=G.tmr.onEnd;G.tmr=null;$("tmr").classList.add("hide");f&&f()}}
   if(PL&&PL.phone)PL.phone.visible=!!G.phone;
   if(msgT>0){msgT-=dt;if(msgT<=0)$("msg").style.opacity=0}objT-=dt;if(objT<=0){objT=.5;objDraw()}if(!CINE)camUpdate();hud()}
  lampT-=dt;if(lampT<=0){lampT=.5;lampPool(cam.position)}
@@ -348,7 +372,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
 const SNC=document.createElement("canvas");SNC.width=270;SNC.height=480;
 function snap(){try{const w=cv.width,h=cv.height,sw=Math.min(w,h*9/16),x=(w-sw)/2,g=SNC.getContext("2d");g.drawImage(cv,x,0,sw,h,0,0,270,480);
  const st=CASE.steps[G.si];G.snaps.push({u:SNC.toDataURL("image/jpeg",.72),t:st?chOf(st)[0]:""});if(G.snaps.length>16)G.snaps.splice(1,1)}catch(e){}}
-CJ._dbg={R,scene,get G(){return G},pos,NPCS,PHN,cam,setTime,cine,get CINE(){return CINE},endCine,get PL(){return PL},get yaw(){return yaw},set yaw(v){yaw=v},set pitch(v){pitch=v},spawnBoss:()=>spawnBoss(),get folk(){return folk}};/*DBG*/
+CJ._dbg={R,scene,get G(){return G},pos,NPCS,PHN,cam,setTime,cine,get CINE(){return CINE},endCine,get PL(){return PL},get yaw(){return yaw},set yaw(v){yaw=v},set pitch(v){pitch=v},spawnBoss:()=>spawnBoss(),get folk(){return folk},forceShield:id=>shieldAfter(id)};/*DBG*/
 const boot=()=>{drawLobby();requestAnimationFrame(loop);
  loadAll().then(()=>{try{buildWorld();mkPlayer()}catch(e){console.error(e)}LD.ok=true;drawLobby();setTimeout(()=>{lsky("dusk");lsky("night")},400)})};
 const fontsReady=Promise.race([Promise.all([document.fonts.load("600 60px Teko","कट"),document.fonts.load("700 16px Hind","क")]),new Promise(r=>setTimeout(r,2500))]).catch(()=>{});

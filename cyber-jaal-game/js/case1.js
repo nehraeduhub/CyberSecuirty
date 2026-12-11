@@ -77,6 +77,12 @@ function err(f,m){const e=f.querySelector(".ferr");e.innerHTML=m;e.style.display
 function shown(r){const h=r.querySelector(".wp h3"),ps=[...r.querySelectorAll(".wp p")].filter(p=>!p.querySelector("b"));CJ.voice.speak([h?h.textContent:""].concat(ps.map(p=>p.textContent)),"nar")}
 
 CJ.cases[1]={
+ /* shield moments: right after these chapters, the phone asks for the matching safety settings */
+ need:NEED,shield:[
+  ["call1",["silence", "spam"],"ठग ने अनजान नंबर से कॉल किया। अभी संदेश ऐप में ‘अनजान कॉलर्स साइलेंट’ और फोन में ‘स्पैम सुरक्षा’ चालू करें — ऐसे कॉल अपने आप दब जाएँगे।"],
+  ["fir",["dp"],"ठग आपकी प्रोफ़ाइल फोटो देखकर आपको पहचान रहा था। फोटो सिर्फ़ कॉन्टैक्ट्स को दिखाएँ।"],
+  ["family",["twostep"],"ठग आपका संदेश अकाउंट भी हथिया सकते हैं। टू-स्टेप वेरिफिकेशन (PIN) लगाएँ।"],
+  ["chakshu",["unknownApps", "scan"],"ठग अक्सर ‘सरकारी ऐप’ के नाम पर APK फ़ाइल भेजते हैं। अनजान ऐप इंस्टॉल बंद करें और ऐप स्कैन चालू करें।"]],
  reset(){CJ.case1Flags={}},
  id:1,title:"Digital Arrest स्कैम",headline:"Digital Arrest: चार दिन की अदृश्य कैद",mins:10,
  lobby:"असली फोन जैसी कॉल, मैसेज, वीडियो कॉल, शिकायत और सेटिंग्स।",

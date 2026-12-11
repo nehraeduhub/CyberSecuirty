@@ -30,6 +30,11 @@ const SETTINGS={
  calls:{title:"Calls and spam",sub:"Phone app",items:[K.S.spam]}};
 
 CJ.cases[3]={
+ /* shield moments: right after these chapters, the phone asks for the matching safety settings */
+ need:NEED,shield:[
+  ["vcall",["silence", "dp"],"The trap began with a video call from an unknown number. Silence unknown callers and show your photo to contacts only."],
+  ["threat",["about", "seen"],"The scammer is using your ‘About’ and ‘Last seen’ to pressure you. Hide both from everyone."],
+  ["fakecop",["spam"],"Let the phone catch the fake ‘police’ call first: turn on caller ID and spam protection."]],
  reset(){CJ.case3Flags={}},
  id:3,title:"Sextortion",headline:"Sextortion: a fifteen-second slip",mins:9,
  lobby:"A late-night unknown video call, blackmail messages, a fake ‘police officer’. Beating fear: evidence, a trusted friend, the police and a complaint.",

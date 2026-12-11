@@ -77,6 +77,12 @@ function err(f,m){const e=f.querySelector(".ferr");e.innerHTML=m;e.style.display
 function shown(r){const h=r.querySelector(".wp h3"),ps=[...r.querySelectorAll(".wp p")].filter(p=>!p.querySelector("b"));CJ.voice.speak([h?h.textContent:""].concat(ps.map(p=>p.textContent)),"nar")}
 
 CJ.cases[1]={
+ /* shield moments: right after these chapters, the phone asks for the matching safety settings */
+ need:NEED,shield:[
+  ["call1",["silence", "spam"],"The scammer called from an unknown number. Turn on ‘Silence unknown callers’ in the messaging app and ‘Spam protection’ in the phone app now — such calls will be muted automatically."],
+  ["fir",["dp"],"The scammer recognised you from your profile photo. Show your photo to contacts only."],
+  ["family",["twostep"],"Scammers can hijack your messaging account too. Turn on two-step verification (PIN)."],
+  ["chakshu",["unknownApps", "scan"],"Scammers often send an APK file as a ‘government app’. Block installs from unknown apps and turn on app scanning."]],
  reset(){CJ.case1Flags={}},
  id:1,title:"Digital Arrest Scam",headline:"Digital Arrest: four days of invisible captivity",mins:10,
  lobby:"Calls, messages, video calls, complaints and settings, just like a real phone.",

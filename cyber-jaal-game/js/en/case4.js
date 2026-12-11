@@ -36,6 +36,12 @@ const SETTINGS={
  chat:{title:"Messaging app",sub:"Privacy",items:[K.S.dp,K.S.silence,K.S.twostep]}};
 
 CJ.cases[4]={
+ /* shield moments: right after these chapters, the phone asks for the matching safety settings */
+ need:NEED,shield:[
+  ["feed",["reels", "guard"],"Deepfakes are made from your public videos and photos. Don't keep reels public, and turn on profile photo guard."],
+  ["group",["tags"],"So nobody can tag you in a fake video: turn on tag review."],
+  ["verify",["posts"],"Show posts to friends only, so scammers can't lift your pictures."],
+  ["report",["lock"],"Lock your profile — strangers won't be able to see any of your photos now."]],
  reset(){CJ.case4Flags={}},
  id:4,title:"Deepfake Scam",headline:"Deepfake: when the face is yours, but the truth isn't",mins:9,
  lobby:"A viral video shows an ‘IPS officer’ promising money from home. Checking the video, confirming with the true source, reporting and protecting the neighbourhood.",

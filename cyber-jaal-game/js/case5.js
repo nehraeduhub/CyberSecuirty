@@ -33,6 +33,11 @@ const SETTINGS={
  bank:{title:"बैंक और UPI",sub:"सीमा",items:[{t:"UPI/ऑनलाइन लेन-देन की दैनिक सीमा ₹25,000",sub:"घबराहट में बड़ा नुकसान न हो",tog:"limit",real:"बैंक ऐप > UPI > Set limit"}]}};
 
 CJ.cases[5]={
+ /* shield moments: right after these chapters, the phone asks for the matching safety settings */
+ need:NEED,shield:[
+  ["call",["silence", "spam"],"‘पुलिस’ का अनजान कॉल डराने के लिए था। अनजान कॉलर्स साइलेंट और स्पैम सुरक्षा चालू करें।"],
+  ["verify",["lock", "reels"],"ठग ने अर्जुन की आवाज़ सार्वजनिक वीडियो से कॉपी की। अपनी प्रोफ़ाइल लॉक करें और रील्स सार्वजनिक न रखें।"],
+  ["bank",["limit"],"घबराहट में बड़ी रकम न निकल जाए: बैंक ऐप में UPI दैनिक सीमा ₹25,000 करें।"]],
  reset(){CJ.case5Flags={}},
  id:5,title:"AI Voice Clone फ्रॉड",headline:"AI Voice Clone: पापा… मैं मुसीबत में हूँ",mins:9,
  lobby:"अनजान नंबर से बेटे की रोती आवाज़ और फिरौती। आवाज़ की पुष्टि, बैंक की दौड़, परिवार का कोड वर्ड।",

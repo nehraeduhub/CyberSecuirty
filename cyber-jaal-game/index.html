@@ -204,6 +204,11 @@ kbd{font-family:Teko,sans-serif;font-size:18px;background:#000;border:1px solid 
 #obj .cur{font-size:16px;font-weight:600;color:#fff;margin:2px 0 4px}
 #obj .prg{font-size:13px;color:#9fe3f2;line-height:1.45}
 #obj .bon{font-size:12px;color:var(--dim);margin-top:4px}
+#obj .shd{margin-top:6px;font-size:12.5px;color:#fde68a;font-weight:600}#obj .shd span{display:block;font-weight:400;color:#fef3c7;font-size:12px;margin:2px 0 4px}
+#obj .shd button{background:linear-gradient(#fbbf24,#f59e0b);color:#1f1300;border:0;border-radius:8px;padding:6px 10px;font:700 13px Hind,sans-serif;cursor:pointer;animation:gdp2 1.4s ease-in-out infinite}
+@media(max-height:500px){#obj{max-height:calc(100vh - 24px);overflow:auto}}
+#obj.min.peek .shd span{display:none}#obj.shn{animation:shn 1s ease-in-out 3}@keyframes shn{50%{box-shadow:0 0 0 4px #fbbf24,0 0 30px #f59e0b88}}
+@keyframes gdp2{50%{box-shadow:0 0 0 5px #fbbf2455}}
 #hintB{pointer-events:auto;min-height:34px;padding:2px 12px;margin-top:6px;font-family:Hind,sans-serif;font-size:14px;background:#3a1d0f;border-color:var(--or)}
 #tmr{position:absolute;left:50%;top:48px;transform:translateX(-50%);background:#b91c1c;color:#fff;font-size:26px;padding:0 16px;border-radius:6px;box-shadow:0 0 0 2px #fff4}
 #phBtn{position:fixed;left:16px;bottom:52px;z-index:12;background:#111827e6;border:2px solid #fff6;color:#fff;font-family:Teko,Hind,sans-serif;font-size:24px;padding:4px 16px;border-radius:12px}
@@ -245,6 +250,9 @@ kbd{font-family:Teko,sans-serif;font-size:18px;background:#000;border:1px solid 
 .hic i,.bd{position:absolute;top:-6px;right:-6px;background:#dc2626;color:#fff;border-radius:11px;min-width:22px;height:22px;font:700 12px/22px Hind,sans-serif;font-style:normal;text-align:center;padding:0 5px}
 .bd{position:static;display:inline-block;margin-left:6px}
 .hdock{margin-top:auto;background:#ffffff26;border-radius:14px;padding:10px 12px;font-size:13px}
+.li.gd{background:#fff7e6;box-shadow:inset 4px 0 0 #f59e0b,inset 0 0 0 2px #fbbf24;animation:gdp 1.3s ease-in-out infinite}
+@keyframes gdp{50%{background:#fde68a}}
+#phone .pgd{background:#0f172a;color:#fde68a;padding:8px 12px;font-size:12.5px;line-height:1.35}#phone .pgd small{display:block;color:#cbd5e1;font-size:11px;margin-top:2px}
 .ah{display:flex;align-items:center;gap:10px;padding:12px 12px;background:#fff;border-bottom:1px solid #e5e7eb;min-height:58px}
 .ah.bankh{background:#5b21b6;color:#fff}
 .at{flex:1;min-width:0}.at b{display:block;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.at small{color:#6b7280;font-size:12px}
@@ -532,6 +540,36 @@ body.touch #prompt{top:auto;bottom:150px}
  body.touch #feed div:not(:last-child){display:none}
  body.touch #chap{top:116px}}
 @media (prefers-reduced-motion:reduce){#rot b{animation:none}}
+/* ⚙️ pause + settings menu */
+#gearB{position:fixed;z-index:12;bottom:18px;left:124px;width:44px;height:44px;border-radius:50%;border:2px solid #ffffff60;background:#0b1220b3;color:#fff;font-size:20px;padding:0;display:grid;place-items:center;cursor:pointer}
+body.touch #gearB{bottom:auto;left:auto;top:12px;right:calc(242px + env(safe-area-inset-right))}
+#pm{position:fixed;inset:0;z-index:300;background:#020617b3;display:grid;place-items:center;padding:10px;font-family:Hind,sans-serif;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+#pm .pmc{width:min(520px,100%);max-height:calc(100vh - 20px);display:flex;flex-direction:column;background:linear-gradient(160deg,#111a33,#0b1220);border:1px solid #a5b4fc44;border-radius:18px;box-shadow:0 20px 60px #000a;overflow:hidden;color:#e2e8f0}
+#pm .pmh{display:flex;align-items:baseline;gap:10px;padding:12px 16px;border-bottom:1px solid #ffffff1a}#pm .pmh b{font:600 26px Teko,Hind,sans-serif;color:#fff}#pm .pmh span{font-size:12px;color:#94a3b8}
+#pm .pms{overflow:auto;padding:4px 16px 8px;flex:1}
+#pm h5{margin:12px 0 4px;font-size:13px;color:#62d3ea;letter-spacing:.3px}
+#pm .pr{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #ffffff10;font-size:15px;cursor:pointer}
+#pm .pr span{flex:1}#pm .pr small{display:block;font-size:11.5px;color:#94a3b8}
+#pm input[type=checkbox]{appearance:none;-webkit-appearance:none;width:48px;height:28px;border-radius:14px;background:#334155;position:relative;flex:none;cursor:pointer;transition:background .2s}
+#pm input[type=checkbox]::after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .2s}
+#pm input[type=checkbox]:checked{background:#0e9fb8}#pm input[type=checkbox]:checked::after{left:23px}
+#pm input[type=range]{width:42%;accent-color:#62d3ea}#pm output{color:#62d3ea;font-weight:700}
+#pm .seg{display:flex;background:#0f172a;border:1px solid #ffffff22;border-radius:20px;padding:2px;flex:none}
+#pm .seg button{border:0;background:transparent;color:#cbd5e1;padding:5px 12px;border-radius:18px;font:600 13px Hind,sans-serif;cursor:pointer}#pm .seg button.on{background:#62d3ea;color:#04202a}
+body:not(.touch) #pm .tch{display:none!important}
+#pm .pmb{display:flex;flex-wrap:wrap;gap:8px;padding:10px 16px;border-top:1px solid #ffffff1a}
+#pm .pmb button{flex:1;min-width:120px;min-height:44px;border-radius:12px;border:1px solid #ffffff30;background:#1e293b;color:#fff;font:600 14px Hind,sans-serif;cursor:pointer}
+#pm .pmb .pgo{background:linear-gradient(#22d3ee,#0891b2);color:#04202a;border:0;font-size:16px}
+@media(max-height:500px){#pm h5{margin:8px 0 2px}#pm .pr{padding:5px 0;font-size:14px}#pm .pmh{padding:8px 14px}#pm .pmh b{font-size:22px}#pm .pmb{padding:8px 12px}}
+/* touch prefs: hidden joystick still works; button size; left-handed */
+#tpad,#knob{zoom:var(--tz,1)}
+body.nojoy #knob:not(.act){opacity:0}body.nojoy #knob.act{opacity:.55}
+body.nobtn #bJump,body.nobtn #bHint{opacity:0;pointer-events:none}body.nobtn #bUse:not(.near){opacity:0;pointer-events:none}
+body.lefty #tl{left:auto;right:0;width:45%}body.lefty #tr{right:auto;left:0;width:55%}
+body.lefty #knob{left:auto;right:calc(22px + env(safe-area-inset-right))}
+body.lefty #tpad #bUse{right:auto;left:calc(20px + env(safe-area-inset-left))}
+body.lefty #tpad #bJump{right:auto;left:calc(116px + env(safe-area-inset-left))}
+body.touch.lefty #phBtn{right:auto;left:calc(116px + env(safe-area-inset-left))}
 </style>
 </head>
 <body>
@@ -553,6 +591,24 @@ body.touch #prompt{top:auto;bottom:150px}
   <button id="taxi" class="hide"></button>
 </div>
 
+<button id="gearB" class="hide" aria-label="सेटिंग्स और रोकें" title="सेटिंग्स / रोकें (Esc)">⚙️</button>
+<div id="pm" class="hide" role="dialog" aria-modal="true" aria-label="सेटिंग्स"><div class="pmc">
+  <div class="pmh"><b>⚙️ सेटिंग्स</b><span>गेम रुका हुआ है</span></div>
+  <div class="pms">
+   <h5>🎮 कंट्रोल</h5>
+   <label class="pr tch"><span>जॉयस्टिक दिखाएँ<small>छिपा होने पर भी बाईं तरफ़ अंगूठा चलाने से चलता है</small></span><input type="checkbox" id="pJoy"></label>
+   <label class="pr tch"><span>एक्शन बटन दिखाएँ<small>कूद और संकेत; ‘बात करें’ पास आने पर दिखता है</small></span><input type="checkbox" id="pBtn"></label>
+   <div class="pr tch"><span>बटन का आकार</span><div class="seg" id="pSize"><button data-v="0">छोटा</button><button data-v="1">मध्यम</button><button data-v="2">बड़ा</button></div></div>
+   <label class="pr tch"><span>बाएँ हाथ वाला मोड<small>जॉयस्टिक दाईं ओर, बटन बाईं ओर</small></span><input type="checkbox" id="pLeft"></label>
+   <label class="pr"><span>कैमरा घुमाने की रफ़्तार <output id="pSensO"></output></span><input type="range" id="pSens" min="0.4" max="2" step="0.1"></label>
+   <h5>🖥️ ग्राफ़िक्स</h5>
+   <div class="pr"><span>क्वालिटी<small>फोन गरम हो या गेम अटके तो ‘कम’ चुनें</small></span><div class="seg" id="pGfx"><button data-v="0">कम</button><button data-v="1">मध्यम</button><button data-v="2">ऊँचा</button></div></div>
+   <h5>🔊 आवाज़ और कंपन</h5>
+   <label class="pr"><span>आवाज़ (वॉइस)</span><input type="checkbox" id="pVoice"></label>
+   <label class="pr"><span>वाइब्रेशन<small>कॉल और गलती पर फोन काँपे</small></span><input type="checkbox" id="pVib"></label>
+  </div>
+  <div class="pmb"><button id="pmGo" class="pgo">▶ जारी रखें</button><button id="pmGuide">📱 असली फोन की सेटिंग</button><button id="pmExit">🏠 केस बोर्ड</button></div>
+</div></div>
 <button id="phBtn" class="hide" aria-label="फोन खोलें">फोन <kbd class="dk">P</kbd><span id="phBadge" class="hide">0</span></button>
 <div id="dlg" class="hide" role="dialog"></div>
 <div id="fade"></div>

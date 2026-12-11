@@ -24,6 +24,12 @@ const SETTINGS={
  chat:{title:"संदेश ऐप: प्राइवेसी",sub:"सेटिंग्स",items:[{t:"ऐप पर फिंगरप्रिंट लॉक",sub:"फोन किसी के हाथ लगे तब भी चैट न खुले",tog:"fp",real:"WhatsApp > Settings > Privacy > App lock"},K.S.silence,K.S.dp]}};
 
 CJ.cases[6]={
+ /* shield moments: right after these chapters, the phone asks for the matching safety settings */
+ need:NEED,shield:[
+  ["otp",["twostep"],"OTP माँगकर ठग अकाउंट ले जाते हैं। टू-स्टेप वेरिफिकेशन PIN लगाएँ — OTP मिल भी जाए तो अकाउंट नहीं खुलेगा।"],
+  ["recover",["linkout", "email"],"लिंक्ड डिवाइस देखें, अनजान डिवाइस से लॉग आउट करें और रिकवरी ईमेल जोड़ें।"],
+  ["group",["secn"],"सुरक्षा सूचनाएँ चालू करें — किसी का सुरक्षा कोड बदलते ही पता चल जाएगा।"],
+  ["help",["fp"],"फोन किसी और के हाथ लगे तो भी चैट न खुलें: ऐप पर फिंगरप्रिंट लॉक लगाएँ।"]],
  reset(){CJ.case6Flags={}},
  id:6,title:"WhatsApp Hijacking",headline:"WhatsApp Hijacking: छह अंकों का कोड",mins:8,
  lobby:"सहेली के अकाउंट से ‘गलती से भेजा कोड’ माँगा गया। OTP बचाएँ, सहेली का अकाउंट वापस दिलाएँ, ग्रुप को बचाएँ।",

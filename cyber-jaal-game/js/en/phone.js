@@ -93,15 +93,21 @@ CJ.makePhone=function(el,cb){
  const fld=(id,l,ph,val="")=>`<label class="fld">${l}<span><input id="${id}" value="${esc(val)}" placeholder="${esc(ph)}" autocomplete="off"><button type="button" data-a="paste" data-v="${id}">Paste</button></span></label>`;
  V.bsend=()=>head("Send money","RTGS / NEFT / IMPS")+`<div class="sc pad"><form data-f="bsend">${fld("bAcc","Beneficiary account number","Account number")}${fld("bIfsc","IFSC code","IFSC")}${fld("bName","Beneficiary name","Name")}${fld("bAmt","Amount (₹)","0")}<button class="pbtn">Continue</button></form><p class="mut">Careful: the police, CBI or RBI never make you transfer money for an “investigation”.</p></div>`;
  V.bpin=v=>head("Enter transaction PIN")+`<div class="sc pad"><div class="cnf">₹${Number(v.amt).toLocaleString("en-IN")} → ${esc(v.name||v.acc)}<small>${esc(v.acc)} · ${esc(v.ifsc)}</small></div><div class="dsp">${"●".repeat(S.pin.length)||"<span style='color:#9aa1ac'>4-digit PIN</span>"}</div><div class="kpd">${"123456789C0✓".split("").map(k=>`<button data-a="bpk" data-v="${k}">${k}</button>`).join("")}</div></div>`;
- V.bset=()=>{const s=D().set;return head("Cards and limits")+`<div class="sc">${(D().bankSettings||[]).map(it=>tog(it,s)).join("")}</div>`};
- function tog(it,s){return `<div class="li tg2"><span class="lt"><b>${it.t}</b><small>${it.sub||""}</small></span><button class="sw ${s[it.tog]?"on":""}" data-a="tog" data-v="${it.tog}" role="switch" aria-checked="${!!s[it.tog]}" aria-label="${esc(it.t)}"><i></i></button></div>`}
+ V.bset=()=>{const s=D().set;return head("Cards and limits")+gBar()+`<div class="sc">${(D().bankSettings||[]).map(it=>tog(it,s)).join("")}</div>`};
+ /* guided path (shield moments): glow the items that lead to the safety settings still to do */
+ const gLeft=()=>S.guide?S.guide.keys.filter(k=>!S.guide.ok(k,D().set)):[];
+ function gHas(node,ks,seen){const n=D().settings[node];if(!n||seen[node])return false;seen[node]=1;return n.items.some(it=>ks.includes(it.tog||it.radio||it.pin)||(it.go&&gHas(it.go,ks,seen)))}
+ function gCls(it){const ks=gLeft();if(!ks.length)return "";const k=it.tog||it.radio||it.pin;return (k&&ks.includes(k))||(it.go&&gHas(it.go,ks,{}))?" gd":""}
+ function gBar(){const ks=gLeft();if(!ks.length)return "";const it=findAny(ks[0]);return `<div class="pgd">🛡️ <b>Tap the glowing option</b>${it&&it.real?`<small>On a real phone: ${esc(it.real)}</small>`:""}</div>`}
+ function findAny(k){for(const n of Object.values(D().settings||{}))for(const it of n.items)if(it.tog===k||it.radio===k||it.pin===k)return it;return (D().bankSettings||[]).find(b=>b.tog===k)}
+ function tog(it,s){return `<div class="li tg2${gCls(it)}"><span class="lt"><b>${it.t}</b><small>${it.sub||""}</small></span><button class="sw ${s[it.tog]?"on":""}" data-a="tog" data-v="${it.tog}" role="switch" aria-checked="${!!s[it.tog]}" aria-label="${esc(it.t)}"><i></i></button></div>`}
  V.set=v=>{const node=D().settings[v.k||"root"],s=D().set;
-  return (v.k&&v.k!=="root"?head(node.title,node.sub):`<div class="ah"><div class="at"><b>${node.title}</b></div></div>`)+`<div class="sc">${node.items.map(it=>{
+  return (v.k&&v.k!=="root"?head(node.title,node.sub):`<div class="ah"><div class="at"><b>${node.title}</b></div></div>`)+gBar()+`<div class="sc">${node.items.map(it=>{
    if(it.tog)return tog(it,s);
-   if(it.radio)return `<button class="li" data-a="radio" data-v="${it.radio}"><span class="lt"><b>${it.t}</b><small>${esc(it.opts[s[it.radio]]||"")}</small></span><span class="lr">›</span></button>`;
-   if(it.pin)return `<button class="li" data-a="pinset" data-v="${it.pin}"><span class="lt"><b>${it.t}</b><small>${s[it.pin]?"On":"Off"} · ${it.sub||""}</small></span><span class="lr">›</span></button>`;
-   return `<button class="li" data-a="setgo" data-v="${it.go}"><span class="lt"><b>${it.t}</b><small>${it.sub||""}</small></span><span class="lr">›</span></button>`}).join("")}</div>`};
- V.radio=v=>{const it=findItem("radio",v.k),s=D().set;return head(it.t)+`<div class="sc">${it.desc?`<p class="mut pad">${it.desc}</p>`:""}${it.opts.map((o,i)=>`<button class="li" data-a="radioset" data-v="${v.k}|${i}"><span class="lt"><b>${o}</b></span><span class="rad ${s[v.k]===i?"on":""}"></span></button>`).join("")}</div>`};
+   if(it.radio)return `<button class="li${gCls(it)}" data-a="radio" data-v="${it.radio}"><span class="lt"><b>${it.t}</b><small>${esc(it.opts[s[it.radio]]||"")}</small></span><span class="lr">›</span></button>`;
+   if(it.pin)return `<button class="li${gCls(it)}" data-a="pinset" data-v="${it.pin}"><span class="lt"><b>${it.t}</b><small>${s[it.pin]?"On":"Off"} · ${it.sub||""}</small></span><span class="lr">›</span></button>`;
+   return `<button class="li${gCls(it)}" data-a="setgo" data-v="${it.go}"><span class="lt"><b>${it.t}</b><small>${it.sub||""}</small></span><span class="lr">›</span></button>`}).join("")}</div>`};
+ V.radio=v=>{const it=findItem("radio",v.k),s=D().set,gk=gLeft().includes(v.k);return head(it.t)+gBar()+`<div class="sc">${it.desc?`<p class="mut pad">${it.desc}</p>`:""}${it.opts.map((o,i)=>`<button class="li${gk&&S.guide.ok(v.k,Object.assign({},s,{[v.k]:i}))?" gd":""}" data-a="radioset" data-v="${v.k}|${i}"><span class="lt"><b>${o}</b></span><span class="rad ${s[v.k]===i?"on":""}"></span></button>`).join("")}</div>`};
  V.pin=v=>{const it=findItem("pin",v.k);return head(it.t)+`<div class="sc pad">${D().set[v.k]?`<p class="ok">Two-step verification is on.</p>`:`<p class="mut">${v.step===2?"Enter the PIN again to confirm":"Create a 6-digit PIN that nobody can guess (not your date of birth)."}</p><div class="dsp">${"●".repeat(S.pin.length)||"<span style='color:#9aa1ac'>6 digits</span>"}</div><div class="kpd">${"123456789C0✓".split("").map(k=>`<button data-a="pk" data-v="${k}">${k}</button>`).join("")}</div>`}</div>`};
  function findItem(kind,k){for(const n of Object.values(D().settings))for(const it of n.items)if(it[kind]===k)return it;return {t:k,opts:[]}}
  /* ---------- calls ---------- */
@@ -119,7 +125,7 @@ CJ.makePhone=function(el,cb){
   const ctl=`<div class="cctl">${c.kind==="video"?`<button class="${c.cam?"on":""}" data-a="cam">${svg("cam",22)}<span>Camera ${c.cam?"On":"Off"}</span></button><button data-a="share">${svg("share",22)}<span>Share screen</span></button>`:`<button class="${c.mute?"on":""}" data-a="mute">${svg("mic",22)}<span>Mute</span></button><button class="${c.spk?"on":""}" data-a="spk">${svg("spk",22)}<span>Speaker</span></button>`}<button class="cbr" data-a="end">${svg("end",26)}<span>End</span></button></div>`;
   if(c.kind==="video")return `<div class="cv vid">${videoScene(c)}<div class="self">${c.cam?'<svg viewBox="0 0 60 80"><rect width="60" height="80" fill="#3a3f47"/><circle cx="30" cy="30" r="13" fill="#c68e5d"/><path d="M8 80c0-22 10-32 22-32s22 10 22 32z" fill="#6b6f3a"/></svg>':"<span>Camera off</span>"}</div><div class="vtop"><b>${esc(c.name)}</b><span class="ctm">00:00</span></div><div class="vbot">${lines}${opts}</div>${ctl}</div>`;
   return `<div class="cv act"><div class="cah">${avatar(c.name,c.col)}<div><b>${esc(c.name)}</b><small>${esc(c.num)} · <span class="ctm">00:00</span></small></div></div>${lines}${opts}${kp}${ctl}</div>`};
- function ringStart(){ringStop();pf.classList.add("vib");const r=()=>{tone(880,.3,.08);setTimeout(()=>tone(700,.3,.08),380);try{matchMedia("(pointer:coarse)").matches&&navigator.vibrate&&navigator.vibrate([350,150,350])}catch(e){}};r();S.ringI=setInterval(r,1700)}
+ function ringStart(){ringStop();pf.classList.add("vib");const r=()=>{tone(880,.3,.08);setTimeout(()=>tone(700,.3,.08),380);try{matchMedia("(pointer:coarse)").matches&&CJ.vib!==false&&navigator.vibrate&&navigator.vibrate([350,150,350])}catch(e){}};r();S.ringI=setInterval(r,1700)}
  function ringStop(){clearInterval(S.ringI);pf.classList.remove("vib");try{navigator.vibrate&&navigator.vibrate(0)}catch(e){}}
  function ring(o){if(S.call&&S.call.stage!=="ended"){setTimeout(()=>ring(o),4000);return}
   S.call=Object.assign({stage:"incoming",kind:"voice",lines:[],kp:"",cam:true,reached:{},dir:"in"},o);open();ringStart();emit("call:ring",{id:o.id});
@@ -210,7 +216,11 @@ CJ.makePhone=function(el,cb){
  const API={
   el,render,open,close,go,toast,ring,dial,end:()=>endCall("me"),act:(a,v)=>{const f=ACT[a];if(f)f(v)},
   isOpen:()=>S.open,inCall:()=>!!(S.call&&S.call.stage!=="ended"),get clip(){return S.clip},set clip(v){S.clip=v},state:S,
-  setData(d){S.d=d;S.view={a:"home"};S.stack=[];S.call=null;S.sheet=null;S.dial="";S.clip="";S.showBal=false;ringStop();render()},
+  setData(d){S.d=d;S.guide=null;S.view={a:"home"};S.stack=[];S.call=null;S.sheet=null;S.dial="";S.clip="";S.showBal=false;ringStop();render()},
+  /* shield moments: guide(keys, ok(k,set)) marks the settings to do; guideGo() opens the phone on the right screen */
+  guide(keys,ok){S.guide=keys&&keys.length?{keys,ok}:null;if(S.open)render()},
+  guideLeft:()=>gLeft(),
+  guideGo(){const ks=gLeft();if(!ks.length)return false;if(S.call&&S.call.stage!=="ended"){open();toast("Finish the call first, then press ‘Show me the way’");return false}const bank=(D().bankSettings||[]).some(b=>ks.includes(b.tog));open(bank?{a:"bset"}:{a:"set"});return true},
   thread(id){return S.d.threads[id]},
   notify(title,text,goView){ban.innerHTML=`<b>${title}</b><span>${text}</span>`;ban.dataset.go=goView?JSON.stringify(goView):"";ban.classList.remove("hide");tone(1250,.12,.07);setTimeout(()=>tone(1550,.14,.07),140);clearTimeout(ban.t);ban.t=setTimeout(()=>ban.classList.add("hide"),5200);cb.onNotify&&cb.onNotify(title,text,goView)},
   say,

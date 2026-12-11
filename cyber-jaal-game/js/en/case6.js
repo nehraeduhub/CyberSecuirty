@@ -24,6 +24,12 @@ const SETTINGS={
  chat:{title:"Messaging app: Privacy",sub:"Settings",items:[{t:"Fingerprint lock on the app",sub:"So chats don't open even if someone gets hold of your phone",tog:"fp",real:"WhatsApp > Settings > Privacy > App lock"},K.S.silence,K.S.dp]}};
 
 CJ.cases[6]={
+ /* shield moments: right after these chapters, the phone asks for the matching safety settings */
+ need:NEED,shield:[
+  ["otp",["twostep"],"Scammers take over accounts by asking for the OTP. Set a two-step verification PIN — even with the OTP, the account won't open."],
+  ["recover",["linkout", "email"],"Check linked devices, log out of unknown ones and add a recovery email."],
+  ["group",["secn"],"Turn on security notifications — you'll know the moment someone's security code changes."],
+  ["help",["fp"],"Even if the phone falls into someone else's hands, chats won't open: put a fingerprint lock on the app."]],
  reset(){CJ.case6Flags={}},
  id:6,title:"WhatsApp Hijacking",headline:"WhatsApp Hijacking: the six-digit code",mins:8,
  lobby:"A ‘code sent by mistake’ is asked for from a friend's account. Save the OTP, get your friend's account back, protect the group.",

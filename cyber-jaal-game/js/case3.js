@@ -30,6 +30,11 @@ const SETTINGS={
  calls:{title:"कॉल और स्पैम",sub:"फोन ऐप",items:[K.S.spam]}};
 
 CJ.cases[3]={
+ /* shield moments: right after these chapters, the phone asks for the matching safety settings */
+ need:NEED,shield:[
+  ["vcall",["silence", "dp"],"अनजान नंबर की वीडियो कॉल से ही जाल शुरू हुआ। अनजान कॉलर्स साइलेंट करें और फोटो सिर्फ़ कॉन्टैक्ट्स को दिखाएँ।"],
+  ["threat",["about", "seen"],"ठग आपकी ‘अबाउट’ और ‘लास्ट सीन’ देखकर दबाव बना रहा है। दोनों को सबसे छिपाएँ।"],
+  ["fakecop",["spam"],"नकली ‘पुलिस’ कॉल को फोन पहले ही पकड़ ले: कॉलर ID और स्पैम सुरक्षा चालू करें।"]],
  reset(){CJ.case3Flags={}},
  id:3,title:"Sextortion",headline:"Sextortion: पंद्रह सेकंड की भूल",mins:9,
  lobby:"रात की अनजान वीडियो कॉल, ब्लैकमेल के मैसेज, नकली ‘पुलिस’। डर पर जीत: सबूत, भरोसेमंद साथी, पुलिस और शिकायत।",

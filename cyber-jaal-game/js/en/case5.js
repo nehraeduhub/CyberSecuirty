@@ -33,6 +33,11 @@ const SETTINGS={
  bank:{title:"Bank and UPI",sub:"Limit",items:[{t:"Daily limit for UPI/online transactions ₹25,000",sub:"So a panic doesn't cause a big loss",tog:"limit",real:"Bank app > UPI > Set limit"}]}};
 
 CJ.cases[5]={
+ /* shield moments: right after these chapters, the phone asks for the matching safety settings */
+ need:NEED,shield:[
+  ["call",["silence", "spam"],"The unknown ‘police’ call was meant to scare you. Turn on silence unknown callers and spam protection."],
+  ["verify",["lock", "reels"],"The scammer copied Arjun's voice from public videos. Lock your profile and don't keep reels public."],
+  ["bank",["limit"],"So a big sum can't go out in panic: set the UPI daily limit to ₹25,000 in the bank app."]],
  reset(){CJ.case5Flags={}},
  id:5,title:"AI Voice Clone Fraud",headline:"AI Voice Clone: Papa… I'm in trouble",mins:9,
  lobby:"A son's crying voice from an unknown number and a ransom demand. Checking the voice, the race to the bank, the family code word.",
