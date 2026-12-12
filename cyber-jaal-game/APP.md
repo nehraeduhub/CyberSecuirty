@@ -1,5 +1,7 @@
 # Cyber Jaal as a phone app (Play Store plan)
 
+“साइबर जाल: ठगी कैसे होती है, कैसे बचें”: a Tech Guardians game, created by RJ Nehra. 10 cases are playable now.
+
 The game is already built as an installable web app, so the same files become the Android app later.
 This note says what is ready, how to package it, and what to keep in mind while the 101 stories are added.
 
@@ -20,7 +22,7 @@ This note says what is ready, how to package it, and what to keep in mind while 
 
 **Recommended: a Trusted Web Activity (TWA).** The app is a thin Android shell that opens the hosted game full screen.
 
-1. Host the game folder on free static hosting with HTTPS, for example GitHub Pages or Cloudflare Pages.
+1. Host the game on HTTPS: Hostinger (step by step in `HOSTINGER.md`), or free static hosting such as GitHub Pages or Cloudflare Pages.
 2. Build the Android app with Google's free tool [Bubblewrap](https://github.com/GoogleChromeLabs/bubblewrap):
    `bubblewrap init --manifest https://<your-site>/manifest.webmanifest`, then `bubblewrap build`.
 3. Put the `assetlinks.json` that Bubblewrap prints at `https://<your-site>/.well-known/assetlinks.json`.

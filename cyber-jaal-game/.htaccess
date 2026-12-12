@@ -1,0 +1,44 @@
+# Cyber Jaal on Hostinger (Apache / LiteSpeed). Put this file next to index.html in public_html.
+
+# Always use HTTPS (the app needs it to install and to work offline)
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+</IfModule>
+
+# Correct file types
+<IfModule mod_mime.c>
+  AddType application/manifest+json .webmanifest
+  AddType application/javascript .js
+  AddType font/woff2 .woff2
+  AddType audio/mpeg .mp3
+  AddType audio/ogg .ogg .opus
+  AddType model/gltf-binary .glb
+  AddType image/webp .webp
+  AddType application/json .json
+</IfModule>
+
+# Smaller downloads
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css application/javascript application/json application/manifest+json image/svg+xml
+</IfModule>
+
+# Caching: the service worker and the page must always be fresh, so updates reach players.
+<IfModule mod_headers.c>
+  <FilesMatch "(^sw\.js|\.html|\.webmanifest)$">
+    Header set Cache-Control "no-cache, must-revalidate"
+  </FilesMatch>
+  <FilesMatch "\.(png|jpg|jpeg|webp|glb|woff2|mp3|ogg|opus)$">
+    Header set Cache-Control "public, max-age=2592000"
+  </FilesMatch>
+  <FilesMatch "\.js$">
+    Header set Cache-Control "public, max-age=3600"
+  </FilesMatch>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
+
+# No folder listings
+Options -Indexes

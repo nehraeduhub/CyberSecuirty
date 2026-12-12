@@ -41,3 +41,7 @@ Every 3D asset in this folder is **CC0 (public domain)**. Anyone may use these f
 The game uses these three.js r128 add-ons: GLTFLoader, SkeletonUtils, BufferGeometryUtils and meshopt_decoder.
 
 Buildings, roads, poles, wires, trees, jeeps and the auto-rickshaw are generated in code (`js/game.js`) and use the textures listed above.
+
+## Brand (`brand/tg-shield.png`, `icon/`)
+
+The Tech Guardians shield logo belongs to Tech Guardians (techguardians.in), the game's publisher. It is not under a free licence: it is used here by its owner, and is not covered by the free licences above.

@@ -384,6 +384,14 @@ function hqDraw(k,W,Hh,kind){k.save();k.textAlign="center";k.textBaseline="middl
   k.fillStyle="#fbbf24";k.font=`700 ${Hh*.09|0}px Teko, sans-serif`;["“Papa… help me” · clone 1","Voice sample: a 30-second reel"].forEach((t,i)=>k.fillText(t,W/2,Hh*(.66+i*.1)));cap("AI voice clone lab",Hh*.14,"#7dd3fc",.1)}
  else if(kind==="otp"){k.fillStyle="#111827";k.fillRect(0,0,W,Hh);for(let i=0;i<24;i++){const x=40+(i%12)*(W-80)/12,y=Hh*.12+Math.floor(i/12)*Hh*.32;k.fillStyle="#0f172a";k.fillRect(x,y,60,104);k.fillStyle="#22c55e";k.fillRect(x+6,y+8,48,80);k.fillStyle="#052e16";k.font="700 18px Teko, sans-serif";k.fillText(String(100000+i*37717%899999).slice(0,6),x+30,y+48)}
   cap("Stolen WhatsApp accounts · OTP gang",Hh*.86,"#bbf7d0")}
+ else if(kind==="apk"){k.fillStyle="#0b1f14";k.fillRect(0,0,W,Hh);for(let i=0;i<10;i++){const x=50+(i%5)*(W-100)/5,y=Hh*.1+Math.floor(i/5)*Hh*.34;k.fillStyle="#14532d";k.fillRect(x,y,W*.15,Hh*.26);k.fillStyle="#4ade80";k.beginPath();k.arc(x+W*.075,y+Hh*.1,22,Math.PI,0);k.fill();k.fillRect(x+W*.075-22,y+Hh*.1,44,30);k.fillStyle="#bbf7d0";k.font="700 20px Teko, sans-serif";k.fillText(".APK",x+W*.075,y+Hh*.21)}
+  cap("Fake ‘salary calculator’ apps · stolen OTPs",Hh*.86,"#bbf7d0")}
+ else if(kind==="spy"){k.fillStyle="#0a0f1c";k.fillRect(0,0,W,Hh);for(let i=0;i<6;i++){const x=W*.06+i*W*.15,y=Hh*.14;k.fillStyle="#1e293b";k.fillRect(x,y,W*.12,Hh*.5);k.fillStyle="#22c55e";k.beginPath();k.arc(x+W*.1,y+18,7,0,7);k.fill();k.strokeStyle="#38bdf8";k.lineWidth=3;k.beginPath();for(let j=0;j<W*.1;j+=3){const yy=y+Hh*.28+Math.sin((j+i*20)*.2)*Hh*.06;j?k.lineTo(x+8+j,yy):k.moveTo(x+8+j,yy)}k.stroke()}
+  cap("Phones being listened to · mic, location, camera",Hh*.82,"#7dd3fc")}
+ else if(kind==="fprof"){k.fillStyle="#2a1622";k.fillRect(0,0,W,Hh);const nm=["Simran","Jasleen","Priya","Simran","Jasleen","Priya"];for(let i=0;i<6;i++){const x=70+i*(W-140)/5.6,y=Hh*.18;k.fillStyle="#fce7f3";k.fillRect(x,y,110,130);k.fillStyle="#d9a07a";k.beginPath();k.arc(x+55,y+52,28,0,7);k.fill();k.fillStyle="#1c1210";k.fillRect(x+25,y+20,60,18);k.fillStyle="#be185d";k.fillRect(x+22,y+86,66,44);k.fillStyle="#831843";k.font="600 22px Hind";k.fillText(nm[i],x+55,y+150)}
+  k.fillStyle="#fbbf24";k.font="700 30px Teko, sans-serif";k.fillText("▶ LOOP 0:06",W/2,Hh*.72);cap("One face, many names · a recorded video call",Hh*.86,"#fda4af")}
+ else if(kind==="osint"){k.fillStyle="#101826";k.fillRect(0,0,W,Hh);const pts=[[.15,.3],[.3,.55],[.45,.25],[.6,.5],[.75,.3],[.88,.6],[.22,.7],[.68,.72]];k.strokeStyle="#ef4444";k.lineWidth=3;k.beginPath();pts.forEach((p,i)=>{i?k.lineTo(W*p[0],Hh*p[1]):k.moveTo(W*p[0],Hh*p[1])});k.stroke();
+  pts.forEach(p=>{k.fillStyle="#fef3c7";k.fillRect(W*p[0]-34,Hh*p[1]-26,68,52);k.fillStyle="#ef4444";k.beginPath();k.arc(W*p[0],Hh*p[1]-26,7,0,7);k.fill()});cap("A map built from soldiers' public posts · 325 requests",Hh*.9,"#fde68a")}
  else{k.fillStyle="#13284a";k.fillRect(0,0,W,Hh);k.fillStyle="#ff9933";k.fillRect(0,0,W*.18,Hh);k.fillStyle="#138808";k.fillRect(W*.82,0,W*.18,Hh);
   k.strokeStyle="#e8c35a";k.lineWidth=10;k.beginPath();k.arc(W/2,Hh*.42,Hh*.25,0,7);k.stroke();k.fillStyle="#e8c35a";k.font=`700 ${Hh*.16|0}px Teko, sans-serif`;k.fillText("C B I",W/2,Hh*.47);
   cap("‘Central Investigation’ (fake set)",Hh*.85)}
@@ -566,7 +574,7 @@ function seatOf(k){if(k==="rock"){const p=ROCK.position;return {x:p.x,z:p.z,y:p.
 function introShots(s,h){const {x,z}=s;return [{d:5,p:[x-74,58,z+98],p2:[x-38,26,z+42],l:[x-6,2,z-1.6],l2:[x-2.2,2,z-.6],cap:h.cap1||"Evening",sub:h.sub1||"A quiet colony in the town"},
  {d:4,p:[x+3.3,4.6,z+14.9],p2:[x+2,2.4,z+6.4],l:[x-.2,1.3,z-.4],l2:[x,1.1,z],cap:h.cap2||"",sub:h.sub2||""},
  {d:2.2,p:[x+2.2,1.5,z+3.2],p2:[x+1.8,1.7,z+3.8],l:[x,1.05,z],l2:[x-.8,1.5,z+1.4],fn:()=>PL.play("Standing",.4,true)}]}
-function newMatch(){clearMatch();seed=99;MID++;CASE=CJ.cases[sel]||CJ.cases[1];CASE.reset&&CASE.reset();$("objH").textContent="Case "+CASE.id+": "+(TEASE[CASE.id]||CASE.title);const Wd=WD(),h=Wd.hero||{};CJ.meF=!!(h.look&&h.look.f);
+function newMatch(){clearMatch();seed=99;MID++;CASE=CJ.cases[sel]||CJ.cases[1];CASE.reset&&CASE.reset();$("objH").textContent="Case "+CASE.id+": "+(STAGES[CASE.id-1]||CASE.title);const Wd=WD(),h=Wd.hero||{};CJ.meF=!!(h.look&&h.look.f);
  G={mode:"ground",t:0,hp:100,crates:0,xp:0,goods:0,hints:0,taxis:0,mist:{},si:0,hist:[],boss:null,bqi:0,bok:0,bknow:{},paused:false,phone:false,dlg:false,cine:false,cq:[],sit:true,tmr:null,start:Date.now(),flags:{},snaps:[]};
  INT.forEach(o=>{o.done=false;if(o.beacon)o.beacon.visible=true;if(o.meshes)o.meshes.forEach(m=>m.visible=true)});
  mkPlayer(h.look);for(const k in PLATES)setPlate(k,(Wd.plates||{})[k]||"");hqArt((Wd.boss||{}).hq||"cbi");
@@ -716,7 +724,7 @@ function winCard(){if(!G)return;
  const m=Object.values(G.mist),qk=Object.values(G.bknow).filter(Boolean).length,mins=Math.max(1,Math.round((Date.now()-G.start)/60000));
  const medal=m.length<=1?["Gold","#f2c14e"]:m.length<=4?["Silver","#cfd6dc"]:["Bronze","#c07a43"];
  const xp=Math.max(100,300+G.xp+qk*40+Math.round(G.hp)*2-m.length*40),n=CASE.id,first=G.first||!P.cleared.includes(n);if(!P.cleared.includes(n))P.cleared.push(n);P.ch=P.ch||{};P.ch[n]=CASE.steps.length+1;chapBar();
- if(xp>(P.best[n]||0)){P.xp+=xp-(P.best[n]||0);P.best[n]=xp}save();const nx=n<101?TEASE[n+1]||"??? Mystery case":"",nxp=PLAYABLE.includes(n+1);
+ if(xp>(P.best[n]||0)){P.xp+=xp-(P.best[n]||0);P.best[n]=xp}save();const nx=n<101?STAGES[n]||"??? Mystery case":"",nxp=PLAYABLE.includes(n+1);
  modal(`<div class="res"><svg width="90" height="108" viewBox="0 0 110 130"><path d="M30 0h22l-8 40H22zM58 0h22l-8 40H50z" fill="#c0563a"/><circle cx="55" cy="82" r="42" fill="${medal[1]}" stroke="#000" stroke-width="3"/><circle cx="55" cy="82" r="31" fill="none" stroke="#0005" stroke-width="3"/><path d="M55 60l7 14 15 2-11 10 3 15-14-7-14 7 3-15-11-10 15-2z" fill="#0004"/></svg>
  <div class="big">Case solved!</div><h2 style="margin:6px 0">${medal[0]} medal · You escaped the trap of ${esc(BS().escaped||CASE.title)}</h2>
  <div class="grid3"><div><b>${m.length}</b>Mistakes</div><div><b>${G.goods}</b>Right decisions</div><div><b>${Math.round(G.hp)}%</b>Alertness</div><div><b>${G.crates}/6</b>Clue files</div><div><b>${mins} min</b>Time</div><div><b>${xp}</b>XP</div></div>
@@ -734,7 +742,8 @@ function toLobby(){mode="lobby";$("rot").classList.add("hide");MID++;CJ.voice.st
    until it is solved; then it shows the crime's name and its reel. There is no story briefing: the player
    finds out what is happening by playing. */
 const LOCK=`<svg width="14" height="16" viewBox="0 0 12 14" aria-label="Locked"><rect x="1" y="6" width="10" height="8" rx="1.5" fill="currentColor"/><path d="M3.5 6V4a2.5 2.5 0 0 1 5 0v2" stroke="currentColor" stroke-width="1.6" fill="none"/></svg>`;
-const caseName=n=>P.cleared.includes(n)?STAGES[n-1]:TEASE[n]||"??? Mystery case";
+/* every case is named after its crime: the player learns how it happens and how to stay safe */
+const caseName=n=>STAGES[n-1]||"??? Mystery case";
 let tab=0,onBoard=false;
 document.querySelectorAll(".lang button").forEach(b=>{b.classList.toggle("on",b.dataset.l===(CJ.lang||"hi"));b.onclick=()=>{if(b.dataset.l===(CJ.lang||"hi"))return;try{localStorage.setItem("cjLang",b.dataset.l)}catch(e){}location.reload()}});
 $("vOn").checked=CJ.voice.on;$("vOn").onchange=e=>{CJ.voice.on=PREF.voice=e.target.checked;prefSave();if(!CJ.voice.on)CJ.voice.stop()};
@@ -745,11 +754,11 @@ function drawLobby(){$("splash").classList.toggle("hide",onBoard);$("cboard").cl
  $("tabs").innerHTML=PNAME.map((nm,k)=>`<button role="tab" data-t="${k}" class="${k===tab?"on":""}" aria-selected="${k===tab}">${esc(nm)}</button>`).join("");
  let h="";for(let n=[1,36,72][tab];n<=[35,71,101][tab];n++){const open=n===1||P.cleared.includes(n-1),d=P.cleared.includes(n),pl=open&&PLAYABLE.includes(n),C=cmeta(n);
   const ch=C?Math.min(C.steps.length,(P.ch&&P.ch[n])||0):0,pr=d?100:C?Math.round(ch/C.steps.length*100):0;
-  h+=`<button class="cc ${n===sel?"on":""} ${d?"done":pl?"play":open?"":"lk"}" data-n="${n}" aria-disabled="${!open}"><span class="cn">Case ${String(n).padStart(2,"0")}</span><span class="ct">${open?esc(caseName(n)):"??? Mystery case"}</span>
+  h+=`<button class="cc ${n===sel?"on":""} ${d?"done":pl?"play":open?"":"lk"}" data-n="${n}" aria-disabled="${!open}"><span class="cn">Case ${String(n).padStart(2,"0")}</span><span class="ct">${esc(caseName(n))}</span>
    <span class="cs">${d?"Solved · 🎬 Reel unlocked":pl?(ch?"Continue ▸":"New case ▸"):open?"Coming soon":LOCK}</span><span class="cp"><i style="width:${pr}%"></i></span></button>`}
  $("stages").innerHTML=h;const n=sel,open=n===1||P.cleared.includes(n-1),C=cmeta(n),d=P.cleared.includes(n);
- $("selInfo").innerHTML=C&&open?`<b style="color:var(--ink);font-size:16px">Case ${n}: ${esc(caseName(n))}</b><br>${d?`You have solved this case. ${P.best[n]?`Best: ${P.best[n]} XP · `:""}Watch the whole case again in the reel.`:`An ordinary day, an unknown danger. Play and work out what is going on. ${C.steps.length} chapters, about ${C.mins||10} minutes.`}`
-  :open?`<b style="color:var(--ink)">Case ${n}</b> unlocked! This case is coming in the next update.`:`<b style="color:var(--ink)">??? Mystery case</b> Solve the previous case to open it.`;
+ $("selInfo").innerHTML=C&&open?`<b style="color:var(--ink);font-size:16px">Case ${n}: ${esc(caseName(n))}</b><br>${d?`You have solved this case. ${P.best[n]?`Best: ${P.best[n]} XP · `:""}Watch the whole case again in the reel.`:`<span style="color:#fde68a">How this crime happens, and how to stay safe</span>: learn by playing. ${TEASE[n]?`Story: “${esc(TEASE[n])}” · `:""}${C.steps.length} chapters, about ${C.mins||10} minutes.`}`
+  :open?`<b style="color:var(--ink)">Case ${n}</b> unlocked! This case is coming in the next update.`:`<b style="color:var(--ink)">Case ${n}: ${esc(caseName(n))}</b><br>Solve the previous case to unlock this one.`;
  $("reelB").classList.toggle("hide",!(d&&CJ.reels&&CJ.reels[n]));$("guideB").classList.toggle("hide",!(d&&CJ.guide&&CJ.guide.has(n)));
  $("howp").innerHTML=coarse?"Left thumb: walk · Right thumb: look around · <b>Talk</b> · <b>Auto</b>: straight to the destination · <b>Phone</b> · ready material in <b>Hint</b>":"<kbd>W A S D</kbd> walk · Drag the mouse: look around · <kbd>E</kbd> talk · <kbd>T</kbd> go by auto · <kbd>P</kbd> phone · <kbd>G</kbd> hint and ready material · No fighting: right decisions are your weapons";
  if(!LD.ok){loadDraw();return}$("play").textContent=d?"Play again":"Start case ▸";$("play").disabled=!PLAYABLE.includes(n)||!open}

@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>Cyber Jaal Mission 101</title>
-<meta name="claude:search" content="Cyber Jaal Mission 101 by RJ Nehra: a 3D crime and investigation awareness game in Hindi and English, based on the book Cyber Jaal (101 chapters). The player lives through a real cyber crime with a working in-game smartphone (calls, chats, fake documents, practice complaint forms, phone settings) without being told the story up front; the crime is named at the end. Six cases are playable: Digital Arrest, Honey Trap, Sextortion, Deepfake, AI Voice Clone and WhatsApp Hijacking. After each solved case a narrated revision reel and a step-by-step guide to the real phone settings (Android and iPhone) unlock. Phone-friendly controls, voice-over, offline-ready web app.">
+<title>साइबर जाल: ठगी कैसे होती है, कैसे बचें · Tech Guardians</title>
+<meta name="claude:search" content="Cyber Jaal (साइबर जाल): how cyber crimes happen and how to stay safe. A Tech Guardians game created by RJ Nehra: a 3D crime and investigation awareness game in Hindi and English, based on the book Cyber Jaal (101 chapters). The player lives through a real cyber crime with a working in-game smartphone (calls, chats, fake documents, practice complaint forms, phone settings). Ten cases are playable: Digital Arrest, Honey Trap, Sextortion, Deepfake, AI Voice Clone, WhatsApp Hijacking, APK Malware, Spyware, Fake Female Profile Trap and Social Media Espionage. After each solved case a narrated revision reel and a step-by-step guide to the real phone settings (Android and iPhone) unlock. Phone-friendly controls, voice-over, installable offline web app.">
 <link rel="stylesheet" href="assets/fonts/fonts.css">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0b0d12">
@@ -44,6 +44,10 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .brand{display:flex;align-items:center;gap:10px;text-align:left;animation:fin .8s both}
 .brand b{display:block;font-family:Teko,sans-serif;font-size:26px;letter-spacing:3px;line-height:1;color:#fff}
 .brand small{font-size:13px;color:var(--dim);letter-spacing:1px}
+.tgl{width:42px;height:auto;filter:drop-shadow(0 0 12px #f3901988)}
+.brand i{font-style:normal;color:#f39019}
+.sub2{margin:-6px 0 0;font:600 clamp(20px,3.4vw,28px) Hind,sans-serif;color:#fde68a;animation:fin .8s .25s both}
+.byl{margin:0;font-size:14px;color:#cbd5e1}.byl b{color:#fff}.byl a{color:#62d3ea}
 .rjb{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font:700 24px Teko,sans-serif;color:#fff;background:radial-gradient(#111 58%,#0000 60%),conic-gradient(#ff5a1f,#f2c14e,#62d3ea,#ff5a1f);box-shadow:0 0 24px #ff5a1f66}
 .ttl{font-size:clamp(64px,13vw,128px);line-height:.85;color:#fff;letter-spacing:1px;animation:fin .8s .15s both}
 .ttl span{background:linear-gradient(180deg,#fff 30%,#ffb38f);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 6px 30px #ff5a1f66)}
@@ -629,16 +633,18 @@ body.touch.lefty #phBtn{right:auto;left:calc(116px + env(safe-area-inset-left))}
 
 <div id="lobby" class="ov lob">
   <div id="splash" class="spl">
-    <div class="brand"><span class="rjb">RJ</span><span><b>RJ Nehra</b><small>प्रस्तुत करते हैं</small></span></div>
+    <div class="brand"><img class="tgl" src="assets/brand/tg-shield.png" alt="Tech Guardians लोगो" width="42" height="52"><span><b>TECH <i>GUARDIANS</i></b><small>प्रस्तुत करते हैं</small></span></div>
     <h1 class="ttl"><span>साइबर जाल</span><small>MISSION 101</small></h1>
-    <p class="tagl">क्राइम + इन्वेस्टिगेशन गेम · खेलिए, सुराग जोड़िए, ठग को पकड़िए</p>
+    <p class="sub2">ठगी कैसे होती है, और उससे कैसे बचें</p>
+    <p class="tagl">खेलकर सीखिए: असली साइबर अपराध, आपके फोन पर · सुराग जोड़िए, ठग को पकड़िए</p>
     <div class="lang" role="group" aria-label="भाषा चुनें / Choose language"><span>भाषा / Language</span><div><button data-l="hi" lang="hi">हिंदी</button><button data-l="en" lang="en">English</button></div></div>
     <button class="go" id="start">▶ खेलें</button>
     <label class="vt"><input type="checkbox" id="vOn" checked> आवाज़ चालू</label>
+    <p class="byl">रचनाकार: <b>RJ Nehra</b> · Tech Guardians · <a href="https://www.techguardians.in" rel="noopener" target="_blank">techguardians.in</a></p>
     <p class="cred">जागरूकता के लिए एक मुफ़्त गेम, पुस्तक “साइबर जाल” के 101 अध्यायों पर आधारित। सभी नाम, नंबर और फॉर्म काल्पनिक हैं (अभ्यास)।<br>आवाज़ें: <a href="https://github.com/rhasspy/piper" rel="noopener">Piper TTS</a> (<a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" rel="noopener">CC BY-NC-SA 4.0</a>), English: <a href="http://festvox.org/cmu_arctic/" rel="noopener">CMU ARCTIC</a>, <a href="https://psi.engr.tamu.edu/l2-arctic-corpus/" rel="noopener">L2-ARCTIC</a> (<a href="https://creativecommons.org/licenses/by-nc/4.0/" rel="noopener">CC BY-NC 4.0</a>) · 3D: <a href="https://polyhaven.com" rel="noopener">Poly Haven</a>, <a href="https://quaternius.com" rel="noopener">Quaternius</a> (CC0) · <a href="https://threejs.org" rel="noopener">Three.js</a> (MIT) · Fonts: Hind, Teko (OFL)</p>
   </div>
   <div id="cboard" class="brd hide">
-    <div class="bh"><button id="back" aria-label="वापस">◂</button><div class="bt"><b>केस बोर्ड</b><small>RJ Nehra · साइबर जाल</small></div>
+    <div class="bh"><button id="back" aria-label="वापस">◂</button><div class="bt"><b>केस बोर्ड</b><small>साइबर जाल · Tech Guardians · RJ Nehra</small></div>
       <div class="pc"><div>रैंक<b id="pRank">रिक्रूट</b></div><div>XP<b id="pXP">0</b></div><div>सॉल्व्ड<b id="pClr">0/101</b></div></div></div>
     <div class="ctabs" id="tabs" role="tablist"></div>
     <div class="cards" id="stages"></div>

@@ -23,7 +23,7 @@ function seatOf(k){if(k==="rock"){const p=ROCK.position;return {x:p.x,z:p.z,y:p.
 function introShots(s,h){const {x,z}=s;return [{d:5,p:[x-74,58,z+98],p2:[x-38,26,z+42],l:[x-6,2,z-1.6],l2:[x-2.2,2,z-.6],cap:h.cap1||"शाम",sub:h.sub1||"शहर की एक शांत कॉलोनी"},
  {d:4,p:[x+3.3,4.6,z+14.9],p2:[x+2,2.4,z+6.4],l:[x-.2,1.3,z-.4],l2:[x,1.1,z],cap:h.cap2||"",sub:h.sub2||""},
  {d:2.2,p:[x+2.2,1.5,z+3.2],p2:[x+1.8,1.7,z+3.8],l:[x,1.05,z],l2:[x-.8,1.5,z+1.4],fn:()=>PL.play("Standing",.4,true)}]}
-function newMatch(){clearMatch();seed=99;MID++;CASE=CJ.cases[sel]||CJ.cases[1];CASE.reset&&CASE.reset();$("objH").textContent="केस "+CASE.id+": "+(TEASE[CASE.id]||CASE.title);const Wd=WD(),h=Wd.hero||{};CJ.meF=!!(h.look&&h.look.f);
+function newMatch(){clearMatch();seed=99;MID++;CASE=CJ.cases[sel]||CJ.cases[1];CASE.reset&&CASE.reset();$("objH").textContent="केस "+CASE.id+": "+(STAGES[CASE.id-1]||CASE.title);const Wd=WD(),h=Wd.hero||{};CJ.meF=!!(h.look&&h.look.f);
  G={mode:"ground",t:0,hp:100,crates:0,xp:0,goods:0,hints:0,taxis:0,mist:{},si:0,hist:[],boss:null,bqi:0,bok:0,bknow:{},paused:false,phone:false,dlg:false,cine:false,cq:[],sit:true,tmr:null,start:Date.now(),flags:{},snaps:[]};
  INT.forEach(o=>{o.done=false;if(o.beacon)o.beacon.visible=true;if(o.meshes)o.meshes.forEach(m=>m.visible=true)});
  mkPlayer(h.look);for(const k in PLATES)setPlate(k,(Wd.plates||{})[k]||"");hqArt((Wd.boss||{}).hq||"cbi");
@@ -173,7 +173,7 @@ function winCard(){if(!G)return;
  const m=Object.values(G.mist),qk=Object.values(G.bknow).filter(Boolean).length,mins=Math.max(1,Math.round((Date.now()-G.start)/60000));
  const medal=m.length<=1?["गोल्ड","#f2c14e"]:m.length<=4?["सिल्वर","#cfd6dc"]:["ब्रॉन्ज़","#c07a43"];
  const xp=Math.max(100,300+G.xp+qk*40+Math.round(G.hp)*2-m.length*40),n=CASE.id,first=G.first||!P.cleared.includes(n);if(!P.cleared.includes(n))P.cleared.push(n);P.ch=P.ch||{};P.ch[n]=CASE.steps.length+1;chapBar();
- if(xp>(P.best[n]||0)){P.xp+=xp-(P.best[n]||0);P.best[n]=xp}save();const nx=n<101?TEASE[n+1]||"??? रहस्यमय केस":"",nxp=PLAYABLE.includes(n+1);
+ if(xp>(P.best[n]||0)){P.xp+=xp-(P.best[n]||0);P.best[n]=xp}save();const nx=n<101?STAGES[n]||"??? रहस्यमय केस":"",nxp=PLAYABLE.includes(n+1);
  modal(`<div class="res"><svg width="90" height="108" viewBox="0 0 110 130"><path d="M30 0h22l-8 40H22zM58 0h22l-8 40H50z" fill="#c0563a"/><circle cx="55" cy="82" r="42" fill="${medal[1]}" stroke="#000" stroke-width="3"/><circle cx="55" cy="82" r="31" fill="none" stroke="#0005" stroke-width="3"/><path d="M55 60l7 14 15 2-11 10 3 15-14-7-14 7 3-15-11-10 15-2z" fill="#0004"/></svg>
  <div class="big">केस सॉल्व्ड!</div><h2 style="margin:6px 0">${medal[0]} मेडल · आप ${esc(BS().escaped||CASE.title)} के जाल से बच निकले</h2>
  <div class="grid3"><div><b>${m.length}</b>गलतियाँ</div><div><b>${G.goods}</b>सही फैसले</div><div><b>${Math.round(G.hp)}%</b>सतर्कता</div><div><b>${G.crates}/6</b>सुराग फाइलें</div><div><b>${mins} मि.</b>समय</div><div><b>${xp}</b>XP</div></div>
@@ -191,7 +191,8 @@ function toLobby(){mode="lobby";$("rot").classList.add("hide");MID++;CJ.voice.st
    until it is solved; then it shows the crime's name and its reel. There is no story briefing: the player
    finds out what is happening by playing. */
 const LOCK=`<svg width="14" height="16" viewBox="0 0 12 14" aria-label="लॉक"><rect x="1" y="6" width="10" height="8" rx="1.5" fill="currentColor"/><path d="M3.5 6V4a2.5 2.5 0 0 1 5 0v2" stroke="currentColor" stroke-width="1.6" fill="none"/></svg>`;
-const caseName=n=>P.cleared.includes(n)?STAGES[n-1]:TEASE[n]||"??? रहस्यमय केस";
+/* every case is named after its crime: the player learns how it happens and how to stay safe */
+const caseName=n=>STAGES[n-1]||"??? रहस्यमय केस";
 let tab=0,onBoard=false;
 document.querySelectorAll(".lang button").forEach(b=>{b.classList.toggle("on",b.dataset.l===(CJ.lang||"hi"));b.onclick=()=>{if(b.dataset.l===(CJ.lang||"hi"))return;try{localStorage.setItem("cjLang",b.dataset.l)}catch(e){}location.reload()}});
 $("vOn").checked=CJ.voice.on;$("vOn").onchange=e=>{CJ.voice.on=PREF.voice=e.target.checked;prefSave();if(!CJ.voice.on)CJ.voice.stop()};
@@ -202,11 +203,11 @@ function drawLobby(){$("splash").classList.toggle("hide",onBoard);$("cboard").cl
  $("tabs").innerHTML=PNAME.map((nm,k)=>`<button role="tab" data-t="${k}" class="${k===tab?"on":""}" aria-selected="${k===tab}">${esc(nm)}</button>`).join("");
  let h="";for(let n=[1,36,72][tab];n<=[35,71,101][tab];n++){const open=n===1||P.cleared.includes(n-1),d=P.cleared.includes(n),pl=open&&PLAYABLE.includes(n),C=cmeta(n);
   const ch=C?Math.min(C.steps.length,(P.ch&&P.ch[n])||0):0,pr=d?100:C?Math.round(ch/C.steps.length*100):0;
-  h+=`<button class="cc ${n===sel?"on":""} ${d?"done":pl?"play":open?"":"lk"}" data-n="${n}" aria-disabled="${!open}"><span class="cn">केस ${String(n).padStart(2,"0")}</span><span class="ct">${open?esc(caseName(n)):"??? रहस्यमय केस"}</span>
+  h+=`<button class="cc ${n===sel?"on":""} ${d?"done":pl?"play":open?"":"lk"}" data-n="${n}" aria-disabled="${!open}"><span class="cn">केस ${String(n).padStart(2,"0")}</span><span class="ct">${esc(caseName(n))}</span>
    <span class="cs">${d?"सॉल्व्ड · 🎬 रील खुली":pl?(ch?"जारी रखें ▸":"नया केस ▸"):open?"जल्द आ रहा है":LOCK}</span><span class="cp"><i style="width:${pr}%"></i></span></button>`}
  $("stages").innerHTML=h;const n=sel,open=n===1||P.cleared.includes(n-1),C=cmeta(n),d=P.cleared.includes(n);
- $("selInfo").innerHTML=C&&open?`<b style="color:var(--ink);font-size:16px">केस ${n}: ${esc(caseName(n))}</b><br>${d?`आपने यह केस सुलझा लिया है। ${P.best[n]?`बेस्ट: ${P.best[n]} XP · `:""}रील में पूरे केस का रिवीज़न देखिए।`:`एक आम दिन, एक अनजान खतरा। खेलते-खेलते समझिए क्या हो रहा है। ${C.steps.length} अध्याय, लगभग ${C.mins||10} मिनट।`}`
-  :open?`<b style="color:var(--ink)">केस ${n}</b> अनलॉक हो गया! यह केस अगले अपडेट में आ रहा है।`:`<b style="color:var(--ink)">??? रहस्यमय केस</b> पिछला केस सुलझाइए, तब यह खुलेगा।`;
+ $("selInfo").innerHTML=C&&open?`<b style="color:var(--ink);font-size:16px">केस ${n}: ${esc(caseName(n))}</b><br>${d?`आपने यह केस सुलझा लिया है। ${P.best[n]?`बेस्ट: ${P.best[n]} XP · `:""}रील में पूरे केस का रिवीज़न देखिए।`:`<span style="color:#fde68a">यह अपराध कैसे होता है, और इससे कैसे बचें</span>: खेलकर सीखिए। ${TEASE[n]?`कहानी: “${esc(TEASE[n])}” · `:""}${C.steps.length} अध्याय, लगभग ${C.mins||10} मिनट।`}`
+  :open?`<b style="color:var(--ink)">केस ${n}</b> अनलॉक हो गया! यह केस अगले अपडेट में आ रहा है।`:`<b style="color:var(--ink)">केस ${n}: ${esc(caseName(n))}</b><br>पिछला केस सुलझाइए, तब यह खुलेगा।`;
  $("reelB").classList.toggle("hide",!(d&&CJ.reels&&CJ.reels[n]));$("guideB").classList.toggle("hide",!(d&&CJ.guide&&CJ.guide.has(n)));
  $("howp").innerHTML=coarse?"बायाँ अंगूठा: चलना · दायाँ अंगूठा: घुमाना · <b>बात करें</b> · <b>ऑटो</b>: सीधे मंज़िल पर · <b>फोन</b> · <b>संकेत</b> में तैयार सामग्री":"<kbd>W A S D</kbd> चलना · माउस खींचें: घुमाना · <kbd>E</kbd> बात करें · <kbd>T</kbd> ऑटो से जाएँ · <kbd>P</kbd> फोन · <kbd>G</kbd> संकेत और तैयार सामग्री · कोई लड़ाई नहीं, सही फैसले ही हथियार हैं";
  if(!LD.ok){loadDraw();return}$("play").textContent=d?"फिर से खेलें":"केस शुरू करें ▸";$("play").disabled=!PLAYABLE.includes(n)||!open}

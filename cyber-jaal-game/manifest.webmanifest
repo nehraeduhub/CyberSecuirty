@@ -1,7 +1,7 @@
 {
-  "name": "Cyber Jaal: Mission 101 · RJ Nehra",
+  "name": "साइबर जाल: ठगी कैसे होती है, कैसे बचें · Tech Guardians",
   "short_name": "Cyber Jaal",
-  "description": "Crime + investigation awareness game in Hindi and English: play real cyber-crime cases, learn how the scam works and how to stay safe.",
+  "description": "Tech Guardians का जागरूकता गेम, रचनाकार RJ Nehra। असली साइबर अपराध खेलकर सीखें: ठगी कैसे होती है और उससे कैसे बचें। हिंदी और English।",
   "lang": "hi",
   "start_url": "./index.html",
   "scope": "./",
@@ -9,10 +9,29 @@
   "orientation": "landscape",
   "background_color": "#0b0d12",
   "theme_color": "#0b0d12",
-  "categories": ["education", "games"],
+  "categories": [
+    "education",
+    "games"
+  ],
   "icons": [
-    {"src": "assets/icon/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
-    {"src": "assets/icon/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
-    {"src": "assets/icon/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
-  ]
+    {
+      "src": "assets/icon/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icon/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icon/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "id": "./"
 }

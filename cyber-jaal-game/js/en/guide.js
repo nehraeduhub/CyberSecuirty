@@ -51,9 +51,24 @@ dl:{t:"Turn off reel downloads",w:"Nobody can download your reels to copy your f
 tags:{t:"Turn on approval before tags",w:"Nobody can add you to a photo or video without your consent.",
  a:"Facebook › Settings › Profile and tagging › Review tags people add to your posts: On",i:"Facebook › Settings › Profile and Tagging › Review tags people add to your posts: On"},
 code:{t:"Set a family secret code word",w:"A voice can be faked, a code word can't. On a ‘trouble’ call, ask for it first.",
- a:"Not a phone setting: agree on a word in the family that is nowhere on social media, and not a birthday or a pet's name.",i:"Not a phone setting: agree on a word in the family that is nowhere on social media, and not a birthday or a pet's name."}};
+ a:"Not a phone setting: agree on a word in the family that is nowhere on social media, and not a birthday or a pet's name.",i:"Not a phone setting: agree on a word in the family that is nowhere on social media, and not a birthday or a pet's name."},
+scan:{t:"Keep app scanning with Play Protect on",w:"If a dangerous app gets into the phone, the phone will warn you and stop it.",
+ a:"Play Store › profile photo › Play Protect › ⚙ › Scan apps with Play Protect: on",i:"On iPhone, apps come only from the App Store; keep iOS updated."},
+upd:{t:"Turn on auto-update for the phone and apps",w:"Every security patch will apply on its own; spy apps can't get in through old holes.",
+ a:"Settings › System › Software update › Auto download; Play Store › Settings › Network › Auto-update apps",i:"Settings › General › Software Update › Automatic Updates: all on"},
+perm:{t:"Check app permissions (SMS, mic, Accessibility)",w:"Take SMS, mic or Accessibility away from any app that doesn't need them. Apps like that read OTPs and spy.",
+ a:"Settings › Security & privacy › Privacy › Permission manager; Settings › Accessibility › Installed apps",i:"Settings › Privacy & Security › Microphone / Camera / Location: check every app"},
+adv:{t:"Advanced Protection / Lockdown Mode (for people at high risk)",w:"Strict blocks on unknown links, attachments and apps on the phones of journalists, officials or soldiers.",
+ a:"Settings › Security & privacy › Advanced Protection (Android 16+)",i:"Settings › Privacy & Security › Lockdown Mode › Turn On"},
+work:{t:"Remove your workplace and posting from your profile",w:"Fraudsters pick targets by searching for profiles that say ‘army’, ‘depot’ or ‘unit’.",
+ a:"Facebook › Profile › Edit › Work: remove or Only me; Instagram › Edit profile › Bio",i:"Same: Facebook/Instagram app › Edit profile"},
+msgreq:{t:"Messages from strangers into the requests folder",w:"Unknown profiles can't land straight in your inbox.",
+ a:"Messenger › Settings › Privacy & safety › Message delivery; Instagram › Settings › Messages and story replies",i:"Same: Messenger/Instagram app settings"},
+sec:{t:"If in doubt, tell the security officer at once",w:"The unit, depot or office security officer can stop the whole network. No shame; safety first.",
+ a:"Save the chat as evidence, then block and report; complain on cybercrime.gov.in",i:"Same"}};
 const CASES={1:["silent","dp","tsv","spam","apk","bank","chakshu"],2:["fblock","friends","phone","loc","reqs"],3:["silent","dp","about","seen","spam"],
- 4:["fblock","posts","priv","dl","tags"],5:["silent","spam","priv","dl","code","bank"],6:["tsv","linked","email","secnot","applock"]};
+ 4:["fblock","posts","priv","dl","tags"],5:["silent","spam","priv","dl","code","bank"],6:["tsv","linked","email","secnot","applock"],
+ 7:["apk","scan","perm","upd","bank","chakshu"],8:["upd","perm","adv","tsv"],9:["fblock","work","msgreq","reqs","sec"],10:["fblock","posts","loc","tags","reqs","sec"]};
 
 const css=`
 #guide{position:fixed;inset:0;z-index:95;display:flex;align-items:center;justify-content:center;background:#05070cd9;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);font-family:Hind,system-ui,sans-serif;color:#e5e7eb}

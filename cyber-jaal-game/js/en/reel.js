@@ -79,7 +79,7 @@ function slides(n){const R=CJ.reels[n],C=CJ.cases&&CJ.cases[n]||{};if(!R)return 
  S.push({k:"flags",list:1,h:`<span class="k">Remember</span><h2>Warning signs</h2><ul class="flags">${R.flags.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>`,say:["Remember these warning signs."].concat(R.flags)});
  S.push({k:"safe",list:1,h:`<span class="k">Do it on your phone now</span><h2>Safety settings</h2><ul class="safe">${R.safe.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>`,say:["Set these on your phone right now."].concat(R.safe)});
  S.push({k:"help",h:`<div class="ic">🆘</div><span class="k">Where to get help</span><div class="num">1930</div><p>${esc(R.help)}</p><div class="url">cybercrime.gov.in</div>`,say:[R.help,"Cyber helpline 1930, and the website cybercrime.gov.in."]});
- S.push({k:"end",cls:"end",h:`${av}<h2>${BRAND}</h2><p>${SHOW} · Stay alert, stay safe.<br>Show this reel to your family too.</p><div class="btns"><button class="go" data-a="again">⟲ Watch again</button><button data-a="close">Continue ▸</button></div>`,
+ S.push({k:"end",cls:"end",h:`${av}<h2>${BRAND}</h2><p>${SHOW} · Tech Guardians<br>Stay alert, stay safe.<br>Show this reel to your family too.</p><div class="btns"><button class="go" data-a="again">⟲ Watch again</button><button data-a="close">Continue ▸</button></div>`,
   say:[`Stay alert, stay safe. With ${BRAND}, Cyber Jaal.`],hold:1});
  return S}
 /* every line the reel speaks, for the voice-clip builder */
@@ -92,7 +92,7 @@ function build(){const R=CJ.reels[N]||{};
  <div class="ctl"><button data-a="pause" aria-label="Pause">⏸</button><button data-a="mute" aria-label="Sound">🔊</button><button data-a="close" aria-label="Close">✕</button></div>
  ${S.map((s,i)=>{const c=COL[s.k]||COL.intro;return `<div class="rs ${s.cls||""}" data-i="${i}"><div class="bg">${s.snaps?(opt.snaps||[]).map(x=>`<img alt="" src="${x.u}">`).join(""):""}<i style="background:${c[0]};left:-20%;top:-10%"></i><i style="background:${c[1]};right:-25%;bottom:-5%;animation-delay:-4s"></i></div>${s.h}</div>`}).join("")}
  <div class="tap"><div data-a="prev"></div><div data-a="next"></div></div>
- <div class="foot"><b>${BRAND}</b> · ${SHOW} · Case ${N}<span class="rtg">${esc(R.tags||"#CyberJaal")}</span></div></div>`;
+ <div class="foot"><b>${BRAND}</b> · Tech Guardians · Case ${N}<span class="rtg">${esc(R.tags||"#CyberJaal")}</span></div></div>`;
  root.querySelectorAll("[data-a]").forEach(b=>b.onclick=e=>{e.stopPropagation();act(b.dataset.a)})}
 function act(a){if(a==="next")go(cur+1);else if(a==="prev")go(Math.max(0,cur-1));else if(a==="close")close();else if(a==="again")go(0);
  else if(a==="mute"){muted=!muted;root.querySelector('[data-a="mute"]').textContent=muted?"🔇":"🔊";if(muted&&V())V().stop();else go(cur)}

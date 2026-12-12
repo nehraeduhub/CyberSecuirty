@@ -79,7 +79,7 @@ function slides(n){const R=CJ.reels[n],C=CJ.cases&&CJ.cases[n]||{};if(!R)return 
  S.push({k:"flags",list:1,h:`<span class="k">याद रखें</span><h2>खतरे के संकेत</h2><ul class="flags">${R.flags.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>`,say:["इन खतरे के संकेतों को याद रखें।"].concat(R.flags)});
  S.push({k:"safe",list:1,h:`<span class="k">अभी अपने फोन में करें</span><h2>सुरक्षा सेटिंग्स</h2><ul class="safe">${R.safe.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>`,say:["अभी अपने फोन में ये सेटिंग्स करें।"].concat(R.safe)});
  S.push({k:"help",h:`<div class="ic">🆘</div><span class="k">मदद कहाँ मिलेगी</span><div class="num">1930</div><p>${esc(R.help)}</p><div class="url">cybercrime.gov.in</div>`,say:[R.help,"साइबर हेल्पलाइन 1930, और वेबसाइट cybercrime.gov.in।"]});
- S.push({k:"end",cls:"end",h:`${av}<h2>${BRAND}</h2><p>${SHOW} · सतर्क रहें, सुरक्षित रहें।<br>यह रील अपने परिवार को भी दिखाइए।</p><div class="btns"><button class="go" data-a="again">⟲ फिर से देखें</button><button data-a="close">आगे बढ़ें ▸</button></div>`,
+ S.push({k:"end",cls:"end",h:`${av}<h2>${BRAND}</h2><p>${SHOW} · Tech Guardians<br>सतर्क रहें, सुरक्षित रहें।<br>यह रील अपने परिवार को भी दिखाइए।</p><div class="btns"><button class="go" data-a="again">⟲ फिर से देखें</button><button data-a="close">आगे बढ़ें ▸</button></div>`,
   say:[`सतर्क रहें, सुरक्षित रहें। ${BRAND} के साथ, साइबर जाल।`],hold:1});
  return S}
 /* every line the reel speaks, for the voice-clip builder */
@@ -92,7 +92,7 @@ function build(){const R=CJ.reels[N]||{};
  <div class="ctl"><button data-a="pause" aria-label="रोकें">⏸</button><button data-a="mute" aria-label="आवाज़">🔊</button><button data-a="close" aria-label="बंद करें">✕</button></div>
  ${S.map((s,i)=>{const c=COL[s.k]||COL.intro;return `<div class="rs ${s.cls||""}" data-i="${i}"><div class="bg">${s.snaps?(opt.snaps||[]).map(x=>`<img alt="" src="${x.u}">`).join(""):""}<i style="background:${c[0]};left:-20%;top:-10%"></i><i style="background:${c[1]};right:-25%;bottom:-5%;animation-delay:-4s"></i></div>${s.h}</div>`}).join("")}
  <div class="tap"><div data-a="prev"></div><div data-a="next"></div></div>
- <div class="foot"><b>${BRAND}</b> · ${SHOW} · केस ${N}<span class="rtg">${esc(R.tags||"#CyberJaal")}</span></div></div>`;
+ <div class="foot"><b>${BRAND}</b> · Tech Guardians · केस ${N}<span class="rtg">${esc(R.tags||"#CyberJaal")}</span></div></div>`;
  root.querySelectorAll("[data-a]").forEach(b=>b.onclick=e=>{e.stopPropagation();act(b.dataset.a)})}
 function act(a){if(a==="next")go(cur+1);else if(a==="prev")go(Math.max(0,cur-1));else if(a==="close")close();else if(a==="again")go(0);
  else if(a==="mute"){muted=!muted;root.querySelector('[data-a="mute"]').textContent=muted?"🔇":"🔊";if(muted&&V())V().stop();else go(cur)}

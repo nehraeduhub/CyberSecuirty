@@ -51,9 +51,24 @@ dl:{t:"रील्स डाउनलोड बंद करें",w:"को�
 tags:{t:"टैग से पहले मंज़ूरी चालू करें",w:"आपकी मर्ज़ी के बिना कोई आपको किसी फोटो या वीडियो में नहीं जोड़ पाएगा।",
  a:"Facebook › Settings › Profile and tagging › Review tags people add to your posts: चालू",i:"Facebook › Settings › Profile and Tagging › Review tags people add to your posts: चालू"},
 code:{t:"परिवार का सीक्रेट कोड वर्ड तय करें",w:"आवाज़ नकली हो सकती है, कोड वर्ड नहीं। ‘मुसीबत’ वाली कॉल पर पहले वही पूछें।",
- a:"यह फोन की सेटिंग नहीं: परिवार में एक शब्द तय करें जो सोशल मीडिया पर कहीं न हो, और जन्मदिन या पालतू का नाम न हो।",i:"यह फोन की सेटिंग नहीं: परिवार में एक शब्द तय करें जो सोशल मीडिया पर कहीं न हो, और जन्मदिन या पालतू का नाम न हो।"}};
+ a:"यह फोन की सेटिंग नहीं: परिवार में एक शब्द तय करें जो सोशल मीडिया पर कहीं न हो, और जन्मदिन या पालतू का नाम न हो।",i:"यह फोन की सेटिंग नहीं: परिवार में एक शब्द तय करें जो सोशल मीडिया पर कहीं न हो, और जन्मदिन या पालतू का नाम न हो।"},
+scan:{t:"Play Protect से ऐप स्कैन चालू रखें",w:"फोन में कोई खतरनाक ऐप आए, तो फोन चेतावनी देगा और उसे रोक देगा।",
+ a:"Play Store › प्रोफ़ाइल फोटो › Play Protect › ⚙ › Scan apps with Play Protect: चालू",i:"iPhone में ऐप सिर्फ़ App Store से आते हैं; iOS अपडेट रखें।"},
+upd:{t:"फोन और ऐप्स का ऑटो-अपडेट चालू करें",w:"हर सुरक्षा पैच अपने-आप लगेगा; पुरानी कमियों से जासूसी ऐप नहीं घुस पाएँगे।",
+ a:"Settings › System › Software update › Auto download; Play Store › Settings › Network › Auto-update apps",i:"Settings › General › Software Update › Automatic Updates: सब चालू"},
+perm:{t:"ऐप्स की अनुमतियाँ जाँचें (SMS, माइक, Accessibility)",w:"जिस ऐप को SMS, माइक या Accessibility की ज़रूरत नहीं, उससे छीन लें। ऐसे ही ऐप OTP पढ़ते और जासूसी करते हैं।",
+ a:"Settings › Security & privacy › Privacy › Permission manager; Settings › Accessibility › Installed apps",i:"Settings › Privacy & Security › Microphone / Camera / Location: हर ऐप जाँचें"},
+adv:{t:"एडवांस्ड प्रोटेक्शन / लॉकडाउन मोड (ऊँचे खतरे वालों के लिए)",w:"पत्रकार, अधिकारी या फौजी के फोन पर अनजान लिंक, अटैचमेंट और ऐप पर कड़ी रोक।",
+ a:"Settings › Security & privacy › Advanced Protection (Android 16+)",i:"Settings › Privacy & Security › Lockdown Mode › Turn On"},
+work:{t:"प्रोफ़ाइल से काम की जगह और पोस्टिंग हटाएँ",w:"ठग ‘फौज’, ‘डिपो’ या ‘यूनिट’ लिखी प्रोफ़ाइल ढूँढकर ही निशाना चुनते हैं।",
+ a:"Facebook › Profile › Edit › Work: हटाएँ या Only me; Instagram › Edit profile › Bio",i:"वही: Facebook/Instagram ऐप › Edit profile"},
+msgreq:{t:"अनजान लोगों के मैसेज रिक्वेस्ट फ़ोल्डर में",w:"अनजान प्रोफ़ाइल सीधे आपके इनबॉक्स में नहीं आ पाएगी।",
+ a:"Messenger › Settings › Privacy & safety › Message delivery; Instagram › Settings › Messages and story replies",i:"वही: Messenger/Instagram ऐप की सेटिंग"},
+sec:{t:"शक हो तो सुरक्षा अधिकारी को तुरंत बताएँ",w:"यूनिट, डिपो या दफ़्तर का सुरक्षा अधिकारी पूरे नेटवर्क को रोक सकता है। शर्म नहीं, सुरक्षा पहले।",
+ a:"चैट का सबूत सेव करें, फिर ब्लॉक और रिपोर्ट; cybercrime.gov.in पर शिकायत",i:"वही"}};
 const CASES={1:["silent","dp","tsv","spam","apk","bank","chakshu"],2:["fblock","friends","phone","loc","reqs"],3:["silent","dp","about","seen","spam"],
- 4:["fblock","posts","priv","dl","tags"],5:["silent","spam","priv","dl","code","bank"],6:["tsv","linked","email","secnot","applock"]};
+ 4:["fblock","posts","priv","dl","tags"],5:["silent","spam","priv","dl","code","bank"],6:["tsv","linked","email","secnot","applock"],
+ 7:["apk","scan","perm","upd","bank","chakshu"],8:["upd","perm","adv","tsv"],9:["fblock","work","msgreq","reqs","sec"],10:["fblock","posts","loc","tags","reqs","sec"]};
 
 const css=`
 #guide{position:fixed;inset:0;z-index:95;display:flex;align-items:center;justify-content:center;background:#05070cd9;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);font-family:Hind,system-ui,sans-serif;color:#e5e7eb}

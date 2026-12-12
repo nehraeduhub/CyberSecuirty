@@ -5,12 +5,12 @@ const PART=n=>n<=35?0:n<=71?1:2;
 const PCOL=["#e3cc94","#d08a3c","#c0563a"];
 const PNAME=["Part 1: Even the nation's defenders are targets","Part 2: How ordinary Indians become victims","Part 3: Digital future, new threats"];
 const BOSS=[35,71,101];
-const PLAYABLE=[1,2,3,4,5,6];
-/* what a case is called before it is solved: the crime itself is revealed only at the end */
-const TEASE={1:"That Night's Call",2:"A New Friend",3:"The Midnight Video Call",4:"The Viral Video",5:"Papa, Save Me!",6:"The Six-Digit Code"};
+const PLAYABLE=[1,2,3,4,5,6,7,8,9,10];
+/* each case's story title, shown on the case board next to the crime's name (STAGES) */
+const TEASE={1:"That Night's Call",2:"A New Friend",3:"The Midnight Video Call",4:"The Viral Video",5:"Papa, Save Me!",6:"The Six-Digit Code",7:"The new salary app",8:"A hot phone, an open mic",9:"Behind the smile",10:"325 friend requests"};
 /* each playable case: [chapters, minutes]. The case files load only when a case starts, so the case board reads this.
    Keep it in step with steps.length and mins in js/caseN.js. */
-const META={1:[14,10],2:[10,10],3:[10,9],4:[10,9],5:[12,9],6:[10,8]};
+const META={1:[14,10],2:[10,10],3:[10,9],4:[10,9],5:[12,9],6:[10,8],7:[11,8],8:[10,8],9:[11,9],10:[10,8]};
 const RANKS=[[0,"Recruit"],[150,"Cadet"],[300,"Cyber Scout"],[600,"Cyber Commando"],[1500,"Cyber General"]];
 return {META,TEASE,STAGES,PART,PCOL,PNAME,BOSS,PLAYABLE,RANKS};
 })();
