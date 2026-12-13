@@ -1,6 +1,6 @@
 # Cyber Jaal as a phone app (Play Store plan)
 
-“साइबर जाल: ठगी कैसे होती है, कैसे बचें”: a Tech Guardians game, created by RJ Nehra. 10 cases are playable now.
+“साइबर जाल: ठगी कैसे होती है, कैसे बचें”: a Tech Guardians game, created by RJ Nehra. 20 short cases (2–3 minutes each) are playable now.
 
 The game is already built as an installable web app, so the same files become the Android app later.
 This note says what is ready, how to package it, and what to keep in mind while the 101 stories are added.

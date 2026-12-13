@@ -64,11 +64,25 @@ work:{t:"Remove your workplace and posting from your profile",w:"Fraudsters pick
  a:"Facebook › Profile › Edit › Work: remove or Only me; Instagram › Edit profile › Bio",i:"Same: Facebook/Instagram app › Edit profile"},
 msgreq:{t:"Messages from strangers into the requests folder",w:"Unknown profiles can't land straight in your inbox.",
  a:"Messenger › Settings › Privacy & safety › Message delivery; Instagram › Settings › Messages and story replies",i:"Same: Messenger/Instagram app settings"},
+groups:{t:"Who can add me to groups: my contacts",w:"Strangers won't be able to add you to ‘recruitment’, ‘investment’ or ‘earning’ groups.",
+ a:"WhatsApp › ⋮ › Settings › Privacy › Groups › My contacts",i:"WhatsApp › Settings › Privacy › Groups › My Contacts"},
+simlock:{t:"Turn on SIM card lock (SIM PIN)",w:"Even if the phone is stolen, nobody can use your SIM in another phone. If the network suddenly goes, call the operator at once.",
+ a:"Settings › Security & privacy › More security settings › SIM card lock › Lock SIM card",i:"Settings › Mobile Service (or Cellular) › SIM PIN: on"},
+remote:{t:"Remove screen-share / remote apps",w:"A remote app installed because a stranger asked shows the scammer your screen and your UPI app.",
+ a:"Settings › Apps › the remote/screen-share app › Uninstall; in Settings › Accessibility turn off unknown apps",i:"Settings › General › VPN & Device Management: remove unknown profiles"},
+card:{t:"Debit card: control online, international and contactless transactions",w:"Keep them off when not needed and keep the ATM limit low; even if skimming happens, the loss will be smaller.",
+ a:"Your bank app › Cards › Manage card › Online / International / Contactless: off; lower the Limits",i:"Your bank app › Cards › Manage card › Online / International / Contactless: off; lower the Limits"},
+mail2fa:{t:"Turn on 2-step verification for email",w:"Even if your password is stolen, nobody can send fake orders from your email.",
+ a:"Google Account › Security › 2-Step Verification › Turn on",i:"Google Account (Gmail app) › Security › 2-Step Verification › Turn on"},
+extwarn:{t:"Verify orders and payments separately",w:"Don't trust an email or PDF with a government name; call the issuing office on its official number.",
+ a:"This is not a phone setting: don't ignore warnings like ‘Unverified sender’ in email, and confirm by phone before a big payment.",i:"Same"},
 sec:{t:"If in doubt, tell the security officer at once",w:"The unit, depot or office security officer can stop the whole network. No shame; safety first.",
  a:"Save the chat as evidence, then block and report; complain on cybercrime.gov.in",i:"Same"}};
-const CASES={1:["silent","dp","tsv","spam","apk","bank","chakshu"],2:["fblock","friends","phone","loc","reqs"],3:["silent","dp","about","seen","spam"],
- 4:["fblock","posts","priv","dl","tags"],5:["silent","spam","priv","dl","code","bank"],6:["tsv","linked","email","secnot","applock"],
- 7:["apk","scan","perm","upd","bank","chakshu"],8:["upd","perm","adv","tsv"],9:["fblock","work","msgreq","reqs","sec"],10:["fblock","posts","loc","tags","reqs","sec"]};
+const CASES={1:["silent","spam","dp","chakshu","bank"],2:["fblock","friends","reqs","sec"],3:["silent","dp","seen","spam"],
+ 4:["priv","dl","tags","fblock"],5:["priv","dl","spam","code","bank"],6:["tsv","linked","applock","email"],
+ 7:["apk","scan","perm","upd","bank"],8:["upd","perm","scan","adv"],9:["fblock","work","reqs","msgreq","sec"],10:["fblock","posts","loc","tags","sec"],
+ 11:["loc","posts","tags","sec"],12:["groups","spam","bank","chakshu"],13:["extwarn","mail2fa","bank"],14:["dp","seen","spam","chakshu"],
+ 15:["bank","spam","code"],16:["bank","spam","chakshu"],17:["remote","apk","bank"],18:["simlock","bank","tsv"],19:["card","bank"],20:["spam","silent","bank","code"]};
 
 const css=`
 #guide{position:fixed;inset:0;z-index:95;display:flex;align-items:center;justify-content:center;background:#05070cd9;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);font-family:Hind,system-ui,sans-serif;color:#e5e7eb}

@@ -730,7 +730,7 @@ function winCard(){if(!G)return;
  <div class="grid3"><div><b>${m.length}</b>Mistakes</div><div><b>${G.goods}</b>Right decisions</div><div><b>${Math.round(G.hp)}%</b>Alertness</div><div><b>${G.crates}/6</b>Clue files</div><div><b>${mins} min</b>Time</div><div><b>${xp}</b>XP</div></div>
  ${CJ.guide&&CJ.guide.has(n)?`<button class="gdb" id="gd"><b>📱 Now set up ${CJ.guide.cases[n].length} settings on your real phone</b><span>Easy steps for Android and iPhone, so this scam never happens to you · ${CJ.guide.done(n)[0]}/${CJ.guide.done(n)[1]} done</span></button>`:""}
  <div class="rev"><h3>${m.length?"Your mistakes and the right way":"No mistakes! Brilliant."}</h3>${m.map(x=>`<p><b>${esc(x.title)}</b><br>${x.fix}</p>`).join("")}</div>
- <div class="rev ok"><h3>6 lessons from this case</h3><ol>${CASE.recap.map(r=>`<li>${r}</li>`).join("")}</ol></div>
+ <div class="rev ok"><h3>The ${CASE.recap.length} lessons of this case</h3><ol>${CASE.recap.map(r=>`<li>${r}</li>`).join("")}</ol></div>
  <div class="help"><b>Real life:</b> if money has gone, call <b>1930</b> at once and file a complaint on <a href="https://www.cybercrime.gov.in" rel="noopener">www.cybercrime.gov.in</a>. Report suspected calls/messages on <a href="https://sancharsaathi.gov.in" rel="noopener">sancharsaathi.gov.in</a> (Chakshu).</div>
  <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px">${nx?`<button class="go" id="nxS"> Next case: ${esc(nx)}</button>`:""}${CJ.reels&&CJ.reels[n]?`<button id="rl">🎬 Watch the case reel again</button>`:""}<button id="re">Play again</button><button id="lb">Lobby</button></div>
  ${first&&nx?`<div class="unl"><svg width="34" height="34" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2" fill="#62d3ea"/><path d="M8 11V7a4 4 0 0 1 7.6-1.7" stroke="#62d3ea" stroke-width="2.2" fill="none"/></svg><div><b>New story unlocked!</b><span>Case ${n+1}: ${esc(nx||"")} · ${nxp?"Ready to play now!":"Playable in the next update"}</span></div></div>`:""}</div>`);
@@ -924,6 +924,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
 const SNC=document.createElement("canvas");SNC.width=270;SNC.height=480;
 function snap(){try{const w=cv.width,h=cv.height,sw=Math.min(w,h*9/16),x=(w-sw)/2,g=SNC.getContext("2d");g.drawImage(cv,x,0,sw,h,0,0,270,480);
  const st=CASE.steps[G.si];G.snaps.push({u:SNC.toDataURL("image/jpeg",.72),t:st?chOf(st)[0]:""});if(G.snaps.length>16)G.snaps.splice(1,1)}catch(e){}}
+CJ._dbg={R,scene,get G(){return G},pos,NPCS,PHN,cam,setTime,cine,get CINE(){return CINE},endCine,get PL(){return PL},get yaw(){return yaw},set yaw(v){yaw=v},set pitch(v){pitch=v},spawnBoss:()=>spawnBoss(),get folk(){return folk},forceShield:id=>shieldAfter(id)};/*DBG*/
 const boot=()=>{drawLobby();requestAnimationFrame(loop);
  loadAll().then(()=>{try{buildWorld();mkPlayer()}catch(e){console.error(e)}LD.ok=true;drawLobby();setTimeout(()=>{lsky("dusk");lsky("night")},400)})};
 const fontsReady=Promise.race([Promise.all([document.fonts.load("600 60px Teko","कट"),document.fonts.load("700 16px Hind","क")]),new Promise(r=>setTimeout(r,2500))]).catch(()=>{});

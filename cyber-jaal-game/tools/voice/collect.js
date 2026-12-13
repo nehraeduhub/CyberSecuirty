@@ -43,16 +43,16 @@ async function staticLines(p,lang){const dir=GAME+(lang==="en"?"/js/en/":"/js/")
   const W={step:()=>cur,after:(ms,f)=>{try{f()}catch(e){}},dialogClose:nop,timer:nop,stopTimer:nop,spawnBoss:nop,feed:nop,
    cine:nop,shot:none,npcShot:none,npc:()=>null,put:nop,show:nop,anim:nop,face:nop,hq:nop,plate:nop,boom:nop,get flags(){return {}},
    msg:(b,s)=>S([b,s],"nar"),mistake:(k,t,f)=>{S(["गलती: "+t,f],"nar")},good:(t,xp=20)=>{S(["सही! +"+xp+" XP",t],"nar");S(["सही फैसला!",t],"nar")},
-   dialog:(n,t,o)=>dlg.push([n,t,o]),
+   dialog:(n,t,o,v)=>dlg.push([n,t,o,v]),
    phone:{ring:o=>call(o),typeMsg:nop,addMsg:nop,addPost:nop,addReq:nop,thread:id=>D.threads[id]||{replies:[],msgs:[]},state:{d:D},toast:nop,
     say:(x,pf)=>S(x,pf||"nar"),open:nop,close:nop,notify:nop,inCall:()=>false,setData:nop,social:()=>D.social}};
-  const ev=["call:decline","call:missed","call:end","step:enter","file:done","set","web:portal","web:chakshu","cellTalk","sharmaTalk","boss:dead"];
+  const npcV=n=>{const x=C.npcs.find(c=>c.name===n||c.name.startsWith(n+" ")||c.name.startsWith(n));return x&&x.voice||"m"};
+  const walk=(d,depth)=>{const [n,t,o,v]=d;S(t,v||npcV(n));if(depth>6)return;(o||[]).forEach(x=>{S(x.t,"me");const before=dlg.length;try{x.fn()}catch(e){}dlg.splice(before).forEach(z=>walk(z,depth+1))})};
+  const ev=["call:decline","call:missed","call:end","step:enter","file:done","set","web:portal","web:chakshu","world:land","learn:ok","msg:reply","msg:block","ack","cellTalk","sharmaTalk","boss:dead"];
   for(const st of C.steps){cur=st.id;S(["अगला काम:",st.obj],"nar");
-   try{st.enter&&st.enter(W)}catch(e){}try{st.done&&st.done(W)}catch(e){}
+   dlg.length=0;try{st.enter&&st.enter(W)}catch(e){}dlg.splice(0).forEach(z=>walk(z,0));try{st.done&&st.done(W)}catch(e){}
    for(const t of ev)for(const by of ["me","them"])try{st.on&&st.on(t,{id:"scam1",by},W);st.on&&st.on(t,{id:"vid",by},W)}catch(e){}}
   /* NPC dialogs: every NPC, at every step, every branch, with story flags off and on */
-  const npcV=n=>{const x=C.npcs.find(c=>c.name===n||c.name.startsWith(n+" ")||c.name.startsWith(n));return x&&x.voice||"m"};
-  const walk=(d,depth)=>{const [n,t,o]=d;S(t,npcV(n));if(depth>6)return;(o||[]).forEach(x=>{S(x.t,"me");const before=dlg.length;try{x.fn()}catch(e){}dlg.splice(before).forEach(z=>walk(z,depth+1))})};
   for(const fl of [{},ALL]){CJ[FK]=fl;for(const st of C.steps){cur=st.id;for(const n of C.npcs){dlg.length=0;try{C.talk(n.id,W)}catch(e){}dlg.splice(0).forEach(z=>walk(z,0))}}}
   CJ[FK]={};
   /* the final raid: the boss shouts and taunts, the officer makes the arrest */

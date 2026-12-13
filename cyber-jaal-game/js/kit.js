@@ -64,4 +64,116 @@ K.S={
  seen:{t:"लास्ट सीन और ऑनलाइन कौन देखे",radio:"seen",opts:["सभी","मेरे कॉन्टैक्ट्स","कोई नहीं"],desc:"ठग आपके ऑनलाइन रहने का समय देखकर सही वक़्त पर निशाना बनाते हैं।",real:"WhatsApp > Settings > Privacy > Last seen and online"},
  spam:{t:"कॉलर ID और स्पैम सुरक्षा",sub:"संदिग्ध/स्पैम कॉल पर चेतावनी दिखाएँ",tog:"spam",real:"Phone ऐप > ⋮ > Settings > Caller ID & spam"},
  twostep:{t:"टू-स्टेप वेरिफिकेशन",sub:"कोई आपका अकाउंट दूसरे फोन में न चला सके",pin:"twostep",real:"WhatsApp > Settings > Account > Two-step verification"}};
+
+/* ---------------- short case (2–3 minutes) ----------------
+   K.quick(config) builds a whole case from a little data. Four chapters after the opening scene:
+   1. ठगी: the crime happens on the phone (a call, a video call or chat messages); the player picks what to do
+   2. समझें: a short talk on how this crime works, and one question
+   3. रिपोर्ट: 1930 helpline, Chakshu or the cybercrime portal (practice forms)
+   4. सेटिंग्स: the phone settings that stop this crime
+   The full story, the steps of the crime and the safety tips are in the case reel (js/reels.js), played after the case. */
+K.face=`<svg class="vsc" viewBox="0 0 300 420" preserveAspectRatio="xMidYMid slice"><rect width="300" height="420" fill="#4a2c3f"/><rect y="300" width="300" height="120" fill="#2e1b28"/><path d="M80 420c0-90 30-130 70-130s70 40 70 130z" fill="#be185d"/><circle cx="150" cy="200" r="58" fill="#d9a07a"/><path d="M90 205c-6-80 126-80 120 0-10-40-30-54-60-54s-50 14-60 54z" fill="#1c1210"/><path d="M90 200c-10 60 0 100 10 120M210 200c10 60 0 100-10 120" stroke="#1c1210" stroke-width="16" fill="none"/><circle cx="130" cy="200" r="5" fill="#2b1b14"/><circle cx="170" cy="200" r="5" fill="#2b1b14"/><path class="mouth" d="M132 230q18 14 36 0" stroke="#7f1d1d" stroke-width="4" fill="none"/><circle cx="24" cy="24" r="7" fill="#ef4444"><animate attributeName="opacity" values="1;.2;1" dur="1s" repeatCount="indefinite"/></circle><text x="38" y="29" font-size="14" fill="#fff" font-weight="700">REC</text></svg>`;
+K.quick=c=>{const S=c.scam,R=c.rep,L=c.learn,isS=K.isNum([S.num]),GURU="साइबर दोस्त";
+ const NEED=c.set.map(s=>[s.k,s.t,st=>!!st[s.k]]);
+ const apps=[...new Set(c.set.map(s=>s.app))],SET={root:{title:"सेटिंग्स",items:apps.map((a,i)=>({t:a,sub:c.set.filter(s=>s.app===a).map(s=>s.t).join(" · "),go:"a"+i}))}};
+ apps.forEach((a,i)=>{SET["a"+i]={title:a,sub:"सेटिंग्स",items:c.set.filter(s=>s.app===a).map(s=>({t:s.t,sub:s.sub,tog:s.k,real:s.real}))}});
+ const ALL=()=>{const o={};c.set.forEach(s=>o[s.k]=true);return o};
+ const chat=S.type==="chat",thr=()=>({id:"scam",name:S.name,num:S.num,col:S.col||"#7f1d1d",msgs:[],unread:0,last:0,replies:[]});
+ /* the scam as a call script: hear the pitch, then do the safe thing or the risky one */
+ const SCRIPT={start:"n1",voice:S.voice,nodes:{n1:{say:S.lines,opts:[{t:S.safe,go:"ok",ev:"safe"},{t:S.bad,go:"push",ev:"bad"}]},
+  push:{say:S.push,opts:[{t:S.safe2||S.safe,go:"ok",ev:"safe"}]},ok:{say:S.end,end:true}}};
+ const ring=W=>W.phone.ring({id:"scam",kind:S.type==="video"?"video":"voice",name:S.name,num:S.num,col:S.col||"#7f1d1d",voice:S.voice,scene:S.scene,script:SCRIPT});
+ const send=(W,lines,gap)=>lines.forEach((t,i)=>W.after(i*(gap||2300),()=>W.phone.typeMsg("scam",{text:t},1200)));
+ const startScam=W=>{if(!chat)return ring(W);const t=W.phone.thread("scam");send(W,S.lines);
+  W.after(S.lines.length*2300+800,()=>{t.replies=[{t:S.safe,ev:"safe"},{t:S.bad,ev:"bad"}];W.phone.render&&W.phone.render()})};
+ const done=W=>{if(W.flags.safe)return;W.flags.safe=1};
+ /* learn: how the crime works, then one question (a wrong answer explains and asks again) */
+ const ask=W=>W.dialog(GURU,L.q,L.opts.map(o=>({t:o[0],fn:()=>{if(o[1]){W.dialogClose();W.good(o[2],20);CJ.emit("learn:ok",{})}
+   else{W.mistake("quiz","गलत जवाब: "+o[0],o[2],3);W.dialog(GURU,o[2],[{t:"फिर से सोचता हूँ",fn:()=>ask(W)}],"f")}}})),"f");
+ const learn=W=>{W.phone.close();W.dialog(GURU,L.text,[{t:"समझ गया, आगे बढ़ें",fn:()=>ask(W)}],"f")};
+ /* report */
+ const via=R.via,pg=via==="chakshu"?"chk":"portal";
+ const repStep=via==="1930"?{id:"report",obj:"1930 पर कॉल करके तुरंत रिपोर्ट करें",hint:"फोन (P) > फोन ऐप > कीपैड > 1930 डायल करें > 1 दबाएँ > पूरी बात बताएँ।",
+   enter:W=>W.after(900,()=>W.phone.notify("1930 पर कॉल करें",R.why,{a:"phone"})),on:t=>t==="ack"}
+  :{id:"report",obj:via==="chakshu"?"चक्षु पर ठग के नंबर की रिपोर्ट करें":"साइबर अपराध पोर्टल पर शिकायत दर्ज करें",
+   hint:(via==="chakshu"?"फोन > ब्राउज़र > ‘चक्षु’ खोजें। माध्यम, श्रेणी और ठग का नंबर भरें।":"फोन > ब्राउज़र > ‘साइबर अपराध शिकायत’ खोजें। सही श्रेणी और ठग का नंबर भरें।")+" ‘संकेत (G)’ बटन से फॉर्म अपने-आप भर सकता है।",
+   copy:[["ठग का नंबर / ID",S.num]],form:{url:pg,vals:via==="chakshu"?{cMed:String(R.med),cCat:String(R.ok),cNum:S.num,cDesc:"@sug"}:{pCat:String(R.ok),pNum:S.num,pDesc:"@sug"}},
+   enter:W=>W.after(900,()=>W.phone.notify(via==="chakshu"?"चक्षु: रिपोर्ट करें":"cybercrime.gov.in",R.why,{a:"web",url:pg})),on:t=>t===(via==="chakshu"?"web:chakshu":"web:portal")};
+ const C={id:c.id,title:c.title,headline:c.title,mins:3,need:NEED,npcs:[],quick:1,learn:L,
+  reset(){},
+  world:{hero:c.hero,plates:c.plates||{},places:c.places||{home:"आपका घर"},
+   tod:{land:c.tod||"sunset",scam:c.tod||"sunset",learn:c.tod||"sunset",report:"dusk",settings:"dusk"},
+   ch:{land:[c.tease,c.title],scam:["ठगी की चाल",S.ch||"पहचानिए, फँसिए मत"],learn:["समझें",c.title+" कैसे होता है"],report:["रिपोर्ट करें",via==="1930"?"1930: जितनी जल्दी, उतना बचाव":"आपकी रिपोर्ट, दूसरों का बचाव"],settings:["फोन का कवच","यह ठगी दोबारा न हो"]},
+   boss:{winSub:c.winSub||"ठगी का जाल टूट गया",escaped:c.title}},
+  phoneData(){const th={};if(chat)th.scam=thr();return {
+   homeTip:c.tip||"अनजान कॉल, लिंक और ऐप से सावधान। पैसा गया हो तो तुरंत 1930।",
+   missed:0,recents:[],contacts:(c.contacts||[]),threads:Object.assign(th,c.threads?c.threads():{}),files:{},
+   bank:c.bank||{name:"जन सेवा बैंक",acc:"XX4410",bal:48200,tx:[{n:"वेतन जमा",d:"1 तारीख",a:32500}]},bankSettings:[],
+   set:Object.fromEntries(c.set.map(s=>[s.k,false])),settings:JSON.parse(JSON.stringify(SET)),
+   dial(num){if(isS(num))return {id:"scam2",name:S.num,col:"#7f1d1d",voice:S.voice,script:K.say1(["(कोई जवाब नहीं… नंबर बंद है)"],"callsus")};
+    return K.std(num,{ivr:()=>({lost:true,tell:R.tell||"मेरे साथ ठगी हुई है, विवरण दे रहा हूँ।"})})},
+   web:{suggest:[via==="chakshu"?"चक्षु रिपोर्ट":"साइबर अपराध शिकायत"],
+    search(q){return /चक्षु|chakshu|संचार/i.test(q)?[K.pages.chakshuInfo,K.pages.portalInfo]:[K.pages.portalInfo,K.pages.chakshuInfo]},
+    page(u){if(u==="chk")return K.chakshu({cats:["फर्जी सरकारी अधिकारी / पुलिस","KYC / बैंक / बिजली","नौकरी / लोन / इनाम का लालच","सेक्सटॉर्शन / ब्लैकमेल","दूसरा"],
+      ok:R.via==="chakshu"?R.ok:4,isNum:isS,desc:R.desc,catHint:"श्रेणी दोबारा देखें: यह ठगी किस तरह की थी?"});
+     if(u==="portal")return K.portal({title:R.title,cats:["ऑनलाइन वित्तीय धोखाधड़ी","सोशल मीडिया / नकली प्रोफ़ाइल","ब्लैकमेल / सेक्सटॉर्शन","हैकिंग / मालवेयर","महिलाओं-बच्चों से जुड़ा अपराध","दूसरा साइबर अपराध"],
+      ok:R.via==="portal"?R.ok:5,catHint:"श्रेणी दोबारा देखें: यह अपराध किस तरह का था?",descId:"pDesc",desc:R.desc,done:R.done,
+      fields:[{id:"pNum",label:"ठग का नंबर / ID",ph:"+91 …",check:v=>isS(v)?"":"ठग का नंबर सही नहीं। ‘संकेत (G)’ से नंबर कॉपी करके ‘चिपकाएँ’ दबाएँ।"},
+       {id:"pDesc",area:1,label:"क्या हुआ?",ph:"एक-दो वाक्य",check:v=>v.length<15?"विवरण में कम से कम एक वाक्य लिखें या सुझाया गया विवरण जोड़ें।":""}]});
+     return null}}}},
+  steps:[
+   {id:"land",obj:c.land||"कहानी शुरू होती है…",hint:"दृश्य पूरा होने दें, या ‘आगे’ बटन दबाएँ।",on:t=>t==="world:land"},
+   {id:"scam",obj:S.obj,hint:S.hint||(chat?"फोन (P) > संदेश > "+S.name+"। मैसेज पढ़ें, फिर सही जवाब चुनें।":"फोन बज रहा है: P दबाकर फोन खोलें, कॉल सुनें और सही जवाब चुनें। चाहें तो कॉल काट भी सकते हैं।"),
+    enter:W=>W.after(1400,()=>startScam(W)),on:(t,d,W)=>chat?(d.id==="scam"&&(t==="msg:reply"&&d.ev==="safe"||t==="msg:block"||t==="msg:report")):((t==="call:end"||t==="call:decline")&&d.id==="scam")},
+   {id:"learn",obj:"समझें: "+c.title+" कैसे होता है",hint:"साइबर दोस्त की बात सुनें और सवाल का सही जवाब चुनें।",enter:W=>W.after(chat?2600:900,()=>learn(W)),on:t=>t==="learn:ok"},
+   repStep,
+   {id:"settings",obj:"फोन की सुरक्षा सेटिंग्स चालू करें",hint:"फोन > सेटिंग्स > "+apps.join(", ")+"। हर सेटिंग के नीचे असली फोन का रास्ता भी लिखा है।",
+    quick:{t:"सारी सुरक्षा सेटिंग्स एक साथ लगाएँ",fn:W=>W.applySet(ALL(),c.set.map(s=>s.t).join(", "))},
+    enter:W=>W.after(700,()=>W.phone.notify("सुरक्षा कवच","अब फोन की सेटिंग्स से यह ठगी हमेशा के लिए रोकें",{a:"set"})),
+    progress:W=>{const s=W.phone.state.d.set;return NEED.map(n=>(n[2](s)?"✔ ":"○ ")+n[1]).join("<br>")},
+    on:(t,d,W)=>(t==="set"||t==="step:enter")&&NEED.every(n=>n[2](W.phone.state.d.set))}],
+  any(t,d,W){
+   if(t==="call:say"&&d.id==="scam"){if(d.ev==="bad")W.mistake("bad",S.badT,S.badFix);if(d.ev==="safe"&&!W.flags.safe){done(W);W.good(S.goodT||"सही फैसला: आप ठग के जाल में नहीं फँसे।",25)}}
+   if((t==="call:end"||t==="call:decline")&&d.id==="scam"&&d.by==="me"&&!W.flags.safe){done(W);W.good("ठग की कॉल काट दी: बिल्कुल सही! अनजान, डराने या लालच देने वाली कॉल तुरंत काटें।",25)}
+   if(t==="call:missed"&&d.id==="scam")W.after(1500,()=>ring(W));
+   if(t==="msg:reply"&&d.id==="scam"){const th=W.phone.thread("scam");
+    if(d.ev==="bad"){W.mistake("bad",S.badT,S.badFix);th.replies=[];send(W,S.push,2000);W.after(S.push.length*2000+900,()=>{th.replies=[{t:S.safe2||S.safe,ev:"safe"}];W.phone.render&&W.phone.render()})}
+    if(d.ev==="safe"&&!W.flags.safe){done(W);th.replies=[];W.good(S.goodT||"सही फैसला: आप ठग के जाल में नहीं फँसे।",25);send(W,S.end,1500)}}
+   if((t==="msg:block"||t==="msg:report")&&d.id==="scam"&&!W.flags.safe){done(W);W.good("ठग को ब्लॉक और रिपोर्ट किया: बिल्कुल सही!",25)}
+   if(t==="callsus")W.mistake("callsus","ठग के नंबर पर खुद कॉल किया","ठग से दोबारा संपर्क न करें। सीधे रिपोर्ट करें।",3);
+   if(t==="call:say"&&d.ev==="vague")W.mistake("vague","1930 पर अधूरी जानकारी दी","राशि, समय और लेन-देन का विवरण साफ़ बताएँ, ताकि पैसा रोका जा सके।",3)},
+  talk(){},
+  quiz:[],loot:c.recap.map((x,i)=>["सुराग "+(i+1),"बचाव का उपाय "+(i+1),x]),recap:c.recap};
+ return C};
+
+/* phone settings used by the short cases: k key, app (settings screen), t title, sub why, real where it is on a real phone */
+K.SQ={
+ silence:{k:"silence",app:"WhatsApp",t:"अनजान कॉलर्स साइलेंट करें",sub:"अनजान नंबर की कॉल और वीडियो कॉल बजेगी नहीं",real:"WhatsApp > Settings > Privacy > Calls > Silence unknown callers"},
+ spam:{k:"spam",app:"फोन ऐप",t:"कॉलर ID और स्पैम सुरक्षा",sub:"फ्रॉड नंबर की कॉल पर पहले ही चेतावनी",real:"Phone ऐप > ⋮ > Settings > Caller ID & spam"},
+ dp:{k:"dp",app:"WhatsApp",t:"प्रोफ़ाइल फोटो: सिर्फ़ मेरे कॉन्टैक्ट्स",sub:"अनजान लोग आपकी फोटो का गलत इस्तेमाल न कर सकें",real:"WhatsApp > Settings > Privacy > Profile photo > My contacts"},
+ seen:{k:"seen",app:"WhatsApp",t:"लास्ट सीन और ऑनलाइन: सिर्फ़ मेरे कॉन्टैक्ट्स",sub:"ठग यह न जान सके कि आप कब ऑनलाइन रहते हैं",real:"WhatsApp > Settings > Privacy > Last seen and online"},
+ groups:{k:"groups",app:"WhatsApp",t:"ग्रुप में कौन जोड़े: मेरे कॉन्टैक्ट्स",sub:"अनजान लोग आपको ‘भर्ती’ या ‘निवेश’ ग्रुप में न जोड़ सकें",real:"WhatsApp > Settings > Privacy > Groups > My contacts"},
+ tsv:{k:"tsv",app:"WhatsApp",t:"टू-स्टेप वेरिफिकेशन (6 अंकों का PIN)",sub:"कोड किसी को चला भी जाए, अकाउंट न छिने",real:"WhatsApp > Settings > Account > Two-step verification"},
+ linked:{k:"linked",app:"WhatsApp",t:"अनजान लिंक्ड डिवाइस से लॉग आउट",sub:"कोई दूसरा कंप्यूटर या फोन आपकी चैट न पढ़ सके",real:"WhatsApp > Linked devices > अनजान डिवाइस > Log out"},
+ applock:{k:"applock",app:"WhatsApp",t:"फिंगरप्रिंट से ऐप लॉक",sub:"फोन किसी और के हाथ में हो, तब भी चैट न खुले",real:"WhatsApp > Settings > Privacy > App lock"},
+ fblock:{k:"fblock",app:"सोशल मीडिया",t:"प्रोफ़ाइल लॉक",sub:"अनजान लोग आपकी फोटो, पोस्ट और दोस्त न देख सकें",real:"Facebook > Profile > ⋯ > Lock profile"},
+ friends:{k:"friends",app:"सोशल मीडिया",t:"फ्रेंड लिस्ट: सिर्फ़ मैं",sub:"ठग आपके दोस्तों और रिश्तेदारों तक न पहुँचे",real:"Facebook > Settings > How people find and contact you > Friends list > Only me"},
+ reqs:{k:"reqs",app:"सोशल मीडिया",t:"फ्रेंड रिक्वेस्ट: सिर्फ़ फ्रेंड्स ऑफ़ फ्रेंड्स",sub:"अनजान नकली प्रोफ़ाइल सीधे रिक्वेस्ट न भेज सकें",real:"Facebook > Settings > How people find and contact you > Friend requests"},
+ work:{k:"work",app:"सोशल मीडिया",t:"प्रोफ़ाइल से काम की जगह और पोस्टिंग हटाएँ",sub:"ठग ‘फौज’, ‘डिपो’ या ‘दफ़्तर’ लिखी प्रोफ़ाइल ढूँढकर ही निशाना चुनते हैं",real:"Facebook > Profile > Edit > Work > Only me"},
+ posts:{k:"posts",app:"सोशल मीडिया",t:"पोस्ट कौन देखे: सिर्फ़ फ्रेंड्स",sub:"‘सभी’ के लिए खुली पोस्ट दुश्मन भी पढ़ता है",real:"Facebook > Settings > Posts > Who can see your future posts > Friends"},
+ priv:{k:"priv",app:"सोशल मीडिया",t:"अकाउंट प्राइवेट करें",sub:"आपकी फोटो, रील्स और आवाज़ सिर्फ़ जानने वाले देखें",real:"Instagram > Settings > Account privacy > Private account"},
+ dl:{k:"dl",app:"सोशल मीडिया",t:"रील्स डाउनलोड बंद",sub:"कोई आपकी रील से चेहरे या आवाज़ की नकल न बना सके",real:"Instagram > Settings > Sharing and reuse > Downloads: बंद"},
+ tags:{k:"tags",app:"सोशल मीडिया",t:"टैग से पहले मंज़ूरी",sub:"आपकी मर्ज़ी के बिना कोई आपको फोटो या जगह पर टैग न करे",real:"Facebook > Settings > Profile and tagging > Review tags"},
+ geo:{k:"geo",app:"कैमरा",t:"फोटो में लोकेशन न जोड़ें",sub:"हर फोटो में छिपी जगह की जानकारी बंद",real:"Camera > Settings > Location tags: बंद (iPhone: Settings > Privacy > Location > Camera > Never)"},
+ apk:{k:"apk",app:"फोन सुरक्षा",t:"अनजान ऐप इंस्टॉल पर रोक",sub:"APK फाइल से कोई ऐप चुपके से न आए",real:"Settings > Apps > Special app access > Install unknown apps > Not allowed"},
+ scan:{k:"scan",app:"फोन सुरक्षा",t:"Play Protect से ऐप स्कैन",sub:"खतरनाक ऐप पर फोन चेतावनी दे और रोके",real:"Play Store > Profile > Play Protect > Scan apps"},
+ upd:{k:"upd",app:"फोन सुरक्षा",t:"फोन और ऐप्स का ऑटो-अपडेट",sub:"हर सुरक्षा पैच अपने-आप लगे",real:"Settings > System > Software update; Play Store > Auto-update apps"},
+ perm:{k:"perm",app:"फोन सुरक्षा",t:"ऐप अनुमतियाँ कम करें (SMS, माइक, स्क्रीन)",sub:"जिस ऐप को ज़रूरत नहीं, उससे SMS, माइक और Accessibility छीन लें",real:"Settings > Privacy > Permission manager; Settings > Accessibility"},
+ remote:{k:"remote",app:"फोन सुरक्षा",t:"स्क्रीन शेयर / रिमोट ऐप हटाएँ",sub:"अनजान व्यक्ति आपकी स्क्रीन देख या चला न सके",real:"Settings > Apps > (रिमोट/स्क्रीन शेयर ऐप) > Uninstall"},
+ simpin:{k:"simpin",app:"फोन सुरक्षा",t:"SIM कार्ड लॉक (SIM PIN)",sub:"SIM निकालकर कोई दूसरे फोन में इस्तेमाल न कर सके",real:"Settings > Security > SIM card lock"},
+ limit:{k:"limit",app:"बैंक / UPI ऐप",t:"रोज़ की UPI लिमिट कम करें",sub:"धोखा हो भी जाए, तो नुकसान सीमित रहे",real:"UPI ऐप > Settings > Transaction limit"},
+ alert:{k:"alert",app:"बैंक / UPI ऐप",t:"हर लेन-देन का SMS और ईमेल अलर्ट",sub:"खाते से पैसा जाते ही तुरंत पता चले",real:"बैंक ऐप > Settings > Alerts"},
+ card:{k:"card",app:"बैंक / UPI ऐप",t:"कार्ड: ऑनलाइन और विदेशी लेन-देन बंद",sub:"ज़रूरत पर ही चालू करें; ATM लिमिट कम रखें",real:"बैंक ऐप > Cards > Manage card > Online / International: बंद"},
+ mail2fa:{k:"mail2fa",app:"ईमेल",t:"ईमेल में 2-स्टेप वेरिफिकेशन",sub:"पासवर्ड चोरी हो जाए, तब भी अकाउंट सुरक्षित",real:"Google Account > Security > 2-Step Verification"},
+ extwarn:{k:"extwarn",app:"ईमेल",t:"बाहरी और नकली भेजने वाले की चेतावनी",sub:"सरकारी नाम वाले नकली पते पर साफ़ चेतावनी दिखे",real:"Gmail > Settings > ‘Unverified sender’ चेतावनी चालू रखें"}};
 })();

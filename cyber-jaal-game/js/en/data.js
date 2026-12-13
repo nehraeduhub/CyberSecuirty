@@ -5,12 +5,12 @@ const PART=n=>n<=35?0:n<=71?1:2;
 const PCOL=["#e3cc94","#d08a3c","#c0563a"];
 const PNAME=["Part 1: Even the nation's defenders are targets","Part 2: How ordinary Indians become victims","Part 3: Digital future, new threats"];
 const BOSS=[35,71,101];
-const PLAYABLE=[1,2,3,4,5,6,7,8,9,10];
+const PLAYABLE=[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20];
 /* each case's story title, shown on the case board next to the crime's name (STAGES) */
-const TEASE={1:"That Night's Call",2:"A New Friend",3:"The Midnight Video Call",4:"The Viral Video",5:"Papa, Save Me!",6:"The Six-Digit Code",7:"The new salary app",8:"A hot phone, an open mic",9:"Behind the smile",10:"325 friend requests"};
+const TEASE={1:"That Night's Call",2:"A New Friend",3:"The Midnight Video Call",4:"The Viral Video",5:"Papa, Save Me!",6:"The Six-Digit Code",7:"The new salary app",8:"A hot phone, an open mic",9:"Behind the smile",10:"325 friend requests",11:"A selfie that gave away secrets",12:"The dream of a uniform",13:"The price of a signature",14:"Loot in the name of the law",15:"One click… and the account is empty",16:"Scanned… and everything was gone",17:"The refund trap",18:"Same number, new owner",19:"Card in the pocket, money gone",20:"An attack on retirement savings"};
 /* each playable case: [chapters, minutes]. The case files load only when a case starts, so the case board reads this.
-   Keep it in step with steps.length and mins in js/caseN.js. */
-const META={1:[14,10],2:[10,10],3:[10,9],4:[10,9],5:[12,9],6:[10,8],7:[11,8],8:[10,8],9:[11,9],10:[10,8]};
+   Every case is a short one (K.quick in js/kit.js): 5 chapters, about 3 minutes. */
+const META=Object.fromEntries(PLAYABLE.map(n=>[n,[5,3]]));
 const RANKS=[[0,"Recruit"],[150,"Cadet"],[300,"Cyber Scout"],[600,"Cyber Commando"],[1500,"Cyber General"]];
 return {META,TEASE,STAGES,PART,PCOL,PNAME,BOSS,PLAYABLE,RANKS};
 })();

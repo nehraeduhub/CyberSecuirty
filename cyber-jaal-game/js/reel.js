@@ -52,6 +52,8 @@ const css=`
 #reel .you li:before{content:"✅"}
 #reel .flags li:before{content:"🚩"}
 #reel .safe li:before{content:"🔒"}
+#reel .story li{padding-left:14px}
+#reel .story li:before{content:""}
 #reel .stamp{font:700 clamp(40px,8vh,70px)/.95 Teko,Hind,sans-serif;color:#ff4d4d;border:5px solid #ff4d4d;border-radius:12px;padding:10px 14px 4px;transform:rotate(-6deg);display:inline-block;text-transform:uppercase;text-shadow:0 0 30px #ff000080;margin:8px 0 18px;align-self:flex-start;background:#0006}
 #reel .on .stamp{animation:rstamp .55s cubic-bezier(.3,1.5,.5,1) .35s both}
 @keyframes rstamp{from{transform:rotate(-6deg) scale(2.6);opacity:0}}
@@ -67,13 +69,14 @@ const css=`
 `;
 const st=document.createElement("style");st.textContent=css;document.head.appendChild(st);
 const root=document.createElement("div");root.id="reel";root.className="hide";root.setAttribute("role","dialog");root.setAttribute("aria-label","केस रील");document.body.appendChild(root);
-const COL={intro:["#ff5a1f","#62d3ea"],crime:["#d11a2a","#3b0a45"],how:["#ff7a1f","#6b2fd6"],you:["#14a36b","#0f5fa8"],flags:["#e0263a","#ff9d1f"],safe:["#1593c7","#18b08a"],help:["#c99410","#d13b1f"],end:["#ff5a1f","#7b2ff7"]};
+const COL={intro:["#ff5a1f","#62d3ea"],crime:["#d11a2a","#3b0a45"],story:["#8b5cf6","#0f766e"],how:["#ff7a1f","#6b2fd6"],you:["#14a36b","#0f5fa8"],flags:["#e0263a","#ff9d1f"],safe:["#1593c7","#18b08a"],help:["#c99410","#d13b1f"],end:["#ff5a1f","#7b2ff7"]};
 const av=`<div class="av"><span>RJ</span></div>`;
 
 function slides(n){const R=CJ.reels[n],C=CJ.cases&&CJ.cases[n]||{};if(!R)return [];const S=[];
  S.push({k:"intro",h:`<span class="k">${BRAND} · ${SHOW}</span><h2>केस ${n} सॉल्व्ड!</h2><p>60 सेकंड में पूरा केस दोबारा देखिए: क्या हुआ, कैसे हुआ, और आपने कैसे बचाया।</p>`,
   say:[`${BRAND} की साइबर जाल रील में आपका स्वागत है।`,`केस ${n} सॉल्व्ड! आइए, पूरा केस फिर से देखें।`]});
  S.push({k:"crime",h:`<span class="k">असल में यह था…</span><div class="stamp">${esc(R.crime)}</div><p>${esc(R.line)}</p>`,say:[`असल में यह था, ${R.crime}।`,R.line]});
+ if(R.story)S.push({k:"story",list:1,h:`<div class="ic">📖</div><span class="k">असली कहानी · पुस्तक “${SHOW}”</span><h2>यह सच में हुआ</h2><ul class="story">${R.story.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>`,say:["यह कहानी सच में हुई।"].concat(R.story)});
  R.how.forEach((x,i)=>S.push({k:"how",h:`<div class="ic">${x[0]}</div><span class="k">ठगी कैसे होती है · ${i+1}/${R.how.length}</span><h2>${esc(x[1])}</h2><p>${esc(x[2])}</p>`,say:[`स्टेप ${i+1}: ${x[1]}।`,x[2]]}));
  S.push({k:"you",list:"you",h:`<span class="k">आपने केस ऐसे सुलझाया</span><h2>आपके सही कदम</h2><ul class="you">${R.you.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>`,say:["आपने केस ऐसे सुलझाया।"].concat(R.you),snaps:1});
  S.push({k:"flags",list:1,h:`<span class="k">याद रखें</span><h2>खतरे के संकेत</h2><ul class="flags">${R.flags.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>`,say:["इन खतरे के संकेतों को याद रखें।"].concat(R.flags)});

@@ -64,11 +64,25 @@ work:{t:"प्रोफ़ाइल से काम की जगह और �
  a:"Facebook › Profile › Edit › Work: हटाएँ या Only me; Instagram › Edit profile › Bio",i:"वही: Facebook/Instagram ऐप › Edit profile"},
 msgreq:{t:"अनजान लोगों के मैसेज रिक्वेस्ट फ़ोल्डर में",w:"अनजान प्रोफ़ाइल सीधे आपके इनबॉक्स में नहीं आ पाएगी।",
  a:"Messenger › Settings › Privacy & safety › Message delivery; Instagram › Settings › Messages and story replies",i:"वही: Messenger/Instagram ऐप की सेटिंग"},
+groups:{t:"ग्रुप में कौन जोड़े: मेरे कॉन्टैक्ट्स",w:"अनजान लोग आपको ‘भर्ती’, ‘निवेश’ या ‘कमाई’ वाले ग्रुप में नहीं जोड़ पाएँगे।",
+ a:"WhatsApp › ⋮ › Settings › Privacy › Groups › My contacts",i:"WhatsApp › Settings › Privacy › Groups › My Contacts"},
+simlock:{t:"SIM कार्ड लॉक (SIM PIN) चालू करें",w:"फोन चोरी हो जाए, तब भी कोई आपकी SIM दूसरे फोन में नहीं चला पाएगा। नेटवर्क अचानक जाए तो तुरंत ऑपरेटर को फोन करें।",
+ a:"Settings › Security & privacy › More security settings › SIM card lock › Lock SIM card",i:"Settings › Mobile Service (या Cellular) › SIM PIN: चालू"},
+remote:{t:"स्क्रीन शेयर / रिमोट ऐप हटाएँ",w:"अनजान के कहने पर इंस्टॉल हुआ रिमोट ऐप ठग को आपकी स्क्रीन और UPI ऐप दिखा देता है।",
+ a:"Settings › Apps › रिमोट/स्क्रीन शेयर वाला ऐप › Uninstall; Settings › Accessibility में अनजान ऐप बंद",i:"Settings › General › VPN & Device Management: अनजान प्रोफ़ाइल हटाएँ"},
+card:{t:"डेबिट कार्ड: ऑनलाइन, विदेशी और कॉन्टैक्टलेस लेन-देन कंट्रोल करें",w:"ज़रूरत न हो तो बंद रखें, ATM लिमिट कम रखें; स्किमिंग हो भी जाए तो नुकसान कम होगा।",
+ a:"अपना बैंक ऐप › Cards › Manage card › Online / International / Contactless: बंद; Limits कम करें",i:"अपना बैंक ऐप › Cards › Manage card › Online / International / Contactless: बंद; Limits कम करें"},
+mail2fa:{t:"ईमेल में 2-स्टेप वेरिफिकेशन चालू करें",w:"पासवर्ड चोरी हो जाए, तब भी कोई आपके ईमेल से नकली आदेश नहीं भेज पाएगा।",
+ a:"Google Account › Security › 2-Step Verification › Turn on",i:"Google Account (Gmail ऐप) › Security › 2-Step Verification › Turn on"},
+extwarn:{t:"आदेश और भुगतान का अलग से सत्यापन",w:"सरकारी नाम वाले ईमेल या PDF पर भरोसा नहीं; जारी करने वाले कार्यालय को उसके आधिकारिक नंबर पर फोन करें।",
+ a:"यह फोन की सेटिंग नहीं: ईमेल में ‘Unverified sender’ जैसी चेतावनी को नज़रअंदाज़ न करें, और बड़े भुगतान से पहले फोन पर पुष्टि करें।",i:"वही"},
 sec:{t:"शक हो तो सुरक्षा अधिकारी को तुरंत बताएँ",w:"यूनिट, डिपो या दफ़्तर का सुरक्षा अधिकारी पूरे नेटवर्क को रोक सकता है। शर्म नहीं, सुरक्षा पहले।",
  a:"चैट का सबूत सेव करें, फिर ब्लॉक और रिपोर्ट; cybercrime.gov.in पर शिकायत",i:"वही"}};
-const CASES={1:["silent","dp","tsv","spam","apk","bank","chakshu"],2:["fblock","friends","phone","loc","reqs"],3:["silent","dp","about","seen","spam"],
- 4:["fblock","posts","priv","dl","tags"],5:["silent","spam","priv","dl","code","bank"],6:["tsv","linked","email","secnot","applock"],
- 7:["apk","scan","perm","upd","bank","chakshu"],8:["upd","perm","adv","tsv"],9:["fblock","work","msgreq","reqs","sec"],10:["fblock","posts","loc","tags","reqs","sec"]};
+const CASES={1:["silent","spam","dp","chakshu","bank"],2:["fblock","friends","reqs","sec"],3:["silent","dp","seen","spam"],
+ 4:["priv","dl","tags","fblock"],5:["priv","dl","spam","code","bank"],6:["tsv","linked","applock","email"],
+ 7:["apk","scan","perm","upd","bank"],8:["upd","perm","scan","adv"],9:["fblock","work","reqs","msgreq","sec"],10:["fblock","posts","loc","tags","sec"],
+ 11:["loc","posts","tags","sec"],12:["groups","spam","bank","chakshu"],13:["extwarn","mail2fa","bank"],14:["dp","seen","spam","chakshu"],
+ 15:["bank","spam","code"],16:["bank","spam","chakshu"],17:["remote","apk","bank"],18:["simlock","bank","tsv"],19:["card","bank"],20:["spam","silent","bank","code"]};
 
 const css=`
 #guide{position:fixed;inset:0;z-index:95;display:flex;align-items:center;justify-content:center;background:#05070cd9;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);font-family:Hind,system-ui,sans-serif;color:#e5e7eb}

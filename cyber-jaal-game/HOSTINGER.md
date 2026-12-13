@@ -48,7 +48,7 @@ HTTPS ke bina app install nahi hoga aur offline nahi chalega. `.htaccess` sabko 
 Phone par `https://game.techguardians.in` kholein:
 
 - [ ] Start screen par Tech Guardians logo, "साइबर जाल", "रचनाकार: RJ Nehra" dikhe.
-- [ ] Case board par 10 case hon (pehla khula, baaki ek-ek karke khulenge).
+- [ ] Case board par 20 case hon (har case 2–3 minute ka) (pehla khula, baaki ek-ek karke khulenge).
 - [ ] Chrome menu (⋮) mein **Install app** / **Add to Home screen** aaye; install ke baad icon par TG shield ho.
 - [ ] Ek case shuru karke internet band karein: game chalta rahe.
 
