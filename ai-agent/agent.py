@@ -40,6 +40,7 @@ import detector
 import forensics
 import history
 import host_audit
+import hunt_api
 import investigator
 import knowledge
 import live
@@ -112,6 +113,14 @@ DEFAULTS = {
     "tls_cert": "",           # HTTPS: certificate file (PEM, full chain). Create one with: python3 agent.py make-cert
     "tls_key": "",            # HTTPS: private key file (PEM)
     "http_redirect_port": 0,  # with HTTPS: also listen on this port (e.g. 80) and redirect browsers to https://
+    # Threat Hunting window (/hunt): local event store data/hunt/events.db
+    "hunt_retention_days": 0,  # delete stored hunting events older than this (0 = keep everything)
+    "hunt_max_gb": 0,         # keep the hunting store under this size, oldest events first (0 = no limit)
+    "hunt_import_dirs": [],   # folders imported automatically (e.g. the daily SIEM CSV export folder)
+    "hunt_watch_minutes": 15,  # how often the import folders are checked for new files
+    "hunt_fulltext": True,    # word / phrase index on the raw records (faster text search, larger store)
+    "hunt_retro_on_import": True,  # match indicator feeds against newly imported events
+    "hunt_agent_steps": 8,    # maximum tool calls of the AI hunt agent per question
 }
 
 SYSTEM_PROMPT = """You are CyberSec AI Agent, an expert SOC analyst, incident responder and \
@@ -980,8 +989,8 @@ class Handler(BaseHTTPRequestHandler):
             data, ctype = branding.logo_bytes(branding.load())
             return self._send(200, data, ctype) if data else self._send(200, DEFAULT_LOGO_SVG, "image/svg+xml")
         if not self._authorized():
-            if path == "/live":
-                path = "/"   # sign in first; the login page reloads /live afterwards
+            if path in ("/live", "/hunt"):
+                path = "/"   # sign in first; the login page reloads the window afterwards
             if path in ("/", "/index.html"):
                 b = branding.load()
                 show = self.cfg.get("ui_show_branding", True)
@@ -998,6 +1007,10 @@ class Handler(BaseHTTPRequestHandler):
             return self._page((STATIC / "index.html").read_bytes())
         if path == "/live":
             return self._page((STATIC / "live.html").read_bytes())
+        if path == "/hunt":
+            return self._page((STATIC / "hunt.html").read_bytes())
+        if path.startswith(("/api/hunt/", "/api/forensics/")):
+            return hunt_api.get(self, path)
         if path == "/api/live/state":
             q = parse_qs(urlparse(self.path).query)
             try:
@@ -1151,6 +1164,9 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(400, {"error": "expected a JSON object"})
         if path == "/api/login":
             return self._login(body)
+        if path.startswith(("/api/hunt/", "/api/forensics/")):
+            return hunt_api.post(self, path, body,
+                                 chat=lambda msgs: "".join(stream_chat(self.cfg, msgs, use_cache=False)))
         if path == "/api/logout":
             return self._logout(bool(body.get("everywhere")))
         if path == "/api/analyze":
@@ -1676,6 +1692,7 @@ def serve(cfg, open_browser=True):
             sys.exit(f"\n  [!] {cfg['host']} is not an IP address of this machine. Its IPs are: "
                      f"{', '.join(lan_addresses()) or 'none'}\n      Or use \"host\": \"0.0.0.0\" for all of them.\n")
         raise
+    hunt_api.start_scheduler(lambda: Handler.cfg)   # scheduled hunts, watch folders, retro-hunt, retention
     urls = agent_urls(cfg)
     print(f"\n  CyberSec AI Agent v{VERSION}")
     print(f"  Config : {CONFIG_FILE}  (host {cfg['host']}, port {cfg['port']})")
@@ -1936,6 +1953,21 @@ def main():
     s.add_argument("--trust", metavar="JSON", help="use this trusted-assets file instead of config/trusted_assets.json")
     s.add_argument("--ioc", metavar="FILE", action="append", help="extra IoC feed (CSV/TXT); repeatable")
     s.add_argument("--no-learn", action="store_true", help="don't update UEBA baselines from this run")
+    hi = sub.add_parser("hunt-import", help="import SIEM exports / logs / .evtx into the threat-hunting store")
+    hi.add_argument("paths", nargs="+", help="files or folders (CSV, JSON, JSONL, syslog, text, .gz, .evtx)")
+    hi.add_argument("--name", help="dataset name (default: first path)")
+    hq = sub.add_parser("hunt", help="run a hunt query against the threat-hunting store")
+    hq.add_argument("query", help='e.g. "event_id=4625 | dcount user by src_ip | where dcount >= 10"')
+    hq.add_argument("--from", dest="time_from", help="start time (2026-10-01 or 7d)")
+    hq.add_argument("--to", dest="time_to", help="end time")
+    hq.add_argument("--csv", metavar="FILE", help="save the results as CSV")
+    ev = sub.add_parser("evtx", help="offline domain-compromise forensics on Windows .evtx files")
+    ev.add_argument("files", nargs="+", help="Security.evtx, System.evtx, Sysmon, PowerShell ... (files or folders)")
+    ev.add_argument("--name", help="case name")
+    ev.add_argument("--json", action="store_true", help="print the full JSON result")
+    ev.add_argument("--report", metavar="FILE", help="save the Markdown report")
+    ev.add_argument("--xml", metavar="DIR", help="also export every file as Event Viewer XML into this folder")
+    ev.add_argument("--no-index", action="store_true", help="don't add the events to the threat-hunting store")
     a = sub.add_parser("audit", help="security audit of this Linux machine (use sudo for full results)")
     a.add_argument("--no-logs", action="store_true", help="skip scanning the system logs")
     for sp in (s, a):
@@ -1958,6 +1990,9 @@ def main():
         return cli_remove_password(cfg)
     if args.cmd == "make-cert":
         return cli_make_cert(cfg, args)
+    if args.cmd in ("hunt-import", "hunt", "evtx"):
+        import hunt_cli
+        return hunt_cli.main(cfg, args)
     if args.cmd == "scan":
         cli_scan(cfg, args)
     elif args.cmd == "audit":

@@ -45,6 +45,8 @@ only public indicators (IPs, domains, URLs, hashes, CVE IDs) to the threat-intel
 | 🧠 | **Learns from your data**: your true/false-positive verdicts, confirmed and reputation-malicious indicators (a local IoC feed) and earlier sightings feed into every new analysis and the AI's case file. Reviewable and removable; nothing is ever hidden |
 | 📑 | **15-section A4 PDF report**: finding cards that paginate correctly, timeline, UEBA, trust context, ATT&CK, threat intelligence, risk, false positives, remediation, evidence appendix, limitations. Markdown export too |
 | 💬 | Chat with the agent: exploits, hardening, Sigma/Splunk rules, attacker intent, CTFs |
+| 🎯 | **Threat Hunting window** (`/hunt`): a searchable store of your whole SIEM history (CSV to date), a hunt query language, 27 ATT&CK hunt packs, saved and scheduled hunts, retro-hunting of new IoCs against old logs, Sigma rules, an ATT&CK coverage map and a read-only AI hunter |
+| 🪟 | **Offline EVTX forensics**: reads `Security.evtx`, `System.evtx`, Sysmon and PowerShell logs directly (no Windows needed), detects the domain-compromise chain (spray, Kerberoast, AS-REP, pass-the-hash, lateral movement, DCSync, NTDS dump, AdminSDHolder, log clearing…) and maps it to a 12-phase response playbook |
 
 **Why it's fast:** the rule engine scans about 30,000 log lines per second and explains
 every finding from an offline knowledge base, all without AI. The AI only receives a
@@ -134,12 +136,83 @@ python agent.py scan access.log --json > out.json
 sudo python agent.py audit --pdf audit.pdf --client "ACME" --assessor "SOC team"   # Linux host audit
 python agent.py set-password                              # web login with username + password instead of the token
 python agent.py make-cert --port 443                      # HTTPS on port 443 with a self-signed certificate
+python agent.py hunt-import /srv/siem-exports --name history   # load SIEM history for threat hunting
+python agent.py hunt "event_id=4625 | count by src_ip" --from 30d
+python agent.py evtx Security.evtx System.evtx --report case.md # offline domain-compromise forensics
 python agent.py --port 9000 --model dolphin3 --no-browser
 python scripts/benchmark.py                               # measure each model's speed
 ```
 
 PDF branding (name, tagline, author line, colours) can be changed under `"report"` in
 `config.json`. See `BRAND` in [`report_pdf.py`](report_pdf.py) for the keys.
+
+## 🎯 Threat hunting and offline EVTX forensics
+
+Open **🎯 Threat Hunting** in the top bar (or go to `/hunt`). It is a separate window and does not change the
+normal analysis. Everything stays local, in `data/hunt/events.db` (SQLite, owner-only).
+
+**1. Load your history.** Export from your SIEM to CSV (any columns: the same auto-detection and field mapping
+as the analyser) and import it once. Files already imported (same SHA-256) are skipped, so re-importing a
+folder only adds new exports.
+
+```bash
+python3 agent.py hunt-import /srv/siem-exports --name "SIEM 2024-to-date"   # folders, CSV/JSON/syslog/.gz/.evtx
+```
+
+Or use the **Data & import** tab, or list folders in `"hunt_import_dirs"` in `config.json`; they are checked every
+`"hunt_watch_minutes"` and new files are imported automatically.
+
+**2. Hunt.** Examples of the query language (full help is in the window):
+
+```
+event_id=4625 src_ip=@external | dcount user by src_ip | where dcount >= 10 | sort -dcount
+process=*\powershell.exe command~"-enc\s" last=30d
+any_user=svc_* AND event_id in (4624, 4648) AND logon_type=3 | count by host
+src_ip=203.0.113.0/24 | timechart span=1h count
+mimikatz OR "net group"
+```
+
+`@external` means public addresses that are not in your trusted inventory; `@trusted`, `@internal`,
+`@suspicious` and `@private` are also available. Click any IP, user or host in the results for its timeline.
+
+| Tab | What it does |
+|---|---|
+| Hunt | queries, CSV export, entity timelines |
+| ATT&CK hunt packs | 27 ready hunts (password spray, Kerberoasting, DCSync, beaconing, DNS tunnelling, webshells…) |
+| Saved hunts | save a query, schedule it, and see only the rows that are new since the last run |
+| Indicators | **retro-hunt**: when your IoC feeds change, the whole history is re-checked. Trusted networks are never reported |
+| Sigma rules | drop Sigma YAML into `config/sigma/` (or paste it in) and run it against the history |
+| ATT&CK coverage | which techniques your rules, packs and Sigma rules cover, and where the gaps are |
+| AI hunter | asks the local model to investigate with read-only tools; every cited `[EV-id]` is checked against what the tools actually returned |
+| EVTX forensics | upload `.evtx` files for an offline domain-compromise case |
+
+**3. Offline EVTX forensics.** Copy the logs from the suspect machines (`C:\Windows\System32\winevt\Logs\`) and run:
+
+```bash
+python3 agent.py evtx Security.evtx System.evtx Microsoft-Windows-Sysmon%4Operational.evtx \
+        --name "DC01 incident" --report case.md --xml xml-export/
+python3 agent.py hunt "event_id=4662 dataset=\"DC01 incident\"" --csv dcsync.csv
+```
+
+The files are only read (SHA-256 before and after is in the report). The reader is pure Python, recovers
+records from dirty or truncated logs, and also exports Event Viewer XML. The result gives a verdict, findings
+with evidence references (`file#EventRecordID`), a timeline, a logon map, the accounts involved, gaps in log
+coverage and the response playbook. Uploaded cases are kept in `data/evtx_cases/` and their events are added
+to the hunting store.
+
+**Your own handbook:** the playbook ships in `playbooks/domain_compromise.json`. To use your organisation's
+domain-compromise handbook instead, save the same structure as `config/domain_playbook.json`; it overrides the
+shipped one.
+
+| `config.json` key | Default | Meaning |
+|---|---|---|
+| `hunt_retention_days` | `0` | delete hunting data older than this (0 = keep everything) |
+| `hunt_max_gb` | `0` | size cap for the hunting store (0 = no cap) |
+| `hunt_import_dirs` | `[]` | folders that are watched and imported automatically |
+| `hunt_watch_minutes` | `15` | how often those folders are checked |
+| `hunt_fulltext` | `true` | full-text index for word searches (turn off to save disk) |
+| `hunt_retro_on_import` | `true` | check new events against your IoC feeds while importing |
+| `hunt_agent_steps` | `8` | maximum tool calls for the AI hunter |
 
 ## 🔍 What it detects
 
@@ -225,6 +298,15 @@ ai-agent/
 ├── report_pdf.py          # Tech Guardians branded PDF report (optional: reportlab)
 ├── static/index.html      # the web UI (single file, no build step)
 ├── static/live.html       # the separate Live analysis window
+├── static/hunt.html       # the separate Threat Hunting window
+├── hunt.py                # hunting store (SQLite), query language, packs, saved hunts, retro-hunt
+├── sigma.py               # Sigma rule compiler and ATT&CK coverage
+├── hunt_agent.py          # read-only AI hunter (tool loop + citation check)
+├── hunt_api.py            # /api/hunt and /api/forensics routes
+├── hunt_cli.py            # hunt-import / hunt / evtx commands
+├── evtx.py                # pure-Python Windows .evtx reader
+├── domain_forensics.py    # offline domain-compromise detections on .evtx
+├── playbooks/             # domain-compromise response playbook (override: config/domain_playbook.json)
 ├── samples/               # example attack logs; samples/siem/ = seven-source SIEM incident
 ├── scripts/setup-linux.sh # one-command, speed-tuned Linux install
 ├── scripts/benchmark.py   # tokens/second per model on this machine

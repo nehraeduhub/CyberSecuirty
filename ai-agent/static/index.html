@@ -245,6 +245,7 @@
     <button data-page="chat"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H8l-4 4z"/><path d="M8 10h8M8 13h5"/></svg>AI Analyst</button>
     <button data-page="report"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h7"/></svg>Reports</button>
     <button id="liveBtn" title="Opens in a separate window"><svg viewBox="0 0 24 24"><path d="M2 12h4l3-7 4 14 3-7h6"/><circle cx="20" cy="5" r="2"/></svg>Live analysis ↗<span class="tag" id="liveBadge" style="margin-left:auto;display:none"></span></button>
+    <button id="huntBtn" title="Threat hunting & offline EVTX forensics - opens in a separate window"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5l5.5 5.5M10.5 7.5v6M7.5 10.5h6"/></svg>Threat Hunting ↗</button>
     <button data-page="forensics"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l6 6M8 10.5h5M10.5 8v5"/></svg>Forensics</button>
     <button data-page="history"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 3"/></svg>History</button>
     <button data-page="trust"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8 12h8M12 8v8"/></svg>Trusted Networks</button>
@@ -603,6 +604,7 @@ function showPage(p) {
 }
 $$("nav button[data-page]").forEach((b) => b.onclick = () => showPage(b.dataset.page));
 $("#liveBtn").onclick = () => { const w = window.open("/live", "cybersec-live", "width=1440,height=920"); if (w) w.focus(); else location.href = "/live"; };
+$("#huntBtn").onclick = () => { const w = window.open("/hunt", "cybersec-hunt", "width=1500,height=950"); if (w) w.focus(); else location.href = "/hunt"; };
 window.name = window.name || "cybersec-main";
 (async () => {  // opened from the Live window or a link: /?analysis=<id>[&page=forensics]
   const q = new URLSearchParams(location.search), id = q.get("analysis");
