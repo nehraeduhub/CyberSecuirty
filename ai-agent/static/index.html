@@ -140,6 +140,9 @@
   pre, code { font-family: ui-monospace, "JetBrains Mono", Consolas, monospace; font-size: 12.3px; }
   pre { background: var(--code-bg); border: 1px solid var(--border); border-radius: 8px; padding: 9px 11px; overflow-x: auto; white-space: pre-wrap; word-break: break-all; margin: 6px 0; }
   .ln { color: var(--muted); user-select: none; }
+  .soc-tool { border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px; margin: 8px 0; background: var(--surface2); }
+  .soc-tool > summary { cursor: pointer; }
+  .soc-rec { border-left: 3px solid var(--brand-hi); padding: 6px 10px; margin: 8px 0; background: var(--surface); border-radius: 0 8px 8px 0; }
   .tag { display: inline-block; font-family: ui-monospace, Consolas, monospace; font-size: 12px; background: var(--surface3); border: 1px solid var(--border);
          border-radius: 6px; padding: 1px 7px; margin: 2px 3px 2px 0; }
 
@@ -232,6 +235,95 @@
     .finding > summary { grid-template-columns: 1fr; }
     .audit-box ul { columns: 1; } .kv { grid-template-columns: 1fr; }
   }
+  /* ---------- Threat Hunting page (scoped) ---------- */
+  #hunter input, #hunter select, #hunter textarea { background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; padding: 7px 10px; }
+  #hunter textarea { width: 100%; font-family: ui-monospace, Consolas, monospace; font-size: 12.5px; }
+  #hunter .htabs { display: flex; gap: 4px; flex-wrap: wrap; padding: 8px 20px 0; max-width: 1700px; margin: 0 auto; }
+  #hunter .htabs button { background: transparent; border: 1px solid transparent; border-bottom: none; padding: 8px 13px; border-radius: 9px 9px 0 0;
+               cursor: pointer; color: var(--muted); font-weight: 600; }
+  #hunter .htabs button.active { background: var(--surface); color: var(--ink); border-color: var(--border); }
+  #hunter .spacer { flex: 1; }
+  #hunter .hpage { display: none; }
+  #hunter .hpage.active { display: block; }
+  #hunter .btn { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; border-radius: 8px; padding: 7px 12px;
+         border: 1px solid var(--border); background: var(--surface2); font-weight: 500; white-space: nowrap; }
+  #hunter .btn:hover { border-color: var(--brand-hi); }
+  #hunter .btn:disabled { opacity: .5; cursor: not-allowed; }
+  #hunter .btn.primary { background: var(--green); border-color: var(--green); color: #fff; }
+  #hunter .btn.brand { background: var(--brand); border-color: var(--brand-hi); color: #fff; }
+  #hunter .btn.danger { border-color: color-mix(in srgb, var(--critical) 50%, var(--border)); color: var(--critical); }
+  #hunter .btn.sm { padding: 4px 9px; font-size: 12.5px; }
+  #hunter .btn.ghost { background: transparent; }
+  #hunter .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); padding: 16px; margin: 14px 0; }
+  #hunter .card h2 { margin: 0 0 10px; font-size: 15px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  #hunter .card h3 { margin: 14px 0 6px; font-size: 13.5px; }
+  #hunter .count, #hunter .muted { color: var(--muted); }
+  #hunter .small { font-size: 12.5px; }
+  #hunter .count { font-weight: 500; font-size: 12.5px; }
+  #hunter .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  #hunter .qbar { display: flex; gap: 8px; align-items: stretch; }
+  #hunter .qbar textarea { flex: 1; min-height: 42px; height: 42px; resize: vertical; font-size: 13.5px; }
+  #hunter .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 14px 0; }
+  #hunter .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 14px; box-shadow: var(--shadow); }
+  #hunter .kpi .label { color: var(--muted); font-size: 11.5px; text-transform: uppercase; letter-spacing: .5px; font-weight: 600; }
+  #hunter .kpi .value { font-size: 22px; font-weight: 700; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  #hunter .pill { display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 700;
+          text-transform: uppercase; letter-spacing: .3px; color: var(--c, var(--info)); background: color-mix(in srgb, var(--c, var(--info)) 15%, transparent);
+          border: 1px solid color-mix(in srgb, var(--c, var(--info)) 35%, transparent); white-space: nowrap; }
+  #hunter .tag { display: inline-block; font-family: ui-monospace, Consolas, monospace; font-size: 12px; background: var(--surface3); border: 1px solid var(--border);
+         border-radius: 6px; padding: 1px 7px; margin: 2px 3px 2px 0; }
+  #hunter .tablewrap { overflow: auto; max-height: 620px; border: 1px solid var(--border); border-radius: 10px; }
+  #hunter table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  #hunter th { text-align: left; color: var(--muted); font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: .4px; padding: 7px 8px;
+       border-bottom: 1px solid var(--border); position: sticky; top: 0; background: var(--surface); z-index: 1; white-space: nowrap; }
+  #hunter td { padding: 6px 8px; border-bottom: 1px solid var(--border); vertical-align: top; max-width: 520px; overflow-wrap: anywhere; }
+  #hunter tr:hover td { background: var(--surface2); }
+  #hunter td.mono, #hunter .mono { font-family: ui-monospace, Consolas, monospace; font-size: 12px; }
+  #hunter td.nw { white-space: nowrap; }
+  #hunter tr.new td:first-child { box-shadow: inset 3px 0 0 var(--critical); }
+  #hunter code, #hunter pre { font-family: ui-monospace, Consolas, monospace; font-size: 12px; background: var(--code-bg); border: 1px solid var(--border); border-radius: 6px; }
+  #hunter code { padding: 1px 5px; }
+  #hunter pre { padding: 10px; overflow: auto; white-space: pre-wrap; word-break: break-word; margin: 6px 0; }
+  #hunter .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  #hunter .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  #hunter .drop { border: 2px dashed var(--border); border-radius: 12px; padding: 26px; text-align: center; cursor: pointer; color: var(--muted); }
+  #hunter .drop.over { border-color: var(--green); color: var(--ink); }
+  #hunter .prog { height: 6px; background: var(--surface3); border-radius: 4px; overflow: hidden; margin-top: 8px; }
+  #hunter .prog i { display: block; height: 100%; width: 0; background: var(--green); transition: width .2s; }
+  #hunter .hidden { display: none !important; }
+  #hunter .toast { position: fixed; right: 18px; bottom: 18px; background: var(--surface); border: 1px solid var(--border); padding: 10px 14px;
+           border-radius: 10px; box-shadow: var(--shadow); max-width: 460px; z-index: 30; }
+  #hunter .spin { width: 13px; height: 13px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; display: inline-block; animation: hsp .7s linear infinite; }
+  @keyframes hsp { to { transform: rotate(360deg); } }
+  #hunter .drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(760px, 96vw); background: var(--surface); border-left: 1px solid var(--border);
+            box-shadow: -8px 0 30px rgba(0,0,0,.35); z-index: 20; display: flex; flex-direction: column; transform: translateX(105%); transition: transform .18s; }
+  #hunter .drawer.open { transform: none; }
+  #hunter .drawer .head { display: flex; align-items: center; gap: 8px; padding: 12px 16px; border-bottom: 1px solid var(--border); }
+  #hunter .drawer .body { overflow: auto; padding: 12px 16px 30px; flex: 1; }
+  #hunter .kv { display: grid; grid-template-columns: 170px 1fr; gap: 4px 12px; font-size: 12.5px; }
+  #hunter .kv div:nth-child(odd) { color: var(--muted); }
+  #hunter .bars { display: flex; align-items: flex-end; gap: 2px; height: 120px; border-bottom: 1px solid var(--border); padding-top: 6px; }
+  #hunter .bars div { flex: 1; background: var(--brand-hi); min-height: 1px; border-radius: 2px 2px 0 0; position: relative; }
+  #hunter .bars div:hover { background: var(--green); }
+  #hunter .verdict { border-radius: 12px; padding: 14px 16px; border: 1px solid color-mix(in srgb, var(--c) 45%, var(--border));
+             background: color-mix(in srgb, var(--c) 12%, var(--surface)); }
+  #hunter .verdict b { font-size: 16px; color: var(--c); }
+  #hunter .finding { border: 1px solid var(--border); border-left: 4px solid var(--c); border-radius: 10px; padding: 10px 12px; margin: 10px 0; background: var(--surface2); }
+  #hunter .finding summary { cursor: pointer; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  #hunter .heat { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(150px, 1fr); gap: 8px; overflow: auto; padding-bottom: 6px; }
+  #hunter .heat .col h4 { margin: 0 0 6px; font-size: 11.5px; text-transform: uppercase; color: var(--muted); letter-spacing: .4px; }
+  #hunter .heat .cell { border-radius: 7px; padding: 6px 8px; margin-bottom: 5px; font-size: 11.5px; border: 1px solid var(--border);
+                background: color-mix(in srgb, var(--green) calc(var(--n) * 18%), var(--surface2)); cursor: default; }
+  #hunter .step { border-left: 3px solid var(--brand-hi); padding: 6px 10px; margin: 6px 0; background: var(--surface2); border-radius: 0 8px 8px 0; font-size: 12.5px; }
+  #hunter .answer h1, #hunter .answer h2, #hunter .answer h3 { font-size: 14.5px; margin: 12px 0 6px; }
+  #hunter .answer p { margin: 6px 0; }
+  #hunter .answer ul { margin: 4px 0; padding-left: 20px; }
+  #hunter details summary { cursor: pointer; }
+  #hunter .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  @media (max-width: 1000px) { #hunter .grid2, #hunter .grid3 { grid-template-columns: 1fr; } #hunter .kv { grid-template-columns: 120px 1fr; } }
+  #hunter .hinfo { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: -4px 0 4px; }
+  #hunter .htabs { padding: 8px 0 0; max-width: none; margin: 0; border-bottom: 1px solid var(--border); }
+  #hunter .htabs button.active { border-bottom: 1px solid var(--surface); margin-bottom: -1px; }
 </style>
 </head>
 <body>
@@ -241,11 +333,11 @@
     <div><b id="brandName">Tech Guardians</b><small id="appName">CyberSec AI Agent</small></div>
   </div>
   <nav>
-    <button class="active" data-page="analyze"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>Threat Analysis</button>
+    <button class="active" data-page="analyze"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>Log Analysis</button>
     <button data-page="chat"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H8l-4 4z"/><path d="M8 10h8M8 13h5"/></svg>AI Analyst</button>
     <button data-page="report"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h7"/></svg>Reports</button>
     <button id="liveBtn" title="Opens in a separate window"><svg viewBox="0 0 24 24"><path d="M2 12h4l3-7 4 14 3-7h6"/><circle cx="20" cy="5" r="2"/></svg>Live analysis ↗<span class="tag" id="liveBadge" style="margin-left:auto;display:none"></span></button>
-    <button id="huntBtn" title="Threat hunting & offline EVTX forensics - opens in a separate window"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5l5.5 5.5M10.5 7.5v6M7.5 10.5h6"/></svg>Threat Hunting ↗</button>
+    <button data-page="hunt"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5l5.5 5.5M10.5 7.5v6M7.5 10.5h6"/></svg>Threat Hunting</button>
     <button data-page="forensics"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l6 6M8 10.5h5M10.5 8v5"/></svg>Forensics</button>
     <button data-page="history"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 3"/></svg>History</button>
     <button data-page="trust"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8 12h8M12 8v8"/></svg>Trusted Networks</button>
@@ -266,7 +358,7 @@
 <main>
   <div class="topbar">
     <button class="btn sm ghost menu-btn" id="menuBtn" aria-label="Menu">☰</button>
-    <div><h1 id="pageTitle">Threat Analysis</h1><div class="sub" id="pageSub">Analyse logs or audit this machine — fully offline</div></div>
+    <div><h1 id="pageTitle">Log Analysis</h1><div class="sub" id="pageSub">Analyse every type of log (SIEM exports, .evtx, cloud, network, endpoint, .zip) or audit this machine — fully offline</div></div>
     <div class="spacer"></div>
     <button class="btn sm ghost" id="themeBtn" title="Toggle light / dark">🌓 Theme</button>
   </div>
@@ -281,7 +373,7 @@
       </div>
       <div id="src-logs">
         <div class="drop" id="drop"><b>Drop SIEM exports or log files here</b> or click to browse (several at once)<br>
-          <span style="font-size:12.5px">CSV · JSON · JSON Lines · Windows Event XML/CSV · syslog · CEF/LEEF · firewall · VPN · IDS · proxy · DNS · EDR · web logs · .gz — streamed, up to <span id="maxMb">512</span> MB per file</span>
+          <span style="font-size:12.5px">CSV · JSON · JSON Lines · Windows .evtx / Event XML / CSV · syslog · CEF/LEEF · firewall · VPN · IDS / NDR · proxy · DNS · EDR · web / WAF · cloud (AWS, Azure / Entra, M365, GCP) · Kubernetes · mail · DHCP · NetFlow · .gz · .zip — streamed, up to <span id="maxMb">512</span> MB per file</span>
           <input type="file" id="fileInput" class="hidden" multiple></div>
         <div class="progress hidden" id="upProg"><i></i></div>
         <details id="pasteBox"><summary class="muted" style="cursor:pointer">…or paste log lines</summary>
@@ -343,6 +435,11 @@
       </div>
       <div class="card hidden" id="ingestCard"><h2>Data sources &amp; parsing <span class="count" id="ingestMeta"></span></h2>
         <div style="overflow-x:auto"><table><thead><tr><th>File</th><th>Format</th><th>Probable source</th><th>Events</th><th>Time range (UTC)</th><th>Fields missing</th><th>Problems</th></tr></thead><tbody id="ingest"></tbody></table></div></div>
+      <div class="card hidden" id="socCard"><h2>🧰 SOC tool recommendations <span class="count" id="socMeta"></span>
+          <span class="spacer"></span><button class="btn sm" id="socDl">⬇ Download all (Markdown)</button></h2>
+        <p class="muted small" style="margin-top:0">What to configure in SOAR, NDR, EDR/XDR, SIEM, firewall/WAF/DNS, identity and other SOC tools for these findings. Recommendations only: nothing is pushed to or run in another tool. Trusted networks are never in a block list.</p>
+        <div id="socTools"></div>
+        </div>
       <div class="card hidden" id="limitsCard"><h2>Limitations &amp; missing telemetry</h2><ul id="limits" class="small" style="margin:0;padding-left:18px"></ul></div>
       <div class="card" id="iocCard">
         <h2>Indicators of compromise <button class="btn sm ghost" id="copyIocs" style="margin-left:auto">Copy all</button></h2>
@@ -356,6 +453,154 @@
       <div class="card hidden" id="hostCard"><h2>Host details</h2><dl class="kv" id="hostInfo"></dl></div>
     </div>
   </section>
+
+  <!-- ================= THREAT HUNTING ================= -->
+  <section class="page" id="page-hunt"><div id="hunter"><div class="hinfo"><span class="muted small" id="storeLine">loading…</span></div>
+<div class="htabs" id="hTabs">
+  <button class="active" data-p="hunt">Hunt</button>
+  <button data-p="packs">ATT&amp;CK hunt packs</button>
+  <button data-p="saved">Saved hunts</button>
+  <button data-p="iocs">Indicators (retro-hunt)</button>
+  <button data-p="sigma">Sigma rules</button>
+  <button data-p="coverage">ATT&amp;CK coverage</button>
+  <button data-p="ai">AI hunter</button>
+  <button data-p="evtx">EVTX forensics</button>
+  <button data-p="data">Data &amp; import</button>
+</div>
+<div class="hmain">
+  <!-- ======================= HUNT ======================= -->
+  <section class="hpage active" id="p-hunt">
+    <div class="card">
+      <div class="qbar">
+        <textarea id="q" spellcheck="false" placeholder='event_id=4625 src_ip=@external | dcount user by src_ip | where dcount >= 10'></textarea>
+        <button class="btn primary" id="runQ">▶ Hunt</button>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <label class="small muted">From <input id="tFrom" placeholder="7d or 2026-10-01" style="width:150px"></label>
+        <label class="small muted">To <input id="tTo" placeholder="(now)" style="width:150px"></label>
+        <label class="small muted">Rows <select id="limit"><option>200</option><option>1000</option><option>5000</option></select></label>
+        <div class="spacer"></div>
+        <button class="btn sm" id="saveQ">💾 Save as hunt</button>
+        <button class="btn sm" id="exportQ">⬇ CSV</button>
+        <button class="btn sm ghost" id="helpBtn">Query help</button>
+      </div>
+      <pre id="help" class="hidden"></pre>
+      <div class="row small muted" id="recent" style="margin-top:6px"></div>
+    </div>
+    <div class="card">
+      <h2>Results <span class="count" id="resMeta"></span></h2>
+      <div id="chart"></div>
+      <div id="hResults" class="muted small">Run a hunt. Click an IP, user, host, domain or hash for its timeline; click ⋯ for the full event.</div>
+    </div>
+  </section>
+
+  <!-- ======================= PACKS ======================= -->
+  <section class="hpage" id="p-packs">
+    <div class="card"><h2>ATT&amp;CK hunt packs <span class="count">ready hunts mapped to MITRE ATT&amp;CK; run one or open it in the query bar to adapt it</span></h2>
+      <div class="tablewrap"><table><thead><tr><th>Technique</th><th>Hunt</th><th>Query</th><th></th></tr></thead><tbody id="packs"></tbody></table></div>
+    </div>
+    <div class="card"><h2>Pack result <span class="count" id="packMeta"></span></h2><div id="packRes" class="muted small">-</div></div>
+  </section>
+
+  <!-- ======================= SAVED ======================= -->
+  <section class="hpage" id="p-saved">
+    <div class="card"><h2>Saved hunts <span class="count">scheduled hunts run in the background; "new" = results not seen in an earlier run</span></h2>
+      <div class="tablewrap"><table><thead><tr><th>Name</th><th>Query</th><th>Schedule</th><th>Last run</th><th>Results</th><th>New</th><th></th></tr></thead><tbody id="hunts"></tbody></table></div>
+    </div>
+    <div class="card"><h2>Hunt result <span class="count" id="huntMeta"></span></h2><div id="huntRes" class="muted small">-</div></div>
+  </section>
+
+  <!-- ======================= IOCS ======================= -->
+  <section class="hpage" id="p-iocs">
+    <div class="card"><h2>Indicators found in your history
+      <span class="count">offline feeds (config/ioc) + indicators learned from analyst verdicts, matched against every stored event. Trusted networks are never reported.</span>
+      <span class="spacer"></span><button class="btn sm brand" id="retroBtn">↻ Retro-hunt everything now</button></h2>
+      <div class="tablewrap"><table><thead><tr><th>Type</th><th>Indicator</th><th>Source</th><th>Description</th><th>Events</th><th>First seen</th><th>Last seen</th></tr></thead><tbody id="iocSum"></tbody></table></div>
+      <h3>Matching events</h3>
+      <div class="tablewrap" style="max-height:420px"><table><thead><tr><th>Time</th><th>Indicator</th><th>Field</th><th>Host</th><th>User</th><th>Source</th><th>Destination</th><th>Event</th><th></th></tr></thead><tbody id="iocHits"></tbody></table></div>
+    </div>
+  </section>
+
+  <!-- ======================= SIGMA ======================= -->
+  <section class="hpage" id="p-sigma">
+    <div class="card"><h2>Sigma rules <span class="count" id="sigmaMeta"></span><span class="spacer"></span>
+      <button class="btn sm brand" id="sigmaAll">▶ Run all rules</button></h2>
+      <div class="tablewrap"><table><thead><tr><th>Level</th><th>Rule</th><th>ATT&amp;CK</th><th>Status</th><th>Hits</th><th></th></tr></thead><tbody id="sigmaRules"></tbody></table></div>
+    </div>
+    <div class="grid2">
+      <div class="card"><h2>Add / test a rule <span class="count">paste Sigma YAML</span></h2>
+        <textarea id="sigmaText" rows="14" spellcheck="false" placeholder="title: ...&#10;detection:&#10;  selection:&#10;    EventID: 4769&#10;    TicketEncryptionType: '0x17'&#10;  condition: selection"></textarea>
+        <div class="row" style="margin-top:8px"><button class="btn" id="sigmaTest">▶ Test</button><button class="btn primary" id="sigmaSave">💾 Save rule</button></div>
+      </div>
+      <div class="card"><h2>Rule result <span class="count" id="sigmaResMeta"></span></h2><div id="sigmaRes" class="muted small">-</div></div>
+    </div>
+  </section>
+
+  <!-- ======================= COVERAGE ======================= -->
+  <section class="hpage" id="p-coverage">
+    <div class="card"><h2>MITRE ATT&amp;CK coverage <span class="count" id="covMeta"></span></h2>
+      <div class="small muted" style="margin-bottom:8px">Darker = more detections (built-in rules, hunt packs, EVTX forensic detections, your Sigma rules). Hover a technique for its sources.</div>
+      <div class="heat" id="heat"></div>
+    </div>
+  </section>
+
+  <!-- ======================= AI ======================= -->
+  <section class="hpage" id="p-ai">
+    <div class="card"><h2>AI hunter <span class="count">the local model queries the store with read-only tools and must cite the events it relies on</span></h2>
+      <div class="qbar"><textarea id="aiQ" placeholder="e.g. Is there any sign of password spraying followed by a successful logon in the last 30 days? Which accounts are affected?"></textarea>
+        <button class="btn primary" id="aiRun">Ask</button></div>
+      <div class="chips small" id="aiEx" style="margin-top:8px"></div>
+    </div>
+    <div class="grid2">
+      <div class="card"><h2>Investigation steps</h2><div id="aiSteps" class="small muted">-</div></div>
+      <div class="card"><h2>Answer <span id="aiVal"></span></h2><div id="aiAns" class="answer">-</div></div>
+    </div>
+  </section>
+
+  <!-- ======================= EVTX ======================= -->
+  <section class="hpage" id="p-evtx">
+    <div class="card"><h2>Offline EVTX forensics <span class="count">Security.evtx, System.evtx, Sysmon, PowerShell, Defender, Directory Service … from domain controllers and hosts</span></h2>
+      <div class="drop" id="evtxDrop">Drop .evtx files here or click to choose<br><span class="small">files are stored read-only in the case folder, hashed (SHA-256) before and after reading, and never modified</span></div>
+      <input type="file" id="evtxInput" multiple accept=".evtx" class="hidden">
+      <div class="prog hidden" id="evtxProg"><i></i></div>
+      <div class="row" style="margin-top:8px"><input id="caseName" placeholder="Case name (optional)" style="flex:1">
+        <label class="small"><input type="checkbox" id="caseIndex" checked> also add the events to the hunting store</label></div>
+      <div id="caseJobs" class="small" style="margin-top:8px"></div>
+    </div>
+    <div class="card"><h2>Cases</h2>
+      <div class="tablewrap" style="max-height:300px"><table><thead><tr><th>Created (UTC)</th><th>Case</th><th>Verdict</th><th>Findings</th><th>Events</th><th>Period</th><th>Computers</th><th></th></tr></thead><tbody id="cases"></tbody></table></div>
+    </div>
+    <div id="caseView"></div>
+  </section>
+
+  <!-- ======================= DATA ======================= -->
+  <section class="hpage" id="p-data">
+    <div class="kpis" id="dataKpis"></div>
+    <div class="grid2">
+      <div class="card"><h2>Import logs into the hunting store</h2>
+        <div class="drop" id="impDrop">Drop SIEM exports here or click to choose<br><span class="small">every log type the Log Analysis reads: CSV, JSON, JSONL, CEF / syslog / text, Windows XML, .evtx, .gz, .zip — files already imported (same SHA-256) are skipped</span></div>
+        <input type="file" id="impInput" multiple class="hidden">
+        <div class="prog hidden" id="impProg"><i></i></div>
+        <div class="row" style="margin-top:8px"><input id="impName" placeholder="Dataset name (e.g. SIEM export Oct 2026)" style="flex:1"></div>
+        <p class="small muted">Large archives: import from the server's disk with <code>python3 agent.py hunt-import /path/to/exports/</code>
+          or list the export folders in <code>hunt_import_dirs</code> (config.json) to import new files automatically.</p>
+        <h3>Import an analysis from the History</h3>
+        <div class="row"><select id="histSel" style="flex:1"></select><button class="btn sm" id="histImp">Import</button></div>
+      </div>
+      <div class="card"><h2>Import jobs</h2><div id="jobs" class="small muted">none</div>
+        <h3>Settings (config.json)</h3><div id="settings" class="kv"></div></div>
+    </div>
+    <div class="card"><h2>Datasets</h2>
+      <div class="tablewrap"><table><thead><tr><th>#</th><th>Name</th><th>Kind</th><th>Imported</th><th>By</th><th>Files</th><th>Events</th><th>Period</th><th></th></tr></thead><tbody id="datasets"></tbody></table></div>
+    </div>
+  </section>
+</div>
+
+<div class="drawer" id="drawer"><div class="head"><b id="dTitle">Details</b><div class="spacer"></div>
+  <button class="btn sm" id="dHunt">Hunt this</button><button class="btn sm ghost" id="dClose">✕</button></div>
+  <div class="body" id="dBody"></div></div>
+<div class="toast hidden" id="toast"></div>
+  </div></section>
 
   <!-- ================= CHAT ================= -->
   <section class="page" id="page-chat">
@@ -583,7 +828,8 @@ $("#themeBtn").onclick = () => {
   const t = document.documentElement.dataset.theme === "light" ? "dark" : "light";
   document.documentElement.dataset.theme = t; store.set("theme", t); if (analysis) drawTimeline(analysis);
 };
-const PAGES = { analyze: ["Threat Analysis", "Analyse logs or audit this machine — fully offline"],
+const PAGES = { analyze: ["Log Analysis", "Analyse every type of log (SIEM exports, .evtx, cloud, network, endpoint, .zip) or audit this machine — fully offline"],
+  hunt: ["Threat Hunting", "Hunt across your whole log history, ATT&CK packs, Sigma, IoC retro-hunting, AI hunter and offline EVTX forensics"],
   chat: ["AI Analyst", "Local, uncensored AI — nothing leaves this machine"],
   report: ["Reports", "Branded PDF incident / audit report"], settings: ["Settings", "AI engine and performance"],
   trust: ["Trusted Networks & Assets", "Your networks, ISP addresses and assets - context for the engine and the AI"],
@@ -601,10 +847,11 @@ function showPage(p) {
   if (p === "history") loadHistory();
   if (p === "forensics") loadForensics();
   if (p === "chat") $("#chatInput").focus();
+  if (p === "hunt") window.hunterOpen && window.hunterOpen();
+  try { history.replaceState(null, "", p === "analyze" ? location.pathname : "#" + p); } catch (e) { /* file:// */ }
 }
 $$("nav button[data-page]").forEach((b) => b.onclick = () => showPage(b.dataset.page));
 $("#liveBtn").onclick = () => { const w = window.open("/live", "cybersec-live", "width=1440,height=920"); if (w) w.focus(); else location.href = "/live"; };
-$("#huntBtn").onclick = () => { const w = window.open("/hunt", "cybersec-hunt", "width=1500,height=950"); if (w) w.focus(); else location.href = "/hunt"; };
 window.name = window.name || "cybersec-main";
 (async () => {  // opened from the Live window or a link: /?analysis=<id>[&page=forensics]
   const q = new URLSearchParams(location.search), id = q.get("analysis");
@@ -768,7 +1015,7 @@ function setResult(a, ms) {
   analysis = a; aiReport = ""; sevFilter = "all"; query = "";
   $("#emptyState").classList.add("hidden"); $("#results").classList.remove("hidden");
   renderKpis(a, ms); renderSevBars(a); drawTimeline(a); renderFilters(a); renderFindings();
-  renderActors(a); renderIocs(a); renderHost(a); renderIncidents(a); renderUeba(a); renderIngest(a); renderLimits(a);
+  renderActors(a); renderIocs(a); renderHost(a); renderIncidents(a); renderUeba(a); renderIngest(a); renderSoc(a); renderLimits(a);
   renderReputation(a);
   (a.warnings || []).forEach((w) => toast(w));
   $("#results").scrollIntoView({behavior: "smooth", block: "start"});
@@ -951,6 +1198,47 @@ function renderIngest(a) {
     <td class="small muted">${esc(i.time_range.start || "-")}<br>${esc(i.time_range.end || "-")}</td><td class="small">${esc(i.fields_unavailable.slice(0, 8).join(", ") || "-")}</td>
     <td class="small">${i.parse_failures ? `<span class="pill" style="--c:var(--medium)">${i.parse_failures} failed</span>` : ""}${i.no_timestamp ? ` ${i.no_timestamp} without time` : ""}${Object.keys(i.timezones).some((z) => z.startsWith("not stated")) ? "<br>no time zone (UTC assumed)" : ""}</td></tr>`).join("");
 }
+const AUTO = {automatic: ["can be automated", "var(--clean)"], approval: ["automate with analyst approval", "var(--medium)"], manual: ["manual change", "var(--info)"]};
+function socHtml(soc, prefix) {
+  if (!soc || !(soc.tools?.length || soc.gaps?.length)) return "";
+  const pr = {"Now": "var(--critical)", "This week": "var(--medium)", "Plan": "var(--low)"};
+  let h = soc.tools.map((t) => `<details class="soc-tool" ${t === soc.tools[0] ? "open" : ""}><summary><b>${esc(t.icon)} ${esc(t.name)}</b> <span class="count">${t.recommendations.length} recommendation(s)</span></summary>
+    <div class="small muted" style="margin:4px 0 6px">${esc(t.role)} <i>Examples: ${esc(t.examples)}</i></div>
+    ${t.recommendations.map((r) => `<div class="soc-rec"><div class="row" style="gap:6px"><span class="pill" style="--c:${pr[r.priority] || "var(--info)"}">${esc(r.priority)}</span><b>${esc(r.title)}</b>
+      <span class="pill" style="--c:${(AUTO[r.automation] || AUTO.manual)[1]}">${esc((AUTO[r.automation] || AUTO.manual)[0])}</span></div>
+      <div class="small" style="margin-top:4px">${esc(r.detail)}</div><div class="small muted">Findings: ${r.findings.map((x) => `<span class="tag">${esc(x)}</span>`).join("")}</div></div>`).join("")}</details>`).join("");
+  if (soc.gaps?.length) h += `<h3>Telemetry gaps — tools to deploy</h3><ul class="small">${soc.gaps.map((g) => `<li><b>${esc(g.area)}</b> → ${esc(g.tool)}: ${esc(g.recommendation)}</li>`).join("")}</ul>`;
+  const a = soc.artefacts || {}, q = a.queries || {};
+  const arts = [["blocklist", "Block list (firewall / proxy / DNS)", [...(a.blocklist?.ips || []), ...(a.blocklist?.domains || [])].join("\n")],
+    ["suricata", "Suricata / NDR rules", a.suricata], ["zeek", "Zeek Intel file", a.zeek_intel], ["spl", "Splunk SPL", q.splunk],
+    ["kql", "Microsoft Sentinel KQL", q.sentinel_kql], ["elastic", "Elastic KQL", q.elastic_kql], ["hunt", "Threat Hunting query (this agent)", q.hunt],
+    ["soar", "SOAR playbook outline (JSON)", a.soar_playbook]].filter((x) => x[2]);
+  if (arts.length) h += `<h3>Ready-to-use artefacts</h3>` + arts.map(([k, t, v]) => `<details><summary>${esc(t)} <button class="btn sm ghost" data-soccopy="${prefix}-${k}">Copy</button></summary><pre id="${prefix}-${k}">${esc(v)}</pre></details>`).join("");
+  return h;
+}
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-soccopy]"); if (!b) return;
+  e.preventDefault(); const el = document.getElementById(b.dataset.soccopy);
+  navigator.clipboard?.writeText(el ? el.textContent : "").then(() => toast("Copied"), () => toast("Copy failed"));
+});
+function socMarkdown(soc) {
+  if (!soc || !(soc.tools?.length || soc.gaps?.length)) return "";
+  let m = `## SOC tool recommendations\n\n${soc.summary}\n\n`;
+  soc.tools.forEach((t) => { m += `### ${t.name}\n_${t.role} Examples: ${t.examples}._\n\n` + t.recommendations.map((r) => `- **[${r.priority}] ${r.title}** (${r.automation}; findings ${r.findings.join(", ")}): ${r.detail}`).join("\n") + "\n\n"; });
+  if (soc.gaps?.length) m += "### Telemetry gaps\n\n" + soc.gaps.map((g) => `- **${g.area}** -> ${g.tool}: ${g.recommendation}`).join("\n") + "\n\n";
+  const a = soc.artefacts || {}, q = a.queries || {};
+  [["Block list", [...(a.blocklist?.ips || []), ...(a.blocklist?.domains || [])].join("\n")], ["Suricata / NDR rules", a.suricata], ["Zeek Intel file", a.zeek_intel],
+   ["Splunk SPL", q.splunk], ["Microsoft Sentinel KQL", q.sentinel_kql], ["Elastic KQL", q.elastic_kql], ["Threat Hunting query", q.hunt], ["SOAR playbook (JSON)", a.soar_playbook]]
+    .filter((x) => x[1]).forEach(([t, v]) => { m += `### ${t}\n\n\`\`\`\n${v}\n\`\`\`\n\n`; });
+  return m;
+}
+function renderSoc(a) {
+  const soc = a.soc, html = socHtml(soc, "soc");
+  $("#socCard").classList.toggle("hidden", !html);
+  $("#socMeta").textContent = soc?.summary || "";
+  $("#socTools").innerHTML = html;
+}
+$("#socDl").onclick = () => analysis && download("soc-tool-recommendations.md", socMarkdown(analysis.soc), "text/markdown");
 function renderLimits(a) {
   const l = a.limitations || [];
   $("#limitsCard").classList.toggle("hidden", !l.length);
@@ -1340,6 +1628,7 @@ $("#mdBtn").onclick = () => {
     if (f.description) m += `- **What:** ${f.description}\n- **Impact:** ${f.impact}\n- **Fix:** ${f.recommendation}\n`;
     m += "\n```\n" + f.samples.map((s) => (s.line ? `L${s.line}: ` : "") + s.text).join("\n").replace(/```/g, "'''") + "\n```\n\n";
   });
+  m += socMarkdown(a.soc);
   if (a.ip_profiles?.length) m += "## Attacker profiles\n\n| IP | Verdict | Events | Activity |\n|---|---|---|---|\n" + a.ip_profiles.map((p) => `| ${p.ip} | ${p.verdict} | ${p.events} | ${p.activity.join("; ")} |`).join("\n") + "\n";
   download(`security-report-${d.slice(0, 10)}.md`, m, "text/markdown");
 };
@@ -1527,6 +1816,462 @@ async function loadAudit() {
 welcome();
 refreshStatus();
 setInterval(refreshStatus, 30000);
+{ const h = location.hash.slice(1); if (h && h !== "analyze" && Object.prototype.hasOwnProperty.call(PAGES, h)) showPage(h); }
+
+/* ================= THREAT HUNTING (built-in page; own scope) ================= */
+(() => {
+"use strict";
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const store = { get(k) { try { return localStorage.getItem("hunt." + k); } catch (e) { return null; } },
+                set(k, v) { try { localStorage.setItem("hunt." + k, v); } catch (e) { /* private mode */ } } };
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+const SEV = {critical: "var(--critical)", high: "var(--high)", medium: "var(--medium)", low: "var(--low)", info: "var(--info)", none: "var(--clean)"};
+const pill = (s) => `<span class="pill" style="--c:${SEV[s] || "var(--info)"}">${esc(s)}</span>`;
+const ENT = {src_ip: "ip", dst_ip: "ip", assigned_ip: "ip", ip: "ip", user: "user", target_user: "user",
+             subject_user: "user", account: "user", host: "host", src_host: "host", computer: "host", domain: "domain",
+             hash: "hash", process: "process", ioc_value: null};
+const fmtN = (n) => (n ?? 0).toLocaleString();
+const fmtB = (b) => b > 1e9 ? (b / 1e9).toFixed(2) + " GB" : b > 1e6 ? (b / 1e6).toFixed(1) + " MB" : Math.round((b || 0) / 1e3) + " KB";
+let toastT;
+function toast(m) { const t = $("#toast"); t.textContent = m; t.classList.remove("hidden"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.add("hidden"), 5000); }
+async function api(path, body) {
+  const r = await fetch(path, body ? {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)} : {});
+  if (r.status === 401) { location.reload(); throw new Error("login required"); }
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || r.statusText);
+  return j;
+}
+
+/* ---------- tabs ---------- */
+const loaders = {};
+function show(p) {
+  $$("#hTabs button").forEach((b) => b.classList.toggle("active", b.dataset.p === p));
+  $$("#hunter .hpage").forEach((s) => s.classList.toggle("active", s.id === "p-" + p));
+  store.set("tab", p);
+  if (loaders[p]) loaders[p]().catch((e) => toast("Error: " + e.message));
+}
+$$("#hTabs button").forEach((b) => b.onclick = () => show(b.dataset.p));
+
+/* ---------- generic table with entity links ---------- */
+function cell(col, v) {
+  if (v === null || v === undefined || v === "") return "";
+  const kind = ENT[col];
+  const s = String(v);
+  if (kind && s.length < 300) return `<a href="#" data-ent="${kind}" data-val="${esc(s)}">${esc(s)}</a>`;
+  if (col === "id" && /^\d+$/.test(s)) return `<a href="#" data-ev="${s}">EV-${s}</a>`;
+  if (col === "event" && /^\d+$/.test(s)) return `<a href="#" data-ev="${s}">EV-${s}</a>`;
+  return esc(s.length > 400 ? s.slice(0, 400) + "…" : s);
+}
+function table(cols, rows, opts = {}) {
+  if (!rows || !rows.length) return `<div class="muted small">no results</div>`;
+  const hide = new Set(opts.hide || []);
+  cols = cols.filter((c) => !hide.has(c) && rows.some((r) => r[c] !== null && r[c] !== undefined && r[c] !== ""));
+  const head = cols.map((c) => `<th>${esc(c.replace(/_/g, " "))}</th>`).join("") + (opts.evcol ? "<th></th>" : "");
+  const body = rows.map((r) => `<tr class="${r._new ? "new" : ""}">` + cols.map((c) =>
+    `<td class="${/ip|hash|command|ts|time|id|port|ref/.test(c) ? "mono" : ""}${/^(ts|time|first|last|ref)$/.test(c) ? " nw" : ""}">${cell(c, r[c])}</td>`).join("") +
+    (opts.evcol && r.id ? `<td><a href="#" data-ev="${r.id}" title="Full event">⋯</a></td>` : opts.evcol ? "<td></td>" : "") + "</tr>").join("");
+  return `<div class="tablewrap"><table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
+}
+document.addEventListener("click", (e) => {
+  if (!e.target.closest("#hunter")) return;           // only links inside the hunting page
+  const a = e.target.closest("a[data-ent], a[data-ev], [data-q]");
+  if (!a) return;
+  e.preventDefault();
+  if (a.dataset.ent) openTimeline(a.dataset.ent, a.dataset.val);
+  else if (a.dataset.ev) openEvent(a.dataset.ev);
+  else if (a.dataset.q !== undefined) { $("#q").value = a.dataset.q; show("hunt"); runQuery(); }
+});
+
+/* ---------- drawer: event + entity timeline ---------- */
+let drawerQuery = "";
+function drawer(title, html, q) { $("#dTitle").textContent = title; $("#dBody").innerHTML = html; drawerQuery = q || ""; $("#dHunt").classList.toggle("hidden", !q); $("#drawer").classList.add("open"); }
+$("#dClose").onclick = () => $("#drawer").classList.remove("open");
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") $("#drawer").classList.remove("open"); });
+$("#dHunt").onclick = () => { $("#q").value = drawerQuery; $("#drawer").classList.remove("open"); show("hunt"); runQuery(); };
+async function openEvent(id) {
+  try {
+    const ev = await api("/api/hunt/event?id=" + encodeURIComponent(id));
+    const keys = Object.keys(ev).filter((k) => !["raw", "ioc_hits"].includes(k));
+    let html = `<div class="kv">${keys.map((k) => `<div>${esc(k)}</div><div class="mono">${cell(k === "id" ? "" : k, ev[k])}</div>`).join("")}</div>`;
+    if (ev.ioc_hits && ev.ioc_hits.length) html += `<h3>Indicator matches</h3>` + table(["ioc_type", "ioc_value", "source", "description", "field"], ev.ioc_hits);
+    html += `<h3>Original record</h3><pre>${esc(ev.raw || "")}</pre>`;
+    drawer(`Event EV-${id}`, html);
+  } catch (e) { toast("Error: " + e.message); }
+}
+const ENT_Q = {ip: (v) => `ip=${JSON.stringify(v)}`, user: (v) => `any_user=${JSON.stringify(v)}`, host: (v) => `any_host=${JSON.stringify(v)}`,
+               domain: (v) => `domain=${JSON.stringify(v)}`, hash: (v) => `hash=${JSON.stringify("*" + v + "*")}`, process: (v) => `process=${JSON.stringify(v)}`};
+async function openTimeline(kind, value) {
+  drawer(`${kind}: ${value}`, `<span class="spin"></span> loading…`);
+  try {
+    const t = await api("/api/hunt/timeline", {type: kind, value, from: $("#tFrom").value || null, to: $("#tTo").value || null});
+    let html = `<div class="kv"><div>Events</div><div>${fmtN(t.total)}</div><div>First / last (UTC)</div><div class="mono">${esc(t.first || "-")} → ${esc(t.last || "-")}</div>`;
+    if (t.trust) html += `<div>Trust classification</div><div>${esc(t.trust.label || t.trust.category)}</div>`;
+    if (Object.keys(t.auth || {}).length) html += `<div>Logons</div><div>${Object.entries(t.auth).map(([k, v]) => `${esc(k)}: ${fmtN(v)}`).join(", ")}</div>`;
+    html += `</div>`;
+    if (t.ioc_hits.length) html += `<h3 style="color:var(--critical)">⚠ Matches indicator feeds</h3>` + table(["ioc_type", "ioc_value", "source", "description"], t.ioc_hits);
+    const peers = Object.entries(t.peers).filter(([, v]) => v.length);
+    if (peers.length) html += `<h3>Related</h3><div class="kv">` + peers.map(([k, v]) => `<div>${esc(k)}</div><div>${v.map((p) => `${cell(k, p.value)} <span class="muted">(${fmtN(p.count)})</span>`).join(", ")}</div>`).join("") + `</div>`;
+    html += `<h3>Activity (oldest first${t.total > t.events.length ? `, first ${t.events.length}` : ""})</h3>` +
+      table(["ts", "event_id", "host", "user", "src_ip", "dst_ip", "dst_port", "process", "command", "domain", "url", "auth", "message"], t.events, {evcol: true});
+    drawer(`${kind}: ${value}`, html, ENT_Q[kind] ? ENT_Q[kind](value) : "");
+  } catch (e) { drawer(`${kind}: ${value}`, `<div style="color:var(--critical)">${esc(e.message)}</div>`); }
+}
+
+/* ---------- hunt ---------- */
+function recent() {
+  let r = []; try { r = JSON.parse(store.get("recent") || "[]"); } catch (e) { r = []; }
+  $("#recent").innerHTML = r.length ? "Recent: " + r.slice(0, 6).map((q) => `<a href="#" data-q="${esc(q)}" class="tag">${esc(q.length > 60 ? q.slice(0, 60) + "…" : q)}</a>`).join("") : "";
+  return r;
+}
+function remember(q) { const r = recent().filter((x) => x !== q); r.unshift(q); store.set("recent", JSON.stringify(r.slice(0, 15))); recent(); }
+function bars(rows) {
+  const max = Math.max(...rows.map((r) => r.count || 0), 1);
+  return `<div class="bars">${rows.slice().reverse().map((r) => `<div style="height:${(r.count || 0) / max * 100}%" title="${esc(r.time)}: ${fmtN(r.count)}"></div>`).join("")}</div>
+    <div class="row small muted"><span>${esc(rows[rows.length - 1]?.time || "")}</span><div class="spacer"></div><span>${esc(rows[0]?.time || "")}</span></div>`;
+}
+function renderResult(res, target, meta) {
+  const hide = ["dataset", "file", "line"];
+  if (res.mode === "events") {
+    $(meta).textContent = `${fmtN(res.total)} event(s)${res.truncated ? `, showing ${res.rows.length}` : ""} · ${res.ms} ms`;
+    $(target).innerHTML = table(res.columns, res.rows, {evcol: true, hide: hide.concat(["id"])});
+  } else {
+    $(meta).textContent = `${fmtN(res.rows.length)} row(s) · ${res.ms} ms`;
+    $(target).innerHTML = table(res.columns, res.rows);
+  }
+}
+async function runQuery() {
+  const q = $("#q").value.trim();
+  const btn = $("#runQ"); btn.disabled = true; btn.innerHTML = '<span class="spin"></span>';
+  try {
+    const res = await api("/api/hunt/query", {q, from: $("#tFrom").value || null, to: $("#tTo").value || null, limit: +$("#limit").value});
+    if (res.empty_store) { $("#hResults").innerHTML = `<div class="muted">The hunting store is empty — import logs on the <a href="#" id="goData">Data &amp; import</a> tab.</div>`; $("#goData").onclick = (e) => { e.preventDefault(); show("data"); }; return; }
+    $("#chart").innerHTML = res.columns[0] === "time" && res.rows.length > 1 ? bars(res.rows.slice().sort((a, b) => a.time < b.time ? 1 : -1)) : "";
+    renderResult(res, "#hResults", "#resMeta");
+    if (q) remember(q);
+  } catch (e) { $("#hResults").innerHTML = `<pre style="color:var(--critical)">${esc(e.message)}</pre>`; $("#resMeta").textContent = ""; }
+  finally { btn.disabled = false; btn.textContent = "▶ Hunt"; }
+}
+$("#runQ").onclick = runQuery;
+$("#q").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); runQuery(); } });
+$("#helpBtn").onclick = () => $("#help").classList.toggle("hidden");
+$("#exportQ").onclick = () => {
+  const p = new URLSearchParams({q: $("#q").value, from: $("#tFrom").value, to: $("#tTo").value});
+  location.href = "/api/hunt/export?" + p.toString();
+};
+$("#saveQ").onclick = async () => {
+  const q = $("#q").value.trim(); if (!q) return toast("Write a query first");
+  const name = prompt("Name for this hunt:"); if (!name) return;
+  const sched = prompt("Run automatically every N minutes (0 = only when you run it):", "60");
+  try { await api("/api/hunt/hunts/save", {name, query: q, schedule_minutes: +sched || 0}); toast("Saved"); }
+  catch (e) { toast("Error: " + e.message); }
+};
+
+/* ---------- packs ---------- */
+let PACKS = [];
+loaders.packs = async () => {
+  PACKS = (await api("/api/hunt/packs")).packs;
+  $("#packs").innerHTML = PACKS.map((p) => `<tr><td class="mono"><a href="https://attack.mitre.org/techniques/${esc(p.technique.replace(".", "/"))}" target="_blank" rel="noopener noreferrer">${esc(p.technique)}</a></td>
+    <td><b>${esc(p.name)}</b>${p.description ? `<div class="small muted">${esc(p.description)}</div>` : ""}</td>
+    <td class="mono small">${p.query ? esc(p.query) : '<span class="muted">built-in analytic</span>'}</td>
+    <td style="white-space:nowrap"><button class="btn sm primary" data-run="${esc(p.id)}">Run</button>${p.query ? ` <a href="#" class="btn sm" data-q="${esc(p.query)}">Edit</a>` : ""}</td></tr>`).join("");
+  $$("[data-run]", $("#packs")).forEach((b) => b.onclick = async () => {
+    b.disabled = true;
+    try { const r = await api("/api/hunt/pack", {id: b.dataset.run, from: $("#tFrom").value || null, to: $("#tTo").value || null});
+      $("#packMeta").textContent = `${r.pack.name} — ${fmtN(r.total)} result(s) · ${r.ms} ms`;
+      $("#packRes").innerHTML = table(r.columns, r.rows, {evcol: r.mode === "events", hide: ["dataset", "file", "line", "id"]});
+    } catch (e) { toast("Error: " + e.message); } finally { b.disabled = false; }
+  });
+};
+
+/* ---------- saved hunts ---------- */
+loaders.saved = async () => {
+  const hs = (await api("/api/hunt/hunts")).hunts;
+  $("#hunts").innerHTML = hs.length ? hs.map((h) => `<tr><td><b>${esc(h.name)}</b></td><td class="mono small"><a href="#" data-q="${esc(h.query)}">${esc(h.query)}</a></td>
+    <td>${h.schedule_minutes ? `every ${h.schedule_minutes} min` : "manual"}${h.enabled ? "" : " (off)"}</td><td class="mono small">${esc(h.last_run || "-")}</td>
+    <td>${h.last_count ?? "-"}</td><td>${h.last_new ? `<b style="color:var(--critical)">${h.last_new}</b>` : (h.last_new ?? "-")}</td>
+    <td style="white-space:nowrap"><button class="btn sm primary" data-hrun="${esc(h.id)}">Run</button> <button class="btn sm danger" data-hdel="${esc(h.id)}">Delete</button></td></tr>`).join("")
+    : `<tr><td colspan="7" class="muted">No saved hunts yet — write a query on the Hunt tab and press “Save as hunt”.</td></tr>`;
+  $$("[data-hrun]").forEach((b) => b.onclick = async () => {
+    b.disabled = true;
+    try { const r = await api("/api/hunt/hunts/run", {id: b.dataset.hrun});
+      if (r.error) throw new Error(r.error);
+      $("#huntMeta").textContent = `${fmtN(r.rows.length)} result(s), ${r.new} new`;
+      $("#huntRes").innerHTML = table(r.columns, r.rows, {evcol: r.mode === "events", hide: ["dataset", "file", "line", "id"]});
+      loaders.saved();
+    } catch (e) { toast("Error: " + e.message); } finally { b.disabled = false; }
+  });
+  $$("[data-hdel]").forEach((b) => b.onclick = async () => { if (!confirm("Delete this saved hunt?")) return; await api("/api/hunt/hunts/delete", {id: b.dataset.hdel}); loaders.saved(); });
+};
+
+/* ---------- indicators ---------- */
+loaders.iocs = async () => {
+  const r = await api("/api/hunt/ioc-hits");
+  $("#iocSum").innerHTML = r.summary.length ? r.summary.map((s) => `<tr><td>${esc(s.ioc_type)}</td><td class="mono"><a href="#" data-ent="${s.ioc_type === "ip" ? "ip" : s.ioc_type === "hash" ? "hash" : "domain"}" data-val="${esc(s.ioc_value)}">${esc(s.ioc_value)}</a></td>
+    <td>${esc(s.source)}</td><td class="small">${esc(s.description)}</td><td>${fmtN(s.events)}</td><td class="mono small">${esc(s.first || "")}</td><td class="mono small">${esc(s.last || "")}</td></tr>`).join("")
+    : `<tr><td colspan="7" class="muted">No indicator has been seen in the stored events.</td></tr>`;
+  $("#iocHits").innerHTML = r.hits.map((h) => `<tr><td class="mono small">${esc(h.ts || "")}</td><td class="mono">${esc(h.ioc_value)}</td><td>${esc(h.field)}</td>
+    <td>${cell("host", h.host)}</td><td>${cell("user", h.user)}</td><td class="mono">${cell("src_ip", h.src_ip)}</td><td class="mono">${cell("dst_ip", h.dst_ip)}</td>
+    <td class="small">${esc((h.message || "").slice(0, 160))}</td><td><a href="#" data-ev="${h.event}">⋯</a></td></tr>`).join("");
+};
+$("#retroBtn").onclick = async () => {
+  const b = $("#retroBtn"); b.disabled = true; b.innerHTML = '<span class="spin"></span> Matching…';
+  try { const r = await api("/api/hunt/retro", {}); toast(`${fmtN(r.indicators)} indicators checked; ${fmtN(r.new)} new matches${r.trusted_skipped ? `; ${r.trusted_skipped} trusted / private indicators skipped` : ""}`); loaders.iocs(); }
+  catch (e) { toast("Error: " + e.message); } finally { b.disabled = false; b.textContent = "↻ Retro-hunt everything now"; }
+};
+
+/* ---------- sigma ---------- */
+loaders.sigma = async () => {
+  const r = await api("/api/hunt/sigma");
+  $("#sigmaMeta").textContent = `${r.rules.length} rule(s) in ${r.folder}`;
+  $("#sigmaRules").innerHTML = r.rules.length ? r.rules.map((x) => `<tr><td>${x.level ? pill(x.level) : ""}</td><td><b>${esc(x.title)}</b><div class="small muted">${esc(x.file)}${x.approximate && x.approximate.length ? ` · approximate fields: ${esc(x.approximate.join(", "))}` : ""}</div></td>
+    <td class="mono small">${(x.techniques || []).map(esc).join(" ")}</td><td>${x.ok ? "✔ compiles" : `<span style="color:var(--critical)">${esc(x.error)}</span>`}</td>
+    <td id="sh-${esc(x.file).replace(/[^\w-]/g, "_")}">-</td>
+    <td style="white-space:nowrap">${x.ok ? `<button class="btn sm primary" data-srun="${esc(x.file)}">Run</button> ` : ""}<button class="btn sm danger" data-sdel="${esc(x.file)}">Delete</button></td></tr>`).join("")
+    : `<tr><td colspan="6" class="muted">No rules yet. Paste one below, or copy .yml rules (e.g. from the SigmaHQ repository) into ${esc(r.folder)}.</td></tr>`;
+  $$("[data-srun]").forEach((b) => b.onclick = () => sigmaRun({file: b.dataset.srun}));
+  $$("[data-sdel]").forEach((b) => b.onclick = async () => { if (!confirm("Delete this rule file?")) return; await api("/api/hunt/sigma/delete", {file: b.dataset.sdel}); loaders.sigma(); });
+};
+async function sigmaRun(body) {
+  try {
+    const r = await api("/api/hunt/sigma/run", Object.assign(body, {from: $("#tFrom").value || null, to: $("#tTo").value || null}));
+    $("#sigmaResMeta").textContent = `${r.rule.title}: ${fmtN(r.total)} match(es) · ${r.ms} ms${r.approximate && r.approximate.length ? " · approximate" : ""}`;
+    $("#sigmaRes").innerHTML = table(["id", "ts", "event_id", "host", "user", "src_ip", "dst_ip", "process", "command", "domain", "url", "message"], r.rows, {hide: []});
+  } catch (e) { $("#sigmaRes").innerHTML = `<pre style="color:var(--critical)">${esc(e.message)}</pre>`; }
+}
+$("#sigmaTest").onclick = () => sigmaRun({text: $("#sigmaText").value});
+$("#sigmaSave").onclick = async () => { try { const m = await api("/api/hunt/sigma/save", {text: $("#sigmaText").value}); toast("Saved " + m.file); loaders.sigma(); } catch (e) { toast("Error: " + e.message); } };
+$("#sigmaAll").onclick = async () => {
+  const b = $("#sigmaAll"); b.disabled = true; b.innerHTML = '<span class="spin"></span>';
+  try { const r = await api("/api/hunt/sigma/run-all", {from: $("#tFrom").value || null, to: $("#tTo").value || null});
+    r.results.forEach((x) => { const c = document.getElementById("sh-" + String(x.rule.file).replace(/[^\w-]/g, "_")); if (c) c.innerHTML = x.total === null ? `<span class="muted">${esc(x.error || "error")}</span>` : x.total ? `<b style="color:var(--high)">${fmtN(x.total)}</b>` : "0"; });
+  } catch (e) { toast("Error: " + e.message); } finally { b.disabled = false; b.textContent = "▶ Run all rules"; }
+};
+
+/* ---------- coverage ---------- */
+loaders.coverage = async () => {
+  const c = await api("/api/hunt/coverage");
+  $("#covMeta").textContent = `${c.total} techniques · built-in rules ${c.sources.rule}, hunt packs ${c.sources.hunt}, EVTX detections ${c.sources.evtx}, Sigma ${c.sources.sigma}`;
+  $("#heat").innerHTML = c.tactics.filter((t) => t.techniques.length).map((t) => `<div class="col"><h4>${esc(t.tactic)} (${t.techniques.length})</h4>` +
+    t.techniques.map((x) => `<div class="cell" style="--n:${Math.min(x.sources.length, 5)}" title="${esc(x.sources.map((s) => s.type + ": " + s.name).join("\n"))}"><b class="mono">${esc(x.id)}</b> ${esc(x.name)}<div class="muted">${x.sources.length} detection(s)</div></div>`).join("") + `</div>`).join("");
+};
+
+/* ---------- AI hunter ---------- */
+const AI_EX = ["Is there password spraying followed by a successful logon?", "Which accounts show signs of Kerberoasting or DCSync?",
+               "Summarise everything about the most active external IP.", "Find lateral movement by service accounts in the last 7 days."];
+$("#aiEx").innerHTML = AI_EX.map((x) => `<a href="#" class="tag" data-aiex="${esc(x)}">${esc(x)}</a>`).join("");
+$$("[data-aiex]").forEach((a) => a.onclick = (e) => { e.preventDefault(); $("#aiQ").value = a.dataset.aiex; });
+function md(text) {
+  let h = esc(text);
+  h = h.replace(/```([\s\S]*?)```/g, (m, c) => `<pre>${c}</pre>`).replace(/`([^`]+)`/g, "<code>$1</code>")
+       .replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>").replace(/^#{1,4} (.*)$/gm, "<h3>$1</h3>")
+       .replace(/^\s*[-*] (.*)$/gm, "<li>$1</li>").replace(/\[?EV-(\d+)\]?/g, '<a href="#" data-ev="$1">[EV-$1]</a>');
+  return h.split(/\n{2,}/).map((p) => /^<(h3|pre|li)/.test(p) ? p.replace(/(<li>.*<\/li>)/gs, "<ul>$1</ul>") : `<p>${p.replace(/\n/g, "<br>")}</p>`).join("");
+}
+$("#aiRun").onclick = async () => {
+  const question = $("#aiQ").value.trim(); if (!question) return;
+  const b = $("#aiRun"); b.disabled = true; b.innerHTML = '<span class="spin"></span>';
+  $("#aiSteps").innerHTML = ""; $("#aiAns").innerHTML = '<span class="muted">thinking…</span>'; $("#aiVal").innerHTML = "";
+  try {
+    const r = await fetch("/api/hunt/agent", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({question})});
+    if (!r.ok) { const j = await r.json().catch(() => ({})); throw new Error(j.error || r.statusText); }
+    const rd = r.body.getReader(), dec = new TextDecoder(); let buf = "";
+    for (;;) {
+      const {value, done} = await rd.read(); if (done) break;
+      buf += dec.decode(value, {stream: true});
+      let i;
+      while ((i = buf.indexOf("\n")) >= 0) {
+        const line = buf.slice(0, i); buf = buf.slice(i + 1);
+        if (!line.trim()) continue;
+        const ev = JSON.parse(line);
+        if (ev.type === "step") $("#aiSteps").insertAdjacentHTML("beforeend", `<div class="step"><b>${ev.n}.</b> <span class="mono">${esc(JSON.stringify(ev.call))}</span><div id="st-${ev.n}" class="muted"><span class="spin"></span></div></div>`);
+        else if (ev.type === "result") { const el = $("#st-" + ev.n); if (el) el.innerHTML = `→ ${esc(ev.summary)}<details><summary>output</summary><pre>${esc(ev.preview)}</pre></details>`; }
+        else if (ev.type === "answer") {
+          $("#aiAns").innerHTML = md(ev.text);
+          const v = ev.validation || {};
+          $("#aiVal").innerHTML = v.ok ? `<span class="pill" style="--c:var(--clean)">evidence checked: ${v.cited} cited</span>` :
+            v.unknown && v.unknown.length ? `<span class="pill" style="--c:var(--critical)">${v.unknown.length} cited event(s) not returned by any tool — verify</span>` :
+            `<span class="pill" style="--c:var(--medium)">no evidence cited</span>`;
+        } else if (ev.type === "error") $("#aiAns").innerHTML = `<pre style="color:var(--critical)">${esc(ev.text)}</pre>`;
+      }
+    }
+  } catch (e) { $("#aiAns").innerHTML = `<pre style="color:var(--critical)">${esc(e.message)}</pre>`; }
+  finally { b.disabled = false; b.textContent = "Ask"; }
+};
+
+/* ---------- uploads ---------- */
+function newBatch() { return [...crypto.getRandomValues(new Uint8Array(8))].map((b) => b.toString(16).padStart(2, "0")).join(""); }
+function uploadOne(file, batch, onProgress) {
+  return new Promise((resolve, reject) => {
+    const x = new XMLHttpRequest();
+    x.open("POST", `/api/upload?batch=${batch}`);
+    x.setRequestHeader("Content-Type", "application/octet-stream");
+    x.setRequestHeader("X-Filename", file.name);
+    x.upload.onprogress = (e) => e.lengthComputable && onProgress(e.loaded);
+    x.onload = () => x.status === 200 ? resolve(JSON.parse(x.responseText)) : x.status === 401 ? location.reload() :
+      reject(new Error((JSON.parse(x.responseText || "{}").error) || x.statusText));
+    x.onerror = () => reject(new Error("upload failed"));
+    x.send(file);
+  });
+}
+async function uploadAll(files, bar) {
+  const list = [...files], total = list.reduce((n, f) => n + f.size, 0) || 1, batch = newBatch();
+  let done = 0; bar.classList.remove("hidden");
+  try {
+    for (const f of list) { await uploadOne(f, batch, (l) => $("i", bar).style.width = `${(done + l) / total * 100}%`); done += f.size; }
+  } finally { setTimeout(() => { bar.classList.add("hidden"); $("i", bar).style.width = "0"; }, 600); }
+  return batch;
+}
+function dropZone(zone, input, handler) {
+  zone.onclick = () => input.click();
+  input.onchange = (e) => e.target.files.length && handler(e.target.files);
+  zone.ondragover = (e) => { e.preventDefault(); zone.classList.add("over"); };
+  zone.ondragleave = () => zone.classList.remove("over");
+  zone.ondrop = (e) => { e.preventDefault(); zone.classList.remove("over"); e.dataTransfer.files.length && handler(e.dataTransfer.files); };
+}
+
+/* ---------- EVTX forensics ---------- */
+const caseJobs = {};
+dropZone($("#evtxDrop"), $("#evtxInput"), async (files) => {
+  const bad = [...files].filter((f) => !/\.evtx$/i.test(f.name));
+  if (bad.length) return toast("Only .evtx files here (use Data & import for CSV / text logs): " + bad.map((f) => f.name).join(", "));
+  try {
+    const batch = await uploadAll(files, $("#evtxProg"));
+    const job = await api("/api/forensics/evtx", {batch, name: $("#caseName").value, index: $("#caseIndex").checked});
+    caseJobs[job.id] = job; pollCases();
+  } catch (e) { toast("Error: " + e.message); }
+});
+async function pollCases() {
+  const ids = Object.keys(caseJobs).filter((k) => caseJobs[k].status === "running");
+  for (const id of ids) { try { caseJobs[id] = await api("/api/forensics/job?id=" + id); } catch (e) { caseJobs[id].status = "error"; caseJobs[id].error = e.message; } }
+  $("#caseJobs").innerHTML = Object.values(caseJobs).map((j) => `<div>${j.status === "running" ? '<span class="spin"></span> analysing' : j.status === "done" ? "✔ done" : "✖ " + esc(j.error)} — ${esc(j.name)}</div>`).join("");
+  const finished = ids.filter((id) => caseJobs[id].status !== "running");
+  if (finished.length) { await loaders.evtx(); const j = caseJobs[finished[0]]; if (j.case) openCase(j.case.id); }
+  if (Object.values(caseJobs).some((j) => j.status === "running")) setTimeout(pollCases, 2000);
+}
+loaders.evtx = async () => {
+  const r = await api("/api/forensics/cases");
+  $("#cases").innerHTML = r.cases.length ? r.cases.map((c) => `<tr><td class="mono small">${esc(c.created)}</td><td><b>${esc(c.name)}</b><div class="small muted">${c.files.map((f) => esc(f.name)).join(", ")}</div></td>
+    <td>${pill(c.verdict)}</td><td>${c.findings}</td><td>${fmtN(c.events)}</td><td class="mono small">${esc((c.first || "").slice(0, 19))}<br>${esc((c.last || "").slice(0, 19))}</td>
+    <td class="small">${c.computers.map(esc).join(", ")}</td><td style="white-space:nowrap"><button class="btn sm primary" data-case="${esc(c.id)}">Open</button> <button class="btn sm danger" data-cdel="${esc(c.id)}">Delete</button></td></tr>`).join("")
+    : `<tr><td colspan="8" class="muted">No cases yet — drop .evtx files above.</td></tr>`;
+  $$("[data-case]").forEach((b) => b.onclick = () => openCase(b.dataset.case));
+  $$("[data-cdel]").forEach((b) => b.onclick = async () => { if (!confirm("Delete this case and its evidence copies?")) return; await api("/api/forensics/delete", {id: b.dataset.cdel}); $("#caseView").innerHTML = ""; loaders.evtx(); });
+};
+const LVL = {critical: "critical", high: "high", medium: "medium", low: "low", none: "none"};
+async function openCase(id) {
+  $("#caseView").innerHTML = `<div class="card"><span class="spin"></span> loading case…</div>`;
+  const c = await api("/api/forensics/case?id=" + encodeURIComponent(id));
+  const v = c.verdict, hitPhases = new Set(c.findings.map((f) => f.phase));
+  const findings = c.findings.map((f) => `<details class="finding" style="--c:${SEV[f.severity]}" ${["critical", "high"].includes(f.severity) ? "open" : ""}>
+    <summary>${pill(f.severity)} <b>${esc(f.title)}</b> <a class="tag" href="${esc(f.technique.url)}" target="_blank" rel="noopener noreferrer">${esc(f.technique.id)} ${esc(f.technique.name)}</a>
+      <span class="muted small">${esc(f.tactic)} · ${f.count} event(s) · confidence ${f.confidence}% · ${esc((f.first || "").slice(0, 19))} → ${esc((f.last || "").slice(0, 19))}</span></summary>
+    <p class="small">${esc(f.description)}</p>
+    <div class="kv">${f.users.length ? `<div>Accounts</div><div>${f.users.map((u) => cell("user", u)).join(", ")}</div>` : ""}
+      ${f.hosts.length ? `<div>Hosts</div><div>${f.hosts.map((u) => cell("host", u)).join(", ")}</div>` : ""}
+      ${f.ips.length ? `<div>Addresses</div><div>${f.ips.map((u) => cell("ip", u.ip) + (u.class ? ` <span class="muted">(${esc(u.class)})</span>` : "")).join(", ")}</div>` : ""}
+      ${f.details.length ? `<div>Details</div><div class="mono small">${f.details.slice(0, 8).map(esc).join("<br>")}</div>` : ""}
+      <div>Playbook phase</div><div>${esc(f.phase_title)}</div></div>
+    <h3>Evidence <span class="count">file#EventRecordID — open the same record in Event Viewer to verify</span></h3>
+    ${table(["ref", "ts", "eid", "computer", "summary"], f.evidence)}</details>`).join("") || `<div class="muted">No findings.</div>`;
+  const files = c.files.map((f) => `<tr><td>${esc(f.name)}</td><td>${fmtB(f.bytes)}</td><td class="mono small">${esc(f.sha256_before)}</td>
+    <td>${f.unchanged ? "✔ unchanged" : '<b style="color:var(--critical)">changed</b>'}</td><td>${fmtN(f.stats?.records)}</td><td>${f.stats?.record_errors || 0}</td>
+    <td>${f.header ? (f.header.dirty ? "dirty" : "clean") + (f.header.checksum_ok ? "" : ", header CRC bad") : "-"}${f.stats?.chunks_recovered ? `, ${f.stats.chunks_recovered} chunk(s) recovered` : ""}</td>
+    <td class="small">${esc(f.error || "")}</td></tr>`).join("");
+  const playbook = (c.playbook.phases || []).map((p) => `<details ${hitPhases.has(p.id) ? "open" : ""} style="margin:6px 0"><summary><b>${esc(p.title)}</b> ${hitPhases.has(p.id) ? pill("findings") : ""} <span class="muted small">${esc(p.goal || "")}</span></summary>
+    <ul class="small">${(p.steps || []).map((s) => `<li>${esc(s)}</li>`).join("")}</ul>
+    ${(p.commands || []).length ? `<div class="small muted">Read-only commands (on copies of the logs):</div>` + p.commands.map((x) => `<pre>${esc(x)}</pre>`).join("") : ""}
+    ${(p.containment || []).length ? `<div class="small muted">Containment / eradication (recommendations, for an authorised person):</div><ul class="small">${p.containment.map((s) => `<li>${esc(s)}</li>`).join("")}</ul>` : ""}</details>`).join("");
+  $("#caseView").innerHTML = `
+    <div class="card"><h2>${esc(c.case.name)} <span class="count">${esc(c.case.created)} · ${esc(c.case.actor)}</span><span class="spacer"></span>
+      <a class="btn sm" href="/api/forensics/report?id=${encodeURIComponent(c.case.id)}">⬇ Report (Markdown)</a>
+      ${c.case.hunt_dataset ? `<a class="btn sm" href="#" data-q="${esc(`dataset=${c.case.hunt_dataset}`)}">🔎 Hunt in these events</a>` : ""}</h2>
+      <div class="verdict" style="--c:${SEV[LVL[v.level]]}"><b>${esc(v.level.toUpperCase())}</b> — ${esc(v.text)}</div>
+      <div class="chips" style="margin-top:10px">${v.tactics.map((t) => `<span class="tag">${esc(t)}</span>`).join(" → ")}</div>
+      <div class="kpis"><div class="kpi"><div class="label">Events</div><div class="value">${fmtN(c.stats.events)}</div></div>
+        <div class="kpi"><div class="label">Findings</div><div class="value">${c.findings.length}</div></div>
+        <div class="kpi"><div class="label">Domain dominance</div><div class="value" style="color:${v.dominance.length ? "var(--critical)" : "inherit"}">${v.dominance.length}</div></div>
+        <div class="kpi"><div class="label">Computers</div><div class="value">${Object.keys(c.stats.computers).length}</div></div>
+        <div class="kpi"><div class="label">Period (UTC)</div><div class="small mono">${esc((c.stats.first || "").slice(0, 19))}<br>${esc((c.stats.last || "").slice(0, 19))}</div></div></div>
+      ${c.coverage_gaps.length ? `<div class="small"><b>Coverage gaps</b><ul>${c.coverage_gaps.map((g) => `<li>${esc(g)}</li>`).join("")}</ul></div>` : ""}
+    </div>
+    <div class="card"><h2>Findings <span class="count">ordered by severity</span></h2>${findings}</div>
+    <div class="card"><h2>Timeline of notable events <span class="count">${c.timeline.length}${c.timeline_dropped ? ` (+${c.timeline_dropped} not shown)` : ""}</span><span class="spacer"></span>
+      <select id="tlSev"><option value="">all severities</option><option>critical</option><option>high</option><option>medium</option></select></h2><div id="tl"></div></div>
+    <div class="grid2"><div class="card"><h2>Logon map <span class="count">who logged on where, from where</span></h2>${table(["user", "source", "ip_class", "host", "logon_type_name", "auth", "count", "first", "last"], c.logon_map.slice(0, 500))}</div>
+      <div class="card"><h2>Accounts of interest</h2>${table(["account", "privileged", "created", "success", "failed", "hosts", "sources"], c.accounts.slice(0, 300).map((a) => Object.assign({}, a, {hosts: a.hosts.join(", "), sources: a.sources.join(", ")})))}</div></div>
+    ${socHtml(c.soc, "csoc") ? `<div class="card"><h2>🧰 SOC tool recommendations <span class="count">${esc(c.soc.summary)}</span></h2>${socHtml(c.soc, "csoc")}</div>` : ""}
+    <div class="card"><h2>Investigation playbook <span class="count">${esc(c.playbook.title || "")} (${c.playbook.source === "custom" ? "your handbook: config/domain_playbook.json" : "default"})</span></h2>${playbook}</div>
+    <div class="card"><h2>Evidence files</h2><div class="tablewrap"><table><thead><tr><th>File</th><th>Size</th><th>SHA-256</th><th>Integrity</th><th>Records</th><th>Bad records</th><th>Log state</th><th></th></tr></thead><tbody>${files}</tbody></table></div>
+      <h3>Event IDs</h3>${table(["channel", "eid", "name", "count"], c.stats.event_ids)}</div>`;
+  const drawTl = () => { const s = $("#tlSev").value; const rows = c.timeline.filter((t) => !s || t.severity === s || (s === "high" && t.severity === "critical") || (s === "medium" && ["critical", "high"].includes(t.severity)));
+    $("#tl").innerHTML = table(["ts", "severity", "computer", "summary", "ref"], rows.slice(0, 3000)); };
+  $("#tlSev").onchange = drawTl; drawTl();
+  $("#caseView").scrollIntoView({behavior: "smooth"});
+}
+
+/* ---------- data & import ---------- */
+const impJobs = {};
+dropZone($("#impDrop"), $("#impInput"), async (files) => {
+  try {
+    const batch = await uploadAll(files, $("#impProg"));
+    const job = await api("/api/hunt/import", {batch, name: $("#impName").value});
+    impJobs[job.id] = job; pollJobs();
+  } catch (e) { toast("Error: " + e.message); }
+});
+async function pollJobs() {
+  const st = await api("/api/hunt/stats").catch(() => null);
+  if (!st) return;
+  renderJobs(st.jobs);
+  if (st.jobs.some((j) => j.status === "running")) setTimeout(pollJobs, 1500); else { loadStats(st); if (store.get("tab") === "data") loaders.data(); }
+}
+function renderJobs(jobs) {
+  $("#jobs").innerHTML = jobs.length ? jobs.slice(0, 10).map((j) => {
+    const p = j.progress || {}, r = j.result;
+    return `<div style="margin:6px 0">${j.status === "running" ? '<span class="spin"></span>' : j.status === "done" ? "✔" : "✖"} <b>${esc(j.dataset_name)}</b>
+      <span class="muted">${esc(j.started)}</span>${j.status === "running" ? ` — file ${p.file_index || 0}/${p.files || "?"} ${esc(p.file || "")}, ${fmtN(p.events)} events <a href="#" data-cancel="${esc(j.id)}">cancel</a>` : ""}
+      ${r ? ` — ${fmtN(r.events)} events, ${r.skipped} skipped, ${r.failed} failed${r.retro_hits ? `, <b style="color:var(--critical)">${r.retro_hits} indicator matches</b>` : ""}` : ""}${j.error ? ` — <span style="color:var(--critical)">${esc(j.error)}</span>` : ""}
+      ${r && r.files ? `<details><summary class="muted">files</summary>${table(["name", "status", "events", "failures", "format", "first", "last", "error"], r.files)}</details>` : ""}</div>`;
+  }).join("") : "none";
+  $$("[data-cancel]").forEach((a) => a.onclick = async (e) => { e.preventDefault(); await api("/api/hunt/job/cancel", {id: a.dataset.cancel}); });
+}
+function loadStats(st) {
+  $("#storeLine").textContent = st.events ? `${fmtN(st.events)} events · ${st.first || "?"} → ${st.last || "?"} UTC · ${fmtB(st.bytes)}${st.ioc_values ? ` · ⚠ ${st.ioc_values} indicators seen` : ""}`
+                                          : "store empty — import logs on the Data & import tab";
+  $("#help").textContent = st.help;
+}
+loaders.data = async () => {
+  const st = await api("/api/hunt/stats");
+  loadStats(st); renderJobs(st.jobs);
+  const src = Object.entries(st.sources || {}).sort((a, b) => b[1] - a[1]);
+  $("#dataKpis").innerHTML = [["Events", fmtN(st.events)], ["Datasets", fmtN(st.datasets.length)], ["Files", fmtN(st.files)], ["Store size", fmtB(st.bytes)],
+    ["Indicator matches", fmtN(st.ioc_hits)], ["Full-text index", st.fulltext ? "on" : "off"]].map(([l, v]) => `<div class="kpi"><div class="label">${l}</div><div class="value">${v}</div></div>`).join("") +
+    `<div class="kpi" style="grid-column:span 2"><div class="label">Sources</div><div class="small">${src.map(([k, v]) => `${esc(k)}: ${fmtN(v)}`).join(" · ") || "-"}</div></div>`;
+  const s = st.settings;
+  $("#settings").innerHTML = [["Keep events (days)", s.retention_days || "forever"], ["Size limit", s.max_gb ? s.max_gb + " GB" : "none"],
+    ["Watch folders", (s.import_dirs || []).join(", ") || "none"], ["Watch interval", s.watch_minutes + " min"], ["Retro-hunt on import", s.retro_on_import ? "yes" : "no"],
+    ["AI hunter steps", s.agent_steps]].map(([k, v]) => `<div>${esc(k)}</div><div class="mono">${esc(v)}</div>`).join("");
+  $("#datasets").innerHTML = st.datasets.length ? st.datasets.map((d) => `<tr><td>${d.id}</td><td><a href="#" data-q="${esc(`dataset=${d.id}`)}">${esc(d.name)}</a></td><td>${esc(d.kind)}</td>
+    <td class="mono small">${esc(d.created)}</td><td class="small">${esc(d.actor)}</td><td>${d.files}</td><td>${fmtN(d.events)}</td><td class="mono small">${esc(d.first || "")}<br>${esc(d.last || "")}</td>
+    <td><button class="btn sm danger" data-ddel="${d.id}">Delete</button></td></tr>`).join("") : `<tr><td colspan="9" class="muted">No data imported yet.</td></tr>`;
+  $$("[data-ddel]").forEach((b) => b.onclick = async () => { if (!confirm("Delete this dataset and its events from the hunting store?")) return; await api("/api/hunt/dataset/delete", {id: +b.dataset.ddel}); loaders.data(); });
+  try {
+    const h = await api("/api/history");
+    $("#histSel").innerHTML = (h.items || []).filter((x) => (x.files || []).length).map((x) => `<option value="${esc(x.id)}">${esc(x.time)} — ${esc(x.name)} (${x.files.length} file(s))</option>`).join("") || "<option value=''>no stored analyses with log files</option>";
+  } catch (e) { /* history disabled */ }
+};
+$("#histImp").onclick = async () => { const id = $("#histSel").value; if (!id) return; try { const j = await api("/api/hunt/import-history", {id}); impJobs[j.id] = j; pollJobs(); } catch (e) { toast("Error: " + e.message); } };
+
+/* ---------- start (when the page is first opened) ---------- */
+let started = false;
+window.hunterOpen = () => {
+  if (started) return;
+  started = true;
+  recent();
+  api("/api/hunt/stats").then((st) => { loadStats(st); if (st.jobs.some((j) => j.status === "running")) pollJobs(); }).catch((e) => toast("Error: " + e.message));
+  show(store.get("tab") || "hunt");
+};
+})();
 </script>
 </body>
 </html>

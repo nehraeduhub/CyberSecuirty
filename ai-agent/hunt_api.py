@@ -1,4 +1,4 @@
-"""Web API for the Threat Hunting window (/hunt) and the offline EVTX forensics cases.
+"""Web API for the Threat Hunting page (/#hunt in the main window) and the offline EVTX forensics cases.
 
 Kept out of agent.py so the existing analysis routes stay untouched; agent.py only forwards
 /api/hunt/* and /api/forensics/* here (after its own host check, CSRF check and login).

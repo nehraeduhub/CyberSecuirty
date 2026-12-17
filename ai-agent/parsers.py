@@ -293,6 +293,13 @@ def sniff(path):
     """Return the container format: csv, json, jsonl, winxml, text (or unsupported)."""
     p = Path(path)
     name = p.name.lower().removesuffix(".gz")
+    try:
+        with open(p, "rb") as fh:
+            magic = fh.read(8)
+    except OSError as e:
+        return f"unreadable:{e}"
+    if magic == b"ElfFile\x00":
+        return "evtx"                     # Windows event log (binary), read natively
     if name.endswith(".evtx"):
         return "unsupported:evtx"
     try:
@@ -425,7 +432,18 @@ class Normaliser:
 SOURCE_HINTS = [
     ("windows", re.compile(r"microsoft-windows|security-auditing|eventid=\d{4}|\bwinlog|sysmon", re.I)),
     ("edr", re.compile(r"crowdstrike|defender|sentinelone|carbon ?black|sophos|edr|falcon", re.I)),
+    ("cloud", re.compile(r"cloudtrail|amazonaws\.com|awsregion|useridentity|azureactivity|signinlogs|azuread|"
+                         r"microsoft\.(?:compute|storage|keyvault|authorization|aad)|protopayload|cloudaudit\.googleapis|"
+                         r"office ?365|\bo365\b|\bworkload\W|entra id|okta|googleworkspace", re.I)),
+    ("k8s", re.compile(r"kube-apiserver|audit\.k8s\.io|kubernetes|\bk8s\b|\bkubelet\b|objectref", re.I)),
+    ("email", re.compile(r"postfix/|sendmail\[|\bexim\b|dovecot|messagetracking|\bsmtp\b|mail from:|rcpt to:|"
+                         r"proofpoint|mimecast|\bspf=|\bdkim=|\bdmarc", re.I)),
+    ("waf", re.compile(r"modsecurity|mod_security|\bwaf\b|webacl|owasp ?crs|cloudflare|akamai|imperva|f5 ?asm", re.I)),
     ("ids", re.compile(r"snort|suricata|\bids\b|\bips\b|zeek|bro_|alert|signature|cve-\d{4}", re.I)),
+    ("ndr", re.compile(r"darktrace|vectra|extrahop|corelight|stealthwatch|\bndr\b|netwitness|arkime|"
+                       r"\bconn\.log|\bconn_state\b", re.I)),
+    ("netflow", re.compile(r"netflow|ipfix|\bsflow\b|\bflow_?id\b|\bin_bytes\b|\bin_pkts\b", re.I)),
+    ("dhcp", re.compile(r"\bdhcp(?:d|ack|request|discover|offer|inform|release)?\b", re.I)),
     ("vpn", re.compile(r"vpn|anyconnect|openvpn|globalprotect|ipsec|wireguard|\bike\b|ssl-?vpn", re.I)),
     ("dns", re.compile(r"\bdns\b|named\[|qname|query\[|nxdomain|dnsmasq|unbound|rcode", re.I)),
     ("proxy", re.compile(r"squid|proxy|bluecoat|zscaler|tcp_miss|tcp_hit|x-forwarded", re.I)),
@@ -635,6 +653,29 @@ def _iter_records(path, fmt, stats):
                         yield n, obj if isinstance(obj, dict) else {"message": obj}, json.dumps(obj)[:RAW_KEEP]
                 except (ValueError, RecursionError) as e:
                     _fail(stats, 0, f"JSON structure error: {e or 'nested too deeply'}")
+    elif fmt == "evtx":
+        import evtx    # local import: only needed for binary Windows event logs
+        try:
+            reader = evtx.Reader(path, with_xml=True)
+            n = 0
+            for rec in reader:
+                n += 1
+                out = {"TimeCreated": rec.get("TimeCreated"), "ProviderName": rec.get("Provider"),
+                       "EventID": rec.get("EventID"), "Computer": rec.get("Computer"), "Channel": rec.get("Channel"),
+                       "Level": rec.get("Level"), "Keywords": rec.get("Keywords"), "ProcessID": rec.get("ProcessID"),
+                       "EventRecordID": rec.get("EventRecordID")}
+                out = {k: str(v) for k, v in out.items() if v not in (None, "")}
+                for k, v in (rec.get("Data") or {}).items():
+                    if v not in (None, ""):
+                        out[str(k)] = str(v)
+                yield n, out, rec.get("xml") or json.dumps(out)[:RAW_KEEP]
+            bad = reader.stats.get("record_errors", 0)
+            if bad:
+                _fail(stats, 0, f"{bad} damaged record(s) could not be decoded (the rest was read)")
+            if reader.stats.get("chunks_recovered"):
+                stats["evtx_recovered_chunks"] = reader.stats["chunks_recovered"]
+        except evtx.EvtxError as e:
+            _fail(stats, 0, f"EVTX: {e}")
     elif fmt == "winxml":
         with open_text(path) as fh:
             n = 0
@@ -712,7 +753,7 @@ def iter_events(path, display_name=None, tz_hours=0, aliases=None, stats=None):
     st.update(file=name, size=path.stat().st_size, format=fmt, events=0, failures=[], columns=[],
               field_counts=Counter(), sources=Counter(), no_timestamp=0, first=None, last=None)
     if fmt.startswith(("unsupported", "unreadable")) or fmt == "empty":
-        _fail(st, 0, "Windows .evtx is binary - export it from Event Viewer as XML or CSV"
+        _fail(st, 0, "this .evtx file is not a valid Windows event log (missing ElfFile signature)"
               if fmt == "unsupported:evtx" else f"file could not be read ({fmt[11:]})"
               if fmt.startswith("unreadable") else "file is empty")
         if fmt.startswith("unreadable"):

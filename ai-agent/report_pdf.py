@@ -955,6 +955,24 @@ class _Report:
                 flow += [Paragraph(phase, self.st["TGH3"])] + self._bullets(
                     [_Markup(f"<b>{_esc(x['fid'])} {_esc(x['title'], 100)}</b>: "
                              f"{_esc(x.get('recommendation') or 'Review and verify.', 400)}") for x in items[:15]])
+        soc = self.r.get("soc") or {}
+        if soc.get("tools"):
+            flow += [CondPageBreak(40 * mm), Paragraph("SOC tool recommendations (SOAR, NDR, EDR, SIEM, perimeter, "
+                                                       "identity)", self.st["TGH2"]), self._p(soc.get("summary", ""))]
+            rows = [[t["name"], r["priority"], Paragraph(f"<b>{_esc(r['title'], 90)}</b><br/>{_esc(r['detail'], 600)}", self.st["TGCell"]),
+                     r["automation"], ", ".join(map(str, r["findings"][:6]))]
+                    for t in soc["tools"] for r in t["recommendations"]]
+            flow.append(self._table(["Tool", "Priority", "Recommendation", "Automation", "Findings"], rows,
+                                    [0.13, 0.09, 0.52, 0.12, 0.14], font_small=True))
+            if soc.get("gaps"):
+                flow += [Paragraph("Telemetry gaps - tools to deploy", self.st["TGH3"])] + self._bullets(
+                    [_Markup(f"<b>{_esc(g['area'])}</b> -> {_esc(g['tool'])}: {_esc(g['recommendation'], 300)}")
+                     for g in soc["gaps"]])
+            bl = (soc.get("artefacts") or {}).get("blocklist") or {}
+            if bl.get("ips") or bl.get("domains"):
+                flow.append(Paragraph("<b>Block list (trusted networks excluded):</b> " +
+                                      _esc(", ".join((bl.get("ips") or [])[:40] + (bl.get("domains") or [])[:20]), 1500),
+                                      self.st["TGSmall"]))
         fv = forensics.view(self.r) if not self.host_mode else {"tabs": []}
         if fv["tabs"]:
             flow += [CondPageBreak(40 * mm), Paragraph("Forensic investigation by attack type", self.st["TGH2"]),

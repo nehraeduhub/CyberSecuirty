@@ -277,6 +277,12 @@ class HuntHttpTests(ServerCase):
         code, page, _ = self.raw("GET", "/hunt")
         self.assertNotIn(b"/api/hunt/", page, "signed-out visitors get the login page, not the hunt window")
         auth = {"X-Agent-Token": "tok-hunt-123456"}
+        code, _, r = self.raw("GET", "/hunt", headers=auth)
+        self.assertEqual((code, r.getheader("Location")), (302, "/#hunt"), "hunting is a page of the main window")
+        code, page, _ = self.raw("GET", "/", headers=auth)
+        self.assertIn(b'id="page-hunt"', page)
+        self.assertIn(b'data-page="hunt"', page)
+        self.assertNotIn(b'window.open("/hunt"', page, "no pop-up window any more")
         self.assertEqual(self.raw("GET", "/api/hunt/stats", headers=auth)[0], 200)
         body = json.dumps({"q": "*"}).encode()
         self.assertEqual(self.raw("POST", "/api/hunt/query", body, {"Content-Type": "application/json"})[0], 401)
@@ -290,6 +296,101 @@ class HuntHttpTests(ServerCase):
         for cid in ("../../config", "..%2f..%2fconfig", "x" * 16):
             code, _, _ = self.raw("GET", f"/api/forensics/report?id={cid}", headers=auth)
             self.assertIn(code, (400, 404), cid)
+
+
+
+class AllLogTypesTests(Isolated):
+    """.evtx and .zip in the normal log analysis, new log-source classes, SOC tool recommendations."""
+
+    def test_evtx_and_zip_in_log_analysis(self):
+        import io
+        import zipfile
+        import pipeline
+        ev = self.tmp / "ev"
+        ev.mkdir()
+        write_all(ev)
+        inner = io.BytesIO()
+        with zipfile.ZipFile(inner, "w") as z:
+            z.write(ROOT / "samples" / "auth.log", "nested/auth.log")
+        bundle = self.tmp / "bundle.zip"
+        with zipfile.ZipFile(bundle, "w", zipfile.ZIP_DEFLATED) as z:
+            z.write(ev / "Security.evtx", "dc01/Security.evtx")
+            z.writestr("../../escape.csv", "a,b,c\n1,2,3\n")
+            z.writestr("inner.zip", inner.getvalue())
+        res = pipeline.to_json(pipeline.analyze_files([(bundle, "bundle.zip")], learn_baseline=False,
+                                                      inventory=trust.Inventory(json.loads(json.dumps(DEMO_TRUST)))))
+        files = {i["file"]: i for i in res["ingestion"]}
+        self.assertEqual(files["bundle.zip/dc01/Security.evtx"]["format"], "evtx")
+        self.assertEqual(files["bundle.zip/dc01/Security.evtx"]["probable_source"][0], "windows")
+        self.assertIn("bundle.zip/inner.zip/nested/auth.log", files)
+        self.assertFalse(any("escape" in f for f in files), "path-traversal member skipped")
+        self.assertFalse((self.tmp / "escape.csv").exists())
+        titles = " ".join(f["title"] for f in res["findings"])
+        self.assertIn("Security log cleared", titles)
+        self.assertIn("SSH brute-force", titles)
+        self.assertFalse(list(config_store.UPLOAD_DIR.glob("unzip-*")), "temporary extraction removed")
+        # hunting import of the same archive
+        imp = hunt.import_files([bundle], "zip", "tester")
+        self.assertGreater(imp["events"], 90)
+        self.assertFalse(list(hunt.db_path().parent.glob("unzip-*")))
+
+    def test_zip_bomb_and_encrypted_members_refused(self):
+        import zipfile
+        import archives
+        bomb = self.tmp / "bomb.zip"
+        with zipfile.ZipFile(bomb, "w", zipfile.ZIP_DEFLATED) as z:
+            z.writestr("big.log", b"A" * (60 * 1024 * 1024))
+        members, errors = archives.expand(bomb, self.tmp / "out", "bomb.zip")
+        self.assertEqual(members, [])
+        self.assertIn("compression ratio", errors[0])
+        saved = archives.MAX_TOTAL
+        archives.MAX_TOTAL = 1000
+        try:
+            with zipfile.ZipFile(self.tmp / "big.zip", "w") as z:
+                z.writestr("a.log", "x" * 5000)
+            members, errors = archives.expand(self.tmp / "big.zip", self.tmp / "out2", "big.zip")
+            self.assertEqual(members, [])
+            self.assertTrue(errors)
+        finally:
+            archives.MAX_TOTAL = saved
+
+    def test_more_log_sources_are_recognised(self):
+        import parsers
+        cases = {
+            '{"eventSource":"iam.amazonaws.com","eventName":"CreateUser","sourceIPAddress":"203.0.113.9","awsRegion":"us-east-1"}': "cloud",
+            '{"kind":"Event","apiVersion":"audit.k8s.io/v1","verb":"create","objectRef":{"resource":"pods"}}': "k8s",
+            "Oct 18 01:00:00 mx1 postfix/smtpd[123]: connect from unknown[203.0.113.5]": "email",
+            '{"ts":1,"uid":"CHhAvVGS1DHFjwGM9","id.orig_h":"10.0.0.5","id.resp_h":"203.0.113.9","conn_state":"SF"}': "ndr",
+            "ModSecurity: Access denied with code 403 (phase 2). [id \"942100\"] [msg \"SQL Injection\"]": "waf",
+            "Oct 18 01:00:00 dhcp1 dhcpd[77]: DHCPACK on 10.0.0.50 to aa:bb:cc:dd:ee:ff via eth0": "dhcp",
+        }
+        for line, want in cases.items():
+            ev = list(parsers.iter_text(line))
+            self.assertEqual(ev[0]["source_type"], want, line)
+
+    def test_soc_recommendations(self):
+        import soc_tools
+        import pipeline
+        res = pipeline.to_json(pipeline.analyze_files([(p, p.name) for p in sorted((ROOT / "samples" / "siem").glob("*"))
+                                                       if p.suffix in (".csv", ".jsonl", ".json", ".cef", ".log", ".xml")],
+                                                      learn_baseline=False,
+                                                      inventory=trust.Inventory(json.loads(json.dumps(DEMO_TRUST)))))
+        soc = res["soc"]
+        names = [t["name"] for t in soc["tools"]]
+        for want in ("SOAR", "NDR", "EDR / XDR", "SIEM", "Firewall / WAF / proxy / DNS", "Identity (IAM / PAM)"):
+            self.assertIn(want, names)
+        block = soc["artefacts"]["blocklist"]["ips"]
+        self.assertTrue(block)
+        trusted = set(res["iocs"]["trusted"]) | {"192.0.2.22", "192.0.2.10"}
+        self.assertFalse(trusted & set(block), "trusted networks are never in a block list")
+        self.assertTrue(all(f"[{ip}]" in soc["artefacts"]["suricata"] for ip in block))
+        self.assertIn("index=*", soc["artefacts"]["queries"]["splunk"])
+        hunt.compile_query(soc["artefacts"]["queries"]["hunt"])          # the generated hunt query is valid
+        json.loads(soc["artefacts"]["soar_playbook"])
+        self.assertIn("## SOC tool recommendations", soc_tools.markdown(soc))
+        # nothing to recommend for a clean log
+        clean = soc_tools.recommend([], [])
+        self.assertEqual(clean["tools"], [])
 
 
 if __name__ == "__main__":

@@ -84,7 +84,23 @@ def analyze_text(text, name="pasted log", **kw):
 
 
 def analyze_files(files, tz_hours=0, learn_baseline=True, inventory=None, iocs=None, extra_ioc_paths=None):
-    """files: [(path, display_name)]. Returns the full, JSON-serialisable analysis."""
+    """files: [(path, display_name)]. Returns the full, JSON-serialisable analysis.
+    .zip archives are expanded (safely, to a temporary folder) and their members analysed."""
+    import archives
+    import secrets
+    work = config_store.UPLOAD_DIR / f"unzip-{secrets.token_hex(8)}"
+    try:
+        files, archive_errors, _ = archives.expand_all(list(files), work)
+        out = _analyze_files(files, tz_hours, learn_baseline, inventory, iocs, extra_ioc_paths)
+    finally:
+        archives.cleanup(work)
+    for name, errs in archive_errors.items():
+        out["ingestion"].append(parsers.summarise({"file": name, "format": "zip",
+                                                   "failures": [(0, e[:300]) for e in errs[:20]]}))
+    return out
+
+
+def _analyze_files(files, tz_hours=0, learn_baseline=True, inventory=None, iocs=None, extra_ioc_paths=None):
     t0 = time.time()
     inv = inventory or trust.Inventory.load()
     rules, rule_errors = rulebook.load()
@@ -173,6 +189,11 @@ def analyze_files(files, tz_hours=0, learn_baseline=True, inventory=None, iocs=N
                                       "(analysis_max_mb).", "impact": "Later events and files were not analysed. "
                                       "Split the data into smaller uploads or raise analysis_max_mb."})
     out["coverage"] = _coverage(e["telemetry"])
+    try:
+        import soc_tools
+        out["soc"] = soc_tools.for_analysis(to_json(out))
+    except Exception as ex:  # noqa: BLE001 - recommendations must never break an analysis
+        out["soc"] = {"summary": f"SOC recommendations unavailable: {ex}", "tools": [], "gaps": [], "artefacts": {}}
     if learn_baseline:
         _update_baselines(baselines if isinstance(baselines, dict) else {}, e["ueba"]["history"], incidents, findings)
     return out

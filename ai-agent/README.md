@@ -45,7 +45,9 @@ only public indicators (IPs, domains, URLs, hashes, CVE IDs) to the threat-intel
 | 🧠 | **Learns from your data**: your true/false-positive verdicts, confirmed and reputation-malicious indicators (a local IoC feed) and earlier sightings feed into every new analysis and the AI's case file. Reviewable and removable; nothing is ever hidden |
 | 📑 | **15-section A4 PDF report**: finding cards that paginate correctly, timeline, UEBA, trust context, ATT&CK, threat intelligence, risk, false positives, remediation, evidence appendix, limitations. Markdown export too |
 | 💬 | Chat with the agent: exploits, hardening, Sigma/Splunk rules, attacker intent, CTFs |
-| 🎯 | **Threat Hunting window** (`/hunt`): a searchable store of your whole SIEM history (CSV to date), a hunt query language, 27 ATT&CK hunt packs, saved and scheduled hunts, retro-hunting of new IoCs against old logs, Sigma rules, an ATT&CK coverage map and a read-only AI hunter |
+| 🎯 | **Threat Hunting tab** (built into the main window): a searchable store of your whole SIEM history (CSV to date), a hunt query language, 27 ATT&CK hunt packs, saved and scheduled hunts, retro-hunting of new IoCs against old logs, Sigma rules, an ATT&CK coverage map and a read-only AI hunter |
+| 📂 | **Every log type**: SIEM exports, Windows `.evtx` (read natively), Event XML/CSV, syslog, CEF/LEEF, firewall, VPN, IDS/NDR (Suricata, Zeek), proxy, DNS, EDR, web/WAF, cloud (AWS CloudTrail, Azure / Entra ID, Microsoft 365, GCP), Kubernetes audit, mail, DHCP, NetFlow, `.gz` and `.zip` archives — in both Log Analysis and Threat Hunting |
+| 🧰 | **SOC tool recommendations**: for every analysis and EVTX case, what to configure in SOAR, NDR, EDR/XDR, SIEM, firewall/WAF/proxy/DNS, identity (IAM/PAM), email security, vulnerability management, threat-intel platform, deception and backup — with priorities, automation level, telemetry gaps and ready-to-paste Suricata rules, a Zeek Intel file, Splunk / Sentinel / Elastic queries, a block list and a SOAR playbook outline |
 | 🪟 | **Offline EVTX forensics**: reads `Security.evtx`, `System.evtx`, Sysmon and PowerShell logs directly (no Windows needed), detects the domain-compromise chain (spray, Kerberoast, AS-REP, pass-the-hash, lateral movement, DCSync, NTDS dump, AdminSDHolder, log clearing…) and maps it to a 12-phase response playbook |
 
 **Why it's fast:** the rule engine scans about 30,000 log lines per second and explains
@@ -148,8 +150,9 @@ PDF branding (name, tagline, author line, colours) can be changed under `"report
 
 ## 🎯 Threat hunting and offline EVTX forensics
 
-Open **🎯 Threat Hunting** in the top bar (or go to `/hunt`). It is a separate window and does not change the
-normal analysis. Everything stays local, in `data/hunt/events.db` (SQLite, owner-only).
+Open **Threat Hunting** in the left menu of the main window (direct link: `/#hunt`; the old `/hunt` address
+redirects there). It sits next to **Log Analysis** (formerly "Threat Analysis"), which analyses one upload; Threat
+Hunting searches your whole history. Everything stays local, in `data/hunt/events.db` (SQLite, owner-only).
 
 **1. Load your history.** Export from your SIEM to CSV (any columns: the same auto-detection and field mapping
 as the analyser) and import it once. Files already imported (same SHA-256) are skipped, so re-importing a
@@ -199,6 +202,15 @@ records from dirty or truncated logs, and also exports Event Viewer XML. The res
 with evidence references (`file#EventRecordID`), a timeline, a logon map, the accounts involved, gaps in log
 coverage and the response playbook. Uploaded cases are kept in `data/evtx_cases/` and their events are added
 to the hunting store.
+
+**SOC tool recommendations.** Every Log Analysis result (and every EVTX case) ends with a
+*SOC tool recommendations* card: per tool (SOAR, NDR, EDR/XDR, SIEM, firewall/WAF/proxy/DNS, identity, email,
+vulnerability management, threat-intel platform, deception, backup) what to configure, how urgent it is
+(Now / This week / Plan), whether it can be automated or needs analyst approval, and which findings it answers.
+Missing telemetry becomes "tool to deploy" advice (e.g. no network logs -> NDR sensors). Ready-to-paste artefacts:
+block list, Suricata rules, Zeek Intel file, Splunk SPL, Sentinel KQL, Elastic KQL, a hunt query and a
+vendor-neutral SOAR playbook (JSON). It is also in the PDF (section 12) and the Markdown export. These are
+recommendations only - nothing is pushed to another tool - and trusted networks are never in a block list.
 
 **Your own handbook:** the playbook ships in `playbooks/domain_compromise.json`. To use your organisation's
 domain-compromise handbook instead, save the same structure as `config/domain_playbook.json`; it overrides the
@@ -296,15 +308,16 @@ ai-agent/
 ├── knowledge.py           # offline knowledge base + instant answers (fixes, block commands)
 ├── host_audit.py          # live Linux host security audit
 ├── report_pdf.py          # Tech Guardians branded PDF report (optional: reportlab)
-├── static/index.html      # the web UI (single file, no build step)
+├── static/index.html      # the web UI (single file, no build step) incl. the Threat Hunting tab
 ├── static/live.html       # the separate Live analysis window
-├── static/hunt.html       # the separate Threat Hunting window
 ├── hunt.py                # hunting store (SQLite), query language, packs, saved hunts, retro-hunt
 ├── sigma.py               # Sigma rule compiler and ATT&CK coverage
 ├── hunt_agent.py          # read-only AI hunter (tool loop + citation check)
 ├── hunt_api.py            # /api/hunt and /api/forensics routes
 ├── hunt_cli.py            # hunt-import / hunt / evtx commands
-├── evtx.py                # pure-Python Windows .evtx reader
+├── evtx.py                # pure-Python Windows .evtx reader (Log Analysis, hunting, forensics)
+├── archives.py            # safe .zip expansion (no path traversal, zip-bomb limits)
+├── soc_tools.py           # SOC tool recommendations (SOAR, NDR, EDR, SIEM, perimeter, IAM...) + artefacts
 ├── domain_forensics.py    # offline domain-compromise detections on .evtx
 ├── playbooks/             # domain-compromise response playbook (override: config/domain_playbook.json)
 ├── samples/               # example attack logs; samples/siem/ = seven-source SIEM incident

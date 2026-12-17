@@ -56,7 +56,8 @@ MAX_QUERY = 4000
 QUERY_SECONDS = 30
 BATCH = 5000
 RAW_KEEP = 2000
-EXTS = {".csv", ".tsv", ".json", ".jsonl", ".ndjson", ".log", ".txt", ".gz", ".evtx", ".xml", ".syslog", ""}
+EXTS = {".csv", ".tsv", ".json", ".jsonl", ".ndjson", ".log", ".txt", ".gz", ".evtx", ".xml", ".syslog", ".zip",
+        ".cef", ".leef", ".out", ""}
 
 _write_lock = threading.Lock()
 _jobs = {}
@@ -414,8 +415,30 @@ def create_dataset(name, kind, actor, note=""):
 
 def import_files(paths, dataset_name="import", actor="system", tz_hours=0, cfg=None, progress=None, kind="import",
                  display_names=None, cancel=None):
-    """Import files into the store. Already-imported files (same SHA-256) are skipped.
-    Returns a summary; progress(dict) is called while importing."""
+    """Import files into the store. Already-imported files (same SHA-256) are skipped; .zip archives are
+    expanded (safely) and each member is imported. Returns a summary; progress(dict) is called while importing."""
+    import archives
+    names = dict(display_names or {})
+    listed = [(f, names.get(str(f)) or f.name) for f in expand(paths)]
+    if not any(archives.is_zip(f) for f, _ in listed):
+        return _import_files(paths, dataset_name, actor, tz_hours, cfg, progress, kind, display_names, cancel)
+    work = db_path().parent / f"unzip-{uuid.uuid4().hex[:12]}"
+    try:
+        members, errors, _ = archives.expand_all(listed, work)
+        names.update({str(f): n for f, n in members})
+        summary = _import_files([f for f, _ in members], dataset_name, actor, tz_hours, cfg, progress, kind, names,
+                                cancel)
+    finally:
+        archives.cleanup(work)
+    for name, errs in errors.items():
+        summary["files"].append({"name": name, "bytes": 0, "events": 0, "failures": len(errs), "status": "error",
+                                 "error": "; ".join(errs)[:300]})
+        summary["failed"] += 1
+    return summary
+
+
+def _import_files(paths, dataset_name="import", actor="system", tz_hours=0, cfg=None, progress=None, kind="import",
+                  display_names=None, cancel=None):
     cfg = cfg or {}
     files = expand(paths)
     names = display_names or {}

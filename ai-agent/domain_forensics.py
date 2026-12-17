@@ -881,6 +881,11 @@ def analyse_files(paths, thresholds=None, trust=None, progress=None, on_record=N
             progress(i + 1, len(paths), an.events)
     res = an.finish()
     res["files"] = files
+    try:
+        import soc_tools
+        res["soc"] = soc_tools.for_evtx(res)
+    except Exception as ex:  # noqa: BLE001 - recommendations never break a case
+        res["soc"] = {"summary": f"SOC recommendations unavailable: {ex}", "tools": [], "gaps": [], "artefacts": {}}
     return res
 
 
@@ -931,4 +936,7 @@ def markdown(res, name=""):
             out.append("")
     out.append("_Containment and eradication steps are recommendations for an authorised person; this report "
                "changed nothing on any system._")
+    if res.get("soc"):
+        import soc_tools
+        out += ["", soc_tools.markdown(res["soc"])]
     return "\n".join(out)

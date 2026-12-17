@@ -14,7 +14,9 @@ ALLOWED, BLOCKED, SUCCESS, FAILED, DETECTED, EXECUTED, CHANGED, ERROR, INFO = (
 
 DEVICE = {"firewall": "Firewall", "ids": "IDS/IPS", "vpn": "VPN gateway", "windows": "Windows host",
           "linux_auth": "Linux host", "linux": "Linux host", "web": "Web server", "dns": "DNS server",
-          "proxy": "Web proxy", "edr": "EDR agent", "database": "Database", "generic": "Log source"}
+          "proxy": "Web proxy", "edr": "EDR agent", "database": "Database", "generic": "Log source",
+          "cloud": "Cloud / identity platform", "k8s": "Kubernetes API", "email": "Mail gateway", "waf": "WAF",
+          "ndr": "NDR sensor", "netflow": "Flow collector", "dhcp": "DHCP server"}
 
 WIN = {  # event id -> (what the machine recorded, result)
     "4624": ("Logon succeeded", SUCCESS), "4625": ("Logon failed", FAILED), "4648": ("Logon with explicit credentials", SUCCESS),

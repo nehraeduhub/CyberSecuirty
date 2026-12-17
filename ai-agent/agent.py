@@ -113,7 +113,7 @@ DEFAULTS = {
     "tls_cert": "",           # HTTPS: certificate file (PEM, full chain). Create one with: python3 agent.py make-cert
     "tls_key": "",            # HTTPS: private key file (PEM)
     "http_redirect_port": 0,  # with HTTPS: also listen on this port (e.g. 80) and redirect browsers to https://
-    # Threat Hunting window (/hunt): local event store data/hunt/events.db
+    # Threat Hunting page (/#hunt): local event store data/hunt/events.db
     "hunt_retention_days": 0,  # delete stored hunting events older than this (0 = keep everything)
     "hunt_max_gb": 0,         # keep the hunting store under this size, oldest events first (0 = no limit)
     "hunt_import_dirs": [],   # folders imported automatically (e.g. the daily SIEM CSV export folder)
@@ -1007,8 +1007,8 @@ class Handler(BaseHTTPRequestHandler):
             return self._page((STATIC / "index.html").read_bytes())
         if path == "/live":
             return self._page((STATIC / "live.html").read_bytes())
-        if path == "/hunt":
-            return self._page((STATIC / "hunt.html").read_bytes())
+        if path == "/hunt":   # the Threat Hunting window is now a page of the main window
+            return self._send(302, b"", "text/plain", {"Location": "/#hunt"})
         if path.startswith(("/api/hunt/", "/api/forensics/")):
             return hunt_api.get(self, path)
         if path == "/api/live/state":

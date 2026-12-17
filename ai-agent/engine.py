@@ -350,7 +350,7 @@ class Engine:
                     note = f"Change made from {src} ({c['label']}), not from an approved management/jump host."
                     if note not in f.notes:
                         f.notes.append(note)
-        if src and dst and dport is not None and st in ("firewall", "proxy", "generic", "ids") and action != "alert":
+        if src and dst and dport is not None and st in ("firewall", "proxy", "generic", "ids", "ndr", "netflow") and action != "alert":
             self.has["network"] += 1
             denied = action in ("deny", "drop", "reject", "block", "denied", "blocked")
             sc = self.scan[src][dst]
@@ -414,7 +414,7 @@ class Engine:
                 if len(self.nx[client]) < 5000:
                     self.nx[client].append((ts, name, self._lite(ev)))
         # ---- web / API
-        if ev.get("url") and src and st in ("web", "proxy", "generic"):
+        if ev.get("url") and src and st in ("web", "proxy", "generic", "waf"):
             self.has["web"] += 1
             w = self.web[src]
             w["n"] += 1
@@ -446,7 +446,7 @@ class Engine:
                                    "source_type", "line") if ev.get(k) not in (None, "")}
 
     def _auth_outcome(self, ev, eid):
-        if not eid and not ev.get("user") and ev.get("source_type") in ("firewall", "dns", "ids", "proxy"):
+        if not eid and not ev.get("user") and ev.get("source_type") in ("firewall", "dns", "ids", "proxy", "ndr", "netflow", "dhcp", "waf"):
             return None  # pure flow / DNS / sensor records carry no authentication outcome
         if eid in ("4624", "4648"):
             return "success"

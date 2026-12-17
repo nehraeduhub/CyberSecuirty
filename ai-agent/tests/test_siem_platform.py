@@ -112,9 +112,14 @@ class ParserTests(Isolated):
         evs, s = self.summary(d / "bad.jsonl")
         self.assertEqual((s["events"], s["parse_failures"]), (3, 1))
         self.assertEqual(s["failure_samples"][0]["line"], 2)
+        # .evtx is read natively now; a truncated or fake one is reported, never crashes the analysis
         (d / "x.evtx").write_bytes(b"ElfFile\x00")
         _, s = self.summary(d / "x.evtx")
-        self.assertIn("export it", s["failure_samples"][0]["error"])
+        self.assertEqual(s["format"], "evtx")
+        self.assertIn("EVTX", s["failure_samples"][0]["error"])
+        (d / "y.evtx").write_bytes(b"not an event log")
+        _, s = self.summary(d / "y.evtx")
+        self.assertIn("not a valid Windows event log", s["failure_samples"][0]["error"])
 
     def test_gzip_and_large_json_array_stream(self):
         d = Path(tempfile.mkdtemp())
