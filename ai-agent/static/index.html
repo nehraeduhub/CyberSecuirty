@@ -468,6 +468,7 @@
     <button id="liveBtn" title="Opens in a separate window"><svg viewBox="0 0 24 24"><path d="M2 12h4l3-7 4 14 3-7h6"/><circle cx="20" cy="5" r="2"/></svg>Live analysis ↗<span class="tag" id="liveBadge" style="margin-left:auto;display:none"></span></button>
     <button data-page="hunt"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5l5.5 5.5M10.5 7.5v6M7.5 10.5h6"/></svg>Threat Hunting</button>
     <button data-page="forensics"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l6 6M8 10.5h5M10.5 8v5"/></svg>Forensics</button>
+    <button data-page="caselib"><svg viewBox="0 0 24 24"><path d="M4 4h11l5 5v11H4z"/><path d="M15 4v5h5M8 13h8M8 17h5"/></svg>Case Library</button>
     <button data-page="history"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 3"/></svg>History</button>
     <div class="nav-sec">Configure</div>
     <button data-page="trust"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8 12h8M12 8v8"/></svg>Trusted Networks</button>
@@ -604,6 +605,31 @@
       <div class="foot"><button class="btn ghost" value="cancel" formnovalidate>Cancel</button><button class="btn primary" value="ok" id="mSave">Save</button></div>
     </form></dialog>
   <div class="sdrawer" id="sDrawer"><div class="dh"><b id="sdT" style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Details</b><button class="btn sm" id="sdClose">✕ Close</button></div><div class="db" id="sdB"></div></div>
+
+  <!-- ================= CASE LIBRARY ================= -->
+  <section class="page" id="page-caselib">
+    <div class="panel"><div class="ph"><b>📥 Import case reports</b><div class="spacer"></div><span style="font-size:12px;color:#b9c7db">PDF · HTML · TXT — the same file twice is skipped</span></div>
+      <div class="pb">
+        <label class="drop" id="clDrop" for="clFile"><b>Drop CERT-In / incident / cyber-crime case reports here</b> or click to choose<br>
+          <span class="small">Type of crime, threat actor, malware, ATT&amp;CK techniques, attack patterns, weaknesses, indicators, hosts, accounts, timeline and recommendations are extracted automatically. Nothing leaves this machine.</span></label>
+        <input type="file" id="clFile" multiple accept=".pdf,.html,.htm,.txt,.md" class="hidden">
+        <div id="clJob" class="small" style="margin-top:8px"></div>
+      </div></div>
+    <div class="kgrid" id="clKpis"></div>
+    <div class="g2">
+      <div class="panel"><div class="ph"><b>Cases by type of crime</b></div><div class="pb" id="clCrimeBars"></div></div>
+      <div class="panel"><div class="ph"><b>Top ATT&amp;CK techniques across cases</b></div><div class="pb" id="clTech"></div></div>
+    </div>
+    <div class="g2">
+      <div class="panel"><div class="ph"><b>Recurring attack patterns</b></div><div class="pb" id="clPat"></div></div>
+      <div class="panel"><div class="ph"><b>Threat actors &amp; malware</b></div><div class="pb" id="clActors"></div></div>
+    </div>
+    <div class="panel"><div class="ph"><b>Indicators &amp; assets seen in more than one case</b></div><div id="clRecurring"></div></div>
+    <div class="panel"><div class="ph"><b>Case reports</b><div class="spacer"></div>
+        <select id="clCrime" style="max-width:240px"><option value="">Any type of crime</option></select>
+        <input type="search" id="clQ" placeholder="Search title, IP, domain, host, actor, malware…" style="max-width:300px"></div>
+      <div style="overflow-x:auto"><table class="stbl" id="clTable"></table></div></div>
+  </section>
 
   <!-- ================= ANALYZE ================= -->
   <section class="page" id="page-analyze">
@@ -1080,7 +1106,8 @@ const PAGES = { dashboard: ["SOC Dashboard", "Imported-log security operations a
   trust: ["Trusted Networks & Assets", "Your networks, ISP addresses and assets - context for the engine and the AI"],
   branding: ["Branding", "Application name, logo, colours and report labels"],
   forensics: ["Forensics", "The analysis by attack type: what happened, what each device did, what to do and how to investigate"],
-  history: ["History & Learning", "Stored analyses and logs, and what the agent has learned from them"] };
+  history: ["History & Learning", "Stored analyses and logs, and what the agent has learned from them"],
+  caselib: ["Case Library", "Import case reports (PDF / HTML) - the type of crime, attack patterns, ATT&CK techniques and indicators are extracted automatically"] };
 function showPage(p) {
   $$("nav button").forEach((b) => b.classList.toggle("active", b.dataset.page === p));
   $$(".page").forEach((s) => s.classList.toggle("active", s.id === "page-" + p));
@@ -2840,15 +2867,128 @@ async function badges() {
   try { const s = await api("/api/soc/stats"); const n = s.open_by_severity.critical + s.open_by_severity.high; $("#alertBadge").textContent = n; $("#alertBadge").classList.toggle("hidden", !n); $("#alertBadge").title = `${n} open critical/high alerts`; } catch (e) { /* ignore */ }
   try { const m = await api("/api/monitor/status"); $("#downBadge").textContent = m.summary.down; $("#downBadge").classList.toggle("hidden", !m.summary.down); $("#downBadge").title = `${m.summary.down} systems down`; } catch (e) { /* ignore */ }
 }
+/* ----- Case Library: imported case reports ----- */
+const ETYPE = {ip: "IP", domain: "Domain", url: "URL", hash: "Hash", email: "E-mail", file: "File", path: "Path", registry: "Registry",
+  scheduled_task: "Scheduled task", host: "Host", account: "Account", internal_ip: "Internal IP", internal_domain: "Own domain"};
+let clCrimes = [], clTimer = null;
+const chips = (arr) => (arr || []).map((x) => `<span class="ent">${esc(x)}</span>`).join("") || '<span class="muted">–</span>';
+async function loadCaseLib() {
+  let st, ls;
+  try { [st, ls] = await Promise.all([api("/api/cases/stats"), api("/api/cases/list?" + new URLSearchParams({q: $("#clQ").value.trim(), crime: $("#clCrime").value}))]); }
+  catch (e) { $("#clTable").innerHTML = `<tr><td class="muted">${esc(e.message)}</td></tr>`; return; }
+  if (!clCrimes.length && ls.crime_types) { clCrimes = ls.crime_types; $("#clCrime").innerHTML = `<option value="">Any type of crime</option>` + clCrimes.map((c) => `<option>${esc(c)}</option>`).join(""); }
+  const sv = st.by_severity || {};
+  $("#clKpis").innerHTML = [["Case reports", st.cases, "in the library", "var(--brand-hi)"], ["Critical / high", (sv.critical || 0) + (sv.high || 0), "cases", "var(--critical)"],
+    ["Types of crime", st.by_crime.length, "seen", "var(--orange)"], ["ATT&CK techniques", st.technique_count || 0, "distinct", "var(--medium)"],
+    ["Threat actors", st.actors.length, "named", "var(--high)"], ["Indicators", st.indicators, "for hunting", "var(--green)"]]
+    .map(([l, v, sub, c]) => `<div class="ktile" style="--kc:${c}"><div class="l">${esc(l)}</div><div class="v">${fmtN(v)}</div><div class="s">${esc(sub)}</div></div>`).join("");
+  const empty = (t) => `<div class="empty-s">${t}</div>`;
+  $("#clCrimeBars").innerHTML = st.by_crime.length ? hbars(st.by_crime.map((x) => ({k: x.type, n: x.cases})), "var(--orange)") : empty("Import case reports to see the types of crime.");
+  $("#clTech").innerHTML = st.techniques.length ? hbars(st.techniques.map((t) => ({k: t.value, n: t.cases, label: `<b>${esc(t.value)}</b> <span class="muted">${esc(t.label || "")}</span>`}))) : empty("No techniques yet");
+  $("#clPat").innerHTML = st.patterns.length ? hbars(st.patterns.map((t) => ({k: t.value, n: t.cases})), "var(--high)") : empty("No attack patterns yet");
+  $("#clActors").innerHTML = st.actors.length || st.malware.length ? hbars(st.actors.map((t) => ({k: t.value, n: t.cases, label: `🎯 ${esc(t.value)}`})).concat(st.malware.map((t) => ({k: t.value, n: t.cases, label: `🦠 ${esc(t.value)}`}))), "var(--critical)") : empty("No actors or malware named yet");
+  $("#clRecurring").innerHTML = st.recurring.length ? `<table class="stbl"><tr><th>Type</th><th>Value</th><th class="num">Cases</th></tr>${st.recurring.map((r) => `<tr><td>${esc(ETYPE[r.type] || r.type)}</td><td class="mono">${esc(r.value)}</td><td class="num"><b>${r.cases}</b></td></tr>`).join("")}</table>`
+    : empty("Nothing shared between cases yet — when two reports name the same IP, domain, host or account it shows here.");
+  $("#clTable").innerHTML = ls.cases.length ? `<tr><th>#</th><th>Case report</th><th>Type of crime</th><th>Severity</th><th>Actor / malware</th><th class="num">ATT&amp;CK</th><th class="num">IoCs</th><th>Period</th></tr>` +
+    ls.cases.map((c) => `<tr class="click" data-case-rep="${c.id}"><td class="idx">${c.id}</td><td><b>${esc(c.title)}</b><br><span class="muted" style="font-size:12px">${esc(c.ref || c.file_name)} · ${esc(c.kind.toUpperCase())}</span></td><td>${esc(c.crime_type)}</td><td>${sevPill(c.severity)}</td><td style="font-size:12.5px">${esc([...c.actors, ...c.malware].slice(0, 4).join(", ") || "–")}</td><td class="num">${c.techniques}</td><td class="num">${c.indicators}</td><td class="nw" style="font-size:12px">${esc(c.first_date || "")}${c.last_date && c.last_date !== c.first_date ? " → " + esc(c.last_date) : ""}</td></tr>`).join("")
+    : `<tr><td>${empty($("#clQ").value || $("#clCrime").value ? "No case matches the filter." : "No case reports yet — drop a PDF or HTML report above.")}</td></tr>`;
+  $$("#clTable [data-case-rep]").forEach((r) => r.onclick = () => openCaseReport(r.dataset.caseRep));
+}
+async function uploadCases(files) {
+  const job = $("#clJob"); const out = []; let last = null;
+  for (const [i, f] of [...files].entries()) {
+    job.innerHTML = `Reading <b>${esc(f.name)}</b> (${i + 1}/${files.length})…`;
+    try {
+      const r = await fetch("/api/upload/case?name=" + encodeURIComponent(f.name), {method: "POST", headers: {"Content-Type": "application/octet-stream"}, body: f});
+      const d = await r.json().catch(() => ({}));
+      if (r.status === 401) { location.reload(); return; }
+      if (!r.ok) throw new Error(d.error || r.statusText);
+      last = d.id;
+      out.push(d.duplicate ? `⏭ <b>${esc(f.name)}</b> is already in the library (case #${d.id}) — skipped`
+        : `✅ <b>${esc(f.name)}</b> → case #${d.id}: <b>${esc(d.case.crime_type)}</b>, ${d.case.techniques.length} ATT&amp;CK techniques, ${d.case.stats.indicators} indicators, ${d.case.actors.length ? "actor " + esc(d.case.actors.map((a) => a.name).join(", ")) : "no named actor"}`);
+    } catch (e) { out.push(`⚠️ <b>${esc(f.name)}</b>: ${esc(e.message)}`); }
+  }
+  job.innerHTML = out.join("<br>");
+  await loadCaseLib();
+  if (last && files.length === 1) openCaseReport(last);
+}
+$("#clFile").onchange = (e) => { if (e.target.files.length) uploadCases(e.target.files); e.target.value = ""; };
+{ const dz = $("#clDrop");
+  ["dragenter", "dragover"].forEach((ev) => dz.addEventListener(ev, (e) => { e.preventDefault(); dz.classList.add("over"); }));
+  ["dragleave", "drop"].forEach((ev) => dz.addEventListener(ev, (e) => { e.preventDefault(); dz.classList.remove("over"); }));
+  dz.addEventListener("drop", (e) => { if (e.dataTransfer.files.length) uploadCases(e.dataTransfer.files); }); }
+$("#clQ").oninput = () => { clearTimeout(clTimer); clTimer = setTimeout(loadCaseLib, 300); };
+$("#clCrime").onchange = loadCaseLib;
+
+async function openCaseReport(id) {
+  let c; try { c = await api("/api/cases/get?id=" + encodeURIComponent(id)); } catch (e) { toast("Error: " + e.message); return; }
+  const ind = c.entities.filter((e) => e.role === "indicator"), assets = c.entities.filter((e) => e.role === "asset"), ment = c.entities.filter((e) => e.role === "mentioned");
+  const etable = (rows, withHunt) => rows.length ? `<table class="stbl"><tr>${withHunt ? '<th title="Search imported logs for it and add it to the hunting IoC feed">Hunt</th>' : ""}<th>Type</th><th>Value</th><th>Context in the report</th></tr>${rows.map((e) => `<tr>${withHunt ? `<td>${["ip", "domain", "url", "hash"].includes(e.type) ? `<input type="checkbox" data-eh="${e.id}" ${e.hunt ? "checked" : ""}>` : ""}</td>` : ""}<td class="nw">${esc(ETYPE[e.type] || e.type)}</td><td class="mono" style="word-break:break-all">${esc(e.value)}</td><td class="muted" style="font-size:12px">${esc(e.context)}</td></tr>`).join("")}</table>` : '<span class="muted">None found.</span>';
+  const opts = (list, cur) => list.map((x) => `<option ${x === cur ? "selected" : ""}>${esc(x)}</option>`).join("");
+  drawer(`📄 Case #${c.id}: ${c.title}`, `
+    <div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:10px">
+      <button class="btn primary" id="crHunt">🔎 Hunt for this case in imported logs</button>
+      <a class="btn sm" href="/api/cases/export?id=${c.id}&format=md" download>⬇ Markdown</a>
+      <a class="btn sm" href="/api/cases/export?id=${c.id}&format=json" download>⬇ JSON</a>
+      <a class="btn sm" href="/api/cases/file?id=${c.id}" download>⬇ Original</a>
+      <button class="btn sm" id="crRe" title="Run the extractor again (after an upgrade)">↻ Re-analyse</button>
+      <button class="btn sm" id="crDel" style="color:var(--critical)">🗑 Delete</button></div>
+    <div id="crHuntOut"></div>
+    <div class="kv" style="display:grid;grid-template-columns:150px 1fr;gap:6px 12px;font-size:13.5px">
+      <div class="muted">Type of crime</div><div><select id="crCrime">${opts([...clCrimes.length ? clCrimes : [c.crime_type], "Unclassified"], c.crime_type)}</select></div>
+      <div class="muted">Severity</div><div><select id="crSev">${opts(["critical", "high", "medium", "low", "info"], c.severity)}</select></div>
+      <div class="muted">References</div><div>${chips(c.refs)}</div>
+      <div class="muted">Period in report</div><div>${esc(c.first_date || "?")} → ${esc(c.last_date || "?")}</div>
+      <div class="muted">Threat actor</div><div>${chips((c.actors || []).map((a) => a.name))}</div>
+      <div class="muted">Malware / tools</div><div>${chips((c.malware || []).map((m) => m.name))}</div>
+      <div class="muted">CVEs</div><div>${chips(c.cves)}</div>
+      <div class="muted">File</div><div>${esc(c.file_name)} · ${esc((c.extraction || {}).method || c.kind)} · imported ${fmtTs(c.imported)}</div>
+    </div>
+    ${c.summary ? `<h3>Summary</h3><p style="margin:0">${esc(c.summary)}</p>` : ""}
+    <h3>Classification</h3>${(c.crimes || []).length ? hbars(c.crimes.map((x) => ({k: x.type, n: x.share, label: `${esc(x.type)} <span class="muted" style="font-size:11.5px">${esc(x.evidence.join(", "))}</span>`})), "var(--orange)") : '<span class="muted">No crime keywords found — set the type above.</span>'}
+    <h3>ATT&amp;CK techniques (${(c.techniques || []).length})</h3>${(c.techniques || []).length ? `<table class="stbl"><tr><th>ID</th><th>Technique</th><th>Tactic</th><th>Source</th></tr>${c.techniques.map((t) => `<tr><td class="mono">${esc(t.id)}</td><td>${esc(t.name)}</td><td>${esc(t.tactic)}</td><td>${t.source === "report" ? "in report" : '<span class="muted">inferred</span>'}</td></tr>`).join("")}</table>` : '<span class="muted">None</span>'}
+    <h3>Attack patterns</h3>${(c.patterns || []).length ? c.patterns.map((p) => `<div style="margin:6px 0"><b>${esc(p.name)}</b> ${p.technique ? `<span class="ent">${esc(p.technique)}</span>` : ""}<br><span class="muted" style="font-size:12px">${esc(p.evidence)}</span></div>`).join("") : '<span class="muted">None</span>'}
+    <h3>Security weaknesses</h3>${(c.weaknesses || []).length ? c.weaknesses.map((p) => `<div style="margin:6px 0"><b>⚠️ ${esc(p.name)}</b><br><span class="muted" style="font-size:12px">${esc(p.evidence)}</span></div>`).join("") : '<span class="muted">None</span>'}
+    <h3>Indicators of compromise (${ind.length})</h3><p class="small muted" style="margin:0 0 6px">Ticked IPs, domains, URLs and hashes go to the hunting IoC feed: every log import is checked against them and a match raises an alert. Private and trusted addresses are never used as indicators.</p>${etable(ind, true)}
+    <h3>Affected assets and accounts (${assets.length})</h3>${etable(assets, false)}
+    ${ment.length ? `<details><summary class="small">Also mentioned (${ment.length}) — not treated as indicators</summary>${etable(ment, true)}</details>` : ""}
+    <h3>Timeline (${(c.timeline || []).length})</h3>${(c.timeline || []).length ? `<table class="stbl">${c.timeline.map((t) => `<tr><td class="nw mono" style="font-size:12px">${esc(t.date)}</td><td style="font-size:12.5px">${esc(t.text)}</td></tr>`).join("")}</table>` : '<span class="muted">No dates found</span>'}
+    <h3>Recommendations / lessons</h3>${(c.recommendations || []).length ? `<ul class="small" style="padding-left:18px">${c.recommendations.map((r) => `<li>${esc(r)}</li>`).join("")}</ul>` : '<span class="muted">None found</span>'}
+    <h3>Legal sections</h3><p class="small" style="margin:0">Quoted in the report: ${chips(c.legal_quoted)}<br>Commonly applied for this type of crime: ${chips(c.legal_suggested)}<br><span class="muted">Indicative only — verify with your legal / investigating officer.</span></p>
+    <h3>Related cases (${(c.related || []).length})</h3>${(c.related || []).length ? c.related.map((r) => `<div class="click" data-case-rep="${r.id}" style="margin:6px 0;cursor:pointer"><b>#${r.id} ${esc(r.title)}</b> <span class="muted">${esc(r.crime_type)}</span><br><span style="font-size:12px">${chips(r.shared.slice(0, 8))}</span></div>`).join("") : '<span class="muted">No other case shares an indicator, actor, malware or technique.</span>'}
+    <h3>Analyst notes</h3><textarea id="crNotes" rows="4" style="width:100%">${esc(c.notes || "")}</textarea>
+    <div class="row" style="margin-top:6px"><button class="btn sm primary" id="crSave">Save</button></div>`);
+  const upd = async (body, msg) => { try { await api("/api/cases/update", Object.assign({id: c.id}, body)); toast(msg || "Saved"); loadCaseLib(); } catch (e) { toast("Error: " + e.message); } };
+  $("#crCrime").onchange = () => upd({crime_type: $("#crCrime").value}, "Type of crime updated");
+  $("#crSev").onchange = () => upd({severity: $("#crSev").value}, "Severity updated");
+  $("#crSave").onclick = () => upd({notes: $("#crNotes").value}, "Notes saved");
+  $$("#sdB [data-eh]").forEach((b) => b.onchange = () => upd({entity_hunt: {[b.dataset.eh]: b.checked}}, b.checked ? "Added to the hunting IoC feed" : "Removed from the hunting IoC feed"));
+  $$("#sdB [data-case-rep]").forEach((r) => r.onclick = () => openCaseReport(r.dataset.caseRep));
+  $("#crDel").onclick = async () => { if (!confirm(`Delete case #${c.id} and its stored report?`)) return; try { await api("/api/cases/delete", {id: c.id}); $("#sDrawer").classList.remove("open"); toast("Case deleted"); loadCaseLib(); } catch (e) { toast("Error: " + e.message); } };
+  $("#crRe").onclick = async () => { try { await api("/api/cases/reanalyse", {id: c.id}); toast("Re-analysed"); openCaseReport(c.id); loadCaseLib(); } catch (e) { toast("Error: " + e.message); } };
+  $("#crHunt").onclick = async () => {
+    const o = $("#crHuntOut"); o.innerHTML = '<p class="muted">Searching the imported logs for this case…</p>';
+    try {
+      const r = await api("/api/cases/hunt", {id: c.id});
+      o.innerHTML = `<div class="panel" style="margin:0 0 12px"><div class="ph"><b>🔎 Hunt result</b><div class="spacer"></div>${r.alerts_new ? `<span class="pill" style="--c:var(--critical)">${r.alerts_new} new alert(s)</span>` : ""}</div><div class="pb small">
+        <b>Indicators seen in your logs:</b> ${r.indicators.length ? `<table class="stbl">${r.indicators.map((x) => `<tr><td>${esc(x.ioc_type)}</td><td class="mono">${esc(x.ioc_value)}</td><td class="num">${fmtN(x.events)} events</td><td class="nw">${esc(fmtTs(x.first))} → ${esc(fmtTs(x.last))}</td></tr>`).join("")}</table>` : "none ✅"}<br>
+        <b>Case hosts / accounts in your logs:</b> ${r.assets.length ? r.assets.map((a) => `<span class="ent">${esc(a.value)}: ${fmtN(a.events)} events</span>`).join("") : "none"}<br>
+        <b>Hunt packs for this case's techniques:</b> ${r.packs.length ? r.packs.map((p) => `<span class="ent" style="${p.hits ? "border-color:var(--critical)" : ""}">${esc(p.name)}: ${fmtN(p.hits)}</span>`).join("") : "none"}
+        ${r.errors.length ? `<br><span class="muted">${r.errors.map(esc).join("<br>")}</span>` : ""}</div></div>`;
+      if (r.alerts_new) badges();
+    } catch (e) { o.innerHTML = `<p class="muted">${esc(e.message)}</p>`; }
+  };
+}
 window.socPage = (p) => {
   active = p; clearInterval(dTimer); clearInterval(mTimer);
   if (p === "dashboard") { loadDashboard(); dTimer = setInterval(loadDashboard, 30000); }
   if (p === "alerts") { $$("#qTabs button.active")[0]?.dataset.qt === "cases" ? loadCases() : loadAlerts(); }
   if (p === "systems") { loadSystems(); mTimer = setInterval(loadSystems, 5000); }
+  if (p === "caselib") loadCaseLib();
 };
 badges(); setInterval(badges, 30000);
 addEventListener("hashchange", () => { const h = location.hash.slice(1) || "dashboard"; if (Object.prototype.hasOwnProperty.call(PAGES, h) && !$("#page-" + h).classList.contains("active")) showPage(h); });
-{ const h = location.hash.slice(1) || "dashboard"; if (["dashboard", "alerts", "systems"].includes(h)) window.socPage(h); }
+{ const h = location.hash.slice(1) || "dashboard"; if (["dashboard", "alerts", "systems", "caselib"].includes(h)) window.socPage(h); }
 })();
 </script>
 

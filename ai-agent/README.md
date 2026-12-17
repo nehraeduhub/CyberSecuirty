@@ -257,6 +257,39 @@ firewall CVE exploit paths, script uploads and WordPress brute force. Log Analys
 TG-AUTH-009, TG-IAM-004, TG-EDR-001, TG-IDP-001/002, TG-EXF-003, TG-LNX-007..009), each with an explanation, impact,
 recommendation and ATT&CK mapping. Auto-hunt runs the new packs on every import.
 
+## 📚 Case Library — import CERT-In / incident / cyber-crime case reports
+
+Open the **Case Library** tab and drop one or more PDF, HTML, TXT or MD reports on it. Each report is read **on this machine** and turned into a structured case:
+
+- **Type of crime** (APT / espionage, ransomware, phishing, UPI / banking fraud, sextortion, data breach, defacement, DDoS and others), with a score for each candidate, the severity, and the **threat actor** and **malware / tools** named.
+- **ATT&CK techniques** quoted in the report, plus any inferred from the attack patterns found (marked "inferred").
+- **Attack patterns** and **weaknesses** that made the attack possible.
+- **Indicators**: IPs, domains, URLs, hashes, emails, files, scheduled tasks and registry keys. **Assets**: hosts, domain accounts, internal IPs and the victim domain.
+- The **timeline**, **recommendations**, **references** (CERT-In / CIVN / FIR / NCRP numbers), and legal sections. Sections quoted in the report are kept as they are; suggested IT Act / BNS sections are marked "verify with legal".
+- **Related cases**: other cases that share an indicator, host or account. A "recurring" panel lists them across the library.
+
+The same file is never imported twice (it is matched by SHA-256). You can correct the crime type and severity, add notes, untick an indicator to stop hunting it, re-analyse a case, or export it as Markdown or JSON. The original file stays downloadable.
+
+**Hunting with case intelligence (imported logs only).** The indicators of every case go into the IoC feed `config/ioc/case-library.csv`, with source `CASE-<id>`. They are then matched automatically against every log you import. **🔎 Hunt for this case** checks the logs already imported for:
+- the case indicators, raising an alert for each hit
+- the case hosts and accounts
+- the hunt packs for the case techniques
+
+**Private addresses and anything in Trusted Networks are never used as indicators.** They are kept only as assets. To keep cases out of the feed, set `"cases_feed_enabled": false` in `config.json`.
+
+**PDF reading.** Install one of the following for the best results:
+- `pip install pypdf` (or `apt install python3-pypdf`)
+- `apt install poppler-utils` (for `pdftotext`)
+
+Without them, a built-in reader handles plain text PDFs, but not PDFs that use CID fonts (for example, PDFs printed from a browser). **Scanned PDFs are images, so run OCR on them first.**
+
+Cases are stored in `data/cases/` (cases.db and the original files). This folder is git-ignored and readable only by the agent's user.
+
+Routes:
+- `POST /api/upload/case?name=` (octet-stream body)
+- `GET /api/cases/list|stats|get|export|file`
+- `POST /api/cases/update|delete|reanalyse|hunt`
+
 ## 🛡️ SOC dashboard, alert queue and systems monitor
 
 The portal opens on the **SOC Dashboard** (Tech Guardians theme: navy, orange and green; 🌓 switches to night mode).
@@ -405,6 +438,8 @@ ai-agent/
 ├── archives.py            # safe .zip expansion (no path traversal, zip-bomb limits)
 ├── soc_tools.py           # SOC tool recommendations (SOAR, NDR, EDR, SIEM, perimeter, IAM...) + artefacts
 ├── domain_forensics.py    # offline domain-compromise detections on .evtx
+├── case_intel.py          # Case Library: PDF/HTML case reports → crime type, ATT&CK, patterns, IoCs, hunting
+├── case_api.py            # /api/cases and /api/upload/case routes
 ├── playbooks/             # domain-compromise response playbook (override: config/domain_playbook.json)
 ├── samples/               # example attack logs; samples/siem/ = seven-source SIEM incident
 ├── scripts/setup-linux.sh # one-command, speed-tuned Linux install
