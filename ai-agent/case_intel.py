@@ -165,8 +165,8 @@ def _pdf_fallback(data):
     return re.sub(r"[ \t]+", " ", "".join(out))
 
 
-def pdf_to_text(data):
-    """-> (text, title, method)"""
+def _pdf_text_layer(data):
+    """-> (text, title, method) from the PDF's own text layer ('' when it has none)."""
     title = ""
     try:
         import pypdf
@@ -204,20 +204,56 @@ def pdf_to_text(data):
                 return text, title, "pdftotext"
         except (OSError, subprocess.TimeoutExpired):
             pass
-    text = _pdf_fallback(data)
+    return _pdf_fallback(data), title, "builtin"
+
+
+def pdf_to_text(data, cfg=None, progress=None):
+    """-> (text, title, method). A scanned PDF (little or no text layer) is read with OCR when Tesseract is
+    installed; progress(done_pages, total_pages) reports OCR progress."""
+    import ocr
+    text, title, method = _pdf_text_layer(data)
+    pages = ocr.pdf_page_count(data)
+    if ocr.looks_scanned(text, pages) and (cfg or {}).get("ocr_enabled", True):
+        if ocr.tesseract_path():
+            try:
+                scanned = ocr.pdf_to_text(data, cfg, progress)
+            except ocr.OCRUnavailable as e:
+                if len(text.strip()) < 30:
+                    raise ValueError(f"this PDF is a scanned image and {e}") from e
+                scanned = ""
+            except ocr.OCRError as e:
+                if len(text.strip()) < 30:
+                    raise ValueError(f"no text could be read from this PDF: {e}") from e
+                scanned = ""
+            if len(scanned.strip()) > len(text.strip()):
+                return scanned, title, "ocr (tesseract)" if not text.strip() else f"ocr (tesseract) + {method}"
+        elif len(text.strip()) < 30:
+            raise ValueError("no text could be read from this PDF: it is a scanned image. Install Tesseract OCR "
+                             "('apt install tesseract-ocr poppler-utils', or the UB Mannheim build on Windows) and "
+                             "import it again")
     if len(text.strip()) < 30:
-        raise ValueError("no text could be read from this PDF (it may be a scanned image - OCR it first, or upload "
-                         "the HTML/text version)")
-    return text, title, "builtin"
+        raise ValueError("no text could be read from this PDF")
+    return text, title, method
 
 
-def to_text(data, name):
-    """Bytes of an uploaded report -> (text, title, kind, method)."""
+def to_text(data, name, cfg=None, progress=None):
+    """Bytes of an uploaded report -> (text, title, kind, method). Scanned PDFs and images are OCR'd."""
+    import ocr
     low = name.lower()
     head = data[:1024].lstrip().lower()
     if data[:5] == b"%PDF-" or low.endswith(".pdf"):
-        text, title, method = pdf_to_text(data)
+        text, title, method = pdf_to_text(data, cfg, progress)
         return text, title, "pdf", method
+    if low.endswith(ocr.IMAGE_EXT) or data[:8] == b"\x89PNG\r\n\x1a\n" or data[:3] == b"\xff\xd8\xff":
+        try:
+            text = ocr.image_to_text(data, name, cfg)
+        except ocr.OCRUnavailable as e:
+            raise ValueError(str(e)) from e
+        if len(text.strip()) < 20:
+            raise ValueError("no readable text was found in this image")
+        return text, "", "image", "ocr (tesseract)"
+    if low.endswith(".docx") and data[:2] == b"PK":
+        return docx_to_text(data), "", "docx", "docx"
     raw = data.decode("utf-8", "replace")
     if low.endswith((".html", ".htm", ".xhtml", ".mht")) or head.startswith((b"<!doctype", b"<html")) or b"<body" in head:
         text, title = html_to_text(raw)
@@ -225,6 +261,24 @@ def to_text(data, name):
     if low.endswith((".txt", ".md", ".log", ".csv", ".json")) or "\x00" not in raw[:2000]:
         return raw, "", "text", "text"
     raise ValueError("unsupported file: upload a PDF, HTML or text report")
+
+
+def docx_to_text(data):
+    """Word .docx -> text (paragraphs and table cells), stdlib only."""
+    import zipfile
+    try:
+        with zipfile.ZipFile(io.BytesIO(data)) as z:
+            info = z.getinfo("word/document.xml")
+            if info.file_size > 200 * 1024 * 1024:
+                raise ValueError("the document is too large")
+            xml = z.read(info).decode("utf-8", "replace")
+    except (zipfile.BadZipFile, KeyError) as e:
+        raise ValueError("not a readable .docx file") from e
+    xml = re.sub(r"</w:p>", "\n", xml)
+    xml = re.sub(r"</w:tc>", " | ", xml)
+    xml = re.sub(r"<w:tab/>", "\t", xml)
+    text = htmlmod.unescape(re.sub(r"<[^>]+>", "", xml))
+    return re.sub(r"[ \t]+\n", "\n", text)
 
 
 # ====================================================================== knowledge for extraction
@@ -443,6 +497,10 @@ HOST_STOP = re.compile(r"^(?:CVE|T\d|ATT|MITRE|CERT|CIVN|FIR|NCRP|IT|IP|TCP|UDP|
                        r"COVID|ID|AD|DC|OS|PC|USB|S-1|UTC|IST|GMT|PDF|API|URL|NIST|SOC|EDR|XDR|NDR|SIEM|SOAR)$|^S-\d")
 IOC_SECTION = re.compile(r"indicator|\bioc|infrastructure|\bc2\b|command and control|malicious (domain|ip|url|host)|"
                          r"\bblock(list| list)?\b", re.I)
+HOSTILE_CTX = re.compile(r"\bc2\b|malicious|attacker|threat actor|brute[- ]?force|password spray|payload|dropper|"
+                         r"\bdropped\b|downloaded (?:from|via)|download(?:ed)? .{0,30}from|beacon|exfiltrat|phishing (?:link|url|"
+                         r"site|page|domain)|attack(?:ed|s)? from|originat|scann(?:ed|ing) from|staging|lure|callback|"
+                         r"reverse shell|\bimplant\b|hostile|contacted|connect", re.I)
 USER_STOP = {"domain", "enterprise", "schema", "users", "administrators", "system", "authority", "builtin", "windows",
              "program", "nt", "everyone", "network"}
 HOST_CTX = re.compile(r"host|computer|\bpc\b|system|server|workstation|machine|endpoint|laptop|desktop|\bdc\b", re.I)
@@ -677,7 +735,7 @@ def extract(text, title_hint="", name=""):
         ioc_ctx = bool(IOC_SECTION.search(sec)) or bool(IOC_SECTION.search(ln))
         ln_r = _refang(ln)
         for m in RX_URL.finditer(ln_r):
-            add("url", m.group(0).rstrip(".,;"), "indicator" if ioc_ctx else "mentioned", ln)
+            add("url", m.group(0).rstrip(".,;"), "indicator" if ioc_ctx or HOSTILE_CTX.search(ln) else "mentioned", ln)
         for m in RX_EMAIL.finditer(ln_r):
             add("email", m.group(0), "indicator" if ioc_ctx else "mentioned", ln)
         for m in RX_HASH.finditer(ln):
@@ -692,8 +750,7 @@ def extract(text, title_hint="", name=""):
             if kind == "asset":
                 add("internal_ip", ip, "asset", f"{cat}: {ln}")
             else:
-                add("ip", ip, "indicator" if ioc_ctx or re.search(r"c2|malicious|attacker|contacted|connect", ln, re.I)
-                    else "mentioned", ln)
+                add("ip", ip, "indicator" if ioc_ctx or HOSTILE_CTX.search(ln) else "mentioned", ln)
         for m in RX_ACCOUNT.finditer(ln):
             dom, user = m.group(1), m.group(2)
             if len(dom) >= 2 and not re.fullmatch(r"[A-Z]:?", dom) and user.lower() not in USER_STOP:
@@ -749,7 +806,7 @@ def extract(text, title_hint="", name=""):
                          ln, re.I) and not (ioc_ctx and re.search(r"infrastructure|malicious|\bc2\b|indicator", ln, re.I)):
                 add("internal_domain", d, "asset", ln)
                 continue
-            role = "indicator" if ioc_ctx and d not in COMMON_DOMAINS else "mentioned"
+            role = "indicator" if (ioc_ctx or HOSTILE_CTX.search(ln)) and d not in COMMON_DOMAINS else "mentioned"
             add("domain", d, role, ln)
     # domains that are only victims' FQDN suffixes
     victim = {e["value"].lower() for e in ents.values() if e["type"] == "internal_domain"}
@@ -813,7 +870,7 @@ def _now():
     return config_store.now_iso()
 
 
-def import_report(data, name, actor="", cfg=None):
+def import_report(data, name, actor="", cfg=None, progress=None, origin=None):
     """-> {"id", "duplicate": bool, "case": {...}}"""
     if not data:
         raise ValueError("empty file")
@@ -828,12 +885,15 @@ def import_report(data, name, actor="", cfg=None):
             conn.close()
     if row:
         return {"id": row["id"], "duplicate": True, "title": row["title"]}
-    text, title, kind, method = to_text(data, name)
+    text, title, kind, method = to_text(data, name, cfg, progress)
     info = extract(text, title, name)
     info["extraction"] = {"method": method, "kind": kind}
+    if origin:
+        info["origin"] = origin
     store = _dir() / "files"
     store.mkdir(exist_ok=True)
-    ext = {"pdf": ".pdf", "html": ".html"}.get(kind, ".txt")
+    ext = {"pdf": ".pdf", "html": ".html", "docx": ".docx"}.get(kind) or \
+        (Path(name).suffix.lower() if kind == "image" and re.fullmatch(r"\.[a-z]{2,5}", Path(name).suffix.lower()) else ".txt")
     fp = store / (sha + ext)
     fp.write_bytes(data)
     try:
@@ -1030,9 +1090,8 @@ def original(cid):
         conn.close()
     if not r:
         return None
-    ext = {"pdf": ".pdf", "html": ".html"}.get(r["kind"], ".txt")
-    p = _dir() / "files" / (r["sha256"] + ext)
-    return (p.read_bytes(), r["kind"], r["file_name"]) if p.exists() else None
+    found = [p for p in (_dir() / "files").glob(r["sha256"] + ".*") if not p.name.endswith(".extracted")]
+    return (found[0].read_bytes(), r["kind"], r["file_name"]) if found else None
 
 
 def stats():

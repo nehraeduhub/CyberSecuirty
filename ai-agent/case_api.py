@@ -1,5 +1,6 @@
 """HTTP routes of the Case Library (imported case reports -> crime type, attack patterns, indicators)."""
 import json
+import re
 from urllib.parse import parse_qs, quote, urlparse
 
 import case_intel
@@ -84,6 +85,83 @@ def post(h, path, body):
         if path == "/api/cases/hunt":
             r = case_intel.hunt_case(cid, h.cfg, actor)
             return h._send(200, r) if r else h._send(404, {"error": "no such case"})
+    except ValueError as e:
+        return h._send(400, {"error": str(e)})
+    return h._send(404, {"error": "not found"})
+
+
+# ====================================================================== Case Builder (evidence -> case study + forensic report)
+
+def builder_upload(h):
+    """POST /api/upload/builder?id=&name=  (application/octet-stream) -> one evidence file, streamed to disk."""
+    import agent
+    import case_builder
+    q = _q(h)
+    name = agent.safe_filename(h.headers.get("X-Filename") or q.get("name") or "evidence.bin")
+    limit = int(h.cfg.get("builder_max_upload_mb", 8192)) * 1024 * 1024
+    try:
+        n = h._length(limit)
+    except ValueError as e:
+        return h._send(413 if "too large" in str(e) else 400, {"error": str(e)})
+    if n <= 0:
+        return h._send(400, {"error": "empty upload"})
+    try:
+        return h._send(200, case_builder.add_evidence(_int(q.get("id")), name, h.rfile, n, limit))
+    except LookupError as e:
+        return h._send(404, {"error": str(e)})
+    except ValueError as e:
+        return h._send(400, {"error": f"{name}: {e}"})
+
+
+def builder_get(h, path):
+    import case_builder
+    import compromise_guide
+    import ocr
+    q = _q(h)
+    if path == "/api/builder/list":
+        return h._send(200, {"builds": case_builder.list_builds(), "ocr": ocr.status(h.cfg),
+                             "stages": [{"key": k, "name": v} for k, v in case_builder.STAGES]})
+    if path == "/api/builder/get":
+        b = case_builder.get(_int(q.get("id")), _int(q.get("since")))
+        return h._send(200, b) if b else h._send(404, {"error": "no such build"})
+    if path == "/api/builder/guide":
+        return h._send(200, compromise_guide.guide())
+    if path == "/api/builder/guide.md":
+        return h._send(200, compromise_guide.markdown().encode(), "text/markdown; charset=utf-8",
+                       {"Content-Disposition": "attachment; filename=compromise-collection-guide.md"})
+    if path == "/api/builder/file":
+        bid, doc, fmt = _int(q.get("id")), q.get("doc") or "", q.get("format") or "html"
+        p = case_builder.output(bid, doc, fmt)
+        if not p:
+            return h._send(404, {"error": "not available"})
+        b = case_builder.get(bid) or {}
+        stem = re.sub(r"[^\w.-]+", "_", (b.get("title") or f"build-{bid}"))[:80]
+        ctype = {"pdf": "application/pdf", "md": "text/markdown; charset=utf-8", "json": "application/json",
+                 "html": "application/octet-stream"}[fmt]
+        disp = "inline" if fmt == "pdf" and q.get("inline") == "1" else "attachment"
+        # generated HTML is downloaded, never rendered inside the portal's origin
+        return h._send(200, p.read_bytes(), ctype, {"Content-Disposition": f"{disp}; filename*=UTF-8''{quote(f'{stem}_{doc}.{fmt}')}"})
+    return h._send(404, {"error": "not found"})
+
+
+def builder_post(h, path, body):
+    import case_builder
+    actor = h._actor()
+    bid = _int(body.get("id"))
+    try:
+        if path == "/api/builder/create":
+            return h._send(200, case_builder.create(body.get("title"), body.get("ref"), body.get("system"), body.get("notes"),
+                                                    body.get("use_ai", True) is not False, actor))
+        if path == "/api/builder/start":
+            return h._send(200, case_builder.start(bid, h.cfg, actor))
+        if path == "/api/builder/cancel":
+            return h._send(200, {"ok": case_builder.cancel(bid, actor)})
+        if path == "/api/builder/delete":
+            return h._send(200, {"ok": True}) if case_builder.delete(bid, actor) else h._send(404, {"error": "no such build"})
+        if path == "/api/builder/remove_file":
+            return h._send(200, {"ok": case_builder.remove_evidence(bid, str(body.get("name") or ""))})
+    except LookupError as e:
+        return h._send(404, {"error": str(e)})
     except ValueError as e:
         return h._send(400, {"error": str(e)})
     return h._send(404, {"error": "not found"})

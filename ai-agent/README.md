@@ -281,7 +281,13 @@ The same file is never imported twice (it is matched by SHA-256). You can correc
 - `pip install pypdf` (or `apt install python3-pypdf`)
 - `apt install poppler-utils` (for `pdftotext`)
 
-Without them, a built-in reader handles plain text PDFs, but not PDFs that use CID fonts (for example, PDFs printed from a browser). **Scanned PDFs are images, so run OCR on them first.**
+Without them, a built-in reader handles plain text PDFs, but not PDFs that use CID fonts (for example, PDFs printed from a browser).
+
+**Scanned PDFs and screenshots (OCR).** When a PDF has no text layer, its pages are run through OCR on this machine. Images (PNG, JPG, TIFF, BMP, WEBP) and `.docx` files are accepted too. Install:
+- Linux: `apt install tesseract-ocr poppler-utils`, plus `tesseract-ocr-hin` for Hindi
+- Windows: Tesseract from UB Mannheim (default path `C:\Program Files\Tesseract-OCR`), plus `pip install pypdfium2` to render PDF pages
+
+`ocr_enabled` (default `true`) and `ocr_languages` (`"auto"` = English, plus Hindi when installed, or for example `"eng+hin"`) are set in `config.json`.
 
 Cases are stored in `data/cases/` (cases.db and the original files). This folder is git-ignored and readable only by the agent's user.
 
@@ -289,6 +295,62 @@ Routes:
 - `POST /api/upload/case?name=` (octet-stream body)
 - `GET /api/cases/list|stats|get|export|file`
 - `POST /api/cases/update|delete|reanalyse|hunt`
+
+## 🧩 Case Builder — evidence of a compromised system → case study + forensic report
+
+Open the **Case Builder** tab when a system is compromised.
+
+1. Give the case a title, and optionally the reference (CERT-In / CIVN), the system name and notes.
+2. Upload everything you collected:
+   - logs and `.evtx` files
+   - memory and disk images
+   - the WinAudit / systeminfo audit report
+   - the CERT-In or other reports (PDF, scanned PDF, HTML, DOCX)
+   - screenshots and phishing `.eml` files
+3. Press **Build**. The work runs **in the backend**, one build at a time, and you can leave the page.
+
+The page shows:
+- the **elapsed time**
+- the **time left** (estimated from the file sizes, then from the measured speed)
+- the current stage, as a stepper
+- a live console of **what the backend is doing**
+
+The stages are:
+1. **Intake & hashing**: SHA-256 of each file, and classification.
+2. **Reports, images & OCR**: text from PDFs, scans, screenshots and email (headers and attachment hashes). The audit report becomes the system profile plus its findings: firewall, RDP, lockout, password age, guest account, SMB1, UAC, AV, updates, out-of-support software and risky listening ports.
+3. **Log analysis**: stored in History, with alerts raised in the Alert Queue.
+4. **EVTX forensics**: the domain-compromise detections.
+5. **Threat hunting**: events indexed into the hunting store; duplicates are skipped.
+6. **Intelligence extraction**: crime type, actors, malware, ATT&CK techniques and indicators.
+7. **Memory / disk image search**: every indicator is searched in ASCII and UTF-16, with byte offsets. Limit: `builder_image_scan_gb`.
+8. **Correlation**: timeline, attack flow, proof, evidence completeness and conclusions (proven, supported or not determined).
+9. **Local AI narrative**: the local model writes each section from the facts only. **Every sentence that names an IP, domain, hash, technique, CVE, year or host that is not in the evidence is removed.** Without the AI (or with `case_builder_ai: false`), the text is written from rules.
+10. **Reports**: the **Case study** (9 chapters, the same layout as the domain case study) and the **Forensic report**. The forensic report covers scope, evidence register with SHA-256, methodology, collection completeness, findings, timeline, indicators, conclusions, next steps, and an annexure of commands for missing evidence. Each comes as PDF, HTML and Markdown, plus `facts.json`.
+11. **Case Library**: the result is added as a case and hunted against the imported logs. The case shows buttons for both reports.
+
+As everywhere in the portal, **only imported evidence is analysed**: no live collection is done. **Private addresses and anything in Trusted Networks are never reported as indicators.** Evidence files are hashed again at the end to show they were not changed.
+
+**What to collect / which forensics to do.** The **Collection & forensics guide** on the same tab gives:
+- the golden rules (including the CERT-In 6-hour reporting and 180-day log retention)
+- the order of volatility
+- a prioritised checklist (P1 / P2 / P3) with read-only collection commands for Windows endpoints, domain controllers, Linux, network devices, email and web servers
+- the analysis phases
+
+Every build also lists which checklist items were provided and which are missing. The guide can be downloaded as Markdown.
+
+Config (`config.json`):
+- `case_builder_ai`: `true`
+- `builder_max_upload_mb`: `8192`
+- `builder_image_scan_gb`: `64`
+- `ocr_enabled`: `true`
+- `ocr_languages`: `"auto"`
+
+Builds are stored in `data/cases/builds/` (git-ignored).
+
+Routes:
+- `POST /api/upload/builder?id=&name=` (octet-stream body)
+- `GET /api/builder/list|get|guide|guide.md|file`
+- `POST /api/builder/create|start|cancel|delete|remove_file`
 
 ## 🛡️ SOC dashboard, alert queue and systems monitor
 
@@ -439,7 +501,11 @@ ai-agent/
 ├── soc_tools.py           # SOC tool recommendations (SOAR, NDR, EDR, SIEM, perimeter, IAM...) + artefacts
 ├── domain_forensics.py    # offline domain-compromise detections on .evtx
 ├── case_intel.py          # Case Library: PDF/HTML case reports → crime type, ATT&CK, patterns, IoCs, hunting
-├── case_api.py            # /api/cases and /api/upload/case routes
+├── case_api.py            # /api/cases, /api/builder and upload routes
+├── ocr.py                 # offline OCR (Tesseract) for scanned PDFs and images
+├── compromise_guide.py    # what to collect when a system is compromised + forensic checklist / gap analysis
+├── case_builder.py        # background evidence → case build (stages, live log, ETA, correlation, local AI)
+├── case_docs.py           # case study + forensic report (HTML, Markdown, PDF)
 ├── playbooks/             # domain-compromise response playbook (override: config/domain_playbook.json)
 ├── samples/               # example attack logs; samples/siem/ = seven-source SIEM incident
 ├── scripts/setup-linux.sh # one-command, speed-tuned Linux install

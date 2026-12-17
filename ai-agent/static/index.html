@@ -353,6 +353,35 @@
   .ktile .l { color: var(--muted); font-size: 11.5px; text-transform: uppercase; letter-spacing: .6px; font-weight: 700; }
   .ktile .v { font-size: 26px; font-weight: 800; color: var(--title); font-variant-numeric: tabular-nums; line-height: 1.15; margin-top: 4px; }
   .ktile .s { color: var(--muted); font-size: 12px; margin-top: 2px; }
+  .bform { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px 14px; margin-bottom: 12px; }
+  .bform label { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; color: var(--muted); font-weight: 600; }
+  .bform .bwide { grid-column: 1 / -1; }
+  .bfile { display: grid; grid-template-columns: 22px 1fr 110px 90px 26px; gap: 8px; align-items: center; font-size: 13px; padding: 5px 2px; border-bottom: 1px solid var(--border); }
+  .bfile .progress { margin: 0; }
+  .bcard { display: grid; grid-template-columns: 1fr 210px 150px; gap: 14px; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--border); cursor: pointer; }
+  .bcard:hover, .bcard.sel { background: var(--surface2); }
+  .bcard .t { font-weight: 700; color: var(--title); }
+  .bcard .m { font-size: 12px; color: var(--muted); }
+  .btime { font: 600 12.5px ui-monospace, Consolas, monospace; color: var(--ink2); text-align: right; }
+  .bsteps { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 6px; margin: 12px 0; }
+  .bstep { border: 1px solid var(--border); border-radius: 8px; padding: 7px 9px; font-size: 12px; color: var(--muted); display: flex; gap: 6px; align-items: center; }
+  .bstep i { font-style: normal; width: 16px; text-align: center; }
+  .bstep.done { color: var(--ink2); border-color: color-mix(in srgb, var(--green) 40%, var(--border)); }
+  .bstep.cur { color: var(--title); border-color: var(--brand-hi); background: color-mix(in srgb, var(--brand-hi) 10%, transparent); font-weight: 700; }
+  .bstep.bad { border-color: var(--critical); color: var(--critical); }
+  .bclock { display: flex; gap: 22px; flex-wrap: wrap; align-items: baseline; }
+  .bclock div b { display: block; font: 800 24px ui-monospace, Consolas, monospace; color: var(--title); }
+  .bclock div span { font-size: 11.5px; text-transform: uppercase; letter-spacing: .5px; color: var(--muted); font-weight: 700; }
+  .bconsole { background: #0b1220; color: #cbd5e1; font: 12.5px/1.55 ui-monospace, Consolas, monospace; border-radius: 8px; padding: 10px 12px; height: 340px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .bconsole .ts { color: #64748b; } .bconsole .stage { color: #fbbf24; font-weight: 700; } .bconsole .warn { color: #fb923c; }
+  .bconsole .error { color: #f87171; font-weight: 700; } .bconsole .done { color: #4ade80; font-weight: 700; } .bconsole .debug { color: #64748b; }
+  .bspin { display: inline-block; width: 10px; height: 10px; border: 2px solid var(--brand-hi); border-right-color: transparent; border-radius: 50%; animation: bspin .8s linear infinite; }
+  @keyframes bspin { to { transform: rotate(360deg); } }
+  .grules { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
+  .grule { border: 1px solid var(--border); border-left: 4px solid var(--orange); border-radius: 8px; padding: 9px 12px; font-size: 13px; }
+  .grule b { display: block; color: var(--title); margin-bottom: 2px; }
+  .gcode { font: 12px/1.5 ui-monospace, Consolas, monospace; background: var(--surface2); border-radius: 6px; padding: 6px 8px; margin: 3px 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+  @media (max-width: 900px) { .bform { grid-template-columns: 1fr; } .bcard { grid-template-columns: 1fr; } .btime { text-align: left; } .bfile { grid-template-columns: 22px 1fr 80px 26px; } .bfile .progress { display: none; } }
   .sevstrip { display: flex; height: 6px; border-radius: 3px; overflow: hidden; margin-top: 8px; gap: 2px; background: var(--surface3); }
   .sevstrip i { display: block; background: var(--c); }
   .panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); margin-bottom: 18px; overflow: hidden; }
@@ -469,6 +498,7 @@
     <button data-page="hunt"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5l5.5 5.5M10.5 7.5v6M7.5 10.5h6"/></svg>Threat Hunting</button>
     <button data-page="forensics"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l6 6M8 10.5h5M10.5 8v5"/></svg>Forensics</button>
     <button data-page="caselib"><svg viewBox="0 0 24 24"><path d="M4 4h11l5 5v11H4z"/><path d="M15 4v5h5M8 13h8M8 17h5"/></svg>Case Library</button>
+    <button data-page="builder"><svg viewBox="0 0 24 24"><path d="M3 21h18M6 21V9l6-5 6 5v12"/><path d="M10 21v-6h4v6M9 11h6"/></svg>Case Builder</button>
     <button data-page="history"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 3"/></svg>History</button>
     <div class="nav-sec">Configure</div>
     <button data-page="trust"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8 12h8M12 8v8"/></svg>Trusted Networks</button>
@@ -608,11 +638,11 @@
 
   <!-- ================= CASE LIBRARY ================= -->
   <section class="page" id="page-caselib">
-    <div class="panel"><div class="ph"><b>📥 Import case reports</b><div class="spacer"></div><span style="font-size:12px;color:#b9c7db">PDF · HTML · TXT — the same file twice is skipped</span></div>
+    <div class="panel"><div class="ph"><b>📥 Import case reports</b><div class="spacer"></div><span style="font-size:12px;color:#b9c7db">PDF · HTML · DOCX · TXT · scanned PDF &amp; images (OCR) — the same file twice is skipped</span></div>
       <div class="pb">
         <label class="drop" id="clDrop" for="clFile"><b>Drop CERT-In / incident / cyber-crime case reports here</b> or click to choose<br>
           <span class="small">Type of crime, threat actor, malware, ATT&amp;CK techniques, attack patterns, weaknesses, indicators, hosts, accounts, timeline and recommendations are extracted automatically. Nothing leaves this machine.</span></label>
-        <input type="file" id="clFile" multiple accept=".pdf,.html,.htm,.txt,.md" class="hidden">
+        <input type="file" id="clFile" multiple accept=".pdf,.html,.htm,.txt,.md,.docx,.png,.jpg,.jpeg,.tif,.tiff,.bmp,.webp" class="hidden">
         <div id="clJob" class="small" style="margin-top:8px"></div>
       </div></div>
     <div class="kgrid" id="clKpis"></div>
@@ -632,6 +662,31 @@
   </section>
 
   <!-- ================= ANALYZE ================= -->
+  <section class="page" id="page-builder">
+    <div class="panel"><div class="ph"><b>🧪 New case build — upload the evidence of a compromised system</b><div class="spacer"></div><span class="small" id="bOcr" style="color:#b9c7db"></span></div>
+      <div class="pb">
+        <div class="bform">
+          <label>Case title *<input id="bTitle" maxlength="160" placeholder="e.g. Finance PC compromise, Oct 2026"></label>
+          <label>Reference (CERT-In / FIR / case no.)<input id="bRef" maxlength="120" placeholder="e.g. CIVN-2026-0412"></label>
+          <label>Affected system<input id="bSystem" maxlength="120" placeholder="host name (optional: read from the audit report)"></label>
+          <label class="bwide">Notes for the case study<textarea id="bNotes" rows="2" maxlength="4000" placeholder="How it was detected, who reported it, what was done so far…"></textarea></label>
+        </div>
+        <label class="drop" id="bDrop" for="bFile"><b>Drop the collected evidence here</b> or click to choose — many files at once<br>
+          <span class="small">Logs (.evtx, syslog, firewall / proxy / DNS / VPN exports, CSV / JSON), KAPE / triage .zip, WinAudit &amp; audit reports, CERT-In notice and other reports (PDF, scanned PDF, HTML, DOCX), screenshots &amp; photos (OCR), phishing e-mail (.eml), memory &amp; disk images. Everything stays on this machine.</span></label>
+        <input type="file" id="bFile" multiple class="hidden">
+        <div id="bFiles"></div>
+        <div class="row" style="gap:10px;margin-top:10px;flex-wrap:wrap;align-items:center">
+          <button class="btn primary" id="bGo">▶ Build case study &amp; forensic report</button>
+          <label class="small" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="bAi" checked> Local AI writes the narrative (checked against the facts; rules are used when the AI is offline)</label>
+          <span class="small muted" id="bUpMsg"></span></div>
+      </div></div>
+    <div class="panel"><div class="ph"><b>⏱ Builds</b><div class="spacer"></div><span class="small" style="color:#b9c7db">run in the background, one at a time — you can leave this page</span></div>
+      <div id="bList"></div></div>
+    <div id="bDetail"></div>
+    <div class="panel"><div class="ph"><b>📋 When a system is compromised — what to collect and what forensics to do</b><div class="spacer"></div><a class="btn sm" href="/api/builder/guide.md" download>⬇ Checklist (Markdown)</a></div>
+      <div class="pb" id="bGuide"><span class="muted">Loading…</span></div></div>
+  </section>
+
   <section class="page" id="page-analyze">
     <div class="card">
       <div class="row">
@@ -1107,7 +1162,8 @@ const PAGES = { dashboard: ["SOC Dashboard", "Imported-log security operations a
   branding: ["Branding", "Application name, logo, colours and report labels"],
   forensics: ["Forensics", "The analysis by attack type: what happened, what each device did, what to do and how to investigate"],
   history: ["History & Learning", "Stored analyses and logs, and what the agent has learned from them"],
-  caselib: ["Case Library", "Import case reports (PDF / HTML) - the type of crime, attack patterns, ATT&CK techniques and indicators are extracted automatically"] };
+  caselib: ["Case Library", "Import case reports (PDF / HTML / DOCX / scanned PDF / images) - the type of crime, attack patterns, ATT&CK techniques and indicators are extracted automatically"],
+  builder: ["Case Builder", "Upload the evidence of a compromised system - the case study and forensic report are built in the background"] };
 function showPage(p) {
   $$("nav button").forEach((b) => b.classList.toggle("active", b.dataset.page === p));
   $$(".page").forEach((s) => s.classList.toggle("active", s.id === "page-" + p));
@@ -2931,6 +2987,7 @@ async function openCaseReport(id) {
       <a class="btn sm" href="/api/cases/export?id=${c.id}&format=md" download>⬇ Markdown</a>
       <a class="btn sm" href="/api/cases/export?id=${c.id}&format=json" download>⬇ JSON</a>
       <a class="btn sm" href="/api/cases/file?id=${c.id}" download>⬇ Original</a>
+      ${c.origin && c.origin.build ? `<a class="btn sm" href="/api/builder/file?id=${c.origin.build}&doc=forensic_report&format=pdf" download>🔬 Forensic report</a><a class="btn sm" href="/api/builder/file?id=${c.origin.build}&doc=case_study&format=pdf" download>📘 Case study PDF</a>` : ""}
       <button class="btn sm" id="crRe" title="Run the extractor again (after an upgrade)">↻ Re-analyse</button>
       <button class="btn sm" id="crDel" style="color:var(--critical)">🗑 Delete</button></div>
     <div id="crHuntOut"></div>
@@ -2979,16 +3036,223 @@ async function openCaseReport(id) {
     } catch (e) { o.innerHTML = `<p class="muted">${esc(e.message)}</p>`; }
   };
 }
+// ------------------------------------------------------------------ Case Builder
+const B = {sel: null, last: 0, pending: [], state: {}, stages: [], guide: null, plat: null, timer: null, ticker: null, busy: false, facts: {}};
+const bDur = (s) => { s = Math.max(0, Math.round(s || 0)); return s >= 3600 ? `${Math.floor(s / 3600)}h ${String(Math.floor(s % 3600 / 60)).padStart(2, "0")}m` : s >= 60 ? `${Math.floor(s / 60)}m ${String(s % 60).padStart(2, "0")}s` : `${s}s`; };
+const bSize = (n) => { n = +n || 0; for (const u of ["B", "KB", "MB", "GB", "TB"]) { if (n < 1024 || u === "TB") return u === "B" ? `${n} B` : `${n.toFixed(1)} ${u}`; n /= 1024; } };
+const BST = {draft: ["Draft", "var(--muted)"], queued: ["Queued", "var(--medium)"], running: ["Running", "var(--brand-hi)"], done: ["Done", "var(--green)"],
+  error: ["Failed", "var(--critical)"], cancelled: ["Cancelled", "var(--muted)"], interrupted: ["Interrupted", "var(--high)"]};
+const bPill = (s) => `<span class="pill" style="--c:${(BST[s] || BST.draft)[1]}">${esc((BST[s] || [s])[0])}</span>`;
+const bActive = () => $("#page-builder").classList.contains("active");
+const live = (s) => s === "running" || s === "queued";
+
+function bRemember(b) { B.state[b.id] = {status: b.status, elapsed: +b.elapsed || 0, eta: b.eta, at: Date.now(), pct: +b.pct || 0}; }
+function bClock(id) {
+  const s = B.state[id]; if (!s) return {el: 0, eta: null};
+  const dt = (Date.now() - s.at) / 1000;
+  return s.status === "running" ? {el: s.elapsed + dt, eta: s.eta == null ? null : Math.max(0, s.eta - dt)} : {el: s.elapsed, eta: s.status === "done" ? 0 : null};
+}
+function bTick() {
+  for (const el of $$("[data-bel]")) el.textContent = bDur(bClock(el.dataset.bel).el);
+  for (const el of $$("[data-beta]")) { const c = bClock(el.dataset.beta), st = (B.state[el.dataset.beta] || {}).status;
+    el.textContent = st === "running" ? (c.eta == null || (B.state[el.dataset.beta].pct || 0) < 2 ? "estimating…" : (c.eta < 5 ? "almost done" : "≈ " + bDur(c.eta) + " left")) : st === "queued" ? "waiting" : st === "done" ? "finished" : "—"; }
+}
+
+function renderPending() {
+  const box = $("#bFiles");
+  box.innerHTML = B.pending.length ? `<div class="small muted" style="margin:10px 0 4px">${B.pending.length} file(s), ${bSize(B.pending.reduce((a, f) => a + f.size, 0))}</div>` +
+    B.pending.map((f, i) => `<div class="bfile"><span>${f._icon}</span><span class="mono" style="word-break:break-all">${esc(f.name)}</span><span class="progress"><i id="bp${i}"></i></span><span class="muted">${bSize(f.size)}</span><button class="btn sm" data-brm="${i}" title="Remove">✕</button></div>`).join("") : "";
+  $$("[data-brm]").forEach((b) => b.onclick = () => { B.pending.splice(+b.dataset.brm, 1); renderPending(); });
+}
+function iconFor(n) {
+  n = n.toLowerCase();
+  if (/\.evtx$|\.log$|\.jsonl?$|\.cef$|\.csv$|syslog|\.xml$/.test(n)) return "📜";
+  if (/\.(png|jpe?g|tiff?|bmp|gif|webp)$/.test(n)) return "🖼️";
+  if (/\.(mem|vmem|lime|dmp|raw|e01|dd|img|001|vmdk|vhdx?)$/.test(n)) return "💽";
+  if (/\.zip$/.test(n)) return "🗜️"; if (/\.eml$/.test(n)) return "✉️";
+  return "📄";
+}
+function addPending(files) { for (const f of files) { f._icon = iconFor(f.name); B.pending.push(f); } renderPending(); }
+$("#bFile").onchange = (e) => { if (e.target.files.length) addPending(e.target.files); e.target.value = ""; };
+{ const dz = $("#bDrop");
+  ["dragenter", "dragover"].forEach((ev) => dz.addEventListener(ev, (e) => { e.preventDefault(); dz.classList.add("over"); }));
+  ["dragleave", "drop"].forEach((ev) => dz.addEventListener(ev, (e) => { e.preventDefault(); dz.classList.remove("over"); }));
+  dz.addEventListener("drop", (e) => { if (e.dataTransfer.files.length) addPending(e.dataTransfer.files); }); }
+
+function xhrUpload(url, file, onp) {
+  return new Promise((res, rej) => {
+    const x = new XMLHttpRequest(); x.open("POST", url); x.setRequestHeader("Content-Type", "application/octet-stream");
+    x.upload.onprogress = (e) => { if (e.lengthComputable) onp(e.loaded / e.total); };
+    x.onload = () => { let d = {}; try { d = JSON.parse(x.responseText); } catch (e) { /* */ }
+      if (x.status === 401) { location.reload(); return; } x.status < 300 ? res(d) : rej(new Error(d.error || x.statusText)); };
+    x.onerror = () => rej(new Error("network error")); x.send(file);
+  });
+}
+$("#bGo").onclick = async () => {
+  if (B.busy) return;
+  const title = $("#bTitle").value.trim();
+  if (!title) { toast("Give the case a title"); $("#bTitle").focus(); return; }
+  if (!B.pending.length) { toast("Add the evidence files first"); return; }
+  B.busy = true; $("#bGo").disabled = true;
+  const msg = $("#bUpMsg");
+  try {
+    const b = await api("/api/builder/create", {title, ref: $("#bRef").value.trim(), system: $("#bSystem").value.trim(), notes: $("#bNotes").value.trim(), use_ai: $("#bAi").checked});
+    const total = B.pending.reduce((a, f) => a + f.size, 0); let done = 0; const t0 = Date.now();
+    for (const [i, f] of B.pending.entries()) {
+      msg.textContent = `Uploading ${i + 1}/${B.pending.length}: ${f.name}…`;
+      await xhrUpload(`/api/upload/builder?id=${b.id}&name=${encodeURIComponent(f.name)}`, f, (p) => {
+        const bar = $("#bp" + i); if (bar) bar.style.width = (p * 100).toFixed(1) + "%";
+        const sent = done + p * f.size, sp = sent / Math.max(0.5, (Date.now() - t0) / 1000);
+        msg.textContent = `Uploading ${i + 1}/${B.pending.length}: ${f.name} — ${bSize(sent)} of ${bSize(total)}${sp > 0 ? `, ≈ ${bDur((total - sent) / sp)} left` : ""}`; });
+      done += f.size;
+    }
+    await api("/api/builder/start", {id: b.id});
+    msg.textContent = ""; B.pending = []; renderPending();
+    ["#bTitle", "#bRef", "#bSystem", "#bNotes"].forEach((s) => $(s).value = "");
+    B.sel = b.id; B.last = 0; toast("Build started — it runs in the background");
+    await loadBuilder();
+  } catch (e) { msg.textContent = ""; toast("Error: " + e.message); }
+  finally { B.busy = false; $("#bGo").disabled = false; }
+};
+
+async function loadBuilder() {
+  let d; try { d = await api("/api/builder/list"); } catch (e) { $("#bList").innerHTML = `<div class="empty-s">${esc(e.message)}</div>`; return; }
+  B.stages = d.stages;
+  const o = d.ocr; $("#bOcr").textContent = o.available ? `OCR: Tesseract (${o.using})` : "OCR not installed — scanned pages and screenshots cannot be read";
+  d.builds.forEach(bRemember);
+  $("#bList").innerHTML = d.builds.length ? d.builds.map((b) => `<div class="bcard ${b.id === B.sel ? "sel" : ""}" data-bid="${b.id}">
+      <div><div class="t">#${b.id} ${esc(b.title)} ${bPill(b.status)}</div>
+        <div class="m">${esc([b.ref, b.system, b.files != null ? b.files + " evidence files" : "", b.verdict ? `${b.verdict.crime_type} · ${b.verdict.findings} findings · ${b.verdict.indicators} IoCs` : "", b.error ? "⚠ " + b.error : ""].filter(Boolean).join(" · "))}</div></div>
+      <div>${live(b.status) ? `<div class="small">${b.status === "running" ? `<span class="bspin"></span> <span class="bst">${esc(bStageName(b))}</span>` : "waiting for the build before it"} · <span class="bpc">${Math.round(b.pct || 0)}</span>%</div><div class="progress"><i style="width:${b.pct || 0}%"></i></div>` : b.status === "done" ? '<div class="small">✔ case study &amp; forensic report ready</div>' : ""}</div>
+      <div class="btime"><span data-bel="${b.id}">${bDur(b.elapsed)}</span><br><span class="muted" data-beta="${b.id}"></span></div></div>`).join("")
+    : '<div class="empty-s">No builds yet — fill in the form, drop the evidence and press Build.</div>';
+  $$("#bList [data-bid]").forEach((r) => r.onclick = () => { B.sel = +r.dataset.bid; B.last = 0; loadBuilder(); });
+  if (!B.sel && d.builds.length) B.sel = d.builds[0].id;
+  if (B.sel) await loadBuild(true); else $("#bDetail").innerHTML = "";
+  bTick();
+  if (!B.guide) loadGuide();
+}
+
+async function loadBuild(full) {
+  full = full || !$("#bCon") || +$("#bDetail").dataset.id !== B.sel;
+  let b; try { b = await api(`/api/builder/get?id=${B.sel}&since=${full ? 0 : B.last}`); } catch (e) { $("#bDetail").innerHTML = ""; B.sel = null; return; }
+  bRemember(b);
+  if (full) renderBuild(b);
+  else if (["done", "error", "cancelled", "interrupted"].includes(b.status)) return loadBuild(true);
+  else updateBuild(b);
+  const con = $("#bCon"), atEnd = con.scrollHeight - con.scrollTop - con.clientHeight < 40;
+  for (const l of b.log) {
+    const div = document.createElement("div"); div.className = l.level;
+    div.innerHTML = `<span class="ts">+${bDur(l.t).padStart(7)} ${esc(l.ts.slice(11))}</span>  ${esc(l.msg)}`; con.appendChild(div); B.last = l.id;
+  }
+  if (b.log.length && (atEnd || full)) con.scrollTop = con.scrollHeight;
+  if (b.status === "done" && !B.facts[b.id]) loadFacts(b.id);
+}
+
+function stepsHtml(b) {
+  const idx = B.stages.findIndex((s) => s.key === b.stage);
+  return B.stages.map((s, i) => { let c = "", ic = "○";
+    if (b.status === "done" || (idx >= 0 && i < idx)) { c = "done"; ic = "✔"; }
+    else if (i === idx && b.status === "running") { c = "cur"; ic = '<span class="bspin"></span>'; }
+    else if (i === idx && ["error", "cancelled", "interrupted"].includes(b.status)) { c = "bad"; ic = "✖"; }
+    return `<div class="bstep ${c}"><i>${ic}</i>${esc(s.name)}</div>`; }).join("");
+}
+function renderBuild(b) {
+  const st = b.summary || {};
+  const out = (doc, label) => `<div class="row" style="gap:6px;align-items:center;flex-wrap:wrap"><b style="min-width:130px">${label}</b>
+      ${["pdf", "html", "md"].filter((f) => b.outputs.includes(`${doc}.${f}`)).map((f) => `<a class="btn sm ${f === "pdf" ? "primary" : ""}" href="/api/builder/file?id=${b.id}&doc=${doc}&format=${f}" download>⬇ ${f.toUpperCase()}</a>`).join("")}
+      ${b.outputs.includes(doc + ".pdf") ? `<a class="btn sm" href="/api/builder/file?id=${b.id}&doc=${doc}&format=pdf&inline=1" target="_blank" rel="noopener">👁 View</a>` : ""}</div>`;
+  $("#bDetail").dataset.id = b.id;
+  $("#bDetail").innerHTML = `<div class="panel"><div class="ph"><b>#${b.id} ${esc(b.title)}</b> ${bPill(b.status)}<div class="spacer"></div>
+      ${live(b.status) ? '<button class="btn sm" id="bCancel">■ Cancel</button>' : ""}
+      ${["done", "error", "cancelled", "interrupted"].includes(b.status) ? '<button class="btn sm" id="bRerun">↻ Run again</button>' : ""}
+      ${!live(b.status) ? '<button class="btn sm" id="bDel" style="color:var(--critical)">🗑 Delete</button>' : ""}</div>
+    <div class="pb">
+      <div class="bclock"><div><span>Elapsed</span><b data-bel="${b.id}">${bDur(b.elapsed)}</b></div>
+        <div><span>Time left</span><b data-beta="${b.id}" style="font-size:18px"></b></div>
+        <div><span>Progress</span><b id="bPct">${Math.round(b.status === "done" ? 100 : b.pct || 0)}%</b></div>
+        <div><span>Now</span><b id="bNow" style="font-size:15px;font-family:inherit">${esc(b.status === "running" ? (B.stages.find((s) => s.key === b.stage) || {}).name || "starting" : (BST[b.status] || [b.status])[0])}${b.queue_position ? ` (position ${b.queue_position} in the queue)` : ""}</b></div>
+        <div class="small muted">${b.started ? "started " + esc(b.started) : "created " + esc(b.created)}${b.finished ? " · finished " + esc(b.finished) : ""}${b.ref ? " · " + esc(b.ref) : ""}</div></div>
+      <div class="progress" style="height:8px"><i id="bBar" style="width:${b.status === "done" ? 100 : b.pct || 0}%"></i></div>
+      <div class="bsteps" id="bSteps">${stepsHtml(b)}</div>
+      ${b.status === "done" ? `<div class="kgrid" style="margin:10px 0">${[["Type of crime", st.crime_type, st.severity, "var(--orange)"], ["Findings", st.findings, "in the evidence", "var(--critical)"], ["ATT&CK", st.techniques, "techniques", "var(--medium)"], ["Indicators", st.indicators, "for hunting", "var(--green)"], ["Evidence", st.evidence_count, `${fmtN(st.events || 0)} events`, "var(--brand-hi)"], ["Missing P1 evidence", st.gaps_p1, "see completeness", "var(--high)"]]
+          .map(([l, v, s, c]) => `<div class="ktile" style="--kc:${c}"><div class="l">${esc(l)}</div><div class="v" style="${typeof v === "string" ? "font-size:16px" : ""}">${esc(v == null ? "–" : v)}</div><div class="s">${esc(s || "")}</div></div>`).join("")}</div>
+        <div class="callout" style="margin:8px 0;padding:10px 12px;border-left:4px solid var(--green);background:var(--surface2);border-radius:8px"><b>${esc(st.verdict || "")}</b> · narrative by ${esc(st.narrative_by === "rules" ? "rules (AI offline / off)" : "local AI, fact-checked")}</div>
+        <div style="display:grid;gap:8px;margin:10px 0">${out("case_study", "📘 Case study")}${out("forensic_report", "🔬 Forensic report")}
+          <div class="row" style="gap:6px;flex-wrap:wrap"><b style="min-width:130px">📚 Case Library</b>${b.case_id ? `<button class="btn sm" id="bOpenCase">Open case #${b.case_id}</button>` : ""}<a class="btn sm" href="/api/builder/file?id=${b.id}&doc=facts&format=json" download>⬇ Facts (JSON)</a></div></div>
+        <div id="bGaps"></div>` : ""}
+      <h3 style="margin:14px 0 6px;font-size:14px">What the backend is doing</h3>
+      <div class="bconsole" id="bCon" aria-live="polite"></div>
+      <details style="margin-top:10px"><summary class="small" style="cursor:pointer">Evidence files (${b.evidence.length})</summary>
+        <table class="stbl">${b.evidence.map((e) => `<tr><td>${iconFor(e.name)}</td><td class="mono" style="word-break:break-all">${esc(e.name)}</td><td class="num">${bSize(e.bytes)}</td></tr>`).join("")}</table></details>
+    </div></div>`;
+  B.last = 0;
+  const bind = (id, fn) => { const el = $(id); if (el) el.onclick = fn; };
+  bind("#bCancel", async () => { await api("/api/builder/cancel", {id: b.id}); toast("Cancelling…"); loadBuilder(); });
+  bind("#bRerun", async () => { try { await api("/api/builder/start", {id: b.id}); B.last = 0; delete B.facts[b.id]; loadBuilder(); } catch (e) { toast("Error: " + e.message); } });
+  bind("#bDel", async () => { if (!confirm("Delete this build, its evidence copy and its reports? (The Case Library case stays.)")) return; await api("/api/builder/delete", {id: b.id}); B.sel = null; loadBuilder(); });
+  bind("#bOpenCase", () => { showPage("caselib"); setTimeout(() => openCaseReport(b.case_id), 300); });
+  if (B.facts[b.id]) renderGaps(B.facts[b.id]);
+}
+function updateBuild(b) {
+  if ($("#bPct")) $("#bPct").textContent = Math.round(b.pct || 0) + "%";
+  if ($("#bBar")) $("#bBar").style.width = (b.pct || 0) + "%";
+  if ($("#bNow")) $("#bNow").textContent = b.status === "running" ? (B.stages.find((s) => s.key === b.stage) || {}).name || "starting" : (BST[b.status] || [b.status])[0] + (b.queue_position ? ` (position ${b.queue_position} in the queue)` : "");
+  if ($("#bSteps")) $("#bSteps").innerHTML = stepsHtml(b);
+}
+async function loadFacts(id) {
+  try { const r = await fetch(`/api/builder/file?id=${id}&doc=facts&format=json`); if (!r.ok) return; B.facts[id] = await r.json(); if (B.sel === id) renderGaps(B.facts[id]); } catch (e) { /* */ }
+}
+function renderGaps(f) {
+  const el = $("#bGaps"); if (!el || !f.gaps) return;
+  el.innerHTML = `<h3 style="margin:14px 0 6px;font-size:14px">Evidence completeness</h3>` + f.gaps.map((p) => `<details ${p.items.some((i) => !i.provided && i.priority === "P1") ? "open" : ""} style="margin:4px 0">
+      <summary style="cursor:pointer"><b>${esc(p.name)}</b> — ${p.provided} of ${p.total} provided</summary>
+      <table class="stbl"><tr><th>Priority</th><th>Evidence</th><th>Provided</th><th>How to collect</th></tr>${p.items.map((i) => `<tr><td class="nw">${esc(i.priority)}</td><td><b>${esc(i.what)}</b><br><span class="muted" style="font-size:12px">${esc(i.why)}</span></td><td>${i.provided ? "✅ " + esc(i.files.slice(0, 3).join(", ")) : "❌ missing"}</td><td>${i.provided ? "" : i.how.slice(0, 3).map((c) => `<div class="gcode">${esc(c)}</div>`).join("")}</td></tr>`).join("")}</table></details>`).join("");
+}
+
+async function loadGuide() {
+  try { B.guide = await api("/api/builder/guide"); } catch (e) { $("#bGuide").innerHTML = `<span class="muted">${esc(e.message)}</span>`; return; }
+  const g = B.guide; B.plat = B.plat || g.platforms[0].id;
+  const plat = g.platforms.find((p) => p.id === B.plat);
+  $("#bGuide").innerHTML = `<h3 style="margin:0 0 8px;font-size:14px">Golden rules</h3><div class="grules">${g.golden_rules.map((r) => `<div class="grule"><b>${esc(r.title)}</b>${esc(r.text)}</div>`).join("")}</div>
+    <h3 style="margin:16px 0 8px;font-size:14px">Order of volatility — collect top to bottom</h3>
+    <table class="stbl"><tr><th>#</th><th>Evidence</th><th>How</th></tr>${g.volatility.map((v) => `<tr><td class="idx">${v.order}</td><td><b>${esc(v.what)}</b></td><td class="muted">${esc(v.how)}</td></tr>`).join("")}</table>
+    <h3 style="margin:16px 0 8px;font-size:14px">What to collect</h3>
+    <div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:8px">${g.platforms.map((p) => `<button class="chip ${p.id === B.plat ? "active" : ""}" data-gp="${p.id}">${esc(p.name)}</button>`).join("")}</div>
+    <table class="stbl"><tr><th>Priority</th><th>Evidence and why</th><th>How (read-only)</th></tr>${plat.items.map((i) => `<tr><td class="nw"><b>${esc(i.priority)}</b></td><td><b>${esc(i.what)}</b><br><span class="muted" style="font-size:12.5px">${esc(i.why)}</span></td><td>${i.how.map((c) => `<div class="gcode">${esc(c)}</div>`).join("")}</td></tr>`).join("")}</table>
+    <h3 style="margin:16px 0 8px;font-size:14px">What forensics to do</h3>
+    ${g.analysis.map((a) => `<details style="margin:4px 0"><summary style="cursor:pointer"><b>${esc(a.phase)}</b></summary><ul style="margin:6px 0 6px 20px">${a.steps.map((s) => `<li>${esc(s)}</li>`).join("")}</ul><div class="small" style="margin-left:4px">🤖 <b>In this portal:</b> ${esc(a.portal)}</div></details>`).join("")}`;
+  $$("[data-gp]").forEach((b) => b.onclick = () => { B.plat = b.dataset.gp; loadGuide(); });
+}
+
+function bStageName(b) { return (B.stages.find((s) => s.key === b.stage) || {}).name || "starting"; }
+function builderPoll() {
+  clearInterval(B.timer); clearInterval(B.ticker);
+  B.ticker = setInterval(() => { if (bActive()) bTick(); }, 1000);
+  let n = 0;
+  B.timer = setInterval(async () => {
+    if (!bActive() || B.busy) return;
+    n++;
+    const anyLive = Object.values(B.state).some((s) => live(s.status));
+    if (B.sel && live((B.state[B.sel] || {}).status)) await loadBuild(false);
+    if (anyLive && n % 2 === 0) { const keep = B.sel; const d = await api("/api/builder/list").catch(() => null);
+      if (d) { const changed = d.builds.some((b) => (B.state[b.id] || {}).status !== b.status); d.builds.forEach(bRemember);
+        if (changed) { B.sel = keep; loadBuilder(); } else d.builds.forEach((b) => { const row = $(`#bList [data-bid="${b.id}"]`); if (!row) return; const r = row.querySelector(".progress i"); if (r) r.style.width = (b.pct || 0) + "%";
+          const st = row.querySelector(".bst"), pc = row.querySelector(".bpc"); if (st) st.textContent = bStageName(b); if (pc) pc.textContent = Math.round(b.pct || 0); }); } }
+  }, 1500);
+}
+
 window.socPage = (p) => {
   active = p; clearInterval(dTimer); clearInterval(mTimer);
   if (p === "dashboard") { loadDashboard(); dTimer = setInterval(loadDashboard, 30000); }
   if (p === "alerts") { $$("#qTabs button.active")[0]?.dataset.qt === "cases" ? loadCases() : loadAlerts(); }
   if (p === "systems") { loadSystems(); mTimer = setInterval(loadSystems, 5000); }
   if (p === "caselib") loadCaseLib();
+  if (p === "builder") { loadBuilder(); builderPoll(); }
 };
 badges(); setInterval(badges, 30000);
 addEventListener("hashchange", () => { const h = location.hash.slice(1) || "dashboard"; if (Object.prototype.hasOwnProperty.call(PAGES, h) && !$("#page-" + h).classList.contains("active")) showPage(h); });
-{ const h = location.hash.slice(1) || "dashboard"; if (["dashboard", "alerts", "systems", "caselib"].includes(h)) window.socPage(h); }
+{ const h = location.hash.slice(1) || "dashboard"; if (["dashboard", "alerts", "systems", "caselib", "builder"].includes(h)) window.socPage(h); }
 })();
 </script>
 

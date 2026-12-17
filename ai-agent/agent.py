@@ -125,6 +125,11 @@ DEFAULTS = {
     "hunt_fulltext": True,    # word / phrase index on the raw records (faster text search, larger store)
     "alert_queue_enabled": True,   # analyses, EVTX cases and hunting imports raise alerts in the SOC queue
     "cases_feed_enabled": True,    # Case Library indicators are matched against imported logs (config/ioc/case-library.csv)
+    "case_builder_ai": True,       # Case Builder: the local AI writes the case-study narrative (checked against the facts)
+    "builder_max_upload_mb": 8192, # Case Builder: largest single evidence file (memory / disk images can be large)
+    "builder_image_scan_gb": 64,   # Case Builder: how much of each memory / disk image is searched for indicators
+    "ocr_enabled": True,           # OCR scanned PDFs and images (needs Tesseract: apt install tesseract-ocr poppler-utils)
+    "ocr_languages": "auto",       # 'auto' = English (+ Hindi when installed), or e.g. 'eng+hin'
     "auto_hunt_on_import": True,   # run hunt packs, Sigma rules, saved hunts and IoC hits on every import
     "auto_hunt_sigma": True,
     "monitor_enabled": True,       # Systems monitor: ping / TCP up-down checks of the device list
@@ -1033,6 +1038,8 @@ class Handler(BaseHTTPRequestHandler):
             return soc_api.get(self, path)
         if path.startswith("/api/cases/"):
             return case_api.get(self, path)
+        if path.startswith("/api/builder/"):
+            return case_api.builder_get(self, path)
         if path == "/api/ssh/ws":
             return soc_api.websocket(self)
         if path == "/ssh":
@@ -1186,6 +1193,8 @@ class Handler(BaseHTTPRequestHandler):
             return self._upload()
         if path == "/api/upload/case":
             return case_api.upload(self)
+        if path == "/api/upload/builder":
+            return case_api.builder_upload(self)
         try:
             body = self._json_body(64 * 1024 if public else MAX_BODY)
         except ValueError as e:
@@ -1201,6 +1210,8 @@ class Handler(BaseHTTPRequestHandler):
             return soc_api.post(self, path, body)
         if path.startswith("/api/cases/"):
             return case_api.post(self, path, body)
+        if path.startswith("/api/builder/"):
+            return case_api.builder_post(self, path, body)
         if path == "/api/logout":
             return self._logout(bool(body.get("everywhere")))
         if path == "/api/analyze":
