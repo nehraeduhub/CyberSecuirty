@@ -1,4 +1,4 @@
-# साइबर जाल: Hostinger par app ki tarah launch
+# Cyber Rakshak – डिजिटल सुरक्षा की जंग: Hostinger par app ki tarah launch
 
 Game ek **installable web app (PWA)** hai. Hostinger par upload karte hi log ise browser mein khel sakte hain,
 "Install app" / "Add to Home screen" se phone par app ki tarah rakh sakte hain, aur ek baar khulne ke baad yeh offline bhi chalta hai.
@@ -47,8 +47,8 @@ HTTPS ke bina app install nahi hoga aur offline nahi chalega. `.htaccess` sabko 
 
 Phone par `https://game.techguardians.in` kholein:
 
-- [ ] Start screen par Tech Guardians logo, "साइबर जाल", "रचनाकार: RJ Nehra" dikhe.
-- [ ] Case board par 20 case hon (har case 2–3 minute ka) (pehla khula, baaki ek-ek karke khulenge).
+- [ ] Start screen par Tech Guardians logo, "Cyber Rakshak – डिजिटल सुरक्षा की जंग", "रचनाकार: RJ Nehra" dikhe.
+- [ ] Level board par 10 stage tabs hon; STAGE 01 (Digital Trap) ke 10 level khelne layak hon (har level 10–12 minute ka). Pehla level khula, baaki ek-ek karke khulenge; level 11–101 "agle update" mein.
 - [ ] Chrome menu (⋮) mein **Install app** / **Add to Home screen** aaye; install ke baad icon par TG shield ho.
 - [ ] Ek case shuru karke internet band karein: game chalta rahe.
 
