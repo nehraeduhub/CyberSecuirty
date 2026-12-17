@@ -1,0 +1,248 @@
+"""HTTP routes of the SOC dashboard, alert queue / cases, systems monitor and browser SSH."""
+import re
+import secrets
+from pathlib import Path
+from urllib.parse import parse_qs, urlparse
+
+import config_store
+import monitor
+import soc
+import webssh
+
+STATIC = Path(__file__).resolve().parent / "static"
+VENDOR = {"xterm.js": "application/javascript; charset=utf-8", "addon-fit.js": "application/javascript; charset=utf-8",
+          "xterm.css": "text/css; charset=utf-8", "LICENSE-xterm.txt": "text/plain; charset=utf-8"}
+
+
+def _q(h):
+    return {k: v[0] for k, v in parse_qs(urlparse(h.path).query).items()}
+
+
+def _int(v, default=0):
+    try:
+        return int(v)
+    except (TypeError, ValueError):
+        return default
+
+
+def dashboard(h):
+    import hunt
+    out = {"soc": soc.stats()}
+    try:
+        st = hunt.stats()
+        out["hunt"] = {"events": st.get("events", 0), "first": st.get("first"), "last": st.get("last"),
+                       "bytes": st.get("bytes", 0), "files": st.get("files", 0), "ioc_hits": st.get("ioc_hits", 0),
+                       "sources": st.get("sources") or {}, "datasets": len(st.get("datasets") or []),
+                       "recent_datasets": [{k: d.get(k) for k in ("id", "name", "kind", "created", "events", "files",
+                                                                   "first", "last")}
+                                           for d in (st.get("datasets") or [])[:6]]}
+    except Exception as e:  # noqa: BLE001 - the dashboard always renders
+        out["hunt"] = {"error": str(e)[:200]}
+    try:
+        out["coverage"] = coverage()
+    except Exception as e:  # noqa: BLE001
+        out["coverage"] = {"error": str(e)[:200]}
+    m = monitor.status()
+    out["monitor"] = {"summary": m["summary"], "running": m["running"],
+                      "down": sorted([{"id": d["id"], "name": d.get("name"), "ip": d["ip"],
+                                       "category": d.get("category"), "for_s": d.get("for_s"),
+                                       "critical": d.get("critical")}
+                                      for d in m["devices"] if d["status"] == "down"],
+                                     key=lambda d: -(d["for_s"] or 0))[:10]}
+    out["monitor_enabled"] = bool(h.cfg.get("monitor_enabled", True))
+    return out
+
+
+def coverage(days=14):
+    """Log sources x days: how many events of each source type were imported for each day (gaps stand out)."""
+    import hunt
+    if not hunt.db_path().exists():
+        return {"days": [], "rows": []}
+    from datetime import datetime, timedelta, timezone
+    end = datetime.now(timezone.utc)
+    start = (end - timedelta(days=days - 1)).strftime("%Y-%m-%d")
+    conn = hunt.connect()
+    try:
+        last = conn.execute("SELECT MAX(substr(ts,1,10)) FROM events").fetchone()[0]
+        if last and last < start:              # imported history is older: show its last 14 days instead
+            end = datetime.strptime(last, "%Y-%m-%d")
+            start = (end - timedelta(days=days - 1)).strftime("%Y-%m-%d")
+        hunt._deadline(conn, 8)
+        rows = conn.execute("SELECT COALESCE(source_type,'other') st, substr(ts,1,10) d, COUNT(*) FROM events "
+                            "WHERE ts >= ? AND ts < ? GROUP BY st, d",
+                            (start, (end + timedelta(days=1)).strftime("%Y-%m-%d"))).fetchall()
+    finally:
+        conn.close()
+    dlist = [(end - timedelta(days=days - 1 - i)).strftime("%Y-%m-%d") for i in range(days)]
+    by = {}
+    for st, d, c in rows:
+        by.setdefault(st, {})[d] = c
+    return {"days": dlist, "rows": [{"source": k, "counts": [v.get(d, 0) for d in dlist], "total": sum(v.values())}
+                                    for k, v in sorted(by.items(), key=lambda kv: -sum(kv[1].values()))][:20]}
+
+
+# ------------------------------------------------------------------ GET
+
+def get(h, path):
+    q = _q(h)
+    try:
+        if path == "/api/soc/dashboard":
+            return h._send(200, dashboard(h))
+        if path == "/api/soc/alerts":
+            return h._send(200, soc.list_alerts(q.get("status") or None, q.get("severity") or None,
+                                                q.get("source") or None, q.get("q") or None, q.get("owner") or None,
+                                                _int(q.get("case")) or None, _int(q.get("limit"), 200),
+                                                _int(q.get("offset"), 0)))
+        if path == "/api/soc/alert":
+            a = soc.get_alert(_int(q.get("id")))
+            return h._send(200, a) if a else h._send(404, {"error": "no such alert"})
+        if path == "/api/soc/cases":
+            return h._send(200, {"cases": soc.list_cases(q.get("status") or None)})
+        if path == "/api/soc/case":
+            c = soc.get_case(_int(q.get("id")))
+            return h._send(200, c) if c else h._send(404, {"error": "no such case"})
+        if path == "/api/soc/stats":
+            return h._send(200, soc.stats())
+        if path == "/api/monitor/status":
+            st = monitor.status()
+            ok, why = webssh.available()
+            st.update(enabled=bool(h.cfg.get("monitor_enabled", True)),
+                      ssh={"enabled": bool(h.cfg.get("ssh_enabled", True)) and ok, "reason": why if ok is False else
+                           ("" if h.cfg.get("ssh_enabled", True) else "turned off in Settings (ssh_enabled)"),
+                           "sessions": webssh.sessions()})
+            return h._send(200, st)
+        if path == "/api/monitor/events":
+            return h._send(200, {"events": monitor.events(_int(q.get("limit"), 200))})
+        if path == "/api/monitor/export":
+            return h._send(200, monitor.export_csv(), "text/csv; charset=utf-8",
+                           {"Content-Disposition": 'attachment; filename="devices.csv"'})
+    except ValueError as e:
+        return h._send(400, {"error": str(e)})
+    return h._send(404, {"error": "not found"})
+
+
+# ------------------------------------------------------------------ POST
+
+def post(h, path, body):
+    actor = h._actor()
+    try:
+        if path == "/api/soc/alerts/update":
+            n = soc.update_alerts(body.get("ids") or [], actor, body.get("status"),
+                                  body.get("owner") if "owner" in body else None,
+                                  body.get("case_id") if "case_id" in body else None,
+                                  str(body.get("note") or "")[:4000] or None)
+            return h._send(200, {"updated": n})
+        if path == "/api/soc/cases/create":
+            cid = soc.create_case(str(body.get("title") or ""), actor, body.get("severity") or "medium",
+                                  str(body.get("owner") or ""), str(body.get("description") or ""),
+                                  body.get("alert_ids") or [])
+            return h._send(200, {"id": cid})
+        if path == "/api/soc/cases/update":
+            ok = soc.update_case(_int(body.get("id")), actor, body.get("status"),
+                                 body.get("owner") if "owner" in body else None, body.get("severity"),
+                                 body.get("title"), str(body.get("note") or "")[:4000] or None,
+                                 body.get("checklist"), str(body.get("closure") or "")[:4000] or None,
+                                 body.get("close_alerts"))
+            return h._send(200, {"ok": True}) if ok else h._send(404, {"error": "no such case"})
+        if path == "/api/monitor/device":
+            if body.get("id"):
+                d = monitor.update(body["id"], body, actor)
+                return h._send(200, d) if d else h._send(404, {"error": "no such device"})
+            return h._send(200, monitor.add(body, actor))
+        if path == "/api/monitor/delete":
+            return h._send(200, {"deleted": monitor.delete(body.get("ids") or [], actor)})
+        if path == "/api/monitor/import":
+            text = str(body.get("text") or "")
+            if len(text) > 8 * 1024 * 1024:
+                raise ValueError("file too large (max 8 MB)")
+            return h._send(200, monitor.import_text(text, actor))
+        if path == "/api/monitor/check":
+            n = monitor.check_all()
+            return h._send(200, {"checked": n})
+    except ValueError as e:
+        return h._send(400, {"error": str(e)})
+    return h._send(404, {"error": "not found"})
+
+
+# ------------------------------------------------------------------ pages, vendor files, WebSocket
+
+def vendor(h, path):
+    name = path.rsplit("/", 1)[-1]
+    if name not in VENDOR:
+        return h._send(404, {"error": "not found"})
+    data = (STATIC / "vendor" / name).read_bytes()
+    h.send_response(200)
+    h.send_header("Content-Type", VENDOR[name])
+    h.send_header("Content-Length", str(len(data)))
+    h.send_header("X-Content-Type-Options", "nosniff")
+    h.send_header("Cache-Control", "private, max-age=86400")
+    h.send_header("Cross-Origin-Resource-Policy", "same-origin")
+    h.end_headers()
+    h.wfile.write(data)
+    return None
+
+
+def _same_origin(h):
+    """Cross-site WebSocket hijacking: the browser always sends Origin on a WebSocket; it must be this server."""
+    origin = (h.headers.get("Origin") or "").strip().lower()
+    host = (h.headers.get("Host") or "").strip().lower()
+    if not origin or not host:
+        return False
+    return re.sub(r"^https?://", "", origin).rstrip("/") == host
+
+
+def websocket(h):
+    """GET /api/ssh/ws?device=ID&user=NAME[&port=22]"""
+    cfg = h.cfg
+    if not cfg.get("ssh_enabled", True):
+        return h._send(403, {"error": "browser SSH is turned off (ssh_enabled)"})
+    ok, why = webssh.available()
+    if not ok:
+        return h._send(503, {"error": why})
+    if not _same_origin(h):
+        config_store.audit(h._actor(), "ssh", "rejected", "", detail=f"origin {h.headers.get('Origin')!r}")
+        return h._send(403, {"error": "cross-origin WebSocket refused"})
+    if (h.headers.get("Upgrade") or "").lower() != "websocket" or not h.headers.get("Sec-WebSocket-Key"):
+        return h._send(400, {"error": "WebSocket upgrade expected"})
+    q = _q(h)
+    dev = monitor.get_device(q.get("device"))
+    if not dev:
+        return h._send(404, {"error": "only devices in the Systems monitor list can be opened"})
+    user = (q.get("user") or dev.get("ssh_user") or "").strip()
+    if not monitor.USER_RE.match(user):
+        return h._send(400, {"error": "invalid SSH user name"})
+    port = _int(q.get("port"), dev.get("ssh_port") or 22)
+    if not 1 <= port <= 65535:
+        return h._send(400, {"error": "invalid port"})
+    if len(webssh.sessions()) >= int(cfg.get("ssh_max_sessions") or 8):
+        return h._send(429, {"error": "too many SSH sessions are open - close one first"})
+    key = h.headers.get("Sec-WebSocket-Key").strip()
+    h.wfile.write(("HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n"
+                   f"Sec-WebSocket-Accept: {webssh.accept_key(key)}\r\n\r\n").encode())
+    h.wfile.flush()
+    h.close_connection = True
+    webssh.run(h.connection, user, dev["ip"], port, h._actor(), dev.get("name") or "",
+               idle_minutes=max(1, int(cfg.get("ssh_idle_minutes") or 30)),
+               cols=max(20, min(_int(q.get("cols"), 120), 500)), rows=max(5, min(_int(q.get("rows"), 32), 200)))
+    return None
+
+
+def ssh_page(h):
+    """The terminal page (opens in its own browser tab). Its CSP also allows the WebSocket to this server."""
+    nonce = secrets.token_urlsafe(16)
+    html = (STATIC / "ssh.html").read_text(encoding="utf-8").replace("<script", f'<script nonce="{nonce}"')
+    host = re.sub(r"[^A-Za-z0-9.:\[\]-]", "", h.headers.get("Host") or "")
+    body = html.encode()
+    h.send_response(200)
+    h.send_header("Content-Type", "text/html; charset=utf-8")
+    h.send_header("Content-Length", str(len(body)))
+    for k, v in (("Cache-Control", "no-store"), ("X-Content-Type-Options", "nosniff"), ("X-Frame-Options", "DENY"),
+                 ("Referrer-Policy", "no-referrer"), ("Cross-Origin-Opener-Policy", "same-origin")):
+        h.send_header(k, v)
+    h.send_header("Content-Security-Policy",
+                  f"default-src 'self'; script-src 'nonce-{nonce}'; style-src 'self' 'unsafe-inline'; "
+                  f"img-src 'self' data:; connect-src 'self' ws://{host} wss://{host}; font-src 'self' data:; "
+                  "object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
+    h.end_headers()
+    h.wfile.write(body)
+    return None

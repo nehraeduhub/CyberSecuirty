@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SSH terminal</title>
+<link rel="stylesheet" href="/vendor/xterm.css">
+<style>
+  :root { --nav: #0b1f3a; --orange: #f7931e; --green: #2e9e44; --bg: #f3f5f9; --ink: #0f1f3d; --muted: #67758b; --border: #dde4ee; --red: #c4122f; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #06152b; color: #fff; font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-size: 14px; }
+  body { display: flex; flex-direction: column; }
+  header { background: var(--nav); display: flex; align-items: center; gap: 12px; padding: 10px 16px; border-bottom: 3px solid var(--orange); flex-wrap: wrap; }
+  header b { font-size: 15px; } header .ip { font-family: ui-monospace, Consolas, monospace; color: #b9c7db; font-size: 12.5px; }
+  header .spacer { flex: 1; }
+  .st { font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: rgba(255,255,255,.1); }
+  .st.ok { background: rgba(46,158,68,.25); color: #8ff0a4; } .st.err { background: rgba(196,18,47,.3); color: #ffb3c0; }
+  button, input { font: inherit; }
+  .btn { cursor: pointer; border-radius: 8px; padding: 6px 12px; border: 1px solid rgba(255,255,255,.25); background: rgba(255,255,255,.08); color: #fff; font-weight: 600; }
+  .btn.primary { background: var(--orange); border-color: var(--orange); color: #0b1f3a; }
+  #term { flex: 1; min-height: 0; padding: 6px 4px 4px 8px; background: #0a0f1a; }
+  #login { margin: 8vh auto; width: min(420px, 92vw); background: #fff; color: var(--ink); border-radius: 12px; overflow: hidden; box-shadow: 0 10px 40px rgba(0,0,0,.4); }
+  #login .h { background: var(--nav); color: #fff; padding: 14px 18px; border-bottom: 3px solid var(--orange); font-weight: 700; }
+  #login form { padding: 18px; display: grid; gap: 12px; }
+  #login label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); font-weight: 600; }
+  #login input { border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; color: var(--ink); }
+  #login p { margin: 0; font-size: 12.5px; color: var(--muted); }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<header>
+  <span style="color:var(--orange);font-weight:800">&gt;_</span><b id="title">SSH</b><span class="ip" id="target"></span>
+  <span class="st" id="state">not connected</span>
+  <div class="spacer"></div>
+  <button class="btn hidden" id="reconnect">↻ Reconnect</button>
+  <button class="btn hidden" id="disconnect">✕ Disconnect</button>
+</header>
+<div id="login"><div class="h" id="lTitle">Connect</div>
+  <form id="lForm">
+    <label>User name<input id="user" required maxlength="64" autocomplete="username" placeholder="admin"></label>
+    <label>Port<input id="port" type="number" min="1" max="65535" value="22"></label>
+    <p>The password (or key passphrase) and the host-key question are typed in the terminal and go straight to ssh — the portal never sees or stores them. The session is recorded in the audit log (start, end, duration; not the keystrokes).</p>
+    <button class="btn primary" type="submit">Connect</button>
+  </form></div>
+<div id="term" class="hidden"></div>
+<script src="/vendor/xterm.js"></script>
+<script src="/vendor/addon-fit.js"></script>
+<script>
+"use strict";
+const $ = (s) => document.querySelector(s);
+const q = new URLSearchParams(location.search), devId = q.get("device");
+let dev = null, ws = null, term = null, fit = null;
+const setState = (t, cls) => { $("#state").textContent = t; $("#state").className = "st " + (cls || ""); };
+async function init() {
+  try {
+    const r = await fetch("/api/monitor/status"); if (r.status === 401) { location.href = "/"; return; }
+    const d = await r.json(); dev = d.devices.find((x) => String(x.id) === String(devId));
+    if (!d.ssh.enabled) { $("#lTitle").textContent = "SSH not available"; $("#lForm").innerHTML = `<p>${(d.ssh.reason || "turned off").replace(/[<>&]/g, "")}</p>`; return; }
+  } catch (e) { setState("error", "err"); return; }
+  if (!dev) { $("#lTitle").textContent = "Unknown device"; $("#lForm").innerHTML = "<p>Open SSH from the Systems Monitor page.</p>"; return; }
+  document.title = `SSH · ${dev.name || dev.ip}`;
+  $("#title").textContent = dev.name || dev.ip; $("#target").textContent = `${dev.ip} · ${dev.category}`;
+  $("#lTitle").textContent = `Connect to ${dev.name || dev.ip}`;
+  $("#user").value = dev.ssh_user || ""; $("#port").value = dev.ssh_port || 22;
+  if (dev.ssh_user) connect(); else $("#user").focus();
+}
+$("#lForm").addEventListener("submit", (e) => { e.preventDefault(); connect(); });
+$("#reconnect").onclick = () => connect();
+$("#disconnect").onclick = () => { if (ws) ws.close(1000); };
+function connect() {
+  const user = $("#user").value.trim(), port = $("#port").value || 22;
+  if (!/^[A-Za-z_][A-Za-z0-9_.@\\-]{0,63}$/.test(user)) { $("#user").focus(); return; }
+  $("#login").classList.add("hidden"); $("#term").classList.remove("hidden");
+  if (!term) {
+    term = new Terminal({cursorBlink: true, fontSize: 14, scrollback: 5000, fontFamily: 'ui-monospace, "JetBrains Mono", Consolas, monospace',
+      theme: {background: "#0a0f1a", foreground: "#e6edf3", cursor: "#f7931e", selectionBackground: "#1c4f9c"}});
+    fit = new FitAddon.FitAddon(); term.loadAddon(fit); term.open($("#term")); fit.fit();
+    term.onData((data) => { if (ws && ws.readyState === 1) ws.send(JSON.stringify({type: "data", data})); });
+    term.onResize(({cols, rows}) => { if (ws && ws.readyState === 1) ws.send(JSON.stringify({type: "resize", cols, rows})); });
+    addEventListener("resize", () => fit.fit());
+  }
+  term.focus();
+  term.write(`\r\n\x1b[38;5;214mConnecting to ${user}@${dev.ip}:${port} …\x1b[0m\r\n`);
+  setState("connecting…");
+  const proto = location.protocol === "https:" ? "wss:" : "ws:";
+  const p = new URLSearchParams({device: dev.id, user, port, cols: term.cols, rows: term.rows});
+  ws = new WebSocket(`${proto}//${location.host}/api/ssh/ws?${p}`);
+  ws.binaryType = "arraybuffer";
+  ws.onmessage = (ev) => {
+    if (typeof ev.data !== "string") { term.write(new Uint8Array(ev.data)); return; }
+    let m; try { m = JSON.parse(ev.data); } catch (e) { return; }
+    if (m.type === "ready") { setState(`connected · ${user}@${dev.ip}`, "ok"); $("#disconnect").classList.remove("hidden"); $("#reconnect").classList.add("hidden"); }
+    if (m.type === "closed") term.write(`\r\n\x1b[33m[${m.reason}]\x1b[0m\r\n`);
+  };
+  ws.onclose = (ev) => {
+    setState(ev.code === 1000 || ev.code === 1005 ? "disconnected" : "connection failed", ev.code === 1000 || ev.code === 1005 ? "" : "err");
+    if (ev.code !== 1000 && ev.code !== 1005) term.write("\r\n\x1b[31m[could not open the SSH session — check you are signed in, the device is in the monitor list and SSH is enabled]\x1b[0m\r\n");
+    $("#disconnect").classList.add("hidden"); $("#reconnect").classList.remove("hidden");
+  };
+}
+init();
+</script>
+</body>
+</html>

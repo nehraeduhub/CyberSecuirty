@@ -226,6 +226,61 @@ shipped one.
 | `hunt_retro_on_import` | `true` | check new events against your IoC feeds while importing |
 | `hunt_agent_steps` | `8` | maximum tool calls for the AI hunter |
 
+## 🛡️ SOC dashboard, alert queue and systems monitor
+
+The portal opens on the **SOC Dashboard** (Tech Guardians theme: navy, orange and green; 🌓 switches to night mode).
+Everything on it comes from **imported logs**. The portal does not watch live logs.
+
+* **Dashboard.** Shows:
+  * open alerts by severity, alerts raised today, MTTA (time to first triage) and MTTR (time to close)
+  * open cases, events in the hunting store, and systems up / down
+  * a 14-day alert chart, priority alerts, systems down now, top ATT&CK techniques and the most-alerted users, hosts and IPs
+  * a **log-coverage heat map** (source × day). A striped cell means no logs that day, which is a blind spot.
+  * the result of every import
+* **Alert Queue.** Every detection lands here:
+  * log analyses (`analysis`)
+  * EVTX forensic cases (`evtx_case`)
+  * **auto-hunt on import** (`hunt_pack`, `sigma`, `saved_hunt`, `ioc`). Every import into the hunting store, whether
+    from the UI, `agent.py hunt-import` or a watch folder, is hunted at once, on the new events only. The hunt runs all
+    ATT&CK hunt packs, all Sigma rules, the enabled saved hunts and the indicator matches.
+  * An alert that is still open and seen again is **updated, not duplicated**. Re-importing the same logs adds nothing.
+  * Triage: filters, bulk status and owner, notes, and an activity history per alert. "Hunt this entity" jumps to the
+    hunting page with the query ready.
+* **Cases.** Group alerts into a case. Each case has an owner, severity, a response checklist (scope → contain →
+  evidence → eradicate → recover → lessons learned / CERT-In), notes and a mandatory closure note. Closing a case also
+  closes its alerts as true or false positive.
+* **Systems Monitor** (new tab). Shows whether each of your systems is up or down right now:
+  * Add devices one by one, or import a CSV (`ip,name,category,location,group,ssh_user,ssh_port,check_ports,critical`).
+    The DC-kit `devices.json` also imports as it is. Export the list as CSV.
+  * Checks run every 15 s: ICMP ping first, then TCP to the SSH port and 443 / 80 / 22 / 3389. A refused connection
+    still means the host is up. A device turns **DOWN** only after 2 missed checks in a row.
+  * Each device card shows its category icon, latency, how long it has been up or down, its availability and a
+    sparkline. The page also has an up / down history and a **⛶ full-screen** mode for the SOC wall screen.
+  * The list is kept in `data/monitor/devices.json`, and state changes in `data/monitor/events.jsonl`.
+* **Browser SSH.** The **>_ SSH** button opens a terminal in a new tab, using xterm.js 5.5 from `static/vendor`, MIT
+  licensed.
+  * The agent runs the system `ssh` client in a pseudo-terminal: `sudo apt install -y openssh-client`. Linux and macOS
+    only.
+  * The password, key passphrase and host-key question are typed in the terminal and go straight to ssh. The portal
+    never sees or stores them.
+  * Host keys are kept in `data/ssh/known_hosts`. For key login, put a key in `data/ssh/.ssh/`.
+  * Limits:
+    * signed-in users only
+    * same-origin WebSocket only (no cross-site hijacking)
+    * only devices in the monitor list
+    * `-F /dev/null`, no agent, port or X11 forwarding, no ProxyCommand
+    * at most 8 sessions, closed after 30 idle minutes
+  * The start and end of every session are written to the audit log (not the keystrokes).
+
+Settings in `config.json`:
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `alert_queue_enabled` | `true` | Analyses, EVTX cases and imports raise alerts |
+| `auto_hunt_on_import` / `auto_hunt_sigma` | `true` | Hunt every import (packs, Sigma, saved hunts, IoCs) |
+| `monitor_enabled` / `monitor_interval` | `true` / `15` | Systems monitor and its check interval (seconds) |
+| `ssh_enabled` / `ssh_max_sessions` / `ssh_idle_minutes` | `true` / `8` / `30` | Browser SSH |
+
 ## 🔍 What it detects
 
 | Category | Examples |

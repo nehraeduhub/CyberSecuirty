@@ -42,6 +42,9 @@ import history
 import host_audit
 import hunt_api
 import investigator
+import monitor
+import soc
+import soc_api
 import knowledge
 import live
 import memory
@@ -119,6 +122,14 @@ DEFAULTS = {
     "hunt_import_dirs": [],   # folders imported automatically (e.g. the daily SIEM CSV export folder)
     "hunt_watch_minutes": 15,  # how often the import folders are checked for new files
     "hunt_fulltext": True,    # word / phrase index on the raw records (faster text search, larger store)
+    "alert_queue_enabled": True,   # analyses, EVTX cases and hunting imports raise alerts in the SOC queue
+    "auto_hunt_on_import": True,   # run hunt packs, Sigma rules, saved hunts and IoC hits on every import
+    "auto_hunt_sigma": True,
+    "monitor_enabled": True,       # Systems monitor: ping / TCP up-down checks of the device list
+    "monitor_interval": 15,        # seconds between checks
+    "ssh_enabled": True,           # browser SSH to devices in the monitor list (needs the openssh client)
+    "ssh_max_sessions": 8,
+    "ssh_idle_minutes": 30,
     "hunt_retro_on_import": True,  # match indicator feeds against newly imported events
     "hunt_agent_steps": 8,    # maximum tool calls of the AI hunt agent per question
 }
@@ -819,6 +830,11 @@ def finish(cfg, result, kind, name, files=(), move=False, actor="", samples=()):
         except OSError as e:
             result.setdefault("warnings", []).append(f"Could not store this analysis in the history: {e}")
     result["stored"] = history.exists(result.get("analysis_id"))
+    if cfg.get("alert_queue_enabled", True) and kind != "live" and result.get("findings"):
+        try:                                   # every analysis feeds the SOC alert queue
+            result["alerts"] = soc.from_analysis(result, name)
+        except Exception as e:  # noqa: BLE001 - the queue never breaks an analysis
+            result.setdefault("warnings", []).append(f"Alert queue not updated: {e}")
     return result
 
 
@@ -989,7 +1005,7 @@ class Handler(BaseHTTPRequestHandler):
             data, ctype = branding.logo_bytes(branding.load())
             return self._send(200, data, ctype) if data else self._send(200, DEFAULT_LOGO_SVG, "image/svg+xml")
         if not self._authorized():
-            if path in ("/live", "/hunt"):
+            if path in ("/live", "/hunt", "/ssh"):
                 path = "/"   # sign in first; the login page reloads the window afterwards
             if path in ("/", "/index.html"):
                 b = branding.load()
@@ -1011,6 +1027,14 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(302, b"", "text/plain", {"Location": "/#hunt"})
         if path.startswith(("/api/hunt/", "/api/forensics/")):
             return hunt_api.get(self, path)
+        if path.startswith(("/api/soc/", "/api/monitor/")):
+            return soc_api.get(self, path)
+        if path == "/api/ssh/ws":
+            return soc_api.websocket(self)
+        if path == "/ssh":
+            return soc_api.ssh_page(self)
+        if path.startswith("/vendor/"):
+            return soc_api.vendor(self, path)
         if path == "/api/live/state":
             q = parse_qs(urlparse(self.path).query)
             try:
@@ -1167,6 +1191,8 @@ class Handler(BaseHTTPRequestHandler):
         if path.startswith(("/api/hunt/", "/api/forensics/")):
             return hunt_api.post(self, path, body,
                                  chat=lambda msgs: "".join(stream_chat(self.cfg, msgs, use_cache=False)))
+        if path.startswith(("/api/soc/", "/api/monitor/")):
+            return soc_api.post(self, path, body)
         if path == "/api/logout":
             return self._logout(bool(body.get("everywhere")))
         if path == "/api/analyze":
@@ -1693,6 +1719,7 @@ def serve(cfg, open_browser=True):
                      f"{', '.join(lan_addresses()) or 'none'}\n      Or use \"host\": \"0.0.0.0\" for all of them.\n")
         raise
     hunt_api.start_scheduler(lambda: Handler.cfg)   # scheduled hunts, watch folders, retro-hunt, retention
+    monitor.start(lambda: Handler.cfg)              # Systems monitor: up / down checks of the device list
     urls = agent_urls(cfg)
     print(f"\n  CyberSec AI Agent v{VERSION}")
     print(f"  Config : {CONFIG_FILE}  (host {cfg['host']}, port {cfg['port']})")

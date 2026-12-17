@@ -577,7 +577,7 @@ def delete_rule(file_name, actor):
     return True
 
 
-def run_rule(rule_or_text, time_from=None, time_to=None, limit=200, seconds=hunt.QUERY_SECONDS):
+def run_rule(rule_or_text, time_from=None, time_to=None, limit=200, seconds=hunt.QUERY_SECONDS, id_range=None):
     """Run one rule (dict from load_rules, or YAML text) against the store."""
     if isinstance(rule_or_text, str):
         rule = yaml_load(rule_or_text)
@@ -596,6 +596,9 @@ def run_rule(rule_or_text, time_from=None, time_to=None, limit=200, seconds=hunt
     if time_to:
         where = f"({where}) AND ts <= ?"
         params.append(hunt.parse_time(time_to))
+    if id_range:
+        where = f"({where}) AND id BETWEEN ? AND ?"
+        params.extend([int(id_range[0]), int(id_range[1])])
     conn = hunt.connect()
     try:
         hunt._deadline(conn, seconds)

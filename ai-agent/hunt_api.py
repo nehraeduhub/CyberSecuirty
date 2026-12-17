@@ -109,6 +109,12 @@ def run_case(files, name, actor, cfg, index=True, move=True):
             res["case"]["hunt_events"] = summary.get("events")
         except Exception as e:  # noqa: BLE001 - indexing is optional
             res["case"]["hunt_error"] = str(e)[:200]
+    if cfg.get("alert_queue_enabled", True):
+        try:
+            import soc
+            res["case"]["alerts"] = soc.from_evtx(res, ds_name)
+        except Exception as e:  # noqa: BLE001 - the queue never breaks a case
+            res["case"]["alerts_error"] = str(e)[:200]
     config_store.save_json(d / "case.json", res)
     (d / "report.md").write_text(domain_forensics.markdown(res, name), encoding="utf-8")
     os.chmod(d / "report.md", 0o600)

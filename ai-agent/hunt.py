@@ -546,6 +546,13 @@ def _import_files(paths, dataset_name="import", actor="system", tz_hours=0, cfg=
             summary["retro_hits"] = retro_hunt(since_id=summary["first_id"] - 1, cfg=cfg)["new"]
         except Exception as e:  # noqa: BLE001 - retro-hunt problems never fail an import
             summary["retro_error"] = str(e)[:200]
+    if summary["events"] and cfg.get("auto_hunt_on_import", True):
+        try:                             # every import is hunted at once: packs, Sigma, saved hunts, IoC hits
+            import soc
+            summary["auto_hunt"] = soc.auto_hunt(summary["first_id"], summary["last_id"], cfg=cfg,
+                                                 dataset=dataset_name, actor=actor)
+        except Exception as e:  # noqa: BLE001 - auto-hunt problems never fail an import
+            summary["auto_hunt_error"] = str(e)[:200]
     return summary
 
 
@@ -873,7 +880,7 @@ def _cols_list(toks):
     return out
 
 
-def compile_query(q, time_from=None, time_to=None, limit=None, fts=True):
+def compile_query(q, time_from=None, time_to=None, limit=None, fts=True, id_range=None):
     """Hunt query -> (sql, params, meta). meta: mode ('events' | 'aggregate'), columns."""
     toks = tokenize(q or "")
     pipes, cur = [[]], None
@@ -896,6 +903,9 @@ def compile_query(q, time_from=None, time_to=None, limit=None, fts=True):
     if tt:
         conds.append("ts <= ?")
         params.append(tt)
+    if id_range:                         # auto-hunt: only the events of one import
+        conds.append("id BETWEEN ? AND ?")
+        params.extend([int(id_range[0]), int(id_range[1])])
     aggs, group, having, having_params, order, head, table, mode, bucket = [], [], [], [], None, None, None, "events", None
     for stage in pipes[1:]:
         if not stage:
@@ -1074,13 +1084,13 @@ def _deadline(conn, seconds):
     conn.set_progress_handler(lambda: 1 if time.monotonic() > end else 0, 20000)
 
 
-def query(q, time_from=None, time_to=None, limit=None, seconds=QUERY_SECONDS, count_total=True):
+def query(q, time_from=None, time_to=None, limit=None, seconds=QUERY_SECONDS, count_total=True, id_range=None):
     """Run a hunt query. Returns {mode, columns, rows, total, ms, truncated}."""
     if not db_path().exists():
         return {"mode": "events", "columns": [], "rows": [], "total": 0, "ms": 0, "empty_store": True}
     conn = connect()
     try:
-        sql, params, meta = compile_query(q, time_from, time_to, limit, fts=has_fts(conn))
+        sql, params, meta = compile_query(q, time_from, time_to, limit, fts=has_fts(conn), id_range=id_range)
         _deadline(conn, seconds)
         t0 = time.monotonic()
         try:
@@ -1471,8 +1481,11 @@ PACKS = [
 ]
 
 
-def _custom(conn, name, tf=None, tt=None, limit=200):
+def _custom(conn, name, tf=None, tt=None, limit=200, id_range=None):
     cond, params = "", []
+    if id_range:
+        cond += " AND id BETWEEN ? AND ?"
+        params.extend([int(id_range[0]), int(id_range[1])])
     if tf:
         cond += " AND ts >= ?"
         params.append(tf)
@@ -1545,7 +1558,7 @@ def _entropy(s):
     return -sum(v / n * math.log2(v / n) for v in c.values()) if n else 0.0
 
 
-def run_pack(pack_id, time_from=None, time_to=None):
+def run_pack(pack_id, time_from=None, time_to=None, id_range=None):
     pack = next((p for p in PACKS if p["id"] == pack_id), None)
     if not pack:
         raise HuntError("unknown hunt pack")
@@ -1558,14 +1571,14 @@ def run_pack(pack_id, time_from=None, time_to=None):
             t0 = time.monotonic()
             try:
                 res = _custom(conn, pack["custom"], parse_time(time_from) if time_from else None,
-                              parse_time(time_to) if time_to else None)
+                              parse_time(time_to) if time_to else None, id_range=id_range)
             except sqlite3.OperationalError as e:
                 raise HuntError("hunt took too long - add a time range" if "interrupted" in str(e) else str(e)) from None
             res.update(mode="aggregate", total=len(res["rows"]), ms=int((time.monotonic() - t0) * 1000))
         finally:
             conn.close()
     else:
-        res = query(pack["query"], time_from, time_to)
+        res = query(pack["query"], time_from, time_to, id_range=id_range)
     res["pack"] = pack
     return res
 
