@@ -1,6 +1,6 @@
 /* Cyber Jaal: realistic 3D colony (CC0 PBR assets), story cinematics, step machine, HUD, lobby. Uses CJ.makePhone and CJ.cases[n]. */
 (function(){
-const CJ=window.CJ,{META,TEASE,STAGES,PART,PCOL,PNAME,PLAYABLE,RANKS}=window.CJ_DATA;
+const CJ=window.CJ,{META,TEASE,STAGES,CRIME,SNAME,PART,SFIRST,SLAST,PCOL,PNAME,PLAYABLE,RANKS}=window.CJ_DATA;
 const T=window.THREE,$=id=>document.getElementById(id),esc=CJ.esc;
 const coarse=matchMedia("(pointer:coarse)").matches;
 /* a short vibration on phones (a mistake, a ringing call), so the game feels like a real phone in the hand */
@@ -392,6 +392,11 @@ function hqDraw(k,W,Hh,kind){k.save();k.textAlign="center";k.textBaseline="middl
   k.fillStyle="#fbbf24";k.font="700 30px Teko, sans-serif";k.fillText("▶ LOOP 0:06",W/2,Hh*.72);cap("एक चेहरा, कई नाम · वीडियो कॉल की रिकॉर्डिंग",Hh*.86,"#fda4af")}
  else if(kind==="osint"){k.fillStyle="#101826";k.fillRect(0,0,W,Hh);const pts=[[.15,.3],[.3,.55],[.45,.25],[.6,.5],[.75,.3],[.88,.6],[.22,.7],[.68,.72]];k.strokeStyle="#ef4444";k.lineWidth=3;k.beginPath();pts.forEach((p,i)=>{i?k.lineTo(W*p[0],Hh*p[1]):k.moveTo(W*p[0],Hh*p[1])});k.stroke();
   pts.forEach(p=>{k.fillStyle="#fef3c7";k.fillRect(W*p[0]-34,Hh*p[1]-26,68,52);k.fillStyle="#ef4444";k.beginPath();k.arc(W*p[0],Hh*p[1]-26,7,0,7);k.fill()});cap("जवानों की खुली पोस्ट से बना नक्शा · 325 रिक्वेस्ट",Hh*.9,"#fde68a")}
+ /* any other hideout: {bg, col, icon, title, lines:[…]} from the case, a wall of the gang's fake material */
+ else if(kind&&typeof kind==="object"){k.fillStyle=kind.bg||"#1a1020";k.fillRect(0,0,W,Hh);const ln=kind.lines||[];
+  for(let i=0;i<6;i++){const x=W*.05+(i%3)*W*.31,y=Hh*.08+Math.floor(i/3)*Hh*.3;k.fillStyle="#f8fafc14";k.fillRect(x,y,W*.28,Hh*.25);k.fillStyle=kind.col||"#fca5a5";
+   k.font=`700 ${Hh*.1|0}px Hind, sans-serif`;k.fillText(kind.icon||"⚠",x+W*.14,y+Hh*.09);k.font=`600 ${Hh*.045|0}px Hind`;k.fillStyle="#f1f5f9";k.fillText(ln[i%Math.max(1,ln.length)]||"",x+W*.14,y+Hh*.19)}
+  cap(kind.title||"",Hh*.85,kind.col||"#fca5a5")}
  else{k.fillStyle="#13284a";k.fillRect(0,0,W,Hh);k.fillStyle="#ff9933";k.fillRect(0,0,W*.18,Hh);k.fillStyle="#138808";k.fillRect(W*.82,0,W*.18,Hh);
   k.strokeStyle="#e8c35a";k.lineWidth=10;k.beginPath();k.arc(W/2,Hh*.42,Hh*.25,0,7);k.stroke();k.fillStyle="#e8c35a";k.font=`700 ${Hh*.16|0}px Teko, sans-serif`;k.fillText("C B I",W/2,Hh*.47);
   cap("‘केंद्रीय जाँच’ (नकली सेट)",Hh*.85)}
@@ -477,7 +482,7 @@ const PHN=CJ.makePhone($("phone"),{emit:(t,d)=>ev(t,d),
 CJ.emit=(t,d)=>ev(t,d);
 const W={phone:PHN,
  after:(ms,fn)=>{const id=MID;setTimeout(()=>{if(G&&MID===id&&G.mode!=="win")fn()},ms*(CJ.speed||1))},
- dialog,dialogClose,mistake,good,spawnBoss:()=>spawnBoss(),msg,feed,
+ dialog,dialogClose,mistake,good,spawnBoss:()=>spawnBoss(),msg,feed,lesson:fn=>lesson(fn),
  step:()=>G&&CASE.steps[G.si]?CASE.steps[G.si].id:"",
  timer:(label,secs,onEnd)=>{G.tmr={label,left:secs,onEnd}},stopTimer:()=>{G.tmr=null;$("tmr").classList.add("hide")},
  /* story staging: camera shots, moving and animating people */
@@ -574,7 +579,7 @@ function seatOf(k){if(k==="rock"){const p=ROCK.position;return {x:p.x,z:p.z,y:p.
 function introShots(s,h){const {x,z}=s;return [{d:5,p:[x-74,58,z+98],p2:[x-38,26,z+42],l:[x-6,2,z-1.6],l2:[x-2.2,2,z-.6],cap:h.cap1||"शाम",sub:h.sub1||"शहर की एक शांत कॉलोनी"},
  {d:4,p:[x+3.3,4.6,z+14.9],p2:[x+2,2.4,z+6.4],l:[x-.2,1.3,z-.4],l2:[x,1.1,z],cap:h.cap2||"",sub:h.sub2||""},
  {d:2.2,p:[x+2.2,1.5,z+3.2],p2:[x+1.8,1.7,z+3.8],l:[x,1.05,z],l2:[x-.8,1.5,z+1.4],fn:()=>PL.play("Standing",.4,true)}]}
-function newMatch(){clearMatch();seed=99;MID++;CASE=CJ.cases[sel]||CJ.cases[1];CASE.reset&&CASE.reset();$("objH").textContent="केस "+CASE.id+": "+(STAGES[CASE.id-1]||CASE.title);const Wd=WD(),h=Wd.hero||{};CJ.meF=!!(h.look&&h.look.f);
+function newMatch(){clearMatch();seed=99;MID++;CASE=CJ.cases[sel]||CJ.cases[1];CASE.reset&&CASE.reset();$("objH").textContent="लेवल "+CASE.id+": "+(STAGES[CASE.id-1]||CASE.title);const Wd=WD(),h=Wd.hero||{};CJ.meF=!!(h.look&&h.look.f);
  G={mode:"ground",t:0,hp:100,crates:0,xp:0,goods:0,hints:0,taxis:0,mist:{},si:0,hist:[],boss:null,bqi:0,bok:0,bknow:{},paused:false,phone:false,dlg:false,cine:false,cq:[],sit:true,tmr:null,start:Date.now(),flags:{},snaps:[]};
  INT.forEach(o=>{o.done=false;if(o.beacon)o.beacon.visible=true;if(o.meshes)o.meshes.forEach(m=>m.visible=true)});
  mkPlayer(h.look);for(const k in PLATES)setPlate(k,(Wd.plates||{})[k]||"");hqArt((Wd.boss||{}).hq||"cbi");
@@ -683,6 +688,28 @@ function shutterScene(Bo){const id=MID,B=BS();
   {d:3.2,p:[66,1.8,-88.6],p2:[64.8,1.75,-91.2],l:[61,1.5,-101],l2:[60.5,1.4,-102],cap:B.inCap||"अंदर: ठगों का अड्डा",sub:B.inSub||""},
   {d:2,p:[Bo.x+2.2,1.7,Bo.z+3.4],p2:[Bo.x+1.4,1.65,Bo.z+2.6],l:[Bo.x,1.55,Bo.z],fn:()=>{SHUT.scale.y=.06;talker=Bo;CJ.voice.speak(B.shout||"रुको! मेरे पास मत आना!",B.voice||"boss")}}],
   ()=>{if(MID===id&&G)msg("डर-कवच तोड़ें","‘"+(B.short||"सरगना")+"’ के पास जाएँ और "+(coarse?"‘बात करें’ बटन":"<kbd>E</kbd>")+" दबाएँ। 3 सही जवाब उसका झूठ तोड़ देंगे।")})}
+/* ---------------- the cyber cell class ----------------
+   Inspector Meera explains how the crime works (CASE.lesson or CJ.LESSON[case id]: {text, items:[[line, isWarningSign, why]]}),
+   then the player taps the warning signs among a few lines. Wrong taps only explain; nothing is lost. */
+CJ.lessonAsk=need=>`इनमें से ${need} बातें ठगी के संकेत हैं। उन्हें पहचानकर टैप करें।`;CJ.lessonOk="शाबाश! आपने ठगी के सारे संकेत पहचान लिए।";
+function lesson(then){const L=CASE.lesson||(CJ.LESSON||{})[CASE.id];if(!L||!G){then();return}
+ dialogClose();CJ.voice.stop();const id=MID;
+ const signs=()=>{if(!G||MID!==id)return;const it=L.items.map((x,i)=>({t:x[0],f:!!x[1],w:x[2],i})).sort(()=>Math.random()-.5),need=it.filter(x=>x.f).length;let got=0;
+  const ask=CJ.lessonAsk(need);
+  modal(`<div class="qtop"><span class="tag hot">🚩 ठगी के संकेत पकड़ें</span><span class="tag" id="rfc">🚩 0/${need}</span></div>
+   <p class="q" style="font-size:20px">${ask}</p><div class="rfg">${it.map(x=>`<button class="rf" data-i="${x.i}">${x.t}</button>`).join("")}</div><div class="fb" id="fb"></div>`);
+  CJ.voice.speak(ask,"f");
+  $("mc").querySelectorAll(".rf").forEach(b=>b.onclick=()=>{if(b.dataset.on||got>=need)return;const x=it.find(y=>y.i===+b.dataset.i);b.dataset.on=1;
+   b.classList.add(x.f?"red":"ok");b.innerHTML=`${x.f?"🚩":"👍"} ${x.t}<small>${x.w}</small>`;
+   if(x.f){got++;$("rfc").textContent=`🚩 ${got}/${need}`;beep(660,.08)}else beep(300,.1);
+   if(got>=need){good("आपने ठगी के सारे संकेत पहचान लिए!",30);const fb=$("fb");fb.className="fb good";
+    fb.innerHTML=`<h3>शाबाश, साइबर योद्धा! 🏅</h3><p>ये संकेत याद रखिए: अगली बार ठग दूर से ही पहचान में आ जाएगा।</p><button class="go" id="nx">रेड पर चलें ▶</button>`;
+    CJ.voice.speak(CJ.lessonOk,"f");$("nx").onclick=()=>{closeModal();then()};$("nx").focus()}})};
+ modal(`<div class="qtop"><span class="tag hot">🎓 इंस्पेक्टर मीरा की क्लास</span><span class="tag">${CASE.title}</span></div>
+  <div class="taunt" style="background:#0f2a3099;border-color:#22d3ee55"><span class="dav" style="background:#0e7490">मी</span><p id="lsn" style="font-size:18px;line-height:1.55">${L.text}</p></div>
+  <button class="go" id="nx">समझ गया, अब संकेत पकड़ें ▶</button>`);
+ const el=$("lsn");CJ.karaoke(el,0);if(!CJ.voice.speak(L.text,"f",null,{onPart:(i,d)=>CJ.karaoke(el,d)}))CJ.karaoke(el,.5);
+ $("nx").onclick=()=>{CJ.voice.stop();signs()}}
 const NEED=3;
 function bossModal(){const b=G.boss;if(!b||b.done)return;const B=BS(),qi=G.bqi%CASE.quiz.length,q=CASE.quiz[qi],tt=B.taunts||["तुम मुझे नहीं पकड़ सकते!","डरो मुझसे!"];
  const taunt=G.bqi===0?tt[0]:tt[1+(G.bqi-1)%(tt.length-1||1)]||tt[0];
@@ -709,14 +736,14 @@ function arrest(){const b=G.boss,B=BS(),cid=B.cop||"cyber",cop=NPCS[cid];b.done=
  msg(B.arrestT||"जाल टूटा!",B.arrestS||"ठगों का सरगना गिरफ्तार।",true);feed("<b>"+esc(B.name||"सरगना")+"</b> गिरफ्तार");
  const id=MID;talker=cop||null;
  cine([{d:7,p:[b.x+4.2,2.4,b.z+4.6],p2:[b.x-3.6,1.9,b.z+4.4],l:[b.x-.5,1.3,b.z],cap:"गिरफ्तार!",sub:B.arrestCap||"असली पुलिस, असली कानून"}]);
- dialog(cop?cop.def.name:"पुलिस",B.copLine||"तुम्हारा खेल खत्म! तुम असली कानून के तहत गिरफ्तार हो।",[{t:"केस पूरा करें",fn:()=>{dialogClose();if(MID===id&&G&&G.mode!=="win")setTimeout(()=>ev("boss:dead",{}),600)}}],cop?cop.def.voice:"f");
+ dialog(cop?cop.def.name:"पुलिस",B.copLine||"तुम्हारा खेल खत्म! तुम असली कानून के तहत गिरफ्तार हो।",[{t:"लेवल पूरा करें",fn:()=>{dialogClose();if(MID===id&&G&&G.mode!=="win")setTimeout(()=>ev("boss:dead",{}),600)}}],cop?cop.def.voice:"f");
  setTimeout(()=>{if(MID===id&&G&&G.si<CASE.steps.length&&CASE.steps[G.si].id==="boss")ev("boss:dead",{})},CJ.speed&&CJ.speed<.3?1500:25000)}
 
 /* end screen: a short celebration shot, then the report card */
 function forceClosePhone(){try{PHN.state.call=null;PHN.close()}catch(e){}$("phone").classList.add("hide");dialogClose()}
 function win(){G.mode="win";forceClosePhone();$("tmr").classList.add("hide");$("taxi").classList.add("hide");endCine();
  const c=pos.clone();PL.g.rotation.y=PL.face=Math.atan2(G.boss?G.boss.x-c.x:0,G.boss?G.boss.z-c.z:1)+0;PL.play("Clapping",.3);const cp=NPCS[BS().cop||"cyber"];if(cp)cp.play("Clapping",.3);
- cine([{d:3.6,p:[c.x+3.4,2,c.z+3],p2:[c.x-2.6,1.8,c.z+3.4],l:[c.x,1.3,c.z],cap:"केस सॉल्व्ड!",sub:BS().winSub||"ठगी का जाल टूट गया"}],winReel)}
+ cine([{d:3.6,p:[c.x+3.4,2,c.z+3],p2:[c.x-2.6,1.8,c.z+3.4],l:[c.x,1.3,c.z],cap:"लेवल पूरा!",sub:BS().winSub||"ठगी का जाल टूट गया"}],winReel)}
 /* the crime is named only now, in the case reel; the report card follows it */
 function winReel(){if(!G)return;const n=CASE.id;if(!P.cleared.includes(n)){P.cleared.push(n);G.first=true;save()}
  if(!CJ.reel||!CJ.reel.play(n,{snaps:G.snaps,onClose:()=>winCard()}))winCard()}
@@ -724,16 +751,17 @@ function winCard(){if(!G)return;
  const m=Object.values(G.mist),qk=Object.values(G.bknow).filter(Boolean).length,mins=Math.max(1,Math.round((Date.now()-G.start)/60000));
  const medal=m.length<=1?["गोल्ड","#f2c14e"]:m.length<=4?["सिल्वर","#cfd6dc"]:["ब्रॉन्ज़","#c07a43"];
  const xp=Math.max(100,300+G.xp+qk*40+Math.round(G.hp)*2-m.length*40),n=CASE.id,first=G.first||!P.cleared.includes(n);if(!P.cleared.includes(n))P.cleared.push(n);P.ch=P.ch||{};P.ch[n]=CASE.steps.length+1;chapBar();
- if(xp>(P.best[n]||0)){P.xp+=xp-(P.best[n]||0);P.best[n]=xp}save();const nx=n<101?STAGES[n]||"??? रहस्यमय केस":"",nxp=PLAYABLE.includes(n+1);
+ if(xp>(P.best[n]||0)){P.xp+=xp-(P.best[n]||0);P.best[n]=xp}save();const nx=n<101?STAGES[n]||"??? रहस्यमय लेवल":"",nxp=PLAYABLE.includes(n+1);
  modal(`<div class="res"><svg width="90" height="108" viewBox="0 0 110 130"><path d="M30 0h22l-8 40H22zM58 0h22l-8 40H50z" fill="#c0563a"/><circle cx="55" cy="82" r="42" fill="${medal[1]}" stroke="#000" stroke-width="3"/><circle cx="55" cy="82" r="31" fill="none" stroke="#0005" stroke-width="3"/><path d="M55 60l7 14 15 2-11 10 3 15-14-7-14 7 3-15-11-10 15-2z" fill="#0004"/></svg>
- <div class="big">केस सॉल्व्ड!</div><h2 style="margin:6px 0">${medal[0]} मेडल · आप ${esc(BS().escaped||CASE.title)} के जाल से बच निकले</h2>
+ ${n===SLAST(PART(n))?`<div class="stdone" style="--sc:${PCOL[PART(n)]}">🏆 STAGE ${String(PART(n)+1).padStart(2,"0")} – ${esc(SNAME[PART(n)][0])} पूरा!</div>`:""}<div class="big">लेवल ${n} पूरा!</div><h2 style="margin:6px 0">${medal[0]} मेडल · आप ${esc(BS().escaped||CASE.title)} के जाल से बच निकले</h2>
  <div class="grid3"><div><b>${m.length}</b>गलतियाँ</div><div><b>${G.goods}</b>सही फैसले</div><div><b>${Math.round(G.hp)}%</b>सतर्कता</div><div><b>${G.crates}/6</b>सुराग फाइलें</div><div><b>${mins} मि.</b>समय</div><div><b>${xp}</b>XP</div></div>
  ${CJ.guide&&CJ.guide.has(n)?`<button class="gdb" id="gd"><b>📱 अब अपने असली फोन में ${CJ.guide.cases[n].length} सेटिंग्स करें</b><span>Android और iPhone के आसान स्टेप, ताकि यह ठगी आपके साथ न हो · ${CJ.guide.done(n)[0]}/${CJ.guide.done(n)[1]} पूरी</span></button>`:""}
  <div class="rev"><h3>${m.length?"आपकी गलतियाँ और सही तरीका":"कोई गलती नहीं! शानदार।"}</h3>${m.map(x=>`<p><b>${esc(x.title)}</b><br>${x.fix}</p>`).join("")}</div>
- <div class="rev ok"><h3>इस केस की ${CASE.recap.length} सीख</h3><ol>${CASE.recap.map(r=>`<li>${r}</li>`).join("")}</ol></div>
+ <div class="rev ok"><h3>इस लेवल की ${CASE.recap.length} सीख</h3><ol>${CASE.recap.map(r=>`<li>${r}</li>`).join("")}</ol></div>
+ ${CASE.hook&&nx?`<div class="hook"><b>🔍 अगले लेवल का सुराग</b><p>${CASE.hook}</p><span>लेवल ${n+1}: ${esc(nx)}${TEASE[n+1]?` · “${esc(TEASE[n+1])}”`:""}</span></div>`:""}
  <div class="help"><b>असली ज़िंदगी:</b> पैसा गया हो तो तुरंत <b>1930</b> पर कॉल करें और <a href="https://www.cybercrime.gov.in" rel="noopener">www.cybercrime.gov.in</a> पर शिकायत करें। संदिग्ध कॉल/मैसेज की रिपोर्ट <a href="https://sancharsaathi.gov.in" rel="noopener">sancharsaathi.gov.in</a> (चक्षु) पर करें।</div>
- <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px">${nx?`<button class="go" id="nxS"> अगला केस: ${esc(nx)}</button>`:""}${CJ.reels&&CJ.reels[n]?`<button id="rl">🎬 केस रील फिर देखें</button>`:""}<button id="re">फिर से खेलें</button><button id="lb">लॉबी</button></div>
- ${first&&nx?`<div class="unl"><svg width="34" height="34" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2" fill="#62d3ea"/><path d="M8 11V7a4 4 0 0 1 7.6-1.7" stroke="#62d3ea" stroke-width="2.2" fill="none"/></svg><div><b>नई कहानी अनलॉक!</b><span>केस ${n+1}: ${esc(nx||"")} · ${nxp?"अब खेलने के लिए तैयार!":"अगले अपडेट में खेलने योग्य"}</span></div></div>`:""}</div>`);
+ <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px">${nx?`<button class="go" id="nxS">अगला लेवल ${n+1}: ${esc(nx)} ▶</button>`:""}${CJ.reels&&CJ.reels[n]?`<button id="rl">🎬 लेवल रील फिर देखें</button>`:""}<button id="re">फिर से खेलें</button><button id="lb">लॉबी</button></div>
+ ${first&&nx?`<div class="unl"><svg width="34" height="34" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2" fill="#62d3ea"/><path d="M8 11V7a4 4 0 0 1 7.6-1.7" stroke="#62d3ea" stroke-width="2.2" fill="none"/></svg><div><b>नया लेवल अनलॉक!</b><span>लेवल ${n+1}: ${esc(nx||"")} · ${nxp?"अब खेलने के लिए तैयार!":"अगले अपडेट में खेलने योग्य"}</span></div></div>`:""}</div>`);
  $("re").onclick=()=>{closeModal2();newMatch()};if($("rl"))$("rl").onclick=()=>{$("modal").classList.add("hide");CJ.reel.play(n,{snaps:G&&G.snaps,onClose:()=>$("modal").classList.remove("hide")})};$("lb").onclick=()=>{closeModal2();toLobby()};
  if($("gd"))$("gd").onclick=()=>{$("modal").classList.add("hide");CJ.guide.open(n,{onClose:()=>{$("modal").classList.remove("hide");const d=CJ.guide.done(n),sp=$("gd").querySelector("span");if(sp)sp.innerHTML=sp.innerHTML.replace(/\d+\/\d+/,d[0]+"/"+d[1])}})};if($("nxS"))$("nxS").onclick=()=>{closeModal2();sel=n+1;onBoard=true;tab=PART(sel);toLobby()}}
 function toLobby(){mode="lobby";$("rot").classList.add("hide");MID++;CJ.voice.stop();if(G)G.paused=true;clearMatch();G=null;if(PL)PL.g.visible=false;for(const k in PB)PB[k].visible=false;resetSets();setTime("sunset");
@@ -743,7 +771,7 @@ function toLobby(){mode="lobby";$("rot").classList.add("hide");MID++;CJ.voice.st
    finds out what is happening by playing. */
 const LOCK=`<svg width="14" height="16" viewBox="0 0 12 14" aria-label="लॉक"><rect x="1" y="6" width="10" height="8" rx="1.5" fill="currentColor"/><path d="M3.5 6V4a2.5 2.5 0 0 1 5 0v2" stroke="currentColor" stroke-width="1.6" fill="none"/></svg>`;
 /* every case is named after its crime: the player learns how it happens and how to stay safe */
-const caseName=n=>STAGES[n-1]||"??? रहस्यमय केस";
+const caseName=n=>STAGES[n-1]||"??? रहस्यमय लेवल";
 let tab=0,onBoard=false;
 document.querySelectorAll(".lang button").forEach(b=>{b.classList.toggle("on",b.dataset.l===(CJ.lang||"hi"));b.onclick=()=>{if(b.dataset.l===(CJ.lang||"hi"))return;try{localStorage.setItem("cjLang",b.dataset.l)}catch(e){}location.reload()}});
 $("vOn").checked=CJ.voice.on;$("vOn").onchange=e=>{CJ.voice.on=PREF.voice=e.target.checked;prefSave();if(!CJ.voice.on)CJ.voice.stop()};
@@ -751,17 +779,19 @@ $("start").onclick=()=>{onBoard=true;tab=PART(sel);want(sel);drawLobby()};$("bac
 const cmeta=n=>META[n]?{steps:{length:META[n][0]},mins:META[n][1]}:null;
 function drawLobby(){$("splash").classList.toggle("hide",onBoard);$("cboard").classList.toggle("hide",!onBoard);
  $("pXP").textContent=P.xp;$("pRank").textContent=rankOf(P.xp);$("pClr").textContent=P.cleared.length+"/101";
- $("tabs").innerHTML=PNAME.map((nm,k)=>`<button role="tab" data-t="${k}" class="${k===tab?"on":""}" aria-selected="${k===tab}">${esc(nm)}</button>`).join("");
- let h="";for(let n=[1,36,72][tab];n<=[35,71,101][tab];n++){const open=n===1||P.cleared.includes(n-1),d=P.cleared.includes(n),pl=open&&PLAYABLE.includes(n),C=cmeta(n);
+ $("tabs").innerHTML=SNAME.map((nm,k)=>{const so=k===0||P.cleared.includes(SFIRST(k)-1);return `<button role="tab" data-t="${k}" class="${k===tab?"on":""} ${so?"":"slk"}" aria-selected="${k===tab}" style="--sc:${PCOL[k]}"><small>STAGE ${String(k+1).padStart(2,"0")}</small>${esc(nm[0])}</button>`}).join("");
+ const sDone=Array.from({length:SLAST(tab)-SFIRST(tab)+1},(_,i)=>SFIRST(tab)+i).filter(x=>P.cleared.includes(x)).length,sTot=SLAST(tab)-SFIRST(tab)+1;
+ let h=`<div class="sthead" style="--sc:${PCOL[tab]}"><div><small>STAGE ${String(tab+1).padStart(2,"0")}</small><b>${esc(SNAME[tab][0])}</b><span>${esc(SNAME[tab][1])}</span></div><div class="stp"><i style="width:${Math.round(sDone/sTot*100)}%"></i></div><em>${sDone}/${sTot} लेवल${sDone===sTot?" · 🏆 स्टेज पूरा":""}</em></div>`;
+ for(let n=SFIRST(tab);n<=SLAST(tab);n++){const open=n===1||P.cleared.includes(n-1),d=P.cleared.includes(n),pl=open&&PLAYABLE.includes(n),C=cmeta(n);
   const ch=C?Math.min(C.steps.length,(P.ch&&P.ch[n])||0):0,pr=d?100:C?Math.round(ch/C.steps.length*100):0;
-  h+=`<button class="cc ${n===sel?"on":""} ${d?"done":pl?"play":open?"":"lk"}" data-n="${n}" aria-disabled="${!open}"><span class="cn">केस ${String(n).padStart(2,"0")}</span><span class="ct">${esc(caseName(n))}</span>
-   <span class="cs">${d?"सॉल्व्ड · 🎬 रील खुली":pl?(ch?"जारी रखें ▸":"नया केस ▸"):open?"जल्द आ रहा है":LOCK}</span><span class="cp"><i style="width:${pr}%"></i></span></button>`}
+  h+=`<button class="cc ${n===sel?"on":""} ${d?"done":pl?"play":open?"":"lk"}" data-n="${n}" aria-disabled="${!open}"><span class="cn">${n%10===0||n===101?"⭐ फ़िनाले · ":""}लेवल ${String(n).padStart(2,"0")}</span><span class="ct">${esc(caseName(n))}</span><span class="cr">${esc(open?(TEASE[n]?"“"+TEASE[n]+"”":CRIME[n-1]):"🔒 पिछला लेवल पूरा करें")}</span>
+   <span class="cs">${d?"✔ पूरा · 🎬 रील":pl?(ch?"जारी रखें ▸":"नया लेवल ▸"):open?"जल्द आ रहा है":LOCK}</span><span class="cp"><i style="width:${pr}%"></i></span></button>`}
  $("stages").innerHTML=h;const n=sel,open=n===1||P.cleared.includes(n-1),C=cmeta(n),d=P.cleared.includes(n);
- $("selInfo").innerHTML=C&&open?`<b style="color:var(--ink);font-size:16px">केस ${n}: ${esc(caseName(n))}</b><br>${d?`आपने यह केस सुलझा लिया है। ${P.best[n]?`बेस्ट: ${P.best[n]} XP · `:""}रील में पूरे केस का रिवीज़न देखिए।`:`<span style="color:#fde68a">यह अपराध कैसे होता है, और इससे कैसे बचें</span>: खेलकर सीखिए। ${TEASE[n]?`कहानी: “${esc(TEASE[n])}” · `:""}${C.steps.length} अध्याय, लगभग ${C.mins||10} मिनट।`}`
-  :open?`<b style="color:var(--ink)">केस ${n}</b> अनलॉक हो गया! यह केस अगले अपडेट में आ रहा है।`:`<b style="color:var(--ink)">केस ${n}: ${esc(caseName(n))}</b><br>पिछला केस सुलझाइए, तब यह खुलेगा।`;
+ $("selInfo").innerHTML=C&&open?`<b style="color:var(--ink);font-size:16px">लेवल ${n}: ${esc(caseName(n))}</b> <span style="color:#94a3b8">· ${esc(CRIME[n-1])}</span><br>${d?`आपने यह लेवल सुलझा लिया है। ${P.best[n]?`बेस्ट: ${P.best[n]} XP · `:""}रील में पूरे लेवल का रिवीज़न देखिए।`:`${TEASE[n]?`<span style="color:#fde68a">“${esc(TEASE[n])}”</span> · `:""}ठग की चाल पहचानिए, अपनों को बताइए, रिपोर्ट कीजिए, फोन को कवच पहनाइए और गिरोह तक पहुँचिए। ${C.steps.length} अध्याय · लगभग ${C.mins||10} मिनट।`}`
+  :open?`<b style="color:var(--ink)">लेवल ${n}: ${esc(caseName(n))}</b> · ${esc(CRIME[n-1])}<br>अनलॉक हो गया! यह लेवल अगले अपडेट में आ रहा है।`:`<b style="color:var(--ink)">लेवल ${n}: ${esc(caseName(n))}</b> · ${esc(CRIME[n-1])}<br>पिछला लेवल पूरा कीजिए, तब यह खुलेगा।`;
  $("reelB").classList.toggle("hide",!(d&&CJ.reels&&CJ.reels[n]));$("guideB").classList.toggle("hide",!(d&&CJ.guide&&CJ.guide.has(n)));
  $("howp").innerHTML=coarse?"बायाँ अंगूठा: चलना · दायाँ अंगूठा: घुमाना · <b>बात करें</b> · <b>ऑटो</b>: सीधे मंज़िल पर · <b>फोन</b> · <b>संकेत</b> में तैयार सामग्री":"<kbd>W A S D</kbd> चलना · माउस खींचें: घुमाना · <kbd>E</kbd> बात करें · <kbd>T</kbd> ऑटो से जाएँ · <kbd>P</kbd> फोन · <kbd>G</kbd> संकेत और तैयार सामग्री · कोई लड़ाई नहीं, सही फैसले ही हथियार हैं";
- if(!LD.ok){loadDraw();return}$("play").textContent=d?"फिर से खेलें":"केस शुरू करें ▸";$("play").disabled=!PLAYABLE.includes(n)||!open}
+ if(!LD.ok){loadDraw();return}$("play").textContent=d?"फिर से खेलें":"लेवल "+n+" शुरू करें ▸";$("play").disabled=!PLAYABLE.includes(n)||!open}
 $("tabs").addEventListener("click",e=>{const b=e.target.closest("[data-t]");if(b){tab=+b.dataset.t;drawLobby()}});
 $("stages").addEventListener("click",e=>{const b=e.target.closest(".cc");if(b){sel=+b.dataset.n;want(sel);drawLobby()}});
 $("reelB").onclick=()=>CJ.reel.play(sel,{});$("guideB").onclick=()=>CJ.guide.open(sel,{onClose:drawLobby});
@@ -769,8 +799,8 @@ $("reelB").onclick=()=>CJ.reel.play(sel,{});$("guideB").onclick=()=>CJ.guide.ope
 const want=n=>{if(PLAYABLE.includes(n)&&CJ.loadCase)CJ.loadCase(n).catch(()=>{})};
 $("play").onclick=()=>{if(!LD.ok)return;goFull();const b=$("play"),t=b.textContent,n=sel;
  const go=()=>{if(mode!=="lobby"||sel!==n)return;b.textContent=t;$("lobby").classList.add("hide");mode="game";newMatch();rotChk()};
- if(CJ.cases[n]||!CJ.loadCase){go();return}b.textContent="केस लोड हो रहा है…";
- CJ.loadCase(n).then(go,()=>{b.textContent=t;$("selInfo").innerHTML="<b style='color:#ff5a1f'>केस लोड नहीं हुआ। इंटरनेट जाँचकर फिर से दबाएँ।</b>"})};
+ if(CJ.cases[n]||!CJ.loadCase){go();return}b.textContent="लेवल लोड हो रहा है…";
+ CJ.loadCase(n).then(go,()=>{b.textContent=t;$("selInfo").innerHTML="<b style='color:#ff5a1f'>लेवल लोड नहीं हुआ। इंटरनेट जाँचकर फिर से दबाएँ।</b>"})};
 
 /* ---------------- input: no shooting; drag to look, keys or joystick to walk ---------------- */
 const frozen=()=>!G||G.paused||G.phone||G.dlg||G.riding||G.cine||G.mode==="win";
@@ -924,6 +954,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
 const SNC=document.createElement("canvas");SNC.width=270;SNC.height=480;
 function snap(){try{const w=cv.width,h=cv.height,sw=Math.min(w,h*9/16),x=(w-sw)/2,g=SNC.getContext("2d");g.drawImage(cv,x,0,sw,h,0,0,270,480);
  const st=CASE.steps[G.si];G.snaps.push({u:SNC.toDataURL("image/jpeg",.72),t:st?chOf(st)[0]:""});if(G.snaps.length>16)G.snaps.splice(1,1)}catch(e){}}
+CJ._dbg={R,scene,get G(){return G},pos,NPCS,PHN,cam,setTime,cine,get CINE(){return CINE},endCine,get PL(){return PL},get yaw(){return yaw},set yaw(v){yaw=v},set pitch(v){pitch=v},spawnBoss:()=>spawnBoss(),get folk(){return folk},forceShield:id=>shieldAfter(id)};/*DBG*/
 const boot=()=>{drawLobby();requestAnimationFrame(loop);
  loadAll().then(()=>{try{buildWorld();mkPlayer()}catch(e){console.error(e)}LD.ok=true;drawLobby();setTimeout(()=>{lsky("dusk");lsky("night")},400)})};
 const fontsReady=Promise.race([Promise.all([document.fonts.load("600 60px Teko","कट"),document.fonts.load("700 16px Hind","क")]),new Promise(r=>setTimeout(r,2500))]).catch(()=>{});

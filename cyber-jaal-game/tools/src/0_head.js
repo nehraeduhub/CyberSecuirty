@@ -1,6 +1,6 @@
 /* Cyber Jaal: realistic 3D colony (CC0 PBR assets), story cinematics, step machine, HUD, lobby. Uses CJ.makePhone and CJ.cases[n]. */
 (function(){
-const CJ=window.CJ,{META,TEASE,STAGES,PART,PCOL,PNAME,PLAYABLE,RANKS}=window.CJ_DATA;
+const CJ=window.CJ,{META,TEASE,STAGES,CRIME,SNAME,PART,SFIRST,SLAST,PCOL,PNAME,PLAYABLE,RANKS}=window.CJ_DATA;
 const T=window.THREE,$=id=>document.getElementById(id),esc=CJ.esc;
 const coarse=matchMedia("(pointer:coarse)").matches;
 /* a short vibration on phones (a mistake, a ringing call), so the game feels like a real phone in the hand */

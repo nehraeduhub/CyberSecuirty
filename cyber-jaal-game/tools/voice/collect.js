@@ -60,6 +60,8 @@ async function staticLines(p,lang){const dir=GAME+(lang==="en"?"/js/en/":"/js/")
   if(B.copLine){const cop=C.npcs.find(n=>n.id===B.cop);S(B.copLine,cop?cop.voice||"m":"m");S(EN?"Complete the case":"केस पूरा करें","me")}
   /* quiz: narration is spoken only in the question-answer scene of the final raid */
   const qa={qa:1};C.quiz.forEach(q=>{S([q[0]].concat(q[1].map((o,j)=>(EN?"Option ":"विकल्प ")+(j+1)+": "+o)),"nar",qa);S([EN?"Right answer!":"सही जवाब!",q[3]],"nar",qa);S([EN?"Wrong answer.":"गलत जवाब।",q[3]],"nar",qa)})
+  /* the cyber cell class: Meera's talk, the warning-signs prompt and the praise */
+  const LS=C.lesson||(CJ.LESSON||{})[cn];if(LS){S(LS.text,"f");if(CJ.lessonAsk)S(CJ.lessonAsk(LS.items.filter(x=>x[1]).length),"f");if(CJ.lessonOk)S(CJ.lessonOk,"f")}
   /* the case reel, played after the case is solved: every slide is narrated */
   if(CJ.reel&&CJ.reel.slides)CJ.reel.slides(cn).forEach(sl=>S(sl.say,"nar",qa))}
   /* villagers */

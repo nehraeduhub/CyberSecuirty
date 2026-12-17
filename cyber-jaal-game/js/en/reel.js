@@ -4,7 +4,7 @@
    CJ.reel.play(caseNumber, {snaps, onClose})   snaps: [{u: image URL, t: caption}] taken during play */
 (function(){
 const CJ=window.CJ=window.CJ||{};const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const BRAND="RJ Nehra",SHOW="Cyber Jaal";
+const BRAND="RJ Nehra",SHOW="Cyber Rakshak";
 const css=`
 #reel{position:fixed;inset:0;z-index:60;background:radial-gradient(circle at 50% 30%,#1b2233,#05070b 75%);display:grid;place-items:center;font-family:Hind,system-ui,sans-serif;color:#fff}
 #reel.hide{display:none}
@@ -68,22 +68,25 @@ const css=`
 @media (prefers-reduced-motion:reduce){#reel *{animation:none!important;transition:none!important}}
 `;
 const st=document.createElement("style");st.textContent=css;document.head.appendChild(st);
-const root=document.createElement("div");root.id="reel";root.className="hide";root.setAttribute("role","dialog");root.setAttribute("aria-label","Case reel");document.body.appendChild(root);
+const root=document.createElement("div");root.id="reel";root.className="hide";root.setAttribute("role","dialog");root.setAttribute("aria-label","Level reel");document.body.appendChild(root);
 const COL={intro:["#ff5a1f","#62d3ea"],crime:["#d11a2a","#3b0a45"],story:["#8b5cf6","#0f766e"],how:["#ff7a1f","#6b2fd6"],you:["#14a36b","#0f5fa8"],flags:["#e0263a","#ff9d1f"],safe:["#1593c7","#18b08a"],help:["#c99410","#d13b1f"],end:["#ff5a1f","#7b2ff7"]};
 const av=`<div class="av"><span>RJ</span></div>`;
 
 function slides(n){const R=CJ.reels[n],C=CJ.cases&&CJ.cases[n]||{};if(!R)return [];const S=[];
- S.push({k:"intro",h:`<span class="k">${BRAND} · ${SHOW}</span><h2>Case ${n} solved!</h2><p>Watch the whole case again in 60 seconds: what happened, how it happened, and how you stopped it.</p>`,
-  say:[`${BRAND}'s Cyber Jaal reel. Welcome!`,`Case ${n} solved! Let's watch the whole case again.`]});
+ S.push({k:"intro",h:`<span class="k">${BRAND} · ${SHOW}</span><h2>Level ${n} complete!</h2><p>Watch the whole level again in 60 seconds: what happened, how it happened, and how you saved the day.</p>`,
+  say:[`${BRAND}'s Cyber Rakshak reel welcomes you.`,`Level ${n} complete! Let's watch the whole level again.`]});
  S.push({k:"crime",h:`<span class="k">It was actually…</span><div class="stamp">${esc(R.crime)}</div><p>${esc(R.line)}</p>`,say:[`It was actually: ${R.crime}.`,R.line]});
- if(R.story)S.push({k:"story",list:1,h:`<div class="ic">📖</div><span class="k">Real story · the book “${SHOW}”</span><h2>This really happened</h2><ul class="story">${R.story.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>`,say:["This story really happened."].concat(R.story)});
+ /* a true story from the book, or (R.real not set) the level's own story: names are made up, the method is real */
+ if(R.story)S.push({k:"story",list:1,h:R.real?`<div class="ic">📖</div><span class="k">A true story · the book “Cyber Jaal”</span><h2>This really happened</h2><ul class="story">${R.story.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>`
+  :`<div class="ic">🗂️</div><span class="k">Case file · this level's story</span><h2>This is how the fraud works</h2><ul class="story">${R.story.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>`,
+  say:[R.real?"This story really happened.":"The names are fictional, but the method of fraud is absolutely real."].concat(R.story)});
  R.how.forEach((x,i)=>S.push({k:"how",h:`<div class="ic">${x[0]}</div><span class="k">How the scam works · ${i+1}/${R.how.length}</span><h2>${esc(x[1])}</h2><p>${esc(x[2])}</p>`,say:[`Step ${i+1}: ${x[1]}.`,x[2]]}));
- S.push({k:"you",list:"you",h:`<span class="k">How you solved the case</span><h2>Your right moves</h2><ul class="you">${R.you.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>`,say:["This is how you solved the case."].concat(R.you),snaps:1});
+ S.push({k:"you",list:"you",h:`<span class="k">How you solved the level</span><h2>Your right moves</h2><ul class="you">${R.you.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>`,say:["This is how you solved the level."].concat(R.you),snaps:1});
  S.push({k:"flags",list:1,h:`<span class="k">Remember</span><h2>Warning signs</h2><ul class="flags">${R.flags.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>`,say:["Remember these warning signs."].concat(R.flags)});
  S.push({k:"safe",list:1,h:`<span class="k">Do it on your phone now</span><h2>Safety settings</h2><ul class="safe">${R.safe.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>`,say:["Set these on your phone right now."].concat(R.safe)});
  S.push({k:"help",h:`<div class="ic">🆘</div><span class="k">Where to get help</span><div class="num">1930</div><p>${esc(R.help)}</p><div class="url">cybercrime.gov.in</div>`,say:[R.help,"Cyber helpline 1930, and the website cybercrime.gov.in."]});
  S.push({k:"end",cls:"end",h:`${av}<h2>${BRAND}</h2><p>${SHOW} · Tech Guardians<br>Stay alert, stay safe.<br>Show this reel to your family too.</p><div class="btns"><button class="go" data-a="again">⟲ Watch again</button><button data-a="close">Continue ▸</button></div>`,
-  say:[`Stay alert, stay safe. With ${BRAND}, Cyber Jaal.`],hold:1});
+  say:[`Stay alert, stay safe. With ${BRAND} is with you, Cyber Rakshak.`],hold:1});
  return S}
 /* every line the reel speaks, for the voice-clip builder */
 CJ.reelLines=n=>slides(n).flatMap(s=>s.say);
@@ -91,11 +94,11 @@ CJ.reelLines=n=>slides(n).flatMap(s=>s.say);
 let S=[],cur=-1,tok=0,timer=0,raf=0,opt={},muted=false,paused=false,N=0;
 const V=()=>CJ.voice;
 function build(){const R=CJ.reels[N]||{};
- root.innerHTML=`<div class="rf"><div class="top"><div class="bars">${S.map(()=>"<b><i></i></b>").join("")}</div><div class="who">${av}<div><b>${BRAND}</b><small>${SHOW} · Case ${N} revision</small></div></div></div>
+ root.innerHTML=`<div class="rf"><div class="top"><div class="bars">${S.map(()=>"<b><i></i></b>").join("")}</div><div class="who">${av}<div><b>${BRAND}</b><small>${SHOW} · Level ${N} revision</small></div></div></div>
  <div class="ctl"><button data-a="pause" aria-label="Pause">⏸</button><button data-a="mute" aria-label="Sound">🔊</button><button data-a="close" aria-label="Close">✕</button></div>
  ${S.map((s,i)=>{const c=COL[s.k]||COL.intro;return `<div class="rs ${s.cls||""}" data-i="${i}"><div class="bg">${s.snaps?(opt.snaps||[]).map(x=>`<img alt="" src="${x.u}">`).join(""):""}<i style="background:${c[0]};left:-20%;top:-10%"></i><i style="background:${c[1]};right:-25%;bottom:-5%;animation-delay:-4s"></i></div>${s.h}</div>`}).join("")}
  <div class="tap"><div data-a="prev"></div><div data-a="next"></div></div>
- <div class="foot"><b>${BRAND}</b> · Tech Guardians · Case ${N}<span class="rtg">${esc(R.tags||"#CyberJaal")}</span></div></div>`;
+ <div class="foot"><b>${BRAND}</b> · Tech Guardians · Level ${N}<span class="rtg">${esc(R.tags||"#CyberJaal")}</span></div></div>`;
  root.querySelectorAll("[data-a]").forEach(b=>b.onclick=e=>{e.stopPropagation();act(b.dataset.a)})}
 function act(a){if(a==="next")go(cur+1);else if(a==="prev")go(Math.max(0,cur-1));else if(a==="close")close();else if(a==="again")go(0);
  else if(a==="mute"){muted=!muted;root.querySelector('[data-a="mute"]').textContent=muted?"🔇":"🔊";if(muted&&V())V().stop();else go(cur)}

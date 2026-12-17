@@ -146,8 +146,68 @@ K.quick=c=>{const S=c.scam,R=c.rep,L=c.learn,isS=K.isNum([S.num]),GURU="सा�
   quiz:[],loot:c.recap.map((x,i)=>["सुराग "+(i+1),"बचाव का उपाय "+(i+1),x]),recap:c.recap};
  return C};
 
+/* ---------------- K.story: a full story case (about 10-12 minutes) from data ----------------
+   Chapters: the scene, the scam (call/video/chat), the pressure (threats in chat), a talk with family in the 3D town,
+   checking with a trusted person by phone, the report, the phone settings, the cyber cell class with Inspector Meera,
+   and the final raid with questions. Reuses K.quick for the phone, the report and the settings. */
+K.story=c=>{const S=c.scam,P=c.press,F=c.fam,V=c.ver,B=c.boss,MEERA="इंस्पेक्टर मीरा";
+ const q=K.quick(Object.assign({},c,{learn:{text:"",q:"",opts:[]}})),QS=q.steps,chat=S.type==="chat";
+ const byId=id=>QS.find(x=>x.id===id);
+ const send=(W,lines,gap)=>lines.forEach((t,i)=>W.after(i*(gap||2200),()=>W.phone.typeMsg("scam",{text:t},1100)));
+ const setR=(W,r)=>{W.phone.thread("scam").replies=r;W.phone.render&&W.phone.render()};
+ const famDone=W=>{W.dialogClose();CJ.emit("famTalk",{})};
+ const C=Object.assign({},q,{mins:11,quick:0,story:1,hook:c.hook,
+  npcs:[{id:F.id,name:F.name,place:F.place||"home",at:F.at||[-2.2,.6],look:F.look,voice:F.voice||"m"},
+   {id:"cyber",name:MEERA+" (साइबर सेल)",place:"cell",look:"police2",voice:"f"}].concat(c.npcs||[]),
+  shield:c.shield?[c.shield]:null,
+  world:Object.assign({},q.world,{places:Object.assign({home:"आपका घर",boss:B.place||"ठगों का अड्डा"},c.places||{}),
+   tod:Object.assign({land:"sunset",scam:"sunset",press:"sunset",fam:"dusk",ver:"dusk",report:"dusk",settings:"night",cell:"night",boss:"night"},c.tod||{}),
+   ch:Object.assign({},q.world.ch,{press:["दबाव",P.ch||"डर और जल्दी: ठग की दो चालें"],fam:["अपनों का साथ",F.ch||"डर में अकेले न रहें"],
+    ver:["खुद पुष्टि करें",V.ch||"सच एक फोन की दूरी पर है"],cell:["साइबर सेल",c.cellCh||"मीरा जी की क्लास: ठगी के संकेत"],boss:["फाइनल रेड",B.ch||"ठगों का अड्डा"]},c.ch||{}),
+   boss:{name:B.name,short:B.short,look:B.look,cop:"cyber",hq:B.hq,raid:B.raid,inCap:B.inCap,inSub:B.inSub,shout:B.shout,taunts:B.taunts,
+    arrestT:B.arrestT,arrestS:B.arrestS,arrestCap:B.arrestCap,copLine:B.copLine,winSub:c.winSub||"ठगी का जाल टूट गया",escaped:c.title}}),
+  phoneData(){const d=q.phoneData();
+   if(!d.threads.scam)d.threads.scam={id:"scam",name:S.name,num:S.num,col:S.col||"#7f1d1d",unknown:true,msgs:[],unread:0,last:0,replies:[]};
+   d.contacts=[{name:V.name,num:V.num,col:V.col||"#0369a1"},{name:F.name,num:F.num||"+91 9•••• ••204",col:"#db2777"}].concat(d.contacts||[]);
+   d.recents=c.recents||[];const dial=d.dial;
+   d.dial=num=>{if(num===V.num)return {id:"ver",name:V.name,col:V.col||"#0369a1",voice:V.voice||"m",
+     script:{start:"n1",nodes:{n1:{say:V.lines,opts:[{t:V.ask,go:"n2"}]},n2:{say:V.end,ev:"verok",end:true}}}};
+    if(num===(F.num||"+91 9•••• ••204"))return {id:"famc",name:F.name,col:"#db2777",voice:F.voice||"m",script:K.say1([F.phone||"मैं घर पर ही हूँ, आ जाइए। फोन पर नहीं, आमने-सामने बात करते हैं।"])};
+    return dial(num)};
+   return d},
+  steps:[byId("land"),Object.assign({},byId("scam")),
+   {id:"press",obj:P.obj,hint:P.hint||"फोन (P) > संदेश > "+S.name+"। मैसेज पढ़ें और सोच-समझकर जवाब चुनें। चाहें तो ⋮ से ब्लॉक भी कर सकते हैं।",
+    enter:W=>W.after(1800,()=>{send(W,P.msgs);W.after(P.msgs.length*2200+700,()=>setR(W,[{t:P.safe,ev:"psafe"},{t:P.bad,ev:"pbad"}]))}),
+    on:(t,d)=>d&&d.id==="scam"&&((t==="msg:reply"&&d.ev==="psafe")||t==="msg:block")},
+   {id:"fam",obj:F.obj,place:F.place||"home",hint:F.hint||"नक्शे पर ‘आपका घर’। "+F.name+" के पास जाकर E (मोबाइल पर ‘बात करें’) दबाएँ।",on:t=>t==="famTalk",
+    done:W=>{if(F.cine)W.cine(W.npcShot(F.id,F.cine[0],F.cine[1]))}},
+   {id:"ver",obj:V.obj,hint:V.hint||"फोन > संपर्क > ‘"+V.name+"’ > कॉल। पूरी बात सुनें।",
+    enter:W=>W.after(900,()=>W.phone.notify(V.name,V.why||"खुद फोन करके सच जानें",{a:"phone"})),on:t=>t==="verok"},
+   byId("report"),byId("settings"),
+   {id:"cell",obj:"साइबर सेल जाकर "+MEERA+" से मिलें",place:"cell",hint:"नक्शे पर नीली रोशनी वाला ‘साइबर सेल’ (ऑटो: T)। वहाँ E दबाएँ।",on:t=>t==="cellTalk"},
+   {id:"boss",obj:"फाइनल रेड: "+B.obj,place:"boss",hint:"नक्शे पर लाल रोशनी वाला अड्डा (ऑटो: T)। "+B.short+" के पास E दबाएँ और 3 सवालों के सही जवाब दें।",on:t=>t==="boss:dead"}],
+  any(t,d,W){q.any(t,d,W);
+   if(t==="msg:reply"&&d.id==="scam"){
+    if(d.ev==="pbad"){W.mistake("pbad",P.badT,P.badFix);setR(W,[]);send(W,P.push||[],2000);W.after((P.push||[]).length*2000+900,()=>setR(W,[{t:P.safe,ev:"psafe"}]))}
+    if(d.ev==="psafe"){setR(W,[]);W.good(P.goodT||"सही! डर के आगे झुके नहीं।",25);send(W,P.end||[],1600)}}
+   if(t==="msg:block"&&d.id==="scam"&&W.step()==="press")W.good("ठग को ब्लॉक किया: बिल्कुल सही!",20)},
+  talk(id,W){const st=W.step();
+   if(id===F.id){if(st==="fam")W.dialog(F.name,F.say,[
+     {t:F.good,fn:()=>{W.good(F.goodT||"अपनों को बताना सबसे बड़ी हिम्मत है।",20);W.dialog(F.name,F.after,[{t:F.next||"चलिए, अब खुद पुष्टि करते हैं।",fn:()=>famDone(W)}])}},
+     {t:F.bad,fn:()=>{W.mistake("fam",F.badT,F.badFix,5);W.dialog(F.name,F.fix,[{t:F.good,fn:()=>W.dialog(F.name,F.after,[{t:F.next||"चलिए, अब खुद पुष्टि करते हैं।",fn:()=>famDone(W)}])}])}}]);
+    else W.dialog(F.name,QS.findIndex(x=>x.id===st)<2?F.idle0||F.idle:F.idle,null)}
+   if(id==="cyber"){if(st==="cell")W.dialog(MEERA,c.cell,[{t:"मैं भी चलूँगा।",fn:()=>W.lesson(()=>{CJ.emit("cellTalk",{});W.spawnBoss()})}]);
+    else W.dialog(MEERA,"नमस्ते। पहले शिकायत दर्ज कीजिए और फोन सुरक्षित कीजिए, फिर आइए।",null)}
+   if(c.talk)c.talk(id,W,st)},
+  quiz:c.quiz});
+ C.steps.forEach(s=>{if(s.id==="scam"&&S.obj)s.obj=S.obj});
+ return C};
+
 /* phone settings used by the short cases: k key, app (settings screen), t title, sub why, real where it is on a real phone */
 K.SQ={
+ smsf:{k:"smsf",app:"संदेश ऐप",t:"SMS स्पैम सुरक्षा चालू करें",sub:"फर्जी SMS और खतरनाक लिंक पर पहले ही चेतावनी",real:"Messages ऐप > Settings > Spam protection > Enable spam protection"},
+ dnd:{k:"dnd",app:"फोन ऐप",t:"DND: प्रमोशनल कॉल और SMS बंद",sub:"अनचाहे कॉल-मैसेज कम, ठगों को मौका कम",real:"1909 पर SMS: FULLY BLOCK, या TRAI DND ऐप"},
+ safeb:{k:"safeb",app:"Chrome ब्राउज़र",t:"सुरक्षित ब्राउज़िंग (Enhanced protection)",sub:"नकली वेबसाइट खुलने से पहले लाल चेतावनी",real:"Chrome > Settings > Privacy and security > Safe Browsing > Enhanced protection"},
  silence:{k:"silence",app:"WhatsApp",t:"अनजान कॉलर्स साइलेंट करें",sub:"अनजान नंबर की कॉल और वीडियो कॉल बजेगी नहीं",real:"WhatsApp > Settings > Privacy > Calls > Silence unknown callers"},
  spam:{k:"spam",app:"फोन ऐप",t:"कॉलर ID और स्पैम सुरक्षा",sub:"फ्रॉड नंबर की कॉल पर पहले ही चेतावनी",real:"Phone ऐप > ⋮ > Settings > Caller ID & spam"},
  dp:{k:"dp",app:"WhatsApp",t:"प्रोफ़ाइल फोटो: सिर्फ़ मेरे कॉन्टैक्ट्स",sub:"अनजान लोग आपकी फोटो का गलत इस्तेमाल न कर सकें",real:"WhatsApp > Settings > Privacy > Profile photo > My contacts"},

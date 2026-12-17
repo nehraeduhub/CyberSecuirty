@@ -376,6 +376,11 @@ function hqDraw(k,W,Hh,kind){k.save();k.textAlign="center";k.textBaseline="middl
   k.fillStyle="#fbbf24";k.font="700 30px Teko, sans-serif";k.fillText("▶ LOOP 0:06",W/2,Hh*.72);cap("एक चेहरा, कई नाम · वीडियो कॉल की रिकॉर्डिंग",Hh*.86,"#fda4af")}
  else if(kind==="osint"){k.fillStyle="#101826";k.fillRect(0,0,W,Hh);const pts=[[.15,.3],[.3,.55],[.45,.25],[.6,.5],[.75,.3],[.88,.6],[.22,.7],[.68,.72]];k.strokeStyle="#ef4444";k.lineWidth=3;k.beginPath();pts.forEach((p,i)=>{i?k.lineTo(W*p[0],Hh*p[1]):k.moveTo(W*p[0],Hh*p[1])});k.stroke();
   pts.forEach(p=>{k.fillStyle="#fef3c7";k.fillRect(W*p[0]-34,Hh*p[1]-26,68,52);k.fillStyle="#ef4444";k.beginPath();k.arc(W*p[0],Hh*p[1]-26,7,0,7);k.fill()});cap("जवानों की खुली पोस्ट से बना नक्शा · 325 रिक्वेस्ट",Hh*.9,"#fde68a")}
+ /* any other hideout: {bg, col, icon, title, lines:[…]} from the case, a wall of the gang's fake material */
+ else if(kind&&typeof kind==="object"){k.fillStyle=kind.bg||"#1a1020";k.fillRect(0,0,W,Hh);const ln=kind.lines||[];
+  for(let i=0;i<6;i++){const x=W*.05+(i%3)*W*.31,y=Hh*.08+Math.floor(i/3)*Hh*.3;k.fillStyle="#f8fafc14";k.fillRect(x,y,W*.28,Hh*.25);k.fillStyle=kind.col||"#fca5a5";
+   k.font=`700 ${Hh*.1|0}px Hind, sans-serif`;k.fillText(kind.icon||"⚠",x+W*.14,y+Hh*.09);k.font=`600 ${Hh*.045|0}px Hind`;k.fillStyle="#f1f5f9";k.fillText(ln[i%Math.max(1,ln.length)]||"",x+W*.14,y+Hh*.19)}
+  cap(kind.title||"",Hh*.85,kind.col||"#fca5a5")}
  else{k.fillStyle="#13284a";k.fillRect(0,0,W,Hh);k.fillStyle="#ff9933";k.fillRect(0,0,W*.18,Hh);k.fillStyle="#138808";k.fillRect(W*.82,0,W*.18,Hh);
   k.strokeStyle="#e8c35a";k.lineWidth=10;k.beginPath();k.arc(W/2,Hh*.42,Hh*.25,0,7);k.stroke();k.fillStyle="#e8c35a";k.font=`700 ${Hh*.16|0}px Teko, sans-serif`;k.fillText("C B I",W/2,Hh*.47);
   cap("‘केंद्रीय जाँच’ (नकली सेट)",Hh*.85)}

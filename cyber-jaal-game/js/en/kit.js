@@ -146,8 +146,68 @@ K.quick=c=>{const S=c.scam,R=c.rep,L=c.learn,isS=K.isNum([S.num]),GURU="Cyber Do
   quiz:[],loot:c.recap.map((x,i)=>["Clue "+(i+1),"Safety tip "+(i+1),x]),recap:c.recap};
  return C};
 
+/* ---------------- K.story: a full story case (about 10-12 minutes) from data ----------------
+   Chapters: the scene, the scam (call/video/chat), the pressure (threats in chat), a talk with family in the 3D town,
+   checking with a trusted person by phone, the report, the phone settings, the cyber cell class with Inspector Meera,
+   and the final raid with questions. Reuses K.quick for the phone, the report and the settings. */
+K.story=c=>{const S=c.scam,P=c.press,F=c.fam,V=c.ver,B=c.boss,MEERA="Inspector Meera";
+ const q=K.quick(Object.assign({},c,{learn:{text:"",q:"",opts:[]}})),QS=q.steps,chat=S.type==="chat";
+ const byId=id=>QS.find(x=>x.id===id);
+ const send=(W,lines,gap)=>lines.forEach((t,i)=>W.after(i*(gap||2200),()=>W.phone.typeMsg("scam",{text:t},1100)));
+ const setR=(W,r)=>{W.phone.thread("scam").replies=r;W.phone.render&&W.phone.render()};
+ const famDone=W=>{W.dialogClose();CJ.emit("famTalk",{})};
+ const C=Object.assign({},q,{mins:11,quick:0,story:1,hook:c.hook,
+  npcs:[{id:F.id,name:F.name,place:F.place||"home",at:F.at||[-2.2,.6],look:F.look,voice:F.voice||"m"},
+   {id:"cyber",name:MEERA+" (Cyber Cell)",place:"cell",look:"police2",voice:"f"}].concat(c.npcs||[]),
+  shield:c.shield?[c.shield]:null,
+  world:Object.assign({},q.world,{places:Object.assign({home:"Your home",boss:B.place||"Scammers' den"},c.places||{}),
+   tod:Object.assign({land:"sunset",scam:"sunset",press:"sunset",fam:"dusk",ver:"dusk",report:"dusk",settings:"night",cell:"night",boss:"night"},c.tod||{}),
+   ch:Object.assign({},q.world.ch,{press:["Pressure",P.ch||"Fear and hurry: the scammer's two tricks"],fam:["Family support",F.ch||"Don't stay alone with your fear"],
+    ver:["Check for yourself",V.ch||"The truth is one phone call away"],cell:["Cyber Cell",c.cellCh||"Meera ma'am's class: the signs of fraud"],boss:["Final raid",B.ch||"Scammers' den"]},c.ch||{}),
+   boss:{name:B.name,short:B.short,look:B.look,cop:"cyber",hq:B.hq,raid:B.raid,inCap:B.inCap,inSub:B.inSub,shout:B.shout,taunts:B.taunts,
+    arrestT:B.arrestT,arrestS:B.arrestS,arrestCap:B.arrestCap,copLine:B.copLine,winSub:c.winSub||"The scam net is broken",escaped:c.title}}),
+  phoneData(){const d=q.phoneData();
+   if(!d.threads.scam)d.threads.scam={id:"scam",name:S.name,num:S.num,col:S.col||"#7f1d1d",unknown:true,msgs:[],unread:0,last:0,replies:[]};
+   d.contacts=[{name:V.name,num:V.num,col:V.col||"#0369a1"},{name:F.name,num:F.num||"+91 9•••• ••204",col:"#db2777"}].concat(d.contacts||[]);
+   d.recents=c.recents||[];const dial=d.dial;
+   d.dial=num=>{if(num===V.num)return {id:"ver",name:V.name,col:V.col||"#0369a1",voice:V.voice||"m",
+     script:{start:"n1",nodes:{n1:{say:V.lines,opts:[{t:V.ask,go:"n2"}]},n2:{say:V.end,ev:"verok",end:true}}}};
+    if(num===(F.num||"+91 9•••• ••204"))return {id:"famc",name:F.name,col:"#db2777",voice:F.voice||"m",script:K.say1([F.phone||"I'm at home, come over. Not on the phone, let's talk face to face."])};
+    return dial(num)};
+   return d},
+  steps:[byId("land"),Object.assign({},byId("scam")),
+   {id:"press",obj:P.obj,hint:P.hint||"Phone (P) > Messages > "+S.name+". Read the messages and choose your reply carefully. You can also block from ⋮.",
+    enter:W=>W.after(1800,()=>{send(W,P.msgs);W.after(P.msgs.length*2200+700,()=>setR(W,[{t:P.safe,ev:"psafe"},{t:P.bad,ev:"pbad"}]))}),
+    on:(t,d)=>d&&d.id==="scam"&&((t==="msg:reply"&&d.ev==="psafe")||t==="msg:block")},
+   {id:"fam",obj:F.obj,place:F.place||"home",hint:F.hint||"‘Your home’ on the map. "+F.name+", go up and press E (on mobile, ‘Talk’).",on:t=>t==="famTalk",
+    done:W=>{if(F.cine)W.cine(W.npcShot(F.id,F.cine[0],F.cine[1]))}},
+   {id:"ver",obj:V.obj,hint:V.hint||"Phone > Contacts > ‘"+V.name+"’ > Call. Listen to everything.",
+    enter:W=>W.after(900,()=>W.phone.notify(V.name,V.why||"Call yourself and learn the truth",{a:"phone"})),on:t=>t==="verok"},
+   byId("report"),byId("settings"),
+   {id:"cell",obj:"Go to the cyber cell and meet "+MEERA+" ",place:"cell",hint:"The ‘Cyber Cell’ with the blue light on the map (auto: T). Press E there.",on:t=>t==="cellTalk"},
+   {id:"boss",obj:"Final raid: "+B.obj,place:"boss",hint:"The den with the red light on the map (auto: T). "+B.short+", go near and press E, then answer 3 questions correctly.",on:t=>t==="boss:dead"}],
+  any(t,d,W){q.any(t,d,W);
+   if(t==="msg:reply"&&d.id==="scam"){
+    if(d.ev==="pbad"){W.mistake("pbad",P.badT,P.badFix);setR(W,[]);send(W,P.push||[],2000);W.after((P.push||[]).length*2000+900,()=>setR(W,[{t:P.safe,ev:"psafe"}]))}
+    if(d.ev==="psafe"){setR(W,[]);W.good(P.goodT||"Right! You didn't bow to fear.",25);send(W,P.end||[],1600)}}
+   if(t==="msg:block"&&d.id==="scam"&&W.step()==="press")W.good("You blocked the scammer: exactly right!",20)},
+  talk(id,W){const st=W.step();
+   if(id===F.id){if(st==="fam")W.dialog(F.name,F.say,[
+     {t:F.good,fn:()=>{W.good(F.goodT||"Telling your family takes the greatest courage.",20);W.dialog(F.name,F.after,[{t:F.next||"Come on, now let's check for ourselves.",fn:()=>famDone(W)}])}},
+     {t:F.bad,fn:()=>{W.mistake("fam",F.badT,F.badFix,5);W.dialog(F.name,F.fix,[{t:F.good,fn:()=>W.dialog(F.name,F.after,[{t:F.next||"Come on, now let's check for ourselves.",fn:()=>famDone(W)}])}])}}]);
+    else W.dialog(F.name,QS.findIndex(x=>x.id===st)<2?F.idle0||F.idle:F.idle,null)}
+   if(id==="cyber"){if(st==="cell")W.dialog(MEERA,c.cell,[{t:"I'll come too.",fn:()=>W.lesson(()=>{CJ.emit("cellTalk",{});W.spawnBoss()})}]);
+    else W.dialog(MEERA,"Hello. First file your complaint and secure your phone, then come.",null)}
+   if(c.talk)c.talk(id,W,st)},
+  quiz:c.quiz});
+ C.steps.forEach(s=>{if(s.id==="scam"&&S.obj)s.obj=S.obj});
+ return C};
+
 /* phone settings used by the short cases: k key, app (settings screen), t title, sub why, real where it is on a real phone */
 K.SQ={
+ smsf:{k:"smsf",app:"Messaging app",t:"Turn on SMS spam protection",sub:"A warning on fake SMS and dangerous links, in advance",real:"Messages app > Settings > Spam protection > Enable spam protection"},
+ dnd:{k:"dnd",app:"Phone app",t:"DND: block promotional calls and SMS",sub:"Fewer unwanted calls and messages, fewer chances for scammers",real:"SMS to 1909: FULLY BLOCK, or the TRAI DND app"},
+ safeb:{k:"safeb",app:"Chrome browser",t:"Safe browsing (Enhanced protection)",sub:"A red warning before a fake website opens",real:"Chrome > Settings > Privacy and security > Safe Browsing > Enhanced protection"},
  silence:{k:"silence",app:"WhatsApp",t:"Silence unknown callers",sub:"Calls and video calls from unknown numbers will not ring",real:"WhatsApp > Settings > Privacy > Calls > Silence unknown callers"},
  spam:{k:"spam",app:"Phone app",t:"Caller ID and spam protection",sub:"A warning before a call from a fraud number",real:"Phone app > ⋮ > Settings > Caller ID & spam"},
  dp:{k:"dp",app:"WhatsApp",t:"Profile photo: my contacts only",sub:"Strangers cannot misuse your photo",real:"WhatsApp > Settings > Privacy > Profile photo > My contacts"},

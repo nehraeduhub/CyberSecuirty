@@ -1,16 +1,52 @@
-/* Cyber Jaal: stage list (101 chapters of the book) and ranks */
+/* Cyber Rakshak – डिजिटल सुरक्षा की जंग: 10 stages, 101 levels. Every level is a different cyber crime (no crime twice).
+   LEVELS[n-1] = [title, the crime in Hindi]. Level 10 of every stage is its finale; level 101 is the final boss. */
 window.CJ_DATA=(function(){
-const STAGES=["Digital Arrest Scam","Honey Trap","Sextortion","Deepfake Scam","AI Voice Clone Fraud","WhatsApp Hijacking","APK Malware","Spyware","Fake Female Profile Trap","Social Media Spying","Geo-tagging","Fake Defence Recruitment Scam","Government Document Forgery","Fake CBI / ED Officer Scam","UPI Fraud","QR Code Scam","Remote Access Scam","SIM Swap Fraud","ATM Skimming","Pension Scam","Salary Account Fraud","Fake Government Loan Scam","Fake Police Verification Scam","KYC Scam","Fake Income Tax Refund Scam","PAN Card Identity Theft","Online Investment Fraud","Fake Share Market Adviser","Cryptocurrency Fraud","Fake Trading App","Ransomware Attack","Data Theft and Insider Threat","Cyber Attacks on Defence Families","Email Phishing Attack","Part 1 Checkpoint","Fake Electricity Bill Scam","Fake Courier Scam","Job Fraud","Online Gaming Fraud","Cyber Safety for Children","Cyber Crime Against Women","Senior Citizen Fraud","Online Shopping Fraud","Fake Officer Profile","Matrimonial Fraud","Lucky Draw Scam","Fake Travel Booking","Fake Government Website","Website Defacement","Cyber Attacks on Government Bodies","Banking Cyber Attack","Health Sector Cyber Attack","Education Data Leak","Attack on Critical Infrastructure","Supply Chain Attack","Social Media Intelligence","Misuse of OSINT","Dark Web Data Sale","Fake NGO and Charity Fraud","Crypto Mining Malware","Fake News and Misinformation","Video Conference Fraud","Social Media DM Phishing","Aadhaar Biometric Fraud","Public Wi-Fi Attack","Like & Earn Scam","FASTag KYC Scam","Fake Traffic Challan","Missed Call Scam","Fake Insurance and Policy Scam","Part 2 Checkpoint","AI Voice Clone Scam","AI Video Call Fraud","AI Chatbot Fraud","Deepfake News","QR Code Replacement Scam","eSIM Fraud","Cloud Data Breach","Smartphone App Permission Fraud","Smart Home Hacking","IoT Device Attack","Smart CCTV Hack","Children's Gaming Account Hack","Social Media Influencer Fraud","Fake NGO and Crowdfunding Scam","Digital Arrest 2.0","Cyber Bullying","Online Stock Market Guru","Crypto Investment Scam","Dark Web","Data Broker","The Danger of Password Reuse","The Public Wi-Fi Trap","Digital Will","Cyber Safety for Children","Digital Safety for Senior Citizens","Cyber Safety for Women","Cyber Attacks on Small Businesses","Family Digital Safety Plan","Cyber Hygiene","Final Boss: The Last Chapter"];
-const PART=n=>n<=35?0:n<=71?1:2;
-const PCOL=["#e3cc94","#d08a3c","#c0563a"];
-const PNAME=["Part 1: Even the nation's defenders are targets","Part 2: How ordinary Indians become victims","Part 3: Digital future, new threats"];
-const BOSS=[35,71,101];
-const PLAYABLE=[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20];
-/* each case's story title, shown on the case board next to the crime's name (STAGES) */
-const TEASE={1:"That Night's Call",2:"A New Friend",3:"The Midnight Video Call",4:"The Viral Video",5:"Papa, Save Me!",6:"The Six-Digit Code",7:"The new salary app",8:"A hot phone, an open mic",9:"Behind the smile",10:"325 friend requests",11:"A selfie that gave away secrets",12:"The dream of a uniform",13:"The price of a signature",14:"Loot in the name of the law",15:"One click… and the account is empty",16:"Scanned… and everything was gone",17:"The refund trap",18:"Same number, new owner",19:"Card in the pocket, money gone",20:"An attack on retirement savings"};
-/* each playable case: [chapters, minutes]. The case files load only when a case starts, so the case board reads this.
-   Every case is a short one (K.quick in js/kit.js): 5 chapters, about 3 minutes. */
-const META=Object.fromEntries(PLAYABLE.map(n=>[n,[5,3]]));
-const RANKS=[[0,"Recruit"],[150,"Cadet"],[300,"Cyber Scout"],[600,"Cyber Commando"],[1500,"Cyber General"]];
-return {META,TEASE,STAGES,PART,PCOL,PNAME,BOSS,PLAYABLE,RANKS};
+const SNAME=[["Digital Trap","Digital Trap"],["Money Trap","Money Trap"],["Fake Authority","Fake uniform, real fraud"],["Social Media Web","Social media web"],
+ ["Defence Front","Defence front"],["Device Hijack","Phone hijack"],["AI Illusion","The AI illusion"],["Everyday Traps","Everyday traps"],["Smart World Attack","Attack on the smart world"],["The Final War","The final war"]];
+const LEVELS=[
+ /* STAGE 01 – Digital Trap */
+ ["The Fake Message","Fake message: the power-cut SMS"],["Phishing Attack","Email phishing"],["The Lottery Trap","Lottery and lucky-draw scam"],["Fake Job Offer","The job trap"],["KYC Scam","KYC update fraud"],
+ ["The OTP Trap","OTP fraud"],["Bank Account Alert","Fake bank alert"],["Fake Customer Care","Fake customer care"],["Malicious Link","Malicious link"],["The Digital Trap","Stage finale: the Digital Trap gang"],
+ /* STAGE 02 – Money Trap */
+ ["UPI Fraud","UPI Fraud"],["QR Code Scam","QR code scam"],["SIM Swap","SIM swap fraud"],["ATM Skimming","ATM skimming"],["Instant Loan App","The loan-app trap"],
+ ["Stock Market Guru","Fake stock-market adviser"],["Crypto Investment Scam","Crypto investment fraud"],["Fake Trading App","Fake Trading App"],["Salary Account Fraud","Salary Account Fraud"],["The Money Heist","Stage finale: cyber attack on banking"],
+ /* STAGE 03 – Fake Authority */
+ ["Digital Arrest","Digital Arrest Scam"],["Fake CBI / ED Officer","Fake CBI / ED officer"],["Fake Police Verification","Fake police verification"],["Tax Refund Trap","Fake income-tax refund"],["Fake Traffic Challan","Fake Traffic Challan"],
+ ["Fake Scholarship","Fake scholarship scam"],["FASTag KYC Scam","FASTag KYC Scam"],["Fake Government Loan","Fake government loan scheme"],["Fake Government Website","Fake Government Website"],["The Forged Seal","Stage finale: forged government documents"],
+ /* STAGE 04 – Social Media Web */
+ ["Honey Trap","Honey Trap"],["Fake Female Profile","Fake female profile"],["Sextortion","Sextortion"],["DM Phishing","Social media DM phishing"],["Like & Earn","Like-and-earn scam"],
+ ["Influencer Fraud","Influencer fraud"],["Matrimonial Fraud","Matrimonial Fraud"],["Fake Officer Profile","Fake officer's profile"],["Cyber Bullying","Cyber bullying"],["The Spy Network","Stage finale: social media espionage"],
+ /* STAGE 05 – Defence Front */
+ ["Geo-tagging","Geo-tagging"],["Fake Defence Recruitment","Fake defence recruitment"],["Families Under Attack","Cyber attack on defence families"],["OSINT Misuse","Misuse of OSINT"],["Pension Scam","Pension Scam"],
+ ["Fake Welfare Scheme","Fake welfare scheme"],["Fake Posting Order","Fake transfer order"],["Insider Threat","Data theft and the insider threat"],["Spyware","Spyware"],["Operation Shadow","Stage finale: social media intelligence"],
+ /* STAGE 06 – Device Hijack */
+ ["WhatsApp Hijack","WhatsApp Hijacking"],["APK Malware","APK malware"],["Remote Access","Remote access scam"],["App Permission Fraud","App permission fraud"],["Password Reuse","One password, a hundred dangers"],
+ ["Public Wi-Fi Attack","The public Wi-Fi trap"],["Crypto-mining Malware","Crypto-mining malware"],["eSIM Fraud","eSIM Fraud"],["Fake Meeting Link","Video conference fraud"],["Ransomware Strike","Stage finale: ransomware attack"],
+ /* STAGE 07 – AI Illusion */
+ ["Deepfake Video","Deepfake video scam"],["AI Voice Clone","AI voice clone"],["AI Video Call","AI Video Call Fraud"],["AI Chatbot Fraud","AI Chatbot Fraud"],["Deepfake News","Deepfake news"],
+ ["Fake News","Fake news and rumours"],["Aadhaar Biometric Fraud","Aadhaar biometric fraud"],["PAN Identity Theft","PAN Card Identity Theft"],["Data Broker","Data broker"],["Dark Web Market","Stage finale: data sold on the dark web"],
+ /* STAGE 08 – Everyday Traps */
+ ["Online Shopping Fraud","Online Shopping Fraud"],["Fake Courier","Fake courier scam"],["Fake Travel Booking","Fake Travel Booking"],["Missed Call Scam","Missed Call Scam"],["Fake Insurance Policy","Fake insurance policy"],
+ ["Fake Charity","Fake NGO and crowdfunding"],["QR Sticker Swap","The swapped shop QR"],["Online Gaming Fraud","Online Gaming Fraud"],["Kids' Game Hack","Children's gaming account hack"],["Small Business Attack","Stage finale: attack on small businesses"],
+ /* STAGE 09 – Smart World Attack */
+ ["Smart Home Hack","Smart home hacking"],["IoT Device Attack","IoT Device Attack"],["CCTV Hack","Smart CCTV Hack"],["Cloud Data Breach","Cloud data breach"],["Website Defacement","Website defacement"],
+ ["Attack on Government","Cyber Attacks on Government Bodies"],["Hospital Under Attack","Cyber attack on the health sector"],["School Data Leak","Education Data Leak"],["Supply Chain Attack","Supply chain attack"],["Blackout","Stage finale: attack on critical infrastructure"],
+ /* STAGE 10 – The Final War */
+ ["Senior Citizen Fraud","Senior Citizen Fraud"],["Online Harassment","Online crimes against women"],["Child Grooming","Luring children online"],["Cyber Stalking","Cyber stalking"],["Profile Clone","A fake account in your name"],
+ ["Marketplace Fraud","Online buy-and-sell fraud"],["Digital Legacy Fraud","Misuse of a digital legacy"],["Caller ID Spoofing","Number spoofing"],["The Foreign Gift","Foreign gift and customs scam"],["Mule Account Trap","The rented-account trap"],
+ ["The Final Boss","The last chapter: the final boss"]];
+const STAGES=LEVELS.map(l=>l[0]),CRIME=LEVELS.map(l=>l[1]);
+/* stage of a level (0-9) and its levels */
+const PART=n=>Math.min(9,Math.floor((n-1)/10)),SFIRST=k=>k*10+1,SLAST=k=>k===9?101:k*10+10;
+const PCOL=["#38bdf8","#f2c14e","#f97316","#ec4899","#84cc16","#a78bfa","#22d3ee","#fb7185","#facc15","#ef4444"];
+const PNAME=SNAME.map((s,k)=>`STAGE ${String(k+1).padStart(2,"0")} – ${s[0]}`);
+const BOSS=[10,20,30,40,50,60,70,80,90,101];
+const PLAYABLE=[1,2,3,4,5,6,7,8,9,10];
+/* the hook line of each level, shown on the level board (a teaser, not the answer) */
+const TEASE={1:"Your power will be cut tonight…?",2:"Change your password today!",3:"You have won 25 lakh!",4:"₹40,000 a month from home",5:"Your account will be closed today",
+ 6:"Just tell me that 6-digit number",7:"₹24,999 debited… wasn't you?",8:"A ‘helpline’ number found on Google",9:"The government is giving free recharge!",10:"One night, four attacks… and the gang's mastermind"};
+/* each playable level: [chapters, minutes] (the level files load only when a level starts) */
+const META=Object.fromEntries(PLAYABLE.map(n=>[n,[9,11]]));
+const RANKS=[[0,"Recruit"],[300,"Cyber Cadet"],[900,"Cyber Scout"],[2000,"Cyber Rakshak"],[4000,"Cyber Commando"],[8000,"Cyber General"]];
+return {META,TEASE,STAGES,CRIME,SNAME,PART,SFIRST,SLAST,PCOL,PNAME,BOSS,PLAYABLE,RANKS};
 })();

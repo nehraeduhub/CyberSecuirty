@@ -6,6 +6,12 @@
 const CJ=window.CJ=window.CJ||{};const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 /* every setting: t title, w why it helps, a Android steps, i iPhone steps (steps are separated by ›) */
 const S={
+smsf:{t:"Turn on SMS spam protection",w:"The phone warns you in advance about fake SMS and the dangerous links in them.",
+ a:"Messages app › Profile photo › Messages settings › Protection & safety › Spam protection: On",i:"Settings › Apps › Messages › Unknown & Spam › Filter Unknown Senders: On"},
+dnd:{t:"Turn on DND: block promotional calls and SMS",w:"Fewer unwanted calls and messages means fewer scam ones reach you too. If spam comes, you can report it from there as well.",
+ a:"Send an SMS to 1909: FULLY BLOCK (or use the TRAI DND app)",i:"Send an SMS to 1909: FULLY BLOCK (or use the TRAI DND app)"},
+safeb:{t:"Turn on safe browsing in the browser",w:"The browser shows a red warning before a fake bank or email page opens.",
+ a:"Chrome › ⋮ › Settings › Privacy and security › Safe Browsing › Enhanced protection",i:"Settings › Apps › Safari › Fraudulent Website Warning: On"},
 silent:{t:"Silence unknown callers",w:"Calls from unknown numbers come in without ringing, so a scammer's video call is never picked up by surprise.",
  a:"WhatsApp › ⋮ › Settings › Privacy › Calls › Silence unknown callers: On",i:"WhatsApp › Settings › Privacy › Calls › Silence Unknown Callers: On"},
 spam:{t:"Turn on caller ID and spam protection",w:"The phone warns you before you pick up a call from a fraud number.",
@@ -78,11 +84,8 @@ extwarn:{t:"Verify orders and payments separately",w:"Don't trust an email or PD
  a:"This is not a phone setting: don't ignore warnings like ‘Unverified sender’ in email, and confirm by phone before a big payment.",i:"Same"},
 sec:{t:"If in doubt, tell the security officer at once",w:"The unit, depot or office security officer can stop the whole network. No shame; safety first.",
  a:"Save the chat as evidence, then block and report; complain on cybercrime.gov.in",i:"Same"}};
-const CASES={1:["silent","spam","dp","chakshu","bank"],2:["fblock","friends","reqs","sec"],3:["silent","dp","seen","spam"],
- 4:["priv","dl","tags","fblock"],5:["priv","dl","spam","code","bank"],6:["tsv","linked","applock","email"],
- 7:["apk","scan","perm","upd","bank"],8:["upd","perm","scan","adv"],9:["fblock","work","reqs","msgreq","sec"],10:["fblock","posts","loc","tags","sec"],
- 11:["loc","posts","tags","sec"],12:["groups","spam","bank","chakshu"],13:["extwarn","mail2fa","bank"],14:["dp","seen","spam","chakshu"],
- 15:["bank","spam","code"],16:["bank","spam","chakshu"],17:["remote","apk","bank"],18:["simlock","bank","tsv"],19:["card","bank"],20:["spam","silent","bank","code"]};
+const CASES={1:["smsf","spam","dnd","chakshu"],2:["mail2fa","safeb","upd"],3:["silent","groups","spam","chakshu"],4:["groups","bank","chakshu"],
+ 5:["bank","apk","spam"],6:["bank","spam","chakshu"],7:["safeb","smsf","bank"],8:["remote","bank","card"],9:["safeb","perm","apk","scan"],10:["silent","smsf","safeb","bank","tsv"]};
 
 const css=`
 #guide{position:fixed;inset:0;z-index:95;display:flex;align-items:center;justify-content:center;background:#05070cd9;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);font-family:Hind,system-ui,sans-serif;color:#e5e7eb}
@@ -121,7 +124,7 @@ const save=v=>{try{localStorage.setItem("cjSet",JSON.stringify(v))}catch(e){}};
 const done=n=>{const L=CASES[n]||[],d=load()[n]||[];return [L.filter(k=>d.includes(k)).length,L.length]};
 const path=p=>p.split("›").map(s=>`<span>${esc(s.trim())}</span>`).join("<i>›</i>");
 function draw(){const L=CASES[N]||[],d=load()[N]||[],[a,b]=done(N);
- root.innerHTML=`<div class="gbox"><div class="ghd"><div><h3>📱 Set these up on your phone</h3><p>Lesson from case ${N}: these ${b} settings protect you from this very scam. Do them one by one and tick them off.</p></div><button class="gx" data-g="x" aria-label="Close">✕</button></div>
+ root.innerHTML=`<div class="gbox"><div class="ghd"><div><h3>📱 Make these settings on your phone</h3><p>Level ${N}: these ${b} settings protect you from this very scam. Do them one by one and tick them off.</p></div><button class="gx" data-g="x" aria-label="Close">✕</button></div>
  <div class="gos" role="tablist"><button data-os="a" class="${os==="a"?"on":""}">🤖 Android</button><button data-os="i" class="${os==="i"?"on":""}">📱 iPhone</button><span class="gpr">${a}/${b} done</span></div>
  <div class="gls">${L.map(k=>{const s=S[k];return `<div class="gi ${d.includes(k)?"ok":""}" data-k="${k}" role="checkbox" aria-checked="${d.includes(k)}" tabindex="0"><span class="gck">${d.includes(k)?"✓":""}</span><div><b>${esc(s.t)}</b><small>${esc(s.w)}</small><div class="gp">${path(os==="i"?s.i:s.a)}</div></div></div>`}).join("")}
  <div class="gnote">Menu names can differ a little by phone maker and app version. You can also type the name in the search box at the top of the app's settings.</div></div>

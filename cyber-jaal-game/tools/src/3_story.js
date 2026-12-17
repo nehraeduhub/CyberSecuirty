@@ -21,7 +21,7 @@ const PHN=CJ.makePhone($("phone"),{emit:(t,d)=>ev(t,d),
 CJ.emit=(t,d)=>ev(t,d);
 const W={phone:PHN,
  after:(ms,fn)=>{const id=MID;setTimeout(()=>{if(G&&MID===id&&G.mode!=="win")fn()},ms*(CJ.speed||1))},
- dialog,dialogClose,mistake,good,spawnBoss:()=>spawnBoss(),msg,feed,
+ dialog,dialogClose,mistake,good,spawnBoss:()=>spawnBoss(),msg,feed,lesson:fn=>lesson(fn),
  step:()=>G&&CASE.steps[G.si]?CASE.steps[G.si].id:"",
  timer:(label,secs,onEnd)=>{G.tmr={label,left:secs,onEnd}},stopTimer:()=>{G.tmr=null;$("tmr").classList.add("hide")},
  /* story staging: camera shots, moving and animating people */

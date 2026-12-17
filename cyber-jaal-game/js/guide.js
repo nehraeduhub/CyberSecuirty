@@ -6,6 +6,12 @@
 const CJ=window.CJ=window.CJ||{};const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 /* every setting: t title, w why it helps, a Android steps, i iPhone steps (steps are separated by ›) */
 const S={
+smsf:{t:"SMS स्पैम सुरक्षा चालू करें",w:"फर्जी SMS और उनमें आए खतरनाक लिंक पर फोन पहले ही चेतावनी देता है।",
+ a:"Messages ऐप › प्रोफ़ाइल फोटो › Messages settings › Protection & safety › Spam protection: चालू",i:"Settings › Apps › Messages › Unknown & Spam › Filter Unknown Senders: चालू"},
+dnd:{t:"DND चालू करें: प्रमोशनल कॉल और SMS बंद",w:"अनचाहे कॉल और मैसेज कम होंगे, तो ठगी वाले भी कम पहुँचेंगे। कोई स्पैम आए तो उसी से रिपोर्ट भी कर सकते हैं।",
+ a:"1909 पर SMS भेजें: FULLY BLOCK (या TRAI DND ऐप से)",i:"1909 पर SMS भेजें: FULLY BLOCK (या TRAI DND ऐप से)"},
+safeb:{t:"ब्राउज़र में सुरक्षित ब्राउज़िंग चालू करें",w:"नकली बैंक या ईमेल पेज खुलने से पहले ब्राउज़र लाल चेतावनी दिखाता है।",
+ a:"Chrome › ⋮ › Settings › Privacy and security › Safe Browsing › Enhanced protection",i:"Settings › Apps › Safari › Fraudulent Website Warning: चालू"},
 silent:{t:"अनजान कॉलर्स साइलेंट करें",w:"अनजान नंबर की कॉल बिना घंटी के आएगी, ठग की वीडियो कॉल अचानक नहीं उठेगी।",
  a:"WhatsApp › ⋮ › Settings › Privacy › Calls › Silence unknown callers: चालू",i:"WhatsApp › Settings › Privacy › Calls › Silence Unknown Callers: चालू"},
 spam:{t:"कॉलर ID और स्पैम सुरक्षा चालू करें",w:"फ्रॉड नंबर से कॉल आने पर फोन पहले ही चेतावनी देता है।",
@@ -78,11 +84,8 @@ extwarn:{t:"आदेश और भुगतान का अलग से स�
  a:"यह फोन की सेटिंग नहीं: ईमेल में ‘Unverified sender’ जैसी चेतावनी को नज़रअंदाज़ न करें, और बड़े भुगतान से पहले फोन पर पुष्टि करें।",i:"वही"},
 sec:{t:"शक हो तो सुरक्षा अधिकारी को तुरंत बताएँ",w:"यूनिट, डिपो या दफ़्तर का सुरक्षा अधिकारी पूरे नेटवर्क को रोक सकता है। शर्म नहीं, सुरक्षा पहले।",
  a:"चैट का सबूत सेव करें, फिर ब्लॉक और रिपोर्ट; cybercrime.gov.in पर शिकायत",i:"वही"}};
-const CASES={1:["silent","spam","dp","chakshu","bank"],2:["fblock","friends","reqs","sec"],3:["silent","dp","seen","spam"],
- 4:["priv","dl","tags","fblock"],5:["priv","dl","spam","code","bank"],6:["tsv","linked","applock","email"],
- 7:["apk","scan","perm","upd","bank"],8:["upd","perm","scan","adv"],9:["fblock","work","reqs","msgreq","sec"],10:["fblock","posts","loc","tags","sec"],
- 11:["loc","posts","tags","sec"],12:["groups","spam","bank","chakshu"],13:["extwarn","mail2fa","bank"],14:["dp","seen","spam","chakshu"],
- 15:["bank","spam","code"],16:["bank","spam","chakshu"],17:["remote","apk","bank"],18:["simlock","bank","tsv"],19:["card","bank"],20:["spam","silent","bank","code"]};
+const CASES={1:["smsf","spam","dnd","chakshu"],2:["mail2fa","safeb","upd"],3:["silent","groups","spam","chakshu"],4:["groups","bank","chakshu"],
+ 5:["bank","apk","spam"],6:["bank","spam","chakshu"],7:["safeb","smsf","bank"],8:["remote","bank","card"],9:["safeb","perm","apk","scan"],10:["silent","smsf","safeb","bank","tsv"]};
 
 const css=`
 #guide{position:fixed;inset:0;z-index:95;display:flex;align-items:center;justify-content:center;background:#05070cd9;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);font-family:Hind,system-ui,sans-serif;color:#e5e7eb}
@@ -121,7 +124,7 @@ const save=v=>{try{localStorage.setItem("cjSet",JSON.stringify(v))}catch(e){}};
 const done=n=>{const L=CASES[n]||[],d=load()[n]||[];return [L.filter(k=>d.includes(k)).length,L.length]};
 const path=p=>p.split("›").map(s=>`<span>${esc(s.trim())}</span>`).join("<i>›</i>");
 function draw(){const L=CASES[N]||[],d=load()[N]||[],[a,b]=done(N);
- root.innerHTML=`<div class="gbox"><div class="ghd"><div><h3>📱 अपने फोन में ये सेटिंग्स करें</h3><p>केस ${N} से सीख: ये ${b} सेटिंग्स आपको इसी ठगी से बचाएँगी। करते जाइए और टिक लगाते जाइए।</p></div><button class="gx" data-g="x" aria-label="बंद करें">✕</button></div>
+ root.innerHTML=`<div class="gbox"><div class="ghd"><div><h3>📱 अपने फोन में ये सेटिंग्स करें</h3><p>लेवल ${N} से सीख: ये ${b} सेटिंग्स आपको इसी ठगी से बचाएँगी। करते जाइए और टिक लगाते जाइए।</p></div><button class="gx" data-g="x" aria-label="बंद करें">✕</button></div>
  <div class="gos" role="tablist"><button data-os="a" class="${os==="a"?"on":""}">🤖 Android</button><button data-os="i" class="${os==="i"?"on":""}">📱 iPhone</button><span class="gpr">${a}/${b} पूरी</span></div>
  <div class="gls">${L.map(k=>{const s=S[k];return `<div class="gi ${d.includes(k)?"ok":""}" data-k="${k}" role="checkbox" aria-checked="${d.includes(k)}" tabindex="0"><span class="gck">${d.includes(k)?"✓":""}</span><div><b>${esc(s.t)}</b><small>${esc(s.w)}</small><div class="gp">${path(os==="i"?s.i:s.a)}</div></div></div>`}).join("")}
  <div class="gnote">फोन कंपनी और ऐप के वर्ज़न के हिसाब से मेनू के नाम थोड़े अलग हो सकते हैं। ऐप की सेटिंग्स में ऊपर ‘सर्च’ में नाम लिखकर भी ढूँढ सकते हैं।</div></div>
