@@ -119,17 +119,34 @@ def _analyze_files(files, tz_hours=0, learn_baseline=True, inventory=None, iocs=
     aliases = parsers.load_aliases()
     ingestion, n, stopped = [], 0, None
     base_mb = _rss_mb()
+    prev_keys, dup_total, dedupe_on = set(), 0, len(files) > 1
     for path, name in files:
         st = {}
+        file_keys, occ, dups = set(), {}, 0
         if not stopped:
             for ev in parsers.iter_events(path, name, tz_hours, aliases, st):
+                if dedupe_on:   # the same events in two uploaded files (overlapping exports) are counted once
+                    h = hash((ev.get("raw") or ev.get("text") or "").strip())
+                    k = (h, occ.get(h, 0))
+                    occ[h] = k[1] + 1
+                    if k in prev_keys:
+                        dups += 1
+                        continue
+                    file_keys.add(k)
                 n += 1
                 det.feed(ev["text"], n, ev["ref"], ev["ts"])
                 eng.observe(ev)
                 if base_mb is not None and n % 20000 == 0 and (_rss_mb() or 0) - base_mb > ANALYSIS_MAX_MB:
                     stopped = f"{name}:{ev['line']}"
                     break
+        if dedupe_on:
+            prev_keys |= file_keys
+            if len(prev_keys) > 3_000_000:   # memory guard for very large uploads
+                dedupe_on = False
+        dup_total += dups
         ingestion.append(parsers.summarise(st or {"file": name, "failures": [(0, "not analysed (memory limit)")]}))
+        if dups:
+            ingestion[-1]["duplicates_skipped"] = dups
     d = det.result()
     e = eng.finish(baselines if isinstance(baselines, dict) else {})
 
@@ -164,7 +181,7 @@ def _analyze_files(files, tz_hours=0, learn_baseline=True, inventory=None, iocs=
     out = detector.score([{"severity": f["severity"]} for f in findings])
     top = max([i["risk"]["score"] for i in incidents] + [f["risk"]["score"] for f in findings] + [0])
     out.update(
-        kind="logs", findings=findings, risk_score=top,
+        kind="logs", findings=findings, risk_score=top, duplicates_skipped=dup_total,
         risk_level="critical" if top >= 75 else "high" if top >= 50 else "medium" if top >= 25 else "low" if top else "clean",
         lines=n, log_types=sorted({s for i in ingestion for s in i["probable_source"]}) or ["generic"],
         top_ips=d["top_ips"], targeted_users=d["targeted_users"],

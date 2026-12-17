@@ -35,7 +35,7 @@ DEFAULT_CHECKLIST = [
     "Lessons learned / report (CERT-In within 6 h if reportable)",
 ]
 HIGH_TECH = ("T1003", "T1558", "T1484", "T1207", "T1098", "T1136", "T1543", "T1053", "T1021", "T1486", "T1490",
-             "T1070", "T1550", "T1068")
+             "T1070", "T1550", "T1068", "T1047", "T1489", "T1555", "T1566", "T1567", "T1611", "T1505", "T1547.006")
 
 _lock = threading.Lock()
 

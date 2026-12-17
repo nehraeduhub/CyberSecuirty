@@ -390,6 +390,11 @@
   .heat .lab { color: var(--ink2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 6px; align-self: center; }
   .heat .dl { color: var(--muted); text-align: center; font-size: 10px; }
   .empty-s { color: var(--muted); padding: 18px 4px; text-align: center; font-size: 13px; }
+  .act-row { display: grid; grid-template-columns: 92px 150px 1fr auto; gap: 12px; align-items: start; padding: 10px 16px; border-bottom: 1px solid var(--border); font-size: 13px; }
+  .act-row:last-child { border-bottom: 0; }
+  .act-row .tool { font-weight: 700; color: var(--title); }
+  .act-row .d { color: var(--ink2); font-size: 12.5px; margin-top: 2px; }
+  @media (max-width: 900px) { .act-row { grid-template-columns: 1fr; gap: 4px; } }
   /* alert queue */
   .qbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
   .qbar input[type=search] { flex: 1; min-width: 200px; }
@@ -501,6 +506,8 @@
       <button class="btn" data-go="alerts">🔔 Alert queue</button>
     </div>
     <div class="kgrid" id="dKpis"></div>
+    <div class="panel"><div class="ph"><b>🤖 Recommended actions now — SOAR · EDR · firewall · identity</b><div class="spacer"></div>
+        <button class="btn" id="dPlaybook">Full playbook &amp; artefacts →</button></div><div id="dActions"></div></div>
     <div class="g2">
       <div class="panel"><div class="ph"><b>Alerts raised · last 14 days</b><div class="spacer"></div></div>
         <div class="pb chart" id="dSeries"></div></div>
@@ -517,7 +524,7 @@
       <div class="panel"><div class="ph"><b>Top ATT&amp;CK techniques (all alerts)</b></div><div class="pb" id="dTech"></div></div>
       <div class="panel"><div class="ph"><b>Most-alerted entities (open)</b></div><div class="pb" id="dEnt"></div></div>
     </div>
-    <div class="panel"><div class="ph"><b>Log coverage · events per source per day</b><div class="spacer"></div><span style="font-size:12px;color:#b9c7db">striped = no logs that day (a blind spot)</span></div>
+    <div class="panel"><div class="ph"><b>Log coverage · events per source per day</b><div class="spacer"></div><button class="btn" id="dReport">📄 Hunting report</button><div class="spacer"></div><span style="font-size:12px;color:#b9c7db">striped = no logs that day (a blind spot)</span></div>
       <div class="pb" id="dCov"></div></div>
     <div class="panel"><div class="ph"><b>Recent imports &amp; auto-hunt results</b><div class="spacer"></div><button class="btn" data-go="hunt">Import →</button></div>
       <div id="dImports"></div></div>
@@ -536,6 +543,7 @@
         <select id="qSev"><option value="">Any severity</option><option>critical</option><option>high</option><option>medium</option><option>low</option></select>
         <select id="qSrc"><option value="">Any source</option><option value="analysis">Log analysis</option><option value="hunt_pack">Hunt pack (ATT&amp;CK)</option><option value="sigma">Sigma rule</option><option value="saved_hunt">Saved hunt</option><option value="ioc">IoC match</option><option value="evtx_case">EVTX case</option></select>
         <input type="search" id="qQ" placeholder="Search title, rule, user, host, IP, technique…">
+        <button class="btn brand" id="qPlaybook">🤖 Playbook for open alerts</button>
       </div>
       <div class="bulk hidden" id="qBulk">
         <b id="qSel">0 selected</b>
@@ -689,7 +697,7 @@
   </section>
 
   <!-- ================= THREAT HUNTING ================= -->
-  <section class="page" id="page-hunt"><div id="hunter"><div class="hinfo"><span class="muted small" id="storeLine">loading…</span></div>
+  <section class="page" id="page-hunt"><div id="hunter"><div class="hinfo"><span class="muted small" id="storeLine">loading…</span><span style="flex:1"></span><button class="btn sm brand" id="hReport" type="button">📄 Hunting report</button></div>
 <div class="htabs" id="hTabs">
   <button class="active" data-p="hunt">Hunt</button>
   <button data-p="packs">ATT&amp;CK hunt packs</button>
@@ -812,7 +820,7 @@
     <div class="kpis" id="dataKpis"></div>
     <div class="grid2">
       <div class="card"><h2>Import logs into the hunting store</h2>
-        <div class="drop" id="impDrop">Drop SIEM exports here or click to choose<br><span class="small">every log type the Log Analysis reads: CSV, JSON, JSONL, CEF / syslog / text, Windows XML, .evtx, .gz, .zip — files already imported (same SHA-256) are skipped</span></div>
+        <div class="drop" id="impDrop">Drop SIEM exports here or click to choose<br><span class="small">every log type the Log Analysis reads: CSV, JSON, JSONL, CEF / syslog / text, Windows XML, .evtx, .gz, .zip — files already imported (same SHA-256) and duplicate events (same log line already stored) are skipped — only new events are added</span></div>
         <input type="file" id="impInput" multiple class="hidden">
         <div class="prog hidden" id="impProg"><i></i></div>
         <div class="row" style="margin-top:8px"><input id="impName" placeholder="Dataset name (e.g. SIEM export Oct 2026)" style="flex:1"></div>
@@ -1256,6 +1264,8 @@ function setResult(a, ms) {
   renderActors(a); renderIocs(a); renderHost(a); renderIncidents(a); renderUeba(a); renderIngest(a); renderSoc(a); renderLimits(a);
   renderReputation(a);
   (a.warnings || []).forEach((w) => toast(w));
+  if (a.duplicates_skipped) toast(`${a.duplicates_skipped.toLocaleString()} duplicate events (same log line in more than one file) were counted once`, 6000);
+  if (a.alerts && a.alerts.new) toast(`${a.alerts.new} new alert(s) added to the Alert Queue`, 5000);
   $("#results").scrollIntoView({behavior: "smooth", block: "start"});
 }
 const GRADE_COL = {A: "#1E9E4F", B: "#5aa84b", C: "#b58400", D: "#d4561b", E: "#d1391c", F: "#c4122f"};
@@ -2468,8 +2478,8 @@ function renderJobs(jobs) {
     const p = j.progress || {}, r = j.result;
     return `<div style="margin:6px 0">${j.status === "running" ? '<span class="spin"></span>' : j.status === "done" ? "✔" : "✖"} <b>${esc(j.dataset_name)}</b>
       <span class="muted">${esc(j.started)}</span>${j.status === "running" ? ` — file ${p.file_index || 0}/${p.files || "?"} ${esc(p.file || "")}, ${fmtN(p.events)} events <a href="#" data-cancel="${esc(j.id)}">cancel</a>` : ""}
-      ${r ? ` — ${fmtN(r.events)} events, ${r.skipped} skipped, ${r.failed} failed${r.retro_hits ? `, <b style="color:var(--critical)">${r.retro_hits} indicator matches</b>` : ""}` : ""}${j.error ? ` — <span style="color:var(--critical)">${esc(j.error)}</span>` : ""}
-      ${r && r.files ? `<details><summary class="muted">files</summary>${table(["name", "status", "events", "failures", "format", "first", "last", "error"], r.files)}</details>` : ""}</div>`;
+      ${r ? ` — <b>${fmtN(r.events)} new events</b>${r.duplicates ? `, ${fmtN(r.duplicates)} duplicate events skipped` : ""}, ${r.skipped} files already imported, ${r.failed} failed${r.auto_hunt ? `, auto-hunt: <b style="color:${r.auto_hunt.new ? "var(--critical)" : "inherit"}">${r.auto_hunt.new} new alerts</b>` : ""}${r.retro_hits ? `, <b style="color:var(--critical)">${r.retro_hits} indicator matches</b>` : ""}` : ""}${j.error ? ` — <span style="color:var(--critical)">${esc(j.error)}</span>` : ""}
+      ${r && r.files ? `<details><summary class="muted">files</summary>${table(["name", "status", "events", "duplicates", "failures", "format", "first", "last", "error"], r.files)}</details>` : ""}</div>`;
   }).join("") : "none";
   $$("[data-cancel]").forEach((a) => a.onclick = async (e) => { e.preventDefault(); await api("/api/hunt/job/cancel", {id: a.dataset.cancel}); });
 }
@@ -2586,6 +2596,7 @@ async function loadDashboard() {
     ["Systems", ms.total ? `${ms.up}/${ms.total}` : "–", ms.total ? (ms.down ? `${ms.down} DOWN now` : "all reachable") : "add your devices", "systems", ms.down ? "var(--critical)" : "var(--clean)"]];
   $("#dKpis").innerHTML = tiles.map(([l, v, sub, p, c, extra]) => `<button class="ktile" data-go="${p.split(":")[0]}" data-qt="${p.split(":")[1] || ""}" style="--kc:${c}"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${esc(sub)}</div>${extra || ""}</button>`).join("");
   $$("#dKpis .ktile").forEach((b) => b.addEventListener("click", () => { if (b.dataset.qt) setTimeout(() => qTab(b.dataset.qt), 0); }));
+  renderActions(d.actions);
   $("#dSeries").innerHTML = seriesChart(s.series);
   $("#dSev").innerHTML = s.open ? hbars(["critical", "high", "medium", "low"].map((k) => ({k, n: os[k], c: sevVar(k)})))
       + `<div class="legend" style="margin-top:12px">${Object.entries(s.open_by_source || {}).map(([k, v]) => `<span class="ent">${esc(SRC[k] || k)}: ${v}</span>`).join("")}</div>`
@@ -2610,6 +2621,56 @@ async function loadDashboard() {
   const imp = (s.imports || []);
   $("#dImports").innerHTML = imp.length ? `<table class="stbl"><tr><th>When</th><th>Import</th><th class="num">Events</th><th class="num">New alerts</th><th class="num">Updated</th><th class="num">Rules hit</th></tr>${imp.map((x) => { let det = {}; try { det = JSON.parse(x.detail || "{}"); } catch (e) { /* ignore */ } return `<tr><td>${fmtTs(x.ts)}</td><td>${esc(x.dataset)}</td><td class="num">${fmtN(x.events)}</td><td class="num" style="${x.alerts_new ? "color:var(--critical);font-weight:700" : ""}">${fmtN(x.alerts_new)}</td><td class="num">${fmtN(x.alerts_updated)}</td><td class="num">${fmtN(det.rules_hit)}</td></tr>`; }).join("")}</table>`
     : `<div class="empty-s">No imports yet. Import logs on the Threat Hunting page — hunt packs, Sigma rules, saved hunts and IoC matching run on every import.</div>`;
+}
+
+/* ----- automatic recommendations (SOAR playbook, EDR, firewall, identity…) ----- */
+const PRC = {"Now": "var(--critical)", "This week": "var(--medium)", "Plan": "var(--low)"};
+async function recBlock(query, prefix, target) {
+  const el = $(target); if (!el) return;
+  el.innerHTML = '<span class="muted">Preparing the recommended response…</span>';
+  try {
+    const r = await api("/api/soc/recommend?" + query);
+    const html = socHtml(r, prefix);
+    el.innerHTML = html ? `<p class="small muted" style="margin:0 0 6px">${esc(r.summary)}</p>${html}<div class="row" style="margin-top:8px"><button class="btn sm" data-recdl="${prefix}">⬇ Playbook (Markdown)</button></div>` : '<span class="muted">No SOC-tool changes needed for this.</span>';
+    const b = el.querySelector("[data-recdl]"); if (b) b.onclick = () => download(`playbook-${prefix}.md`, r.markdown, "text/markdown");
+  } catch (e) { el.innerHTML = `<span class="muted">${esc(e.message)}</span>`; }
+}
+function playbookDrawer(query, title) { drawer(title, '<div id="pbBody"></div>'); recBlock(query, "pb", "#pbBody"); }
+$("#qPlaybook").onclick = () => playbookDrawer("scope=open", "🤖 Response playbook — all open alerts");
+$("#dPlaybook").onclick = () => playbookDrawer("scope=open", "🤖 Response playbook — all open alerts");
+/* ----- threat-hunting report (all hunt packs + Sigma + saved hunts + IoCs over a period) ----- */
+const VERD = {critical: "var(--critical)", high: "var(--high)", medium: "var(--medium)", low: "var(--low)"};
+const table = (cols, rows) => `<table class="stbl"><tr>${cols.map((c) => `<th>${esc(c.replace(/_/g, " "))}</th>`).join("")}</tr>${rows.map((r) => `<tr>${cols.map((c) => `<td class="${typeof r[c] === "number" ? "num" : ""}">${esc(r[c] == null ? "" : typeof r[c] === "number" ? fmtN(r[c]) : r[c])}</td>`).join("")}</tr>`).join("")}</table>`;
+window.huntReport = function () {
+  drawer("📄 Threat hunting report", `<p class="small muted" style="margin-top:0">Runs every ATT&amp;CK hunt pack, Sigma rule, saved hunt and indicator match over the imported logs of a period (event time), then adds coverage gaps, the alert queue and the recommended SOAR playbook. Leave the dates empty for the last 30 days of imported data.</p>
+    <div class="row" style="gap:8px;flex-wrap:wrap;align-items:end"><label class="small">From<br><input type="date" id="hrFrom"></label><label class="small">To<br><input type="date" id="hrTo"></label><button class="btn primary" id="hrGo">Generate</button></div><div id="hrOut" style="margin-top:14px"></div>`);
+  const qs = () => { const p = new URLSearchParams(); if ($("#hrFrom").value) p.set("from", $("#hrFrom").value); if ($("#hrTo").value) p.set("to", $("#hrTo").value + "T23:59:59"); return p; };
+  const go = async () => {
+    const out = $("#hrOut"); out.innerHTML = '<span class="muted">Hunting through the imported logs… (large stores can take a minute)</span>';
+    try {
+      const r = await api("/api/soc/hunt-report?" + qs());
+      const p = qs(); const link = (f, label) => { p.set("format", f); return `<a class="btn sm" href="/api/soc/hunt-report?${p}" download>${label}</a>`; };
+      const hit = r.packs.filter((x) => x.hits);
+      out.innerHTML = `<div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:10px">${link("pdf", "⬇ PDF")}${link("html", "⬇ HTML (print)")}${link("md", "⬇ Markdown")}${link("json", "⬇ JSON")}</div>
+        <p style="margin:0 0 6px">Verdict: <span class="pill" style="--c:${VERD[r.summary.verdict] || "var(--info)"}">${esc(r.summary.verdict)}</span> <span class="muted small">${esc(r.period.from || "")} → ${esc(r.period.to || "")}</span></p>
+        <ul class="small" style="padding-left:18px">${r.summary.lines.map((l) => `<li>${esc(l)}</li>`).join("")}</ul>
+        ${hit.length ? `<h3>Hunt packs with activity</h3>` + table(["name", "technique", "severity", "hits"], hit) : ""}
+        ${r.sigma.length ? `<h3>Sigma rules with matches</h3>` + table(["title", "level", "technique", "hits"], r.sigma) : ""}
+        ${r.iocs.length ? `<h3>Indicator matches</h3>` + table(["ioc_type", "ioc_value", "source", "events", "last"], r.iocs) : ""}
+        ${r.coverage.rows.some((x) => x.missing) ? `<h3>Log coverage gaps</h3>` + table(["source", "events", "days_with_logs", "missing"], r.coverage.rows.filter((x) => x.missing)) : ""}
+        <h3>Recommended response</h3><div id="hrRec"></div>`;
+      const html = socHtml(r.recommendations, "hr"); $("#hrRec").innerHTML = html || '<span class="muted">No SOC-tool changes needed.</span>';
+    } catch (e) { out.innerHTML = `<span class="muted">${esc(e.message)}</span>`; }
+  };
+  $("#hrGo").onclick = go; go();
+};
+$("#dReport").onclick = () => window.huntReport();
+$("#hReport").onclick = () => window.huntReport();
+function renderActions(a) {
+  if (!a || !a.top || !a.top.length) { $("#dActions").innerHTML = `<div class="empty-s">${a && a.error ? esc(a.error) : "No open alerts that need SOC-tool changes."}</div>`; return; }
+  $("#dActions").innerHTML = `<div class="small muted" style="padding:10px 16px 0">${esc(a.summary)}${a.blocklist && a.blocklist.ips && a.blocklist.ips.length ? ` · block now: ${a.blocklist.ips.slice(0, 6).map((x) => `<span class="ent">${esc(x)}</span>`).join("")}` : ""}</div>` +
+    a.top.map((r) => `<div class="act-row"><span><span class="pill" style="--c:${PRC[r.priority] || "var(--info)"}">${esc(r.priority)}</span></span><span class="tool">${esc(r.icon)} ${esc(r.tool)}</span>
+      <div><b>${esc(r.title)}</b><div class="d">${esc(r.detail)}</div></div><span class="muted small" title="alerts">${r.alerts.map((x) => esc(x)).join(" ")}</span></div>`).join("");
 }
 
 /* ================= ALERT QUEUE ================= */
@@ -2666,10 +2727,12 @@ async function openAlert(id) {
       <button class="btn sm" data-st="false_positive">✕ False positive</button><button class="btn sm" data-st="closed">✓ Close</button>
       ${huntQ ? `<button class="btn sm brand" id="aHunt" title="${esc(huntQ)}">🔎 Hunt this entity</button>` : ""}</div>
     <div class="row" style="margin-top:10px"><input id="aOwner" placeholder="Assign to" value="${esc(a.owner || "")}" style="width:180px"><button class="btn sm" id="aOwnerB">Assign</button></div>
+    <h3>🤖 Recommended response (automatic)</h3><div id="aRec"></div>
     <h3>Evidence</h3>${(a.evidence || []).map((e) => `<div class="evid">${esc(e)}</div>`).join("") || '<span class="muted">none</span>'}
     <h3>Notes &amp; activity</h3><textarea id="aNote" rows="3" placeholder="Add a triage note (what you checked, what you found)"></textarea>
     <div class="row" style="margin:6px 0 12px"><button class="btn sm primary" id="aNoteB">Add note</button></div>
     ${(a.activity || []).map((x) => `<div class="act-l"><b>${esc(x.kind)}</b> · <span class="muted">${fmtTs(x.ts)} · ${esc(x.actor)}</span><br>${esc(x.text)}</div>`).join("")}`);
+  recBlock("alert=" + encodeURIComponent(a.id), "ar" + a.id, "#aRec");
   const after = () => { openAlert(id); if (active === "alerts") loadAlerts(); };
   $$("#sdB [data-st]").forEach((b) => b.onclick = async () => { if (await updateAlerts([id], {status: b.dataset.st})) after(); });
   $("#aOwnerB").onclick = async () => { if (await updateAlerts([id], {owner: $("#aOwner").value.trim()})) after(); };
@@ -2701,10 +2764,12 @@ async function openCase(id) {
     <h3>Response checklist</h3><div class="check-l">${(c.checklist || []).map((x, i) => `<label><input type="checkbox" data-ci="${i}" ${x.done ? "checked" : ""}> <span>${esc(x.text)}</span></label>`).join("")}</div>
     <div class="row"><input id="cItem" placeholder="Add a step" style="flex:1"><button class="btn sm" id="cItemB">Add</button></div>
     <h3>Linked alerts (${c.alerts.length})</h3>${c.alerts.length ? `<table class="stbl">${c.alerts.map((a) => `<tr class="click" data-alert="${a.id}"><td>${sevPill(a.severity)}</td><td>${esc(a.title)}<br><span class="muted" style="font-size:12px">${entHtml(a.entities, 3)}</span></td><td>${stPill(a.status)}</td></tr>`).join("")}</table>` : '<span class="muted">none — add alerts from the queue</span>'}
+    <h3>🤖 Recommended response for this case (automatic)</h3><div id="cRec"></div>
     <h3>Closure</h3><textarea id="cClosure" rows="3" placeholder="Root cause, impact, actions taken (required to close)">${esc(c.closure || "")}</textarea>
     <div class="row" style="margin:6px 0"><select id="cCloseAs"><option value="true_positive">and mark its open alerts True positive</option><option value="false_positive">and mark its open alerts False positive</option><option value="closed">and close its open alerts</option></select><button class="btn sm primary" id="cClose" ${c.status === "closed" ? "disabled" : ""}>✓ Close case</button></div>
     <h3>Notes &amp; activity</h3><textarea id="cNote" rows="2" placeholder="Add a note"></textarea><div class="row" style="margin:6px 0 12px"><button class="btn sm" id="cNoteB">Add note</button></div>
     ${(c.activity || []).map((x) => `<div class="act-l"><b>${esc(x.kind)}</b> · <span class="muted">${fmtTs(x.ts)} · ${esc(x.actor)}</span><br>${esc(x.text)}</div>`).join("")}`);
+  recBlock("case=" + encodeURIComponent(c.id), "cr" + c.id, "#cRec");
   $("#cSave").onclick = () => upd({status: $("#cSt").value === "closed" ? undefined : $("#cSt").value, severity: $("#cSev").value, owner: $("#cOwner").value.trim()});
   $$("#sdB [data-ci]").forEach((b) => b.onchange = () => { const cl = c.checklist.map((x, i) => ({...x, done: i === +b.dataset.ci ? b.checked : x.done})); upd({checklist: cl}, "Checklist saved"); });
   $("#cItemB").onclick = () => { const t = $("#cItem").value.trim(); if (t) upd({checklist: [...c.checklist, {text: t, done: false}]}, "Step added"); };

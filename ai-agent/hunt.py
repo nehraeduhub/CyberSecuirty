@@ -21,7 +21,7 @@ import statistics
 import threading
 import time
 import uuid
-from collections import Counter, defaultdict
+from collections import Counter, OrderedDict, defaultdict
 from datetime import datetime, timedelta, timezone
 from functools import lru_cache
 from pathlib import Path
@@ -113,6 +113,9 @@ def _init(conn, fulltext):
     """)
     for c in INDEXED:
         conn.execute(f"CREATE INDEX IF NOT EXISTS ix_ev_{c} ON events({c})")
+    if "ekey" not in {r[1] for r in conn.execute("PRAGMA table_info(events)")}:
+        conn.execute("ALTER TABLE events ADD COLUMN ekey TEXT")      # event fingerprint: duplicates are skipped
+    conn.execute("CREATE UNIQUE INDEX IF NOT EXISTS ix_ev_ekey ON events(ekey)")
     has_fts = conn.execute("SELECT 1 FROM sqlite_master WHERE name='events_fts'").fetchone()
     if fulltext and not has_fts and fts_available():
         conn.executescript("""
@@ -393,12 +396,63 @@ def expand(paths):
     return out
 
 
-def _insert(conn, dataset, rows):
+KEY_SKIP = {"file", "line", "ref"}
+
+
+class Deduper:
+    """Event fingerprints. The same log line imported again (another export, an overlapping time window, the
+    same events in a different file) gets the same key and is skipped by the unique index. Identical lines
+    that really occur several times in one import are kept: the n-th repeat gets its own key, so re-importing
+    them still adds nothing, while a later export with one more repeat adds exactly that one."""
+
+    def __init__(self, window=300000):
+        self.seen = OrderedDict()
+        self.window = window
+
+    def key(self, row):
+        base = row.get("raw") or json.dumps([row.get(c) for c in COLS if c not in KEY_SKIP], default=str)
+        h = hashlib.blake2b(str(base).strip().encode("utf-8", "replace"), digest_size=12).digest()
+        n = self.seen.pop(h, -1) + 1
+        self.seen[h] = n
+        if len(self.seen) > self.window:
+            self.seen.popitem(last=False)
+        return h.hex() if not n else hashlib.blake2b(h + n.to_bytes(4, "big"), digest_size=12).hexdigest()
+
+
+def _insert(conn, dataset, rows, dedupe=None):
+    """Insert rows; returns how many were new (duplicates of stored events are skipped)."""
     if not rows:
-        return
-    cols = ["dataset"] + COLS
-    sql = f"INSERT INTO events({','.join(cols)}) VALUES ({','.join('?' * len(cols))})"
-    conn.executemany(sql, [[dataset] + [r.get(c) for c in COLS] for r in rows])
+        return 0
+    dedupe = dedupe or Deduper()
+    cols = ["dataset"] + COLS + ["ekey"]
+    sql = f"INSERT OR IGNORE INTO events({','.join(cols)}) VALUES ({','.join('?' * len(cols))})"
+    before = conn.execute("SELECT COALESCE(MAX(id), 0) FROM events").fetchone()[0]
+    conn.executemany(sql, [[dataset] + [r.get(c) for c in COLS] + [dedupe.key(r)] for r in rows])
+    return conn.execute("SELECT COUNT(*) FROM events WHERE id > ?", (before,)).fetchone()[0]
+
+
+def backfill_keys(conn, progress=None):
+    """Give events stored by older versions their fingerprint (once), so they count as duplicates too."""
+    row = conn.execute("SELECT v FROM meta WHERE k='ekey_backfill'").fetchone()
+    if row and row[0] == "done":
+        return 0
+    dd, n, last = Deduper(), 0, 0
+    while True:
+        rows = conn.execute(f"SELECT id, {', '.join(COLS)} FROM events WHERE id > ? AND ekey IS NULL ORDER BY id "
+                            f"LIMIT 20000", (last,)).fetchall()
+        if not rows:
+            break
+        with _write_lock:
+            conn.executemany("UPDATE OR IGNORE events SET ekey=? WHERE id=?",
+                             [(dd.key(dict(zip(COLS, tuple(r)[1:]))), r[0]) for r in rows])
+            conn.commit()
+        last, n = rows[-1][0], n + len(rows)
+        if progress:
+            progress({"file": "preparing duplicate check of stored events", "events": n})
+    with _write_lock:
+        conn.execute("INSERT OR REPLACE INTO meta(k, v) VALUES ('ekey_backfill', 'done')")
+        conn.commit()
+    return n
 
 
 def create_dataset(name, kind, actor, note=""):
@@ -443,7 +497,7 @@ def _import_files(paths, dataset_name="import", actor="system", tz_hours=0, cfg=
     files = expand(paths)
     names = display_names or {}
     summary = {"dataset": None, "files": [], "events": 0, "skipped": 0, "failed": 0, "first": None, "last": None,
-               "first_id": None, "last_id": None}
+               "first_id": None, "last_id": None, "duplicates": 0}
     if not files:
         return summary
     ds = create_dataset(dataset_name, kind, actor)
@@ -451,13 +505,16 @@ def _import_files(paths, dataset_name="import", actor="system", tz_hours=0, cfg=
     aliases = parsers.load_aliases()
     norm = parsers.Normaliser(aliases, parsers.TimeParser(tz_hours))
     conn = connect(write=True, cfg=cfg)
+    dedupe = Deduper()
     try:
+        backfill_keys(conn, progress)
         start_id = conn.execute("SELECT COALESCE(MAX(id), 0) FROM events").fetchone()[0]
         for i, f in enumerate(files):
             if cancel and cancel():
                 break
             display = names.get(str(f)) or f.name
-            info = {"name": display, "bytes": f.stat().st_size, "events": 0, "failures": 0, "status": "imported"}
+            info = {"name": display, "bytes": f.stat().st_size, "events": 0, "failures": 0, "status": "imported",
+                    "duplicates": 0}
             try:
                 digest = _sha256(f)
             except OSError as e:
@@ -492,9 +549,10 @@ def _import_files(paths, dataset_name="import", actor="system", tz_hours=0, cfg=
                         last = max(last or t, t)
                     if len(rows) >= BATCH:
                         with _write_lock:
-                            _insert(conn, ds, rows)
+                            added = _insert(conn, ds, rows, dedupe)
                             conn.commit()
-                        info["events"] += len(rows)
+                        info["events"] += added
+                        info["duplicates"] += len(rows) - added
                         rows = []
                         if progress:
                             progress({"file": display, "file_index": i + 1, "files": len(files),
@@ -502,8 +560,11 @@ def _import_files(paths, dataset_name="import", actor="system", tz_hours=0, cfg=
                         if cancel and cancel():
                             break
                 with _write_lock:
-                    _insert(conn, ds, rows)
-                    info["events"] += len(rows)
+                    added = _insert(conn, ds, rows, dedupe)
+                    info["events"] += added
+                    info["duplicates"] += len(rows) - added
+                    if info["events"] == 0 and info["duplicates"]:
+                        info["status"] = "only duplicates"
                     if reader is not None:
                         info["failures"] = reader.stats["record_errors"]
                         info["format"] = fmt
@@ -521,6 +582,7 @@ def _import_files(paths, dataset_name="import", actor="system", tz_hours=0, cfg=
                 conn.commit()
             info["first"], info["last"] = first, last
             summary["events"] += info["events"]
+            summary["duplicates"] += info["duplicates"]
             if first:
                 summary["first"] = min(summary["first"] or first, first)
                 summary["last"] = max(summary["last"] or last, last)
@@ -540,7 +602,8 @@ def _import_files(paths, dataset_name="import", actor="system", tz_hours=0, cfg=
     finally:
         conn.close()
     config_store.audit(actor, "hunt", "import", dataset_name,
-                       detail=f"{len(summary['files'])} files, {summary['events']} events, {summary['skipped']} skipped")
+                       detail=f"{len(summary['files'])} files, {summary['events']} new events, "
+                              f"{summary['duplicates']} duplicate events skipped, {summary['skipped']} files skipped")
     if summary["events"] and cfg.get("hunt_retro_on_import", True):
         try:
             summary["retro_hits"] = retro_hunt(since_id=summary["first_id"] - 1, cfg=cfg)["new"]
@@ -565,14 +628,14 @@ def index_events(events, dataset_name, kind, actor="system", cfg=None):
     with _write_lock:
         conn = connect(write=True, cfg=cfg)
         try:
-            _insert(conn, ds, rows)
+            added = _insert(conn, ds, rows)
             ts = [r["ts"] for r in rows if r.get("ts")]
             conn.execute("UPDATE datasets SET files=0, events=?, first=?, last=? WHERE id=?",
-                         (len(rows), min(ts) if ts else None, max(ts) if ts else None, ds))
+                         (added, min(ts) if ts else None, max(ts) if ts else None, ds))
             conn.commit()
         finally:
             conn.close()
-    return len(rows)
+    return added
 
 
 # background jobs ----------------------------------------------------------------------------------
@@ -1123,7 +1186,7 @@ def event(eid):
                          "WHERE e.id=?", (int(eid),)).fetchone()
         if not r:
             return None
-        out = {k: r[k] for k in r.keys() if r[k] not in (None, "")}
+        out = {k: r[k] for k in r.keys() if r[k] not in (None, "") and k != "ekey"}
         out["ioc_hits"] = [dict(h) for h in conn.execute(
             "SELECT ioc_type, ioc_value, source, description, field FROM ioc_hits WHERE event=?", (int(eid),))]
         return out
@@ -1478,6 +1541,109 @@ PACKS = [
               "command=*sc*stop*windefend* | table ts, host, user, command, message"},
     {"id": "HP-T1490", "name": "Shadow copies / backups deleted", "technique": "T1490",
      "query": "\"delete shadows\" OR \"shadowcopy delete\" OR \"delete catalog\" OR \"recoveryenabled no\" | table ts, host, user, command"},
+    # ---- added: discovery, lateral movement, persistence, impact, cloud/identity, Linux, network, web
+    {"id": "HP-T1087-002", "name": "Active Directory reconnaissance (net group / nltest / AdFind / BloodHound)",
+     "technique": "T1087.002",
+     "query": "command in (\"*net*group*/domain*\", \"*net*user*/domain*\", \"*nltest*dclist*\", \"*nltest*domain_trusts*\", "
+              "\"*adfind*\", \"*sharphound*\", \"*bloodhound*\", \"*dsquery*\", \"*get-domainuser*\", \"*get-netuser*\") "
+              "| count by host, user, command"},
+    {"id": "HP-T1082", "name": "Host discovery burst (many recon commands by one user)", "technique": "T1082",
+     "query": "command in (\"*whoami*\", \"*systeminfo*\", \"*ipconfig*/all*\", \"*net view*\", \"*netstat*-ano*\", "
+              "\"*arp -a*\", \"*quser*\", \"*net localgroup*\", \"*tasklist*\", \"*uname -a*\", \"*cat /etc/passwd*\") "
+              "| dcount command by user, host | where dcount >= 4 | sort -dcount_command"},
+    {"id": "HP-T1047", "name": "Remote execution: PsExec / WMI / WinRM / Impacket", "technique": "T1047",
+     "query": "command in (\"*psexec*\", \"*paexec*\", \"*wmic*/node:*\", \"*win32_process*create*\", \"*invoke-command*-computername*\", "
+              "\"*winrs*-r:*\", \"*wmiexec*\", \"*smbexec*\", \"*atexec*\") OR service in (PSEXESVC, \"*remcom*\") "
+              "OR (event_id=5145 \"ADMIN$\") | count by host, user, command, service"},
+    {"id": "HP-T1219", "name": "Remote-access tools (AnyDesk, TeamViewer, ngrok, ScreenConnect…)", "technique": "T1219",
+     "query": "process in (\"*anydesk*\", \"*teamviewer*\", \"*screenconnect*\", \"*rustdesk*\", \"*ngrok*\", \"*splashtop*\", "
+              "\"*meshagent*\", \"*atera*\", \"*chisel*\", \"*cloudflared*\") OR domain in (\"*anydesk.com\", \"*teamviewer.com\", "
+              "\"*ngrok.io\", \"*ngrok-free.app\", \"*screenconnect.com\", \"*trycloudflare.com\") | count by host, user, process, domain"},
+    {"id": "HP-T1105", "name": "Tool download with certutil / bitsadmin / curl / wget", "technique": "T1105",
+     "query": "command in (\"*certutil*-urlcache*\", \"*bitsadmin*/transfer*\", \"*curl*http*-o*\", \"*wget*http*\", "
+              "\"*invoke-webrequest*-outfile*\", \"*start-bitstransfer*\") | count by host, user, command"},
+    {"id": "HP-T1547-001", "name": "Registry Run keys / Startup folder persistence", "technique": "T1547.001",
+     "query": "command in (\"*reg*add*currentversion*run*\", \"*new-itemproperty*currentversion*run*\", "
+              "\"*start menu*programs*startup*\") OR (event_id=13 \"CurrentVersion\" Run) | count by host, user, command"},
+    {"id": "HP-T1566-001", "name": "Office application spawned a shell (macro / phishing)", "technique": "T1566.001",
+     "query": "parent_process in (\"*winword*\", \"*excel*\", \"*powerpnt*\", \"*outlook*\", \"*onenote*\") "
+              "process in (\"*cmd.exe\", \"*powershell.exe\", \"*pwsh.exe\", \"*wscript.exe\", \"*cscript.exe\", \"*mshta.exe\", "
+              "\"*rundll32.exe\", \"*regsvr32.exe\") | table ts, host, user, parent_process, process, command"},
+    {"id": "HP-T1486", "name": "Ransomware notes / encrypted-file extensions", "technique": "T1486",
+     "query": "file_path in (\"*how_to_decrypt*\", \"*readme_for_decrypt*\", \"*restore_files*\", \"*decrypt_instructions*\", "
+              "\"*.lockbit\", \"*.akira\", \"*.royal\", \"*.phobos\", \"*.ryuk\") OR \"your files have been encrypted\" "
+              "| count by host, user, file_path"},
+    {"id": "HP-T1489", "name": "Backup / database / security services stopped", "technique": "T1489",
+     "query": "command in (\"*net*stop*vss*\", \"*net*stop*sql*\", \"*net*stop*veeam*\", \"*net*stop*backup*\", "
+              "\"*sc*config*start=*disabled*\", \"*taskkill*/im*sql*\") OR (event_id=7036 \"entered the stopped state\" "
+              "service in (\"*backup*\", \"*veeam*\", \"*sql*\", \"*vss*\")) | count by host, user, command, service"},
+    {"id": "HP-T1555-003", "name": "Browser password / cookie theft", "technique": "T1555.003",
+     "query": "file_path in (\"*user data*login data*\", \"*user data*cookies*\", \"*logins.json\", \"*key4.db\") "
+              "OR command in (\"*lazagne*\", \"*sharpchrome*\", \"*hackbrowserdata*\", \"*user data*login data*\") "
+              "| count by host, user, process, file_path"},
+    {"id": "HP-T1110-LOCK", "name": "Account lockout storm (4740)", "technique": "T1110",
+     "query": "event_id=4740 | stats count, dcount user by host | where dcount >= 3 | sort -count"},
+    {"id": "HP-T1110-KRB", "name": "Kerberos pre-auth failures - spraying via Kerberos (4771)", "technique": "T1110.003",
+     "query": "event_id=4771 | dcount user by src_ip | where dcount >= 10 | sort -dcount_user"},
+    {"id": "HP-T1078-4648", "name": "Explicit credentials used towards many targets (4648)", "technique": "T1078",
+     "query": "event_id=4648 subject_user!=*$ | dcount target_user by subject_user, host | where dcount >= 3 "
+              "| sort -dcount_target_user"},
+    {"id": "HP-T1484-001", "name": "Group Policy objects modified (5136 / 5137)", "technique": "T1484.001",
+     "query": "event_id in (5136, 5137, 5141) (groupPolicyContainer OR gPCFileSysPath OR \"CN=Policies\") "
+              "| table ts, host, subject_user, message"},
+    {"id": "HP-T1621", "name": "MFA fatigue: many denied / unanswered MFA prompts", "technique": "T1621",
+     "query": "\"mfa denied\" OR \"MFA request denied\" OR \"did not respond to mfa\" OR \"fraud reported\" OR 500121 "
+              "| stats count by user | where count >= 3 | sort -count"},
+    {"id": "HP-T1564-008", "name": "Mailbox inbox / forwarding rules created", "technique": "T1564.008",
+     "query": "New-InboxRule OR Set-InboxRule OR UpdateInboxRules OR ForwardingSmtpAddress OR \"Set-Mailbox\" "
+              "| table ts, user, src_ip, message"},
+    {"id": "HP-T1567-002", "name": "Uploads to cloud storage / file-sharing sites", "technique": "T1567.002",
+     "query": "domain in (\"*mega.nz\", \"*mega.io\", \"*transfer.sh\", \"*gofile.io\", \"*anonfiles.com\", \"*catbox.moe\", "
+              "\"*temp.sh\", \"*pastebin.com\", \"*file.io\", \"*dropboxapi.com\", \"*wetransfer.com\") OR command in "
+              "(\"*rclone*copy*\", \"*rclone*sync*\", \"*megacmd*\") | stats count, sum bytes_out by src_ip, user, domain | sort -sum_bytes_out"},
+    {"id": "HP-T1098-004", "name": "SSH authorized_keys modified", "technique": "T1098.004",
+     "query": "authorized_keys (command=* OR file_path=* OR message=*) | table ts, host, user, command, file_path"},
+    {"id": "HP-T1548-003", "name": "sudoers / privileged config edited", "technique": "T1548.003",
+     "query": "command in (\"*/etc/sudoers*\", \"*visudo*\", \"*usermod*-aG*sudo*\", \"*usermod*-aG*wheel*\", "
+              "\"*chmod*u+s*\", \"*chmod*4755*\") | table ts, host, user, command"},
+    {"id": "HP-T1070-003", "name": "Shell history cleared / logging disabled (Linux)", "technique": "T1070.003",
+     "query": "command in (\"*history -c*\", \"*unset HISTFILE*\", \"*HISTSIZE=0*\", \"*rm*.bash_history*\", "
+              "\"*ln -sf /dev/null*history*\", \"*shred*/var/log*\", \"*truncate*/var/log*\") | table ts, host, user, command"},
+    {"id": "HP-T1059-004", "name": "Execution from /tmp, /dev/shm (chmod +x and run)", "technique": "T1059.004",
+     "query": "command in (\"*chmod*+x*/tmp/*\", \"*chmod*+x*/dev/shm/*\", \"*chmod*777*/tmp/*\") OR process in "
+              "(\"/tmp/*\", \"/dev/shm/*\", \"/var/tmp/*\") | count by host, user, process, command"},
+    {"id": "HP-T1611", "name": "Container escape / privileged containers", "technique": "T1611",
+     "query": "command in (\"*docker*run*--privileged*\", \"*docker*-v*/:/*\", \"*docker.sock*\", \"*nsenter*-t*1*\", "
+              "\"*kubectl*exec*\") | table ts, host, user, command"},
+    {"id": "HP-T1496", "name": "Crypto-mining (pools, stratum, miners)", "technique": "T1496",
+     "query": "\"stratum+tcp\" OR xmrig OR minerd OR cryptonight OR domain in (\"*nanopool.org\", \"*minexmr.com\", "
+              "\"*supportxmr.com\", \"*2miners.com\", \"*f2pool.com\", \"*moneroocean.stream\", \"*hashvault.pro\") "
+              "OR dst_port in (3333, 4444, 5555, 7777, 14444) dst_ip=@external | count by src_ip, host, domain, dst_port"},
+    {"id": "HP-T1090-003", "name": "Tor / anonymiser traffic", "technique": "T1090.003",
+     "query": "domain=*.onion OR \"tor.exe\" OR torbrowser OR (dst_port in (9001, 9030, 9050, 9150) dst_ip=@external) "
+              "| count by src_ip, host, dst_ip, dst_port"},
+    {"id": "HP-T1021-SMB-OUT", "name": "SMB / RDP / WinRM allowed to the internet", "technique": "T1021",
+     "query": "dst_port in (445, 139, 3389, 5985, 5986) dst_ip=@external action!=deny action!=drop action!=block "
+              "| count by src_ip, dst_ip, dst_port | sort -count"},
+    {"id": "HP-T1571", "name": "Outbound to unusual ports (non-standard port C2)", "technique": "T1571",
+     "query": "dst_ip=@external dst_port>0 NOT dst_port in (20, 21, 22, 25, 53, 80, 110, 123, 143, 443, 465, 587, 993, 995, "
+              "8080, 8443) action!=deny action!=drop action!=block | dcount dst_ip by src_ip, dst_port | sort -dcount_dst_ip | head 100"},
+    {"id": "HP-T1190-SSRF", "name": "SSRF to cloud metadata (169.254.169.254)", "technique": "T1190",
+     "query": "url in (\"*169.254.169.254*\", \"*metadata.google.internal*\", \"*/latest/meta-data*\", \"*100.100.100.200*\") "
+              "| count by src_ip, host, url"},
+    {"id": "HP-T1190-XXE", "name": "XXE / template injection / deserialisation payloads", "technique": "T1190",
+     "query": "url in (\"*<!entity*\", \"*%3c!entity*\", \"*{{7*7}}*\", \"*${7*7}*\", \"*__class__*\", \"*class.module.classloader*\", "
+              "\"*ysoserial*\", \"*rO0AB*\") OR \"<!ENTITY\" | count by src_ip, url"},
+    {"id": "HP-T1190-CVE", "name": "Known exploit paths (VPN/firewall/app CVE probes)", "technique": "T1190",
+     "query": "url in (\"*/vendor/phpunit/*eval-stdin.php*\", \"*/actuator/env*\", \"*/actuator/heapdump*\", \"*/remote/fgt_lang*\", "
+              "\"*/dana-na/*\", \"*/+CSCOE+/*\", \"*/mgmt/tm/util/bash*\", \"*/wls-wsat/*\", \"*/invoker/JMXInvokerServlet*\", "
+              "\"*/autodiscover/autodiscover.json*powershell*\", \"*/cgi-bin/*%2e%2e*\", \"*invokefunction*call_user_func*\", "
+              "\"*/boaform/*\", \"*/HNAP1*\") | count by src_ip, url | sort -count"},
+    {"id": "HP-T1505-UPL", "name": "Script files uploaded to the web server", "technique": "T1505.003",
+     "query": "method in (POST, PUT) url in (\"*/upload*.php*\", \"*/uploads/*.php*\", \"*/uploads/*.jsp*\", \"*/uploads/*.aspx*\", "
+              "\"*/files/*.php*\", \"*/images/*.php*\", \"*.phtml*\") status<400 | count by src_ip, host, url"},
+    {"id": "HP-T1110-WP", "name": "WordPress / XML-RPC login brute force", "technique": "T1110.001",
+     "query": "method=POST url in (\"*/wp-login.php*\", \"*/xmlrpc.php*\") | count by src_ip, host | where count >= 20 | sort -count"},
 ]
 
 

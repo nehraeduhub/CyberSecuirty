@@ -7,6 +7,7 @@ from urllib.parse import parse_qs, urlparse
 import config_store
 import monitor
 import soc
+import soc_tools
 import webssh
 
 STATIC = Path(__file__).resolve().parent / "static"
@@ -42,6 +43,12 @@ def dashboard(h):
         out["coverage"] = coverage()
     except Exception as e:  # noqa: BLE001
         out["coverage"] = {"error": str(e)[:200]}
+    try:
+        rec = recommend({})
+        out["actions"] = {"summary": rec["summary"], "top": top_actions(rec), "alerts": rec["alerts"],
+                          "blocklist": rec["artefacts"].get("blocklist") or {}}
+    except Exception as e:  # noqa: BLE001
+        out["actions"] = {"error": str(e)[:200], "top": []}
     m = monitor.status()
     out["monitor"] = {"summary": m["summary"], "running": m["running"],
                       "down": sorted([{"id": d["id"], "name": d.get("name"), "ip": d["ip"],
@@ -51,6 +58,35 @@ def dashboard(h):
                                      key=lambda d: -(d["for_s"] or 0))[:10]}
     out["monitor_enabled"] = bool(h.cfg.get("monitor_enabled", True))
     return out
+
+
+def recommend(q):
+    """SOC-tool recommendations and the SOAR playbook for one alert, one case or every open alert."""
+    if q.get("alert"):
+        a = soc.get_alert(_int(q["alert"]))
+        alerts = [a] if a else []
+    elif q.get("case"):
+        c = soc.get_case(_int(q["case"]))
+        alerts = c["alerts"] if c else []
+    else:
+        alerts = [x for x in soc.list_alerts(status="open", limit=1000)["alerts"] if x["severity"] != "low"]
+    rec = soc_tools.for_alerts(alerts)
+    rec["markdown"] = soc_tools.markdown(rec)
+    rec["alerts"] = len(alerts)
+    return rec
+
+
+def top_actions(rec, n=8):
+    """The most urgent recommendations, flattened for the dashboard."""
+    out = []
+    for t in rec.get("tools") or []:
+        for r in t["recommendations"]:
+            out.append({"tool": t["name"], "icon": t["icon"], "title": r["title"], "detail": r["detail"],
+                        "priority": r["priority"], "severity": r["severity"], "automation": r["automation"],
+                        "alerts": r["findings"][:6]})
+    rank = {"Now": 0, "This week": 1, "Plan": 2}
+    out.sort(key=lambda r: (rank.get(r["priority"], 3), -soc_tools.SEV_RANK.get(r["severity"], 0)))
+    return out[:n]
 
 
 def coverage(days=14):
@@ -81,6 +117,26 @@ def coverage(days=14):
                                     for k, v in sorted(by.items(), key=lambda kv: -sum(kv[1].values()))][:20]}
 
 
+# ------------------------------------------------------------------ hunting report
+
+def hunt_report_route(h, q):
+    import branding
+    import hunt_report
+    fmt = (q.get("format") or "json").lower()
+    if fmt not in ("json", "md", "html", "pdf"):
+        raise ValueError("format must be json, md, html or pdf")
+    rep = hunt_report.build(q.get("from") or None, q.get("to") or None, _int(q.get("days"), 30), h.cfg)
+    brand = dict(h.cfg.get("report") or {}, **branding.report_brand(branding.load()))
+    try:
+        body, ctype, name = hunt_report.render(rep, fmt, brand)
+    except RuntimeError as e:          # reportlab missing
+        return h._send(501, {"error": str(e)})
+    config_store.audit(h._actor(), "hunting", "report", fmt, detail=f"{rep['period']['from']} -> {rep['period']['to']}")
+    if fmt == "json":
+        return h._send(200, body)
+    return h._send(200, body, ctype, {"Content-Disposition": f'attachment; filename="{name}"'})
+
+
 # ------------------------------------------------------------------ GET
 
 def get(h, path):
@@ -101,8 +157,12 @@ def get(h, path):
         if path == "/api/soc/case":
             c = soc.get_case(_int(q.get("id")))
             return h._send(200, c) if c else h._send(404, {"error": "no such case"})
+        if path == "/api/soc/recommend":
+            return h._send(200, recommend(q))
         if path == "/api/soc/stats":
             return h._send(200, soc.stats())
+        if path == "/api/soc/hunt-report":
+            return hunt_report_route(h, q)
         if path == "/api/monitor/status":
             st = monitor.status()
             ok, why = webssh.available()

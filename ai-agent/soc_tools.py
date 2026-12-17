@@ -353,6 +353,45 @@ def for_evtx(res):
     return recommend(items_from_evtx(res), cov)
 
 
+def items_from_alerts(alerts):
+    """Normalise alert-queue alerts (any source: analysis, hunt packs, Sigma, saved hunts, IoC, EVTX cases)."""
+    items = []
+    for a in alerts:
+        e = a.get("entities") or {}
+        techs = [a["technique"]] if a.get("technique") else []
+        tactics = {x.strip() for x in str(a.get("tactic") or "").split(",") if x.strip()} | _tactics_of(techs)
+        if a.get("source") == "ioc":
+            tactics.add("Command and Control")
+        items.append({"ref": f"#{a.get('id')}", "title": a.get("title", ""), "severity": a.get("severity", "medium"),
+                      "tactics": tactics, "techniques": techs, "users": list(e.get("users") or [])[:20],
+                      "hosts": list(e.get("hosts") or [])[:20], "ips": list(e.get("ips") or [])[:30]})
+    return items
+
+
+def for_alerts(alerts, inventory=None):
+    """Recommendations + SOAR playbook for a set of alerts (one alert, a case, or the whole open queue).
+    Trusted networks / ISP / approved assets are never proposed for blocking."""
+    if inventory is None:
+        try:
+            import trust
+            inventory = trust.Inventory.load()
+        except Exception:  # noqa: BLE001 - recommendations still work without the inventory
+            inventory = None
+    block, domains = set(), set()
+    for a in alerts:
+        e = a.get("entities") or {}
+        if a.get("source") == "ioc" or SEV_RANK.get(a.get("severity"), 0) >= 3:
+            for ip in e.get("ips") or []:
+                if not _public(ip):
+                    continue
+                cat = inventory.classify(ip)["category"] if inventory else "public_unknown"
+                if cat not in TRUSTED:
+                    block.add(ip)
+        if a.get("source") == "ioc":
+            domains.update(e.get("domains") or [])
+    return recommend(items_from_alerts(alerts), None, sorted(domains), block_ips=block)
+
+
 # ------------------------------------------------------------------ artefacts
 
 def _q(v):

@@ -226,6 +226,37 @@ shipped one.
 | `hunt_retro_on_import` | `true` | check new events against your IoC feeds while importing |
 | `hunt_agent_steps` | `8` | maximum tool calls for the AI hunter |
 
+## 🔁 Duplicate-free imports, automatic playbooks, hunting report and new attack patterns
+
+**Duplicate events are skipped on import.** Every event gets a fingerprint of its original record. When you import
+logs again (or files that overlap, such as a rotated log plus its newer copy), only the *new* events are added; the
+import result says `N new events, X duplicate events skipped`. Identical lines inside one log are real repeats and are
+kept (the 2nd copy of a line is only new once). Events imported by older versions are fingerprinted once,
+automatically. In Log Analysis, events repeated across the uploaded files of one analysis are counted once.
+
+**Recommendations and SOAR playbooks show automatically** - on the dashboard ("Recommended actions now"), inside every
+alert and case, and in the report. They include the SOAR playbook (JSON), block list, firewall / EDR / identity / SIEM
+actions and ready-made Splunk / Sentinel / Elastic queries. Trusted networks are never put on a block list.
+API: `GET /api/soc/recommend` (`?alert=ID`, `?case=ID`, or all open alerts).
+
+**Threat hunting report** - "📄 Hunting report" on the Dashboard and on the Threat Hunting page. For a period of event
+time (default: the last 30 days of imported data) it runs every ATT&CK hunt pack, Sigma rule, saved hunt and indicator
+match, and adds: executive summary and verdict, scope, techniques and entities seen, log-coverage gaps (days without
+logs per source), alert-queue KPIs (MTTA / MTTR) and the recommended response + SOAR playbook.
+Download as **PDF** (branded), **HTML** (print-ready), **Markdown** or **JSON**:
+`GET /api/soc/hunt-report?from=2026-10-01&to=2026-10-31&format=pdf|html|md|json`.
+
+**More attack patterns.** Threat Hunting now has 58 ATT&CK hunt packs (31 new): AD reconnaissance, PsExec / WMI / WinRM /
+Impacket, remote-access tools (AnyDesk, ngrok, ScreenConnect…), certutil/curl downloads, Run-key persistence, Office
+spawning shells, ransomware notes, backup/database services stopped, browser credential theft, 4740 lockout storms,
+Kerberos 4771 spraying, 4648 explicit credentials, GPO changes, MFA fatigue, inbox/forwarding rules, cloud-storage
+exfiltration, authorized_keys / sudoers changes, history clearing, /tmp execution, container escape, crypto-mining,
+Tor, SMB/RDP to the internet, non-standard-port C2, SSRF to cloud metadata, XXE / template injection, known VPN /
+firewall CVE exploit paths, script uploads and WordPress brute force. Log Analysis has 26 matching new signature rules
+(TG-WEB-010..015, TG-DISC-001, TG-LAT-002, TG-C2-001/002, TG-PER-004, TG-EXE-009, TG-MAL-003/004, TG-CRED-003/004,
+TG-AUTH-009, TG-IAM-004, TG-EDR-001, TG-IDP-001/002, TG-EXF-003, TG-LNX-007..009), each with an explanation, impact,
+recommendation and ATT&CK mapping. Auto-hunt runs the new packs on every import.
+
 ## 🛡️ SOC dashboard, alert queue and systems monitor
 
 The portal opens on the **SOC Dashboard** (Tech Guardians theme: navy, orange and green; 🌓 switches to night mode).

@@ -87,6 +87,75 @@ LINE_RULES = [
      r"rm\s+(?:-\S+\s+)*/var/log|history\s+-c|unset\s+HISTFILE|shred\s.{0,300}?log|wevtutil\s+cl"),
     ("crypto_miner", "Cryptocurrency miner", "high", "T1496",
      r"xmrig|stratum\+tcp|minerd|cryptonight"),
+    # --- added: more web attacks ---
+    ("web_ssrf", "SSRF to cloud metadata service", "high", "T1190",
+     r"169\.254\.169\.254|metadata\.google\.internal|/latest/meta-data|100\.100\.100\.200/latest"),
+    ("web_xxe", "XML external entity (XXE) attempt", "high", "T1190",
+     r"<!entity\s[^>]{0,200}(?:system|public)\s|<!doctype\s[^>]{0,100}\[\s*<!entity"),
+    ("web_ssti", "Template injection / deserialisation payload", "high", "T1190",
+     r"\{\{\s*7\s*\*\s*7\s*\}\}|\$\{\s*7\s*\*\s*7\s*\}|__class__\.__mro__|__globals__|class\.module\.classloader"
+     r"|\bro0ab[a-z0-9+/]{10}|ysoserial"),
+    ("web_cve_probe", "Known exploit path probed (VPN / firewall / app CVE)", "high", "T1190",
+     r"/vendor/phpunit/[^\s\"]{0,100}eval-stdin\.php|/actuator/(?:env|heapdump|gateway)\b|/remote/fgt_lang|/dana-na/"
+     r"|/\+cscoe\+/|/mgmt/tm/util/bash|/wls-wsat/|/invoker/jmxinvokerservlet|/autodiscover/autodiscover\.json[^\s\"]{0,200}powershell"
+     r"|invokefunction&function=call_user_func|/boaform/admin|/hnap1/|/cgi-bin/(?:\.%2e|%2e%2e)/"),
+    ("web_upload_script", "Script file uploaded to the web server", "high", "T1505.003",
+     r"\"(?:post|put) /[^\s\"]{0,150}/(?:uploads?|files|images?|media|tmp|attachments)/[^\s\"?]{1,150}\.(?:php\d?|phtml|jspx?|aspx?|ashx)[\s?]"),
+    ("web_wp_login", "WordPress / XML-RPC login attempt", "low", "T1110.001",
+     r"\"post /(?:wp-login\.php|xmlrpc\.php)"),
+    # --- added: Windows / Active Directory ---
+    ("ad_recon", "Active Directory reconnaissance", "medium", "T1087.002",
+     r"\bnet1?(?:\.exe)?\s+(?:group\s+\"?(?:domain|enterprise) admins|group\s+/do|user\s+/do|accounts\s+/do)"
+     r"|nltest(?:\.exe)?\s+/(?:dclist|domain_trusts|dsgetdc)|\badfind(?:\.exe)?\s|sharphound|bloodhound\.py|get-domainuser"
+     r"|get-netuser|invoke-userhunter|get-adcomputer\s.{0,100}-filter\s+\*"),
+    ("remote_exec", "Remote execution (PsExec / WMI / WinRM / Impacket)", "high", "T1021.002",
+     r"psexe(?:c|svc)|\bpaexec|wmic(?:\.exe)?\s.{0,200}/node:.{0,200}process\s+call\s+create|invoke-wmimethod.{0,200}win32_process"
+     r"|invoke-command\s.{0,200}-computername|winrs(?:\.exe)?\s+-r:|\\\\[\w.-]{1,64}\\admin\$|wmiexec|smbexec|atexec\.py|dcomexec"),
+    ("rmm_tool", "Remote-access tool (AnyDesk / TeamViewer / ngrok / ScreenConnect)", "medium", "T1219",
+     r"\banydesk|\bteamviewer|screenconnect|\brustdesk|\bngrok\b|ngrok-free\.app|\bsplashtop|\bmeshagent|\batera(?:agent)?\.exe"
+     r"|chisel(?:\.exe)?\s+(?:client|server)|cloudflared(?:\.exe)?\s+tunnel|trycloudflare\.com|plink(?:\.exe)?\s.{0,200}\s-r\s"),
+    ("run_key", "Registry Run key / Startup folder persistence", "medium", "T1547.001",
+     r"reg(?:\.exe)?\s+add\s.{0,200}\\currentversion\\run(?:once)?\b|new-itemproperty.{0,200}\\currentversion\\run"
+     r"|\\start menu\\programs\\startup\\[^\s\"]{1,100}\.(?:exe|lnk|bat|vbs|js|ps1)|winlogon\\(?:userinit|shell)\b"),
+    ("office_shell", "Office application spawned a script / shell", "high", "T1566.001",
+     r"(?:winword|excel|powerpnt|outlook|onenote)\.exe.{0,400}?[\\/](?:cmd|powershell|pwsh|wscript|cscript|mshta|rundll32|regsvr32)\.exe"),
+    ("ransom_note", "Ransomware note / encrypted-file extension", "critical", "T1486",
+     r"(?:how_to_decrypt|how_to_recover|readme_for_decrypt|restore_files|decrypt_instructions|recover-files|!!!read_me)[\w.-]{0,20}\.(?:txt|html?|hta)"
+     r"|\.(?:lockbit|akira|royal|phobos|blackcat|ryuk|conti|deadbolt)\b|your files (?:have been|are) encrypted"),
+    ("service_stop", "Backup / database / security services stopped", "high", "T1489",
+     r"net1?(?:\.exe)?\s+stop\s+\"?(?:vss|sql\w*|mssql\w*|veeam\w*|backup\w*|sophos\w*|msexchange\w*|wbengine)"
+     r"|taskkill(?:\.exe)?\s.{0,100}/im\s+\"?(?:sqlservr|sqlwriter|veeam\w*|oracle|ocssd|dbsnmp|vss)"),
+    ("browser_creds", "Browser password / cookie theft", "high", "T1555.003",
+     r"\\user data\\[^\s\"]{0,100}\\(?:login data|cookies|local state)\b|\.mozilla/firefox/[^\s\"]{0,100}(?:logins\.json|key4\.db)"
+     r"|\blazagne|sharpchrome|hackbrowserdata|sharpdpapi"),
+    ("kerberos_preauth", "Kerberos pre-authentication failure", "low", "T1110",
+     r"(?:eventid|event id|event_id)\D{0,3}4771\b"),
+    ("gpo_change", "Group Policy object modified", "medium", "T1484.001",
+     r"(?:eventid|event id|event_id)\D{0,3}513[67]\b.{0,2000}?(?:grouppolicycontainer|gpcfilesyspath|cn=policies)"),
+    ("defender_detect", "Antivirus / EDR malware detection", "high", "T1204",
+     r"(?:eventid|event id|event_id)\D{0,3}111[67]\b|windows defender.{0,100}(?:has detected|took action)|threat (?:quarantined|blocked):"),
+    # --- added: cloud / identity / e-mail ---
+    ("mfa_fatigue", "MFA prompt denied / not answered", "medium", "T1621",
+     r"mfa (?:request )?denied|mfadenied|did not respond to (?:the )?mfa|push (?:notification )?(?:denied|rejected)|fraud reported"
+     r"|(?:errorcode|resulttype|error_code)\W{0,4}500121\b"),
+    ("mail_rule", "Mailbox inbox / forwarding rule created", "medium", "T1564.008",
+     r"new-inboxrule|set-inboxrule|updateinboxrules|forwardingsmtpaddress|deliver-?to-?mailbox-?and-?forward"),
+    ("cloud_exfil", "Upload to file-sharing / paste site", "medium", "T1567.002",
+     r"rclone(?:\.exe)?\s+(?:copy|sync|move)|\bmegacmd|mega(?:-put|\.nz/)|transfer\.sh|\bgofile\.io|anonfiles\.com|\bfile\.io/"
+     r"|catbox\.moe|\btemp\.sh|pastebin\.com/(?:raw|api)"),
+    ("tor_use", "Tor / anonymiser use", "medium", "T1090.003",
+     r"[a-z2-7]{16,56}\.onion\b|\btor\.exe|torbrowser|socks5h?://127\.0\.0\.1:9[01]50"),
+    # --- added: Linux ---
+    ("linux_privesc", "Linux privilege-escalation tool or SUID abuse", "high", "T1068",
+     r"\blinpeas|linenum\.sh|\bpspy\d{0,2}\b|linux-exploit-suggester|dirtycow|dirtypipe|pwnkit|cve-2021-4034"
+     r"|chmod\s+(?:[ugo]*\+s|[2467][0-7]{3})\s+/(?:tmp|dev/shm|bin/(?:ba)?sh|usr/bin/(?:find|python\w*|vim?|bash|env))"),
+    ("rootkit", "Kernel module / LD_PRELOAD rootkit", "high", "T1547.006",
+     r"insmod\s+\S+\.ko\b|modprobe\s+-f\s|diamorphine|/etc/ld\.so\.preload|\bld_preload=/(?:tmp|dev/shm|var/tmp)"),
+    ("container_escape", "Container escape / privileged container", "high", "T1611",
+     r"docker\s+run\s.{0,200}(?:--privileged|-v\s+/:/|/var/run/docker\.sock)|nsenter\s.{0,100}--?t(?:arget)?\s*1\b"),
+    ("cred_files", "Credential file access (shadow, SSH keys, cloud keys)", "high", "T1552.001",
+     r"(?:cat|less|more|cp|scp|tar|base64|xxd)\s[^\n|;]{0,100}(?:/etc/shadow|/\.ssh/id_(?:rsa|ed25519|ecdsa)\b|\.aws/credentials"
+     r"|\.kube/config|\.docker/config\.json|\.git-credentials)|find\s+/\s.{0,100}-name\s+['\"]?(?:id_rsa|\*\.pem|\*\.kdbx)"),
 ]
 
 
