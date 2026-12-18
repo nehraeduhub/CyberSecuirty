@@ -71,7 +71,9 @@ DAILY_DEFAULTS = {"virustotal_daily_limit": 500, "abuseipdb_daily_limit": 1000, 
 
 
 def providers(cfg):
-    """Configured sources, in display order (OTX first)."""
+    """Configured sources, in display order (OTX first). None while offline mode is on."""
+    if cfg.get("offline_mode", True):
+        return []
     return [p for p, s in SOURCES.items() if cfg.get(s[1]) not in (None, "", False, 0, "0", "false")]
 
 
@@ -263,6 +265,8 @@ def _err(code, provider):
 def _gate(cfg, name):
     """Daily quota + throttle for one source. Returns an error dict, or None to go ahead."""
     label, _, _, per_min, limit_key = SOURCES[name]
+    if cfg.get("offline_mode", True):
+        return {"error": "offline mode is on - internet look-ups are disabled", "level": "error"}
     limit = cfg.get(limit_key, DAILY_DEFAULTS.get(limit_key))
     if not _quota(name, limit):
         return {"error": f"daily {label} quota used up ({limit_key})", "level": "error"}
@@ -537,6 +541,10 @@ def verdict(res):
 
 def lookup(cfg, value, inv=None, force=False):
     """Reputation of one indicator from every configured source that supports its type."""
+    if cfg.get("offline_mode", True):
+        raise ValueError("Offline mode is on: internet reputation look-ups are disabled. The portal uses only your "
+                         "local intelligence (learned indicators, IOC lists, case library). Set \"offline_mode\": false "
+                         "in config.json to allow look-ups.")
     have = providers(cfg)
     if not have:
         raise ValueError("No threat-intelligence source configured. Add API keys (OTX, AbuseIPDB, VirusTotal, "

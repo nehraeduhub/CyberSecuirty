@@ -79,6 +79,11 @@ class HuntReportTests(Isolated):
         page = hunt_report.to_html(rep)
         self.assertIn("<h1>Threat Hunting Report</h1>", page)
         self.assertNotIn("<script", page)
+        import branding
+        th = branding.html_theme()
+        self.assertIn(th["org"], page, "portal branding on the hunt report")
+        self.assertIn(f"--navy:{th['primary']}", page)
+        self.assertNotRegex(page, r'(src|href)="https?://', "nothing is loaded from the internet")
         if report_pdf.AVAILABLE:
             body, ctype, name = hunt_report.render(rep, "pdf")
             self.assertTrue(body.startswith(b"%PDF"))

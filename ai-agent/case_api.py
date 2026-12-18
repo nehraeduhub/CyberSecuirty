@@ -1,6 +1,7 @@
 """HTTP routes of the Case Library (imported case reports -> crime type, attack patterns, indicators)."""
 import json
 import re
+from datetime import datetime
 from urllib.parse import parse_qs, quote, urlparse
 
 import case_intel
@@ -124,11 +125,32 @@ def builder_get(h, path):
     if path == "/api/builder/get":
         b = case_builder.get(_int(q.get("id")), _int(q.get("since")))
         return h._send(200, b) if b else h._send(404, {"error": "no such build"})
+    kind = "email" if q.get("kind") == "email" else "system"
     if path == "/api/builder/guide":
-        return h._send(200, compromise_guide.guide())
+        return h._send(200, compromise_guide.guide(kind))
     if path == "/api/builder/guide.md":
-        return h._send(200, compromise_guide.markdown().encode(), "text/markdown; charset=utf-8",
-                       {"Content-Disposition": "attachment; filename=compromise-collection-guide.md"})
+        return h._send(200, compromise_guide.markdown(kind).encode(), "text/markdown; charset=utf-8",
+                       {"Content-Disposition": f"attachment; filename={kind}-collection-guide.md"})
+    if path == "/api/builder/register":
+        reg = case_builder.register(q.get("q") or "", q.get("kind") or "", q.get("status") or "", q.get("year") or "")
+        fmt = q.get("format") or "json"
+        day = datetime.now().strftime("%Y%m%d")
+        if fmt == "csv":
+            return h._send(200, case_builder.register_csv(reg).encode("utf-8-sig"), "text/csv; charset=utf-8",
+                           {"Content-Disposition": f"attachment; filename=case-register-{day}.csv"})
+        if fmt in ("html", "pdf"):
+            import case_docs
+            doc = case_docs.register_doc(reg)
+            if fmt == "pdf":
+                try:
+                    body = case_docs.to_pdf(doc)
+                except RuntimeError as e:
+                    return h._send(400, {"error": str(e)})
+                return h._send(200, body, "application/pdf",
+                               {"Content-Disposition": f"{'inline' if q.get('inline') == '1' else 'attachment'}; filename=case-register-{day}.pdf"})
+            return h._send(200, case_docs.to_html(doc).encode(), "application/octet-stream",
+                           {"Content-Disposition": f"attachment; filename=case-register-{day}.html"})
+        return h._send(200, reg)
     if path == "/api/builder/file":
         bid, doc, fmt = _int(q.get("id")), q.get("doc") or "", q.get("format") or "html"
         p = case_builder.output(bid, doc, fmt)
@@ -151,7 +173,8 @@ def builder_post(h, path, body):
     try:
         if path == "/api/builder/create":
             return h._send(200, case_builder.create(body.get("title"), body.get("ref"), body.get("system"), body.get("notes"),
-                                                    body.get("use_ai", True) is not False, actor))
+                                                    body.get("use_ai", True) is not False, actor,
+                                                    "email" if body.get("kind") == "email" else "system"))
         if path == "/api/builder/start":
             return h._send(200, case_builder.start(bid, h.cfg, actor))
         if path == "/api/builder/cancel":

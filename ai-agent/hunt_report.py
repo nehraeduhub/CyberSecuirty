@@ -296,6 +296,12 @@ def _sev(s):
 
 def to_html(rep, brand=None):
     b = brand or {}
+    try:
+        import branding
+        th = branding.html_theme()
+    except Exception:  # noqa: BLE001
+        th = {"org": b.get("brand_name") or "Tech Guardians", "logo": "", "primary": "#0b1f3a", "highlight": "#f7931e",
+              "accent": "#2e9e44", "notice": "", "contact": "", "address": "", "app": "", "subtitle": "", "footer": ""}
     p = rep["period"]
     a = rep["alerts"]
     v = rep["summary"]["verdict"]
@@ -324,7 +330,7 @@ def to_html(rep, brand=None):
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Threat Hunting Report {_e(_day(p['from']))} - {_e(_day(p['to']))}</title>
 <style>
-:root{{--navy:#0b1f3a;--orange:#f7931e;--green:#2e9e44;--ink:#0f1f3d;--muted:#5d6b80;--border:#dde4ee;--light:#f3f6fa}}
+:root{{--navy:{th['primary']};--orange:{th['highlight']};--green:{th['accent']};--ink:#0f1f3d;--muted:#5d6b80;--border:#dde4ee;--light:#f3f6fa}}
 *{{box-sizing:border-box}} body{{margin:0;font-family:Inter,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:#fff;font-size:13.5px;line-height:1.5}}
 header{{background:var(--navy);color:#fff;padding:26px 40px 22px;border-bottom:5px solid var(--orange)}}
 header .k{{color:var(--orange);font-weight:800;letter-spacing:2px;font-size:11px;text-transform:uppercase}}
@@ -347,7 +353,7 @@ pre,.code{{font-family:ui-monospace,Consolas,monospace;font-size:11.5px;backgrou
 ul{{padding-left:20px}} li{{margin:6px 0}} footer{{margin-top:30px;padding-top:10px;border-top:2px solid var(--green);font-size:12px;color:var(--muted)}}
 @media print{{header{{-webkit-print-color-adjust:exact;print-color-adjust:exact}} th,.verdict,.pr,.sev{{-webkit-print-color-adjust:exact;print-color-adjust:exact}} h2{{break-after:avoid}} table{{break-inside:auto}} tr{{break-inside:avoid}}}}
 </style></head><body>
-<header><div class="k">{_e(b.get('brand_name') or 'Tech Guardians')} · Threat Hunting Report · {_e(b.get('classification') or 'CONFIDENTIAL')}</div>
+<header><div style="display:flex;align-items:center;gap:14px;margin-bottom:10px">{f'<img src="{th["logo"]}" alt="" style="height:48px">' if th.get('logo') else ''}<div><b style="font-size:17px">{_e(th['org'])}</b><div style="color:#c3cfe0;font-size:12px">{_e(th.get('subtitle') or '')}</div></div></div><div class="k">{_e(th['org'])} · Threat Hunting Report · {_e(b.get('classification') or 'CONFIDENTIAL')}</div>
 <h1>Threat Hunting Report</h1><p>Imported logs, event time {_e(p['from'])} → {_e(p['to'])} · generated {_e(rep['generated'])}</p></header>
 <main>
 <h2>1. Executive summary</h2>
@@ -383,7 +389,7 @@ ul{{padding-left:20px}} li{{margin:6px 0}} footer{{margin-top:30px;padding-top:1
 <h2>11. Recommendations and SOAR playbook</h2>
 <p>{_e(rec.get('summary', ''))}</p>{rec_html or '<p class="muted">No SOC-tool changes needed.</p>'}
 {('<h2>Notes</h2><ul>' + ''.join(f'<li>{_e(e)}</li>' for e in rep['errors']) + (f"<li>Not run (time budget): {_e(', '.join(map(str, rep['skipped'])))}</li>" if rep['skipped'] else '') + '</ul>') if rep['errors'] or rep['skipped'] else ''}
-<footer>{_e(b.get('author_mark') or '')} · Recommendations only — nothing was executed in other tools.</footer>
+<footer>{_e(' · '.join(x for x in (th['org'], th.get('footer') or b.get('author_mark') or '', th.get('contact'), th.get('address')) if x))} · Produced offline with {_e(th.get('app') or 'the portal')} · Recommendations only — nothing was executed in other tools.{f'<p>{_e(th["notice"])}</p>' if th.get('notice') else ''}</footer>
 </main></body></html>"""
 
 

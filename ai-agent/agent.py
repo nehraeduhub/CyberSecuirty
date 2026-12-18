@@ -89,6 +89,7 @@ DEFAULTS = {
     "history_max_days": 0,    # delete analyses older than this (0 = keep until deleted)
     "history_max_gb": 20,     # delete the oldest analyses when history exceeds this size (0 = no limit)
     "learn_from_data": True,  # use analyst verdicts, learned indicators and earlier sightings
+    "offline_mode": True,     # fully offline: no internet look-ups, AI server must be on this machine / your LAN
     "abuseipdb_key": "",      # reputation look-ups (optional, sent only when you ask): abuseipdb.com
     "virustotal_key": "",     # virustotal.com (free key: 4 look-ups/minute, 500/day)
     "otx_key": "",            # AlienVault OTX (otx.alienvault.com, free key) - shown first
@@ -189,6 +190,32 @@ def validate_ai_url(url):
 
 class LLMError(Exception):
     pass
+
+
+def is_local_host(host):
+    """True when host is this machine or a private / LAN address (resolved locally; nothing is sent out)."""
+    import ipaddress
+    import socket
+    h = str(host or "").strip().strip("[]").lower()
+    if not h:
+        return False
+    if h in ("localhost", "localhost.localdomain") or h.endswith(".localhost"):
+        return True
+    try:
+        addrs = [ipaddress.ip_address(h)]
+    except ValueError:
+        try:
+            addrs = [ipaddress.ip_address(i[4][0].split("%")[0]) for i in socket.getaddrinfo(h, None)]
+        except (OSError, ValueError):
+            return False
+    return bool(addrs) and all(a.is_loopback or a.is_private for a in addrs)
+
+
+def offline_check_url(url, cfg):
+    """Raise ValueError when offline mode is on and url points outside this machine / the LAN."""
+    if cfg.get("offline_mode", True) and not is_local_host(urlparse(str(url or "")).hostname):
+        raise ValueError("Offline mode is on: the AI server must run on this machine or your local network "
+                         "(e.g. http://127.0.0.1:11434). Internet AI services are blocked.")
 
 
 def load_config():
@@ -536,6 +563,10 @@ def _request(url, cfg, body=None, timeout=10):
         headers["Authorization"] = "Bearer " + cfg["api_key"]
     data = json.dumps(body).encode() if body is not None else None
     try:
+        offline_check_url(url, cfg)
+    except ValueError as e:
+        raise LLMError(str(e)) from e
+    try:
         return _OPENER.open(Request(url, data=data, headers=headers), timeout=timeout)
     except HTTPError as e:
         detail = e.read().decode(errors="replace")[:300]
@@ -697,7 +728,7 @@ def build_messages(history, analysis=None, num_ctx=4096):
     return msgs
 
 
-DEFAULT_LOGO_SVG = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="40 50 170 230"><path d="M120,58 L200,74 L200,150 C200,208 168,244 120,270 C72,244 40,208 40,150 L40,74 Z" fill="#123E6B" stroke="#2f6db0" stroke-width="4"/><circle cx="122" cy="196" r="48" fill="#1E9E4F"/><circle cx="122" cy="196" r="27" fill="#123E6B"/><rect x="122" y="184" width="68" height="24" fill="#123E6B"/><rect x="148" y="193" width="32" height="13" fill="#1E9E4F"/><rect x="167" y="193" width="13" height="23" fill="#1E9E4F"/><rect x="74" y="92" width="96" height="22" fill="#F59E1E"/><rect x="112" y="112" width="20" height="66" fill="#F59E1E"/></svg>"""
+DEFAULT_LOGO_SVG = branding.DEFAULT_LOGO_SVG
 
 LOGIN_TOKEN = """<p>Enter the access token shown in the agent's terminal (or run <code>python3 agent.py info</code>
 on the server).</p><input id="t" type="password" placeholder="Access token" autofocus autocomplete="current-password">"""
@@ -1110,6 +1141,7 @@ class Handler(BaseHTTPRequestHandler):
         info = {"version": VERSION, "provider": cfg["provider"], "base_url": cfg["base_url"],
                 "model": cfg["model"], "temperature": cfg["temperature"],
                 "has_api_key": bool(cfg.get("api_key")), "pdf": report_pdf.AVAILABLE,
+                "offline_mode": bool(cfg.get("offline_mode", True)),
                 "num_ctx": cfg["num_ctx"], "num_predict": cfg["num_predict"], "num_thread": cfg["num_thread"],
                 "is_root": hasattr(os, "geteuid") and os.geteuid() == 0,
                 "platform": sys.platform, "branding": _public_branding(),
@@ -1619,6 +1651,7 @@ class Handler(BaseHTTPRequestHandler):
         if isinstance(body.get("base_url"), str) and body["base_url"].strip() != cfg.get("base_url"):
             try:
                 new = validate_ai_url(body["base_url"])
+                offline_check_url(new, cfg)
             except ValueError as e:
                 return self._send(400, {"error": str(e)})
             if urlparse(new).netloc != urlparse(str(cfg.get("base_url") or "")).netloc and \

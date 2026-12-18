@@ -223,7 +223,7 @@ class IntelHardeningTests(Isolated):
         cls.srv = ThreadingHTTPServer(("127.0.0.1", 0), FakeBadIntel)
         threading.Thread(target=cls.srv.serve_forever, daemon=True).start()
         b = f"http://127.0.0.1:{cls.srv.server_address[1]}"
-        cls.cfg = {"otx_key": "O" * 64, "abusech_key": "K" * 48, "otx_url": b + "/otx", "urlhaus_url": b + "/uh",
+        cls.cfg = {"offline_mode": False, "otx_key": "O" * 64, "abusech_key": "K" * 48, "otx_url": b + "/otx", "urlhaus_url": b + "/uh",
                    "threatfox_url": b + "/tf", "reputation_allow_documentation": True, "otx_per_min": 6000,
                    "urlhaus_per_min": 6000, "threatfox_per_min": 6000}
 

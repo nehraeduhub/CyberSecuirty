@@ -26,6 +26,7 @@ evidence register records whether each hash is unchanged.
 import email
 import email.policy
 import hashlib
+import io as io_mod
 import json
 import queue
 import re
@@ -42,12 +43,16 @@ from pathlib import Path
 import case_intel
 import compromise_guide
 import config_store
+import email_forensics
 import ocr
 
-STAGES = [("intake", "Intake & hashing"), ("documents", "Reports, images & OCR"), ("logs", "Log analysis"),
+STAGES = [("intake", "Intake & hashing"), ("documents", "Reports, images & OCR"), ("email", "E-mail forensics"),
+          ("logs", "Log analysis"),
           ("evtx", "EVTX forensics"), ("hunt", "Threat hunting"), ("intel", "Intelligence extraction"),
           ("images", "Memory / disk image search"), ("correlate", "Correlation"), ("ai", "Local AI narrative"),
-          ("reports", "Case study & forensic report"), ("library", "Case Library")]
+          ("reports", "Case study & reports"), ("library", "Case Library")]
+KINDS = {"system": "Compromised system", "email": "E-mail incident (phishing / spoofing / BEC)"}
+EMAIL_EXT = (".eml", ".msg", ".mbox", ".emlx")
 STAGE_NAMES = dict(STAGES)
 
 LOG_EXT = (".evtx", ".log", ".jsonl", ".json", ".xml", ".cef", ".leef", ".syslog", ".tsv")
@@ -99,6 +104,10 @@ def connect():
             stage TEXT, msg TEXT);
         CREATE INDEX IF NOT EXISTS ix_blog ON build_log(build, id);
     """)
+    cols = {r[1] for r in conn.execute("PRAGMA table_info(builds)")}
+    for col, typ in (("kind", "TEXT DEFAULT 'system'"), ("reg_no", "TEXT"), ("deleted", "TEXT"), ("deleted_by", "TEXT")):
+        if col not in cols:
+            conn.execute(f"ALTER TABLE builds ADD COLUMN {col} {typ}")
     if not _initialised:
         _initialised = True
         conn.execute("UPDATE builds SET status='interrupted', error='the server stopped while this build was running "
@@ -115,17 +124,32 @@ def _now():
     return datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
 
-def create(title, ref="", system="", notes="", use_ai=True, actor=""):
+def _reg_prefix():
+    try:
+        import branding
+        org = branding.load().get("organisation_name") or ""
+    except Exception:  # noqa: BLE001
+        org = ""
+    letters = "".join(w[0] for w in re.findall(r"[A-Za-z]+", org)[:4]).upper()
+    return letters or "CB"
+
+
+def create(title, ref="", system="", notes="", use_ai=True, actor="", kind="system"):
     title = re.sub(r"\s+", " ", str(title or "")).strip()[:160]
     if not title:
         raise ValueError("give the case a title")
+    kind = kind if kind in KINDS else "system"
     with _lock:
         conn = connect()
         try:
-            cur = conn.execute("INSERT INTO builds(title, ref, system, notes, use_ai, status, created, actor, pct) "
-                               "VALUES (?,?,?,?,?,?,?,?,0)",
+            year = datetime.now().strftime("%Y")
+            tag = "EM" if kind == "email" else "CB"
+            n = conn.execute("SELECT COUNT(*) FROM builds WHERE reg_no LIKE ?", (f"%-{tag}-{year}-%",)).fetchone()[0] + 1
+            reg = f"{_reg_prefix()}-{tag}-{year}-{n:04d}"
+            cur = conn.execute("INSERT INTO builds(title, ref, system, notes, use_ai, status, created, actor, pct, kind, reg_no) "
+                               "VALUES (?,?,?,?,?,?,?,?,0,?,?)",
                                (title, str(ref or "")[:120], str(system or "")[:120], str(notes or "")[:4000],
-                                int(bool(use_ai)), "draft", _now(), actor))
+                                int(bool(use_ai)), "draft", _now(), actor, kind, reg))
             conn.commit()
             bid = cur.lastrowid
         finally:
@@ -135,10 +159,11 @@ def create(title, ref="", system="", notes="", use_ai=True, actor=""):
     return get(bid)
 
 
-def _row(bid):
+def _row(bid, with_deleted=False):
     conn = connect()
     try:
-        r = conn.execute("SELECT * FROM builds WHERE id=?", (int(bid),)).fetchone()
+        r = conn.execute("SELECT * FROM builds WHERE id=?" + ("" if with_deleted else " AND deleted IS NULL"),
+                         (int(bid),)).fetchone()
         return dict(r) if r else None
     finally:
         conn.close()
@@ -229,19 +254,84 @@ def list_builds():
     conn = connect()
     try:
         rows = [dict(r) for r in conn.execute("SELECT id, title, ref, system, status, created, started, finished, actor, "
-                                               "stage, pct, eta, elapsed, case_id, error, summary FROM builds "
-                                               "ORDER BY id DESC LIMIT 200")]
+                                               "stage, pct, eta, elapsed, case_id, error, summary, kind, reg_no FROM builds "
+                                               "WHERE deleted IS NULL ORDER BY id DESC LIMIT 200")]
     finally:
         conn.close()
     for r in rows:
         s = json.loads(r.pop("summary") or "null") or {}
-        r["verdict"] = {k: s.get(k) for k in ("crime_type", "severity", "findings", "indicators", "techniques")} if s else None
+        r["verdict"] = {k: s.get(k) for k in ("crime_type", "severity", "findings", "indicators", "techniques",
+                                              "email_verdict", "emails")} if s else None
         r["files"] = len(evidence_files(r["id"])) if r["status"] == "draft" else s.get("evidence_count")
     return rows
 
 
+REGISTER_COLS = [("reg_no", "Register No."), ("kind", "Case type"), ("title", "Case"), ("ref", "Reference"),
+                 ("system", "System / mailbox"), ("created", "Opened"), ("finished", "Completed"), ("duration", "Build time"),
+                 ("actor", "Analyst"), ("status", "Status"), ("crime_type", "Type of crime"), ("severity", "Severity"),
+                 ("email_verdict", "E-mail verdict"), ("findings", "Findings"), ("indicators", "IoCs"),
+                 ("evidence", "Evidence items"), ("case_id", "Case Library #"), ("reports", "Reports")]
+
+
+def register(q="", kind="", status="", year=""):
+    """The case register: every build ever opened in the portal, including deleted ones (marked)."""
+    conn = connect()
+    try:
+        rows = [dict(r) for r in conn.execute("SELECT * FROM builds ORDER BY id DESC")]
+    finally:
+        conn.close()
+    out = []
+    for r in rows:
+        s = json.loads(r.get("summary") or "null") or {}
+        st = "deleted" if r.get("deleted") else r["status"]
+        reports = []
+        od = build_dir(r["id"]) / "out"
+        if od.exists():
+            for d, label in (("case_study", "Case study"), ("forensic_report", "Forensic report"), ("email_report", "E-mail report")):
+                if (od / f"{d}.html").exists():
+                    reports.append(label)
+        row = {"id": r["id"], "reg_no": r.get("reg_no") or f"CB-{r['id']:04d}", "kind": KINDS.get(r.get("kind") or "system", "Compromised system"),
+               "kind_key": r.get("kind") or "system", "title": r["title"], "ref": r["ref"] or "", "system": r["system"] or s.get("system") or "",
+               "created": r["created"] or "", "finished": r["finished"] or "", "duration": _dur(r["elapsed"]) if r.get("elapsed") else "",
+               "actor": r["actor"] or "", "status": st, "crime_type": s.get("crime_type") or "", "severity": s.get("severity") or "",
+               "email_verdict": s.get("email_verdict") or "", "findings": s.get("findings") if s else "",
+               "indicators": s.get("indicators") if s else "", "evidence": s.get("evidence_count") if s else len(evidence_files(r["id"])),
+               "case_id": r.get("case_id") or "", "reports": ", ".join(reports), "deleted": r.get("deleted") or "",
+               "deleted_by": r.get("deleted_by") or "", "verdict": s.get("verdict") or ""}
+        hay = " ".join(str(v) for v in row.values()).lower()
+        if q and q.lower() not in hay:
+            continue
+        if kind and row["kind_key"] != kind:
+            continue
+        if status and row["status"] != status:
+            continue
+        if year and not row["created"].startswith(str(year)):
+            continue
+        out.append(row)
+    stats = {"total": len(out), "done": sum(1 for x in out if x["status"] == "done"),
+             "email": sum(1 for x in out if x["kind_key"] == "email"), "system": sum(1 for x in out if x["kind_key"] == "system"),
+             "critical_high": sum(1 for x in out if x["severity"] in ("critical", "high")),
+             "malicious_email": sum(1 for x in out if x["email_verdict"] == "Malicious")}
+    return {"rows": out, "stats": stats, "columns": REGISTER_COLS}
+
+
+def register_csv(reg):
+    import csv
+    buf = io_mod.StringIO()
+    w = csv.writer(buf)
+    w.writerow([h for _, h in REGISTER_COLS] + ["Verdict", "Deleted"])
+    for r in reg["rows"]:
+        w.writerow([_csv_safe(r[k]) for k, _ in REGISTER_COLS] + [_csv_safe(r["verdict"]), _csv_safe(r["deleted"])])
+    return buf.getvalue()
+
+
+def _csv_safe(v):
+    v = "" if v is None else str(v)
+    return "'" + v if v[:1] in ("=", "+", "-", "@", "\t", "\r") else v
+
+
 def output(bid, doc, fmt):
-    if doc not in ("case_study", "forensic_report", "facts", "collection_checklist") or fmt not in ("html", "md", "pdf", "json"):
+    if doc not in ("case_study", "forensic_report", "email_report", "facts") or fmt not in ("html", "md", "pdf", "json"):
         return None
     p = build_dir(bid) / "out" / f"{doc}.{fmt}"
     return p if p.exists() else None
@@ -253,11 +343,12 @@ def delete(bid, actor=""):
         return False
     if b["status"] in ("running", "queued"):
         raise ValueError("cancel the build before deleting it")
+    # the files go; the register keeps the record (who deleted it and when)
     shutil.rmtree(build_dir(bid), ignore_errors=True)
     conn = connect()
     try:
         conn.execute("DELETE FROM build_log WHERE build=?", (int(bid),))
-        conn.execute("DELETE FROM builds WHERE id=?", (int(bid),))
+        conn.execute("UPDATE builds SET deleted=?, deleted_by=? WHERE id=?", (_now(), actor or "", int(bid)))
         conn.commit()
     finally:
         conn.close()
@@ -352,6 +443,7 @@ class Run:
     def __init__(self, bid, cfg, actor):
         self.bid, self.cfg, self.actor = int(bid), cfg, actor
         self.b = _row(bid)
+        self.kind = self.b.get("kind") or "system"
         self.t0 = time.time()
         self.stage_key, self.stage_t0, self.frac = None, self.t0, 0.0
         self.plan = {k: 1.0 for k, _ in STAGES}
@@ -446,6 +538,7 @@ class Run:
             self.out.mkdir(parents=True)
             self.s_intake()
             self.s_documents()
+            self.s_email()
             self.s_logs()
             self.s_evtx()
             self.s_hunt()
@@ -460,7 +553,10 @@ class Run:
             summary = self.summary()
             _set(self.bid, status="done", finished=_now(), pct=100, eta=0, elapsed=round(elapsed, 1), stage=None,
                  summary=json.dumps(summary), case_id=self.facts.get("case_id"))
-            self.log(f"✔ Completed in {_dur(elapsed)}: case study and forensic report are ready", "done")
+            made = "case study and e-mail forensic report" if self.kind == "email" else (
+                "case study, forensic report and e-mail forensic report" if self.facts.get("email", {}).get("messages")
+                else "case study and forensic report")
+            self.log(f"✔ Completed in {_dur(elapsed)}: {made} {'are' if True else 'is'} ready", "done")
             config_store.audit(self.actor, "case_builder", "done", self.b["title"],
                                detail=f"build {self.bid}: {summary.get('crime_type')}, {summary.get('findings')} findings")
         except Cancelled:
@@ -480,7 +576,9 @@ class Run:
                 "indicators": len([i for i in f["indicators"] if i["hunt"]]), "techniques": len(f["techniques"]),
                 "evidence_count": len(f["evidence"]), "events": f["logs"].get("events", 0) + f["evtx"].get("events", 0),
                 "narrative_by": f["narrative"]["by"], "case_id": f.get("case_id"), "verdict": f["verdict"],
-                "gaps_p1": sum(1 for p in f["gaps"] for i in p["items"] if not i["provided"] and i["priority"] == "P1")}
+                "gaps_p1": sum(1 for p in f["gaps"] for i in p["items"] if not i["provided"] and i["priority"] == "P1"),
+                "kind": self.kind, "system": f.get("system"), "emails": len((f.get("email") or {}).get("messages") or []),
+                "email_verdict": ((f.get("email") or {}).get("overall") or {}).get("verdict") if (f.get("email") or {}).get("messages") else ""}
 
     # --------------------------------------------------------------- stage: intake
     def s_intake(self):
@@ -521,8 +619,9 @@ class Run:
         by = defaultdict(int)
         for e in items:
             by[e["kind"]] += e["bytes"]
-        n_docs = sum(1 for e in items if e["kind"] in ("document", "image", "email"))
-        self.plan = {"intake": total / SPEED["hash"] + 1, "documents": 2 + 4 * n_docs,
+        n_docs = sum(1 for e in items if e["kind"] in ("document", "image"))
+        n_mail = sum(1 for e in items if e["kind"] == "email")
+        self.plan = {"intake": total / SPEED["hash"] + 1, "documents": 2 + 4 * n_docs, "email": 1 + 2 * n_mail + by["log"] / 40e6,
                      "logs": 2 + (by["log"] + by["evtx"]) / SPEED["log"], "evtx": 1 + by["evtx"] / SPEED["evtx"],
                      "hunt": 2 + (by["log"] + by["evtx"]) / SPEED["index"], "intel": 3,
                      "images": 1 + (by["memory"] + by["disk"]) / SPEED["image"], "correlate": 3,
@@ -534,7 +633,7 @@ class Run:
     # --------------------------------------------------------------- stage: documents
     def s_documents(self):
         self.stage("documents")
-        docs = [e for e in self.items if e["kind"] in ("document", "image", "email")]
+        docs = [e for e in self.items if e["kind"] in ("document", "image")]
         st = ocr.status(self.cfg)
         self.log(f"{len(docs)} reports / images to read. OCR: " +
                  (f"Tesseract ({st['using']})" if st["available"] else "not installed (scanned pages cannot be read)"))
@@ -543,16 +642,11 @@ class Run:
             self.check()
             data = e["path"].read_bytes()
             try:
-                if e["kind"] == "email":
-                    text, meta = parse_email(data)
-                    e["email"] = meta
-                    method, title = "email", meta.get("subject", "")
-                else:
-                    def ocr_prog(a, b, e=e, i=i):
-                        self.progress((i + a / max(1, b)) / max(1, len(docs)))
-                        if a == 1 or a == b or a % 5 == 0:
-                            self.log(f"OCR {e['name']}: page {a}/{b}")
-                    text, title, _, method = case_intel.to_text(data, e["name"], self.cfg, ocr_prog)
+                def ocr_prog(a, b, e=e, i=i):
+                    self.progress((i + a / max(1, b)) / max(1, len(docs)))
+                    if a == 1 or a == b or a % 5 == 0:
+                        self.log(f"OCR {e['name']}: page {a}/{b}")
+                text, title, _, method = case_intel.to_text(data, e["name"], self.cfg, ocr_prog)
             except ValueError as ex:
                 e["error"] = str(ex)
                 self.log(f"⚠ {e['name']}: {ex}", "warn")
@@ -571,6 +665,81 @@ class Run:
                     self.log(f"System audit report recognised in {e['name']}: {len(a['profile'])} profile fields, "
                              f"{len(a['findings'])} security findings")
             self.progress((i + 1) / max(1, len(docs)))
+
+    # --------------------------------------------------------------- stage: email
+    def s_email(self):
+        self.stage("email")
+        mails = [e for e in self.items if e["kind"] == "email"]
+        self.facts["email"] = {"messages": [], "overall": email_forensics.overall([]), "hits": {}, "scope": []}
+        if not mails:
+            self.log("No e-mail messages in the evidence" + (": upload the .eml / .msg files with full headers"
+                                                             if self.kind == "email" else ""), "warn" if self.kind == "email" else "info")
+            return
+        inv = case_intel._inventory()
+        protected = [x for x in re.split(r"[\s,;]+", str(self.cfg.get("email_protected_domains") or "")) if x]
+        if self.b.get("system") and "@" in self.b["system"]:
+            protected.append(email_forensics.dom_of(self.b["system"].lower()))
+        results = []
+        for i, e in enumerate(mails):
+            self.check()
+            try:
+                msgs = email_forensics.load(e["path"].read_bytes(), e["name"])
+            except (ValueError, email_forensics.CFBError) as ex:
+                e["error"] = str(ex)
+                self.log(f"⚠ {e['name']}: {ex}", "warn")
+                continue
+            for m in msgs:
+                r = email_forensics.analyse(m, inv, protected)
+                r["ev"] = e["id"]
+                results.append(r)
+                n = r["nic"]
+                extra = []
+                if n["claims_gov"]:
+                    extra.append("NIC sender, spoofed" if n["spoofed"] else ("NIC sender, account probably compromised"
+                                                                            if n["account_compromise_suspected"] else "genuine NIC route"))
+                if n["imitation"]:
+                    extra.append("imitates gov.in / nic.in")
+                self.log(f"{m.get('label') or e['name']} ({m['format']}): '{r['subject'][:70]}' from {r['from'] or '?'} -> "
+                         f"{r['verdict'].upper()} (score {r['score']}); {len(r['path']['hops'])} hops, {len(r['links'])} links, "
+                         f"{len(r['attachments'])} attachments" + (f"; {', '.join(extra)}" if extra else ""))
+                a = r["auth"]
+                self.log(f"   authentication: SPF {a['spf'] or 'none'}, DKIM {a['dkim'] or ('signed' if r['dkim'] else 'none')}, "
+                         f"DMARC {a['dmarc'] or 'none'}" + "".join(f"; DKIM body hash {d['domain']}: "
+                                                                   f"{'intact' if d['body_hash_ok'] else 'ALTERED'}"
+                                                                   for d in r["dkim"] if d["body_hash_ok"] is not None))
+            # the text for the intelligence extractor and the case-library search
+            e["email"] = {"subject": results[-1]["subject"] if results else "", "date": results[-1]["date"] if results else "",
+                          "from": results[-1]["from"] if results else "", "attachments": []}
+            e["tags"] = sorted(compromise_guide.tags_for(e["name"], "email", "Received: from") |
+                               ({"sample"} if any(r["attachments"] for r in results if r.get("ev") == e["id"]) else set()))
+            summary = "\n".join(f"E-mail {r['label']}\nFrom: {r['from']}\nSubject: {r['subject']}\nVerdict: {r['verdict']} "
+                                f"({r['kind']})\n" + "\n".join(x["text"] for x in r["reasons"][:20]) + "\n" + r["body_preview"]
+                                for r in results if r.get("ev") == e["id"])
+            self.docs.append({"ev": e["id"], "name": e["name"], "title": results[-1]["subject"] if results else e["name"],
+                              "text": summary, "method": "e-mail forensics"})
+            self.progress((i + 1) / len(mails) * 0.7)
+        logs = [(e["path"], e["name"]) for e in self.items if e["kind"] in ("log",)]
+        hits, scope = ({}, [{} for _ in results])
+        if results and logs:
+            self.log(f"Searching {len(logs)} log files for the Message-IDs, senders, link domains, origin IPs and "
+                     f"attachment hashes (message trace / gateway / proxy / DNS / NIC audit logs)")
+            with self.heartbeat("correlating e-mail with the logs", sum(e["bytes"] for e in self.items if e["kind"] == "log") / 40e6 + 1):
+                hits, scope = email_forensics.correlate_logs(results, logs, check=self.check)
+            for r, sc in zip(results, scope):
+                r["scope"] = sc
+                if sc.get("recipients") or sc.get("link_clients") or sc.get("sender_logins"):
+                    self.log(f"   '{r['subject'][:50]}': {len(sc['recipients'])} recipients in the logs, "
+                             f"{len(sc['link_clients'])} clients reached the link domains, "
+                             f"{len(sc['sender_logins'])} sender login IPs")
+        for r in results:
+            r.setdefault("scope", {})
+        ov = email_forensics.overall(results)
+        self.facts["email"] = {"messages": results, "overall": ov,
+                               "hits": {k: {kk: (sorted(vv) if isinstance(vv, set) else vv) for kk, vv in v.items()}
+                                        for k, v in hits.items()}}
+        self.log(f"E-mail forensics: {len(results)} messages: {ov['counts'].get('Malicious', 0)} malicious, "
+                 f"{ov['counts'].get('Suspicious', 0)} suspicious; overall {ov['verdict']} ({ov['kind']})")
+        self.progress(1.0)
 
     # --------------------------------------------------------------- stage: logs
     def s_logs(self):
@@ -781,7 +950,12 @@ class Run:
         self.stage("reports")
         brand = _brand()
         made = []
-        for key, builder in (("case_study", case_docs.case_study), ("forensic_report", case_docs.forensic_report)):
+        docs = [("case_study", case_docs.case_study)]
+        if self.kind != "email":
+            docs.append(("forensic_report", case_docs.forensic_report))
+        if self.facts.get("email", {}).get("messages"):
+            docs.append(("email_report", case_docs.email_report))
+        for n_doc, (key, builder) in enumerate(docs):
             doc = builder(self.facts, brand)
             (self.out / f"{key}.html").write_text(case_docs.to_html(doc, brand), encoding="utf-8")
             (self.out / f"{key}.md").write_text(case_docs.to_markdown(doc), encoding="utf-8")
@@ -791,7 +965,7 @@ class Run:
             except Exception as ex:  # noqa: BLE001 - PDF is optional (reportlab)
                 made.append(f"{key} (HTML, Markdown)")
                 self.log(f"⚠ PDF not made: {str(ex)[:200]}", "warn")
-            self.progress(0.45 if key == "case_study" else 0.9)
+            self.progress((n_doc + 1) / len(docs) * 0.9)
         (self.out / "facts.json").write_text(json.dumps(_jsonable(self.facts), indent=1, default=str), encoding="utf-8")
         for p in self.out.iterdir():
             try:
@@ -917,7 +1091,7 @@ def classify(path, name):
         return "disk"
     if ext in ocr.IMAGE_EXT:
         return "image"
-    if ext == ".eml":
+    if ext in EMAIL_EXT:
         return "email"
     if ext in DOC_EXT:
         return "document"
@@ -933,6 +1107,8 @@ def classify(path, name):
     if b"\x00" in head[:4096] and not head[:2] in (b"\xff\xfe", b"\xfe\xff"):
         return "other"
     text = head.decode("utf-8", "replace") if head[:2] not in (b"\xff\xfe", b"\xfe\xff") else head.decode("utf-16", "replace")
+    if email_forensics.looks_like_headers(text):
+        return "email"
     if re.search(r"WinAudit|^Host Name:\s+\S", text[:4000], re.M) or text.lstrip().lower().startswith(("<!doctype", "<html")):
         return "document"
     lines = [ln for ln in text.splitlines()[:200] if ln.strip()]
@@ -1208,6 +1384,15 @@ def correlate(run):
                          "ips": [x["ip"] for x in f.get("ips") or []], "users": f.get("users") or [],
                          "hosts": f.get("hosts") or [], "description": f.get("description") or "", "recommendation": "",
                          "rule": f["id"], "evidence": [str(x)[:220] for x in (f.get("evidence") or [])[:3]]})
+    mails = (run.facts.get("email") or {}).get("messages") or []
+    for r in mails:
+        for x in r["reasons"]:
+            if x["severity"] in ("critical", "high", "medium") or r["verdict"] != "No malicious indicator found" and x["severity"] == "low":
+                findings.append({"source": "email", "title": f"E-mail: {x['text'][:200]}", "severity": x["severity"],
+                                 "technique": x["technique"], "first": r["date"][:16], "last": r["date"][:16], "count": 1,
+                                 "ips": [r["path"]["origin"]["ip"]] if r["path"]["origin"] else [], "users": [r["from"]] if r["from"] else [],
+                                 "hosts": [], "description": f"Message '{r['subject'][:120]}' from {r['from']} ({r['label']})",
+                                 "recommendation": "", "rule": x["area"], "evidence": [r["label"]]})
     findings.sort(key=lambda f: (SEV_ORDER.get(f["severity"], 5), f["first"] or "9"))
     out["findings"] = findings
     audit_findings = [x for a in audits for x in a["findings"]]
@@ -1216,6 +1401,9 @@ def correlate(run):
                     "domain": audits[0]["domain"] if audits else ""}
     # ---- system name
     sysname = b.get("system") or out["audit"]["system"]
+    if not sysname and mails and run.kind == "email":
+        prim = mails[(run.facts["email"]["overall"] or {}).get("primary") or 0]
+        sysname = ", ".join(prim["to"][:3]) or "the recipients' mailboxes"
     if not sysname:
         hosts = Counter(h for f in findings for h in f["hosts"])
         ents = [e["value"] for e in intel["entities"] if e["type"] == "host"]
@@ -1226,6 +1414,9 @@ def correlate(run):
     worst = max([sev_rank.index(f["severity"]) for f in findings if f["severity"] in sev_rank] or [0])
     sev = intel["severity"] if sev_rank.index(intel["severity"]) >= worst else sev_rank[worst]
     crime = intel["crime_type"]
+    ecrime = email_forensics.crime_type(mails) if mails else ""
+    if ecrime and (run.kind == "email" or crime not in case_intel.CRIME):
+        crime = ecrime
     if crime not in case_intel.CRIME and findings:
         crime = _crime_from_findings(findings)
     out["crime_type"], out["severity"] = crime, sev
@@ -1270,11 +1461,14 @@ def correlate(run):
                                                  "hunt": int(x["type"] in ("ip", "domain", "url", "hash")), "sources": []})
         if "logs" not in i["sources"]:
             i["sources"].append("logs")
-    for e in run.items:
-        for a in (e.get("email") or {}).get("attachments", []):
-            if a["name"].lower().endswith(RISKY_ATTACH):
-                inds.setdefault(a["sha256"], {"type": "hash", "value": a["sha256"], "context": f"email attachment {a['name']}",
-                                              "hunt": 1, "sources": ["email"]})
+    inv = case_intel._inventory()
+    for r in mails:
+        for x in email_forensics.indicators(r, inv):
+            i = inds.setdefault(x["value"].lower(), {"type": x["type"], "value": x["value"], "context": x["context"][:200],
+                                                     "hunt": x["hunt"], "sources": []})
+            i["hunt"] = max(i["hunt"], x["hunt"])
+            if "email" not in i["sources"]:
+                i["sources"].append("email")
     # seen in evidence: logs (event store, this build's files) and images
     names = [e["name"] for e in run.items if e["kind"] in ("log", "evtx")]
     seen_logs = _seen_in_logs([i["value"] for i in inds.values()], names)
@@ -1286,6 +1480,11 @@ def correlate(run):
             if i["value"] in hits:
                 nm = next(e["name"] for e in run.items if e["id"] == evid)
                 i["seen_in"].append(f"{nm} ({hits[i['value']]['count']}×, offset {hits[i['value']]['offsets'][0]:,})")
+        eh = ((run.facts.get("email") or {}).get("hits") or {}).get(i["value"].lower())
+        if eh and not any(s.startswith("logs (") for s in i["seen_in"]):
+            i["seen_in"].append(f"logs ({eh['count']} lines in {', '.join(eh['files'][:3])})")
+        if "email" in i["sources"] and not i["seen_in"]:
+            i["seen_in"].append("e-mail evidence")
         if "logs" in i["sources"] and not i["seen_in"]:
             i["seen_in"].append("logs")
         i["seen_in_evidence"] = bool(i["seen_in"])
@@ -1310,11 +1509,30 @@ def correlate(run):
         for k, v in a["profile"]:
             if k in ("Installed", "Last boot / uptime") and re.search(r"\d{4}", v):
                 tl.append({"date": _norm_date(v), "event": f"{k}: {v}", "source": a["name"], "severity": ""})
-    for e in run.items:
-        m = e.get("email")
-        if m and m.get("date"):
-            tl.append({"date": _norm_date(m["date"]), "event": f"Email received: {m.get('subject', '')[:120]}",
-                       "source": e["name"], "severity": "high"})
+    hits = (run.facts.get("email") or {}).get("hits") or {}
+    for r in mails:
+        sev = {"Malicious": "high", "Suspicious": "medium"}.get(r["verdict"], "")
+        hops = [h for h in r["path"]["hops"] if h.get("date")]
+        o = r["path"]["origin"]
+        if r["date"]:
+            tl.append({"date": _norm_date(r["date"]), "event": f"E-mail '{r['subject'][:90]}' written by {r['from']}"
+                       + (f" (client IP {r['x_originating_ip']})" if r["x_originating_ip"] else ""), "source": r["label"], "severity": sev})
+        if hops:
+            tl.append({"date": _norm_date(hops[0]["date"]), "event": f"First mail server {hops[0]['by'] or '?'} received it"
+                       + (f" from {o['ip']}" if o else ""), "source": f"{r['label']} (Received)", "severity": ""})
+            tl.append({"date": _norm_date(hops[-1]["date"]), "event": f"Delivered by {hops[-1]['by'] or '?'} to "
+                       + (", ".join(r["to"][:3]) or "the recipient"), "source": f"{r['label']} (Received)", "severity": sev})
+        sc = r.get("scope") or {}
+        for lg in sc.get("sender_logins", [])[:5]:
+            if lg.get("first"):
+                tl.append({"date": _norm_date(lg["first"]), "event": f"Mailbox {r['from']} logged in from {lg['ip']}"
+                           + (f" ({lg['ua'][:40]})" if lg.get("ua") else ""), "source": "mail audit log", "severity": "high"})
+        for x in r["links"]:
+            hh = hits.get((x["host"] or "").lower())
+            if hh and hh.get("first"):
+                tl.append({"date": _norm_date(hh["first"]), "event": f"Link domain {x['host']} contacted in the logs "
+                           f"({hh['count']} lines; clients {', '.join([ip for ip in hh['ips'] if ip != x['host']][:4]) or '?'})",
+                           "source": ", ".join(hh["files"][:2]), "severity": "high"})
     seen, tl2 = set(), []
     for t in sorted(tl, key=lambda x: _sort_date(x["date"])):
         k = (t["date"][:10], t["event"][:80])
@@ -1328,6 +1546,28 @@ def correlate(run):
     out["coverage"], out["monthly"] = _coverage(run, names)
     # ---- proof
     out["proof"], out["domain_case"] = _proof(run, out)
+    for r in mails:
+        a = r["auth"]
+        if a["spf"] or a["dkim"] or a["dmarc"]:
+            out["proof"].append({"evidence": f"'{r['subject'][:60]}': SPF {a['spf'] or 'none'}, DKIM {a['dkim'] or 'none'}, "
+                                             f"DMARC {a['dmarc'] or 'none'} recorded by {a['server'] or 'the receiving server'}",
+                                 "source": f"{r['label']} (Authentication-Results)", "strength": "Direct"})
+        if r["path"]["origin"]:
+            o = r["path"]["origin"]
+            out["proof"].append({"evidence": f"Sent from {o['ip']} ({o.get('rdns') or o.get('from') or 'no name'}) to {o['by']}",
+                                 "source": f"{r['label']} (Received hop {o['n']})", "strength": "Direct"})
+        for d in r["dkim"]:
+            if d["body_hash_ok"] is not None:
+                out["proof"].append({"evidence": f"DKIM body hash of {d['domain']} {'matches: body unaltered since signing' if d['body_hash_ok'] else 'does NOT match: body altered'}",
+                                     "source": f"{r['label']} (DKIM-Signature)", "strength": "Direct"})
+        for at in r["attachments"]:
+            if at["risk"] in ("critical", "high"):
+                out["proof"].append({"evidence": f"Attachment {at['name']} is {at['real_type']}: {at['findings'][0]['text']} "
+                                                 f"(SHA-256 {at['sha256'][:16]}…)", "source": r["label"], "strength": "Direct"})
+        if r["nic"]["claims_gov"]:
+            out["proof"].append({"evidence": ("NIC sender spoofed: the message did not originate from NIC mail servers"
+                                              if r["nic"]["spoofed"] else "Sent from NIC mail servers: " + "; ".join(r["nic"]["nic_hops"][:3])),
+                                 "source": f"{r['label']} (Received)", "strength": "Direct"})
     # ---- not seen
     not_seen = []
     for i in out["indicators"]:
@@ -1343,7 +1583,7 @@ def correlate(run):
              "hint": " ".join(d["text"][:3000] for d in run.docs if d["ev"] == e["id"])} for e in run.items]
     for x, e in zip(evid, run.items):
         e["tags"] = x["tags"]
-    out["gaps"] = compromise_guide.gap_analysis(evid)
+    out["gaps"] = compromise_guide.gap_analysis(evid, run.kind)
     out["evidence"] = [{k: v for k, v in e.items() if k not in ("path",)} for e in run.items]
     out["documents"] = [{"ev": d["ev"], "name": d["name"], "method": d["method"], "chars": len(d["text"])} for d in run.docs]
     out["evtx_summary"] = {"verdict": ev_res.get("verdict"), "stats": {k: v for k, v in (ev_res.get("stats") or {}).items()
@@ -1356,12 +1596,40 @@ def correlate(run):
     out["soc"] = (res.get("soc") or {}).get("summary") if isinstance(res.get("soc"), dict) else None
     # ---- conclusions / lessons / actions
     out["conclusions"] = _conclusions(run, out)
+    for r in mails:
+        c = out["conclusions"]
+        if r["verdict"] != "No malicious indicator found":
+            c["proven"].insert(0, f"The e-mail '{r['subject'][:80]}' from {r['from']} is {r['verdict'].lower()} "
+                                  f"({r['kind'].lower()}): " + "; ".join(x["text"] for x in r["reasons"][:3]) + ".")
+        else:
+            c["supported"].append(f"The e-mail '{r['subject'][:80]}' shows no malicious indicator in its headers, links or attachments.")
+        if r["nic"]["account_compromise_suspected"]:
+            c["supported"].append(f"The NIC mailbox {r['from']} was probably compromised: the malicious message left NIC servers "
+                                  f"from the genuine account" + (f", written from client IP {r['x_originating_ip']}" if r["x_originating_ip"] else "") + ".")
+        sc = r.get("scope") or {}
+        if not sc.get("recipients") and not sc.get("link_clients"):
+            c["not_determined"].append(f"Who else received '{r['subject'][:60]}' and who opened its links: provide the message "
+                                       f"trace and proxy / DNS logs.")
     out["lessons"], out["actions"] = _lessons_actions(run, out)
+    if mails:
+        el, ea = _email_actions(run, mails)
+        out["lessons"] = list(dict.fromkeys(el + out["lessons"]))[:15]
+        seen = {a["action"][:70].lower() for a in ea}
+        out["actions"] = (ea + [a for a in out["actions"] if a["action"][:70].lower() not in seen])[:30]
+        out["actions"].sort(key=lambda a: {"P1": 0, "P2": 1, "P3": 2}.get(a["priority"], 3))
+    if run.kind == "email" and mails:
+        ov = run.facts["email"]["overall"]
+        out["_email_only"] = {"Malicious": f"Malicious e-mail confirmed: {ov['kind'].lower()}",
+                              "Suspicious": f"Suspicious e-mail: {ov['kind'].lower()}; not confirmed malicious"}.get(
+            ov["verdict"], "No malicious indicator found in the e-mail evidence")
     out["verdict"] = _verdict(out)
+    out.pop("_email_only", None)
+    out["kind"] = run.kind
+    out["email"] = run.facts.get("email") or {"messages": []}
     out["meta"] = {"build": run.bid, "title": b["title"], "ref": b["ref"] or (intel["refs"][0] if intel["refs"] else ""),
                    "system": sysname, "notes": b.get("notes") or "", "actor": run.actor, "created": b["created"],
                    "started": datetime.fromtimestamp(run.t0).strftime("%Y-%m-%d %H:%M:%S"), "generated": _now(),
-                   "intel_summary": intel["summary"]}
+                   "intel_summary": intel["summary"], "reg_no": b.get("reg_no") or "", "kind": run.kind}
     out["logs"] = run.facts.get("logs", {})
     out["evtx"] = run.facts.get("evtx", {})
     out["hunt"] = run.facts.get("hunt", {})
@@ -1591,9 +1859,49 @@ def _lessons_actions(run, out):
     return list(dict.fromkeys(lessons))[:15], acts[:30]
 
 
+def _email_actions(run, mails):
+    lessons, acts = [], []
+    bad = [r for r in mails if r["verdict"] != "No malicious indicator found"]
+    if not bad:
+        return lessons, acts
+    subj = "; ".join(f"'{r['subject'][:50]}'" for r in bad[:3])
+    acts.append({"priority": "P1", "why": "stop further clicks", "action": f"Search and purge {subj} from every mailbox "
+                 "(by Message-ID, sender and subject); keep one copy as evidence."})
+    acts.append({"priority": "P1", "why": "malicious infrastructure", "action": "Block the sender addresses, origin IPs, link "
+                 "domains / URLs and attachment hashes at the mail gateway, proxy, DNS and EDR (they are in the IoC feed)."})
+    acts.append({"priority": "P1", "why": "users who interacted", "action": "Identify recipients who opened links or attachments "
+                 "(proxy / DNS / EDR logs); reset their passwords, revoke sessions and triage their endpoints."})
+    acts.append({"priority": "P2", "why": "mailbox takeover persistence", "action": "Check the recipients' and sender's mailboxes "
+                 "for new inbox rules, auto-forwarding, delegates and OAuth app consents."})
+    if any(r["nic"]["claims_gov"] or r["nic"]["imitation"] or any(t.endswith("gov.in") or t.endswith("nic.in") for t in r["to"]) for r in bad):
+        acts.append({"priority": "P1", "why": "Government (NIC) mail", "action": "Report to NIC (incident@nic-cert.nic.in / the NIC "
+                     "nodal officer) and CERT-In (incident@cert-in.org.in) within 6 hours with the .eml files and this report."})
+    for r in bad:
+        if r["nic"]["account_compromise_suspected"]:
+            acts.insert(0, {"priority": "P1", "why": f"compromised NIC mailbox {r['from']}", "action": f"Have NIC reset {r['from']}, "
+                            "end all its sessions, enforce Kavach two-factor sign-in and provide its login history (client IPs, "
+                            "user agents) for the incident window."})
+            lessons.append("A genuine Government mailbox sent the lure: two-factor sign-in (Kavach) and alerts on log-ins "
+                           "from unusual locations would have stopped or exposed the account takeover.")
+        if r["nic"]["spoofed"] or r["nic"]["imitation"]:
+            lessons.append("Government identities were imitated: users must check the real sender address, and mail from "
+                           "outside NIC claiming gov.in / nic.in must be rejected (SPF / DMARC enforcement).")
+    if any(a["risk"] in ("critical", "high") for r in bad for a in r["attachments"]):
+        lessons.append("A weaponised attachment reached the inbox: block macros from the internet, executable and disk-image "
+                       "attachments, and detonate attachments in a sandbox at the gateway.")
+    if any(x["risk"] in ("critical", "high") for r in bad for x in r["links"]):
+        lessons.append("A deceptive link reached users: rewrite and check URLs at click time and train users to hover before clicking.")
+    if any(r["auth"]["dmarc"] == "fail" or r["auth"]["spf"] == "fail" for r in bad):
+        lessons.append("Authentication failures were delivered: enforce DMARC (p=reject) for your domains and quarantine mail "
+                       "failing SPF / DMARC from domains that publish a policy.")
+    return lessons, acts
+
+
 def _verdict(out):
     sev = out["severity"]
     proven = bool(out["conclusions"]["proven"])
+    if out.get("_email_only"):
+        return out["_email_only"]
     if proven and sev in ("critical", "high"):
         return "Compromise confirmed by the evidence"
     if proven:
@@ -1618,6 +1926,11 @@ SECTIONS = [
     ("conclusion", "A short paragraph (at most 100 words) for the forensic report conclusion: what the evidence proves, "
                    "what it supports, and what could not be determined.", 130),
 ]
+
+
+EMAIL_SECTION = ("email", "A short paragraph (at most 110 words) for the e-mail forensic report: whether the message is genuine, "
+                          "spoofed or from a compromised account, where it came from, what its links and attachments do, and "
+                          "the verdict.", 140)
 
 
 def facts_text(f):
@@ -1647,6 +1960,24 @@ def facts_text(f):
     for k, v in f["conclusions"].items():
         for s in v[:6]:
             L.append(f"{k.replace('_', ' ').title()}: {s}")
+    for r in (f.get("email") or {}).get("messages", [])[:8]:
+        a = r["auth"]
+        o = r["path"]["origin"]
+        L.append(f"E-mail '{r['subject'][:100]}' from {r['from']} to {', '.join(r['to'][:4])} on {r['date']}: verdict "
+                 f"{r['verdict']} ({r['kind']}), score {r['score']}; SPF {a['spf'] or 'none'}, DKIM {a['dkim'] or 'none'}, "
+                 f"DMARC {a['dmarc'] or 'none'}" + (f"; origin IP {o['ip']}" if o else "") +
+                 (f"; client IP {r['x_originating_ip']}" if r["x_originating_ip"] else ""))
+        for x in r["reasons"][:8]:
+            L.append(f"E-mail observation ({x['severity']}): {x['text']}")
+        n = r["nic"]
+        if n["claims_gov"] or n["imitation"]:
+            L.append("NIC: " + ("spoofed Government sender" if n["spoofed"] else "imitation of a Government domain" if n["imitation"]
+                                else "genuine NIC mailbox, probably compromised" if n["account_compromise_suspected"] else "genuine NIC route"))
+        sc = r.get("scope") or {}
+        if sc.get("recipients"):
+            L.append(f"Recipients found in the logs: {len(sc['recipients'])}")
+        if sc.get("link_clients"):
+            L.append(f"Clients that reached the link domains: {', '.join(sc['link_clients'][:6])}")
     if f["meta"]["notes"]:
         L.append("Analyst notes: " + f["meta"]["notes"][:800])
     if f["meta"].get("intel_summary"):
@@ -1691,7 +2022,45 @@ def rules_text(f):
     seen = [i["value"] for i in f["indicators"] if i["seen_in_evidence"]][:3]
     weak = [x["finding"].lower() for x in f["audit"]["findings"][:3]] or [w["name"].lower() for w in f["weaknesses"][:3]]
     prof = dict(f["audit"]["profile"])
+    em = (f.get("email") or {}).get("messages") or []
+    ov = (f.get("email") or {}).get("overall") or {}
+    email_txt = ""
+    if em:
+        prim = em[ov.get("primary") or 0]
+        a = prim["auth"]
+        o = prim["path"]["origin"]
+        bits = [f"{len(em)} e-mail message{'s were' if len(em) != 1 else ' was'} examined offline; the overall verdict is "
+                f"{ov['verdict'].lower()} ({ov['kind'].lower()})."]
+        bits.append(f"The key message, '{prim['subject'][:80]}', came from {prim['from'] or 'an unknown sender'}"
+                    + (f" through {o['ip']}" if o else "") + f"; SPF {a['spf'] or 'none'}, DKIM {a['dkim'] or 'none'} and "
+                    f"DMARC {a['dmarc'] or 'none'}.")
+        if prim["reasons"]:
+            bits.append("Main observations: " + "; ".join(x["text"] for x in prim["reasons"][:3]) + ".")
+        n = prim["nic"]
+        if n["spoofed"]:
+            bits.append("It claims a Government (NIC) sender but did not come from NIC mail servers: it is spoofed.")
+        elif n["account_compromise_suspected"]:
+            bits.append("It left NIC servers from the genuine mailbox, so that account is probably compromised.")
+        elif n["imitation"]:
+            bits.append("The sender domain imitates a Government of India mail domain.")
+        email_txt = " ".join(bits)
+    if f.get("kind") == "email":
+        return {
+            "cover": f"{f['crime_type']} targeting {sysn}: what the message is, where it really came from and what to do next.",
+            "glance": email_txt + f" {len([i for i in f['indicators'] if i['hunt']])} indicators were extracted for blocking and hunting.",
+            "timeline": "The timeline uses the message dates, the Received hops and the matching log lines; times are in UTC where the "
+                        "headers give a time zone.",
+            "flow": f"The activity maps to {len(f['techniques'])} ATT&CK techniques across these tactics: {tl}.",
+            "system": f"The message{'s were' if len(em) != 1 else ' was'} addressed to {sysn}.",
+            "findings": f"The examination recorded {n_crit} critical or high observations in the headers, links and attachments.",
+            "lessons": "The lessons and actions below follow from how the message passed the defences and what the evidence could not show.",
+            "conclusion": (f"The evidence {'proves' if f['conclusions']['proven'] else 'does not prove'} that the e-mail is malicious. "
+                           f"{len(f['conclusions']['proven'])} statements are proven, {len(f['conclusions']['supported'])} are supported "
+                           f"and {len(f['conclusions']['not_determined'])} questions remain open."),
+            "email": email_txt,
+        }
     return {
+        "email": email_txt,
         "cover": f"{f['crime_type']} affecting {sysn}{actor}: how it happened, what the evidence shows and what to do next.",
         "glance": (f"This case concerns {f['crime_type']} affecting {sysn}{actor}{period}. "
                    f"The uploaded evidence ({len(f['evidence'])} items) was analysed: {len(f['findings'])} findings, "
@@ -1736,11 +2105,14 @@ def narrative(run):
     blob = facts_text(f)
     allowed = blob + " " + json.dumps(_jsonable({k: f[k] for k in ("indicators", "timeline", "techniques", "assets",
                                                                      "evidence", "audit")}), default=str)
-    run.log(f"Local AI: {model} writes {len(SECTIONS)} sections from {len(blob):,} characters of facts; every "
+    run.log(f"Local AI: {model} writes {len(SECTIONS) + (1 if (f.get('email') or {}).get('messages') else 0)} sections from {len(blob):,} characters of facts; every "
             f"sentence is checked against the facts")
     out.update({"by": "ai", "model": model})
     t_tok, t_time = 0, 0.0
-    for i, (key, ask, words) in enumerate(SECTIONS):
+    sections = SECTIONS + ([EMAIL_SECTION] if (f.get("email") or {}).get("messages") else [])
+    if f.get("kind") == "email":
+        sections = [x for x in sections if x[0] not in ("system", "findings")]
+    for i, (key, ask, words) in enumerate(sections):
         run.check()
         msgs = [{"role": "system", "content": SYSTEM_PROMPT},
                 {"role": "user", "content": f"FACTS\n{blob}\n\nTASK\n{ask} Maximum {words} words."}]
@@ -1753,7 +2125,7 @@ def narrative(run):
                     last = time.time()
                     rate = n / max(0.1, time.time() - t1)
                     run.log(f"AI writing '{key}': {n} tokens ({rate:.1f} tokens/s)")
-                    run.progress((i + min(0.95, n / max(1, words * 1.6))) / len(SECTIONS))
+                    run.progress((i + min(0.95, n / max(1, words * 1.6))) / len(sections))
                 if n > words * 4:
                     break
         except Exception as e:  # noqa: BLE001
@@ -1774,8 +2146,8 @@ def narrative(run):
         run.log(f"AI wrote '{key}' in {_dur(dt)} ({n} tokens)" + (f"; {dropped} unsupported sentence(s) removed" if dropped else ""))
         if i == 0 and t_time > 0:
             per = t_time
-            run.plan["ai"] = per * len(SECTIONS)
-        run.progress((i + 1) / len(SECTIONS))
+            run.plan["ai"] = per * len(sections)
+        run.progress((i + 1) / len(sections))
     if t_time:
         run.log(f"Local AI finished: {t_tok} tokens in {_dur(t_time)} ({t_tok / t_time:.1f} tokens/s)")
     return out

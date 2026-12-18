@@ -40,6 +40,9 @@ DEFAULTS = {
                                "authorised to assess, and must be handled on a strict need-to-know basis."),
     "filename_prefix": "security-report",
 }
+DEFAULT_LOGO_SVG = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="40 50 170 230"><path d="M120,58 L200,74 L200,150 C200,208 168,244 120,270 C72,244 40,208 40,150 L40,74 Z" fill="#123E6B" stroke="#2f6db0" stroke-width="4"/><circle cx="122" cy="196" r="48" fill="#1E9E4F"/><circle cx="122" cy="196" r="27" fill="#123E6B"/><rect x="122" y="184" width="68" height="24" fill="#123E6B"/><rect x="148" y="193" width="32" height="13" fill="#1E9E4F"/><rect x="167" y="193" width="13" height="23" fill="#1E9E4F"/><rect x="74" y="92" width="96" height="22" fill="#F59E1E"/><rect x="112" y="112" width="20" height="66" fill="#F59E1E"/></svg>"""
+
+
 COLOUR_KEYS = ("primary_colour", "secondary_colour", "accent_colour", "highlight_colour")
 LONG_KEYS = ("confidentiality_notice", "organisation_address")
 
@@ -200,3 +203,24 @@ def report_brand(b):
         "notice": b["confidentiality_notice"], "logo_file": str(resolve_logo(b["logo_path"]) or ""),
         "doc_prefix": "TG-IR",
     }
+
+
+def logo_data_uri(b=None):
+    """The report logo as a data: URI (the uploaded logo, else the built-in shield), so reports stay fully offline."""
+    import base64
+    b = b or load()
+    data, ctype = logo_bytes(b)
+    if data:
+        return f"data:{ctype};base64," + base64.b64encode(data).decode()
+    return "data:image/svg+xml;base64," + base64.b64encode(DEFAULT_LOGO_SVG.encode()).decode()
+
+
+def html_theme(b=None):
+    """Everything an HTML / Markdown report needs to carry the portal branding."""
+    b = dict(DEFAULTS, **(b or load()))
+    return {"org": b["organisation_name"], "app": b["application_name"], "subtitle": b["report_subtitle"],
+            "logo": logo_data_uri(b), "primary": b["primary_colour"], "secondary": b["secondary_colour"],
+            "accent": b["accent_colour"], "highlight": b["highlight_colour"], "footer": b["footer_text"],
+            "header": b["header_text"], "notice": b["confidentiality_notice"], "contact": b["contact"],
+            "address": b["organisation_address"], "classification": (b["classification"] or "CONFIDENTIAL").upper(),
+            "analyst": b["analyst_name"], "version": b["report_version"]}

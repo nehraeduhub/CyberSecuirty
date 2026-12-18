@@ -11,8 +11,14 @@ IDS, proxy, DNS, EDR, web) and it will:
 - let a **local, uncensored AI model** investigate the evidence
 - produce a **branded 15-section A4 PDF report**
 
-Nothing leaves your machine. The one exception is the optional reputation look-up, which sends
-only public indicators (IPs, domains, URLs, hashes, CVE IDs) to the threat-intelligence sources you enable, and only when you ask.
+Nothing leaves your machine. **Offline mode is on by default** (`"offline_mode": true`):
+- internet reputation look-ups are switched off
+- the AI server must run on this machine or your LAN (a public AI address is refused)
+- the web UI and every report load nothing from the internet (fonts, logos and scripts are built in)
+
+A green **🔒 Offline** badge in the top bar shows the mode. To use the optional reputation look-ups, set
+`"offline_mode": false` in `config.json`. They send only public indicators (IPs, domains, URLs, hashes,
+CVE IDs) to the sources you enable, and only when you ask.
 
 📘 **Full guide: [docs/SIEM-ANALYSIS-GUIDE.md](docs/SIEM-ANALYSIS-GUIDE.md)** · 🐧 CPU-only Linux setup: [docs/LINUX-GUIDE.md](docs/LINUX-GUIDE.md)
 
@@ -349,8 +355,68 @@ Builds are stored in `data/cases/builds/` (git-ignored).
 
 Routes:
 - `POST /api/upload/builder?id=&name=` (octet-stream body)
-- `GET /api/builder/list|get|guide|guide.md|file`
-- `POST /api/builder/create|start|cancel|delete|remove_file`
+- `GET /api/builder/list|get|guide|guide.md|file` (`guide` and `guide.md` take `?kind=email`)
+- `GET /api/builder/register?format=json|csv|html|pdf&q=&kind=&status=&year=`
+- `POST /api/builder/create|start|cancel|delete|remove_file` (`create` takes `"kind": "system"|"email"`)
+
+### ✉️ E-mail forensics (phishing, spoofing, BEC), with NIC / gov.in mail
+
+In the Case Builder, choose **E-mail incident**. The checklist below the form switches to what to collect for
+an e-mail incident, including NIC (Zimbra) mail.
+
+Upload:
+- the original message: `.eml` (NIC / Zimbra webmail: ⋯ → *Show original* → download), Outlook `.msg`, or an `.mbox` export
+- or press **Paste e-mail headers**
+- the NIC / Zimbra mail logs, message trace, mailbox audit and inbox rules, and proxy / DNS logs, for correlation
+
+The **E-mail forensics** stage checks, fully offline:
+- **Delivery path**: the `Received` hops, oldest first, with delays, clock problems and the real origin server
+- **Authentication**: SPF, DKIM and DMARC results and alignment, plus an offline DKIM body-hash (`bh=`) check that shows if the body was changed
+- **Identity**: From / Reply-To / Return-Path mismatches, display-name tricks, free-mail senders and look-alike domains (punycode, typos, brand names)
+- **NIC mail**:
+  - a gov.in / nic.in sender whose first hop is not a NIC mail server is **spoofed**
+  - domains that imitate gov.in or nic.in are flagged
+  - Zimbra webmail and the `X-Originating-IP` client address are read
+  - a genuine NIC message that carries a malicious link or attachment is flagged as a possible **account compromise**
+- **Links**: the real target behind the shown text, shorteners, file-hosting sites and risky TLDs. Links are defanged (`hxxp`) in the reports.
+- **Attachments**, examined statically and never opened: real file type, double extensions, macros, remote templates, PDF actions, RTF objects, HTML smuggling, and the contents of zip files (including password-protected ones)
+- **Correlation with your logs**: Message-ID, sender, link domains, origin IP and attachment hash.
+  This shows who else received the message, who opened the link, and the sender's log-ins (Zimbra `oip=`).
+
+Government domains are never turned into block indicators. A spoofed government address is listed only as a
+"search mailboxes, do not block" indicator.
+
+The build produces a branded **E-mail forensic report** (PDF / HTML / Markdown). It has:
+- an executive summary with a score meter
+- one chapter per message: headers, checks, authentication, the NIC section, the delivery path, links, attachments, the reasons and the original headers
+- indicators and ATT&CK techniques
+- conclusions, actions and lessons (purge, block, password reset, inbox rules, reporting to NIC / CERT-In, Kavach)
+- an evidence-completeness check
+
+The case study is built as well.
+
+Optional config: `email_protected_domains` lists your own domains, so that look-alikes of them are flagged.
+
+### 🗂 Case register
+
+Every build gets a register number, `{ORG}-CB-{YYYY}-{NNNN}` for systems and `{ORG}-EM-{YYYY}-{NNNN}` for e-mail
+incidents. ORG is the initials of your organisation name in Branding.
+
+The **Case register** panel lists every case ever built: type, case, system or mailbox, dates, status, type of crime,
+severity, e-mail verdict, IoCs, analyst and reports. You can search and filter it, and export it as CSV, HTML or PDF.
+
+Deleting a build removes its evidence copy and reports. The register keeps the record, marked *deleted*, with who
+deleted it and when.
+
+### 🎨 Portal branding on every report
+
+The logo, organisation name, colours, contact, address, footer, notice and classification from **Branding** are applied to:
+- the case study, forensic report and e-mail forensic report
+- the case register
+- the threat hunting report
+- the analysis PDF
+
+The logo is embedded in each file, so the reports open offline.
 
 ## 🛡️ SOC dashboard, alert queue and systems monitor
 
@@ -505,7 +571,8 @@ ai-agent/
 ├── ocr.py                 # offline OCR (Tesseract) for scanned PDFs and images
 ├── compromise_guide.py    # what to collect when a system is compromised + forensic checklist / gap analysis
 ├── case_builder.py        # background evidence → case build (stages, live log, ETA, correlation, local AI)
-├── case_docs.py           # case study + forensic report (HTML, Markdown, PDF)
+├── case_docs.py           # case study, forensic report, e-mail forensic report, case register (HTML, Markdown, PDF)
+├── email_forensics.py     # offline e-mail forensics: .eml / .msg / .mbox / pasted headers, NIC mail checks
 ├── playbooks/             # domain-compromise response playbook (override: config/domain_playbook.json)
 ├── samples/               # example attack logs; samples/siem/ = seven-source SIEM incident
 ├── scripts/setup-linux.sh # one-command, speed-tuned Linux install

@@ -168,14 +168,58 @@ PLATFORMS = [
          "why": "Content of C2 traffic while the attacker is still active.",
          "how": ["SPAN / mirror port: tcpdump -i <if> -w case.pcap host <ip>  (with approval)"]},
     ]},
-    {"id": "email", "name": "Email / phishing", "items": [
-        {"id": "em_original", "priority": "P1", "what": "The phishing email with full headers (.eml / .msg)", "tags": ["email"],
-         "why": "Sender infrastructure, the lure, links and attachments; who else received it.",
-         "how": ["save the original message as .eml (not forwarded); hash it"]},
-        {"id": "em_trace", "priority": "P1", "what": "Mail gateway / message trace", "tags": ["mail_logs"],
-         "why": "All recipients, clicks and delivery decisions.", "how": ["export message trace and URL-click logs for the sender, subject and URLs"]},
-        {"id": "em_audit", "priority": "P2", "what": "Mailbox audit, sign-in and forwarding rules", "tags": ["mail_logs"],
-         "why": "Mailbox takeover, forwarding rules, OAuth consent.", "how": ["export sign-in logs, the unified / mailbox audit log and inbox rules"]},
+    {"id": "email", "name": "E-mail incident (phishing / spoofing / BEC) — incl. NIC mail", "items": [
+        {"id": "em_original", "priority": "P1", "what": "The original message(s) with full headers (.eml / .msg)", "tags": ["email"],
+         "why": "Headers prove where the mail really came from (Received hops, SPF / DKIM / DMARC, X-Originating-IP); the body "
+                "and attachments are the lure. A forwarded copy or a screenshot loses all of this.",
+         "how": ["NIC webmail (Zimbra, email.gov.in): open the mail > More actions (⋮) > Show original > save the page as "
+                 "<subject>.eml; or select the mail and drag it to the desktop",
+                 "Outlook: drag the mail to a folder (saves .msg); File > Save As > Outlook Message Format - Unicode (.msg)",
+                 "Thunderbird: File > Save As > File (.eml)", "Gmail: ⋮ > Download message (.eml)",
+                 "Collect every copy reported by users; do not forward the mail - attach it as .eml",
+                 "certutil -hashfile <file>.eml SHA256   (or sha256sum <file>.eml)"]},
+        {"id": "em_trace", "priority": "P1", "what": "Message trace / mail-server delivery logs", "tags": ["mail_logs"],
+         "why": "Shows every mailbox that received the same message and what the server did with it (delivered, quarantined).",
+         "how": ["NIC mail: request the delivery log for the Message-ID, sender and time window from NIC through the nodal "
+                 "officer / NIC-CERT (incident@nic-cert.nic.in)",
+                 "Exchange: Get-MessageTrackingLog -MessageId '<id>' -Start '<from>' -End '<to>' -ResultSize Unlimited | "
+                 "Export-Csv E:\\evidence\\message-tracking.csv -NoType",
+                 "Microsoft 365: Get-MessageTraceV2 -SenderAddress <sender> -StartDate <from> -EndDate <to> | Export-Csv "
+                 "E:\\evidence\\message-trace.csv -NoType",
+                 "Postfix / Zimbra MTA: grep -E '<queue-id>|<sender>' /var/log/maillog* /var/log/zimbra.log* > /mnt/evidence/maillog.txt"]},
+        {"id": "em_audit", "priority": "P1", "what": "Mailbox log-in history and audit log (sender and recipients)", "tags": ["mailbox_audit"],
+         "why": "Proves a mailbox takeover: log-ins from unusual IPs, user agents and countries; who read, moved or deleted mail.",
+         "how": ["NIC mail: ask NIC for the Zimbra audit.log / mailbox.log (account=, oip=, ua=) and Kavach sign-in history of "
+                 "the sender and affected recipients for the incident window",
+                 "Zimbra (own server): grep -h '<account>' /opt/zimbra/log/audit.log* /opt/zimbra/log/mailbox.log* > "
+                 "/mnt/evidence/zimbra-audit-<account>.log",
+                 "Microsoft 365: Search-UnifiedAuditLog -StartDate <from> -EndDate <to> -UserIds <upn> -ResultSize 5000 | "
+                 "Export-Csv E:\\evidence\\unified-audit.csv -NoType; and the Entra ID sign-in log export"]},
+        {"id": "em_rules", "priority": "P1", "what": "Inbox rules, forwarding, filters and delegates", "tags": ["mailbox_rules"],
+         "why": "Attackers hide replies and keep copies through rules and auto-forwarding.",
+         "how": ["Zimbra webmail: Preferences > Filters and Preferences > Mail > Forwarding - screenshot both",
+                 "Exchange / 365: Get-InboxRule -Mailbox <upn> | fl * > E:\\evidence\\inbox-rules.txt; Get-Mailbox <upn> | fl "
+                 "ForwardingSmtpAddress,DeliverToMailboxAndForward > E:\\evidence\\forwarding.txt"]},
+        {"id": "em_gateway", "priority": "P2", "what": "Mail gateway / anti-spam / sandbox and URL-click logs", "tags": ["mail_gateway"],
+         "why": "Gateway verdicts, attachment detonation results and who clicked rewritten links.",
+         "how": ["export the gateway logs for the sender, subject, Message-ID and link domains for the incident window"]},
+        {"id": "em_web", "priority": "P1", "what": "Proxy / DNS / firewall logs for the link domains and origin IP", "tags": ["proxy", "dns", "firewall"],
+         "why": "Shows which users and machines opened the links or reached the attacker's servers after the mail arrived.",
+         "how": ["export proxy, DNS and firewall logs from the delivery time to now, filtered on the link domains and IPs"]},
+        {"id": "em_endpoint", "priority": "P2", "what": "Endpoint evidence of recipients who opened the attachment",
+         "tags": ["evtx_security", "evtx_sysmon", "edr", "triage", "prefetch"],
+         "why": "Proves whether the attachment ran (process creation, macros, downloads, persistence).",
+         "how": ["collect as for a compromised Windows endpoint (memory, .evtx, triage) from each recipient who opened it"]},
+        {"id": "em_sample", "priority": "P2", "what": "The attachment / downloaded file (in a password-protected ZIP)", "tags": ["sample"],
+         "why": "Hash, static analysis and sandbox; the IoCs for blocking.",
+         "how": ["the portal extracts attachments from the .eml automatically; zip any downloaded payload with the password 'infected'"]},
+        {"id": "em_dns", "priority": "P3", "what": "Sender domain records at the time (SPF, DKIM, DMARC, WHOIS)", "tags": ["dns_records"],
+         "why": "Records what the domain published when the mail was sent (records change later).",
+         "how": ["nslookup -type=txt <domain> > E:\\evidence\\dns-<domain>.txt", "nslookup -type=txt _dmarc.<domain> >> E:\\evidence\\dns-<domain>.txt",
+                 "nslookup -type=txt <selector>._domainkey.<domain> >> E:\\evidence\\dns-<domain>.txt"]},
+        {"id": "em_report", "priority": "P3", "what": "User report, screenshots and helpdesk ticket", "tags": ["screenshot", "user_report"],
+         "why": "What the user saw and did (clicked, entered the password, opened the file) and when.",
+         "how": ["written statement of the user with times; screenshots of the mail and any page they opened"]},
     ]},
     {"id": "web", "name": "Web server / application", "items": [
         {"id": "web_logs", "priority": "P1", "what": "Web server, WAF and application logs", "tags": ["web"],
@@ -244,13 +288,61 @@ ANALYSIS = [
 ]
 
 
-def guide():
+EMAIL_RULES = [
+    ("Keep the original, not a forward", "Forwarding or copy-pasting destroys the headers. Save the original message as .eml "
+     "(or .msg) from the recipient's mailbox and hash it."),
+    ("Do not click, open or reply", "Do not open links or attachments on a normal computer, and never reply: it confirms the "
+     "mailbox to the attacker. The portal examines everything offline."),
+    ("Find every copy", "Search all mailboxes for the same Message-ID, sender and subject before purging; record who received it."),
+    ("Secure the accounts", "If anyone entered a password or opened an attachment: reset the password, end all sessions, "
+     "enforce two-factor sign-in (Kavach for NIC mail) and check inbox rules and forwarding."),
+    ("NIC / Government mail", "For gov.in / nic.in mailboxes, request the login history (client IPs) and delivery logs from NIC "
+     "through the nodal officer, and report to NIC-CERT and CERT-In within 6 hours."),
+    ("Preserve the logs", "Ask for message trace, gateway, proxy and DNS logs for the incident window before rotation deletes them."),
+]
+
+
+def guide(kind="system"):
+    if kind == "email":
+        return {"golden_rules": [{"title": t, "text": x} for t, x in EMAIL_RULES],
+                "volatility": [{"order": "1", "what": "Original messages (.eml / .msg)", "how": "from every recipient mailbox"},
+                               {"order": "2", "what": "Mailbox log-in history and audit logs", "how": "sender and recipients"},
+                               {"order": "3", "what": "Inbox rules and forwarding", "how": "before the attacker removes them"},
+                               {"order": "4", "what": "Message trace / gateway logs", "how": "short retention on most services"},
+                               {"order": "5", "what": "Proxy / DNS / firewall logs", "how": "who opened the links"},
+                               {"order": "6", "what": "Endpoints of users who opened attachments", "how": "as for a compromised system"}],
+                "platforms": [x for x in PLATFORMS if x["id"] in ("email",)], "analysis": EMAIL_ANALYSIS}
     return {"golden_rules": [{"title": t, "text": x} for t, x in GOLDEN_RULES],
             "volatility": [{"order": o, "what": w, "how": h} for o, w, h in VOLATILITY],
             "platforms": PLATFORMS, "analysis": ANALYSIS}
 
 
 # ------------------------------------------------------------------ evidence tagging (gap analysis)
+
+EMAIL_ANALYSIS = [
+    {"phase": "Integrity", "steps": ["Hash each .eml / .msg on receipt; examine copies only."],
+     "portal": "Hashes every message before and after the examination."},
+    {"phase": "Header analysis", "steps": ["Read the Received chain bottom-up: the first external hop is the origin.",
+                                           "Compare From, Return-Path, Reply-To, Sender and Message-ID domains; check the display name.",
+                                           "Read Authentication-Results: SPF, DKIM, DMARC and their alignment with From."],
+     "portal": "Parses every hop (IP, server, delay, time going back), checks identity, SPF / DKIM / DMARC and alignment, "
+               "and verifies the DKIM body hash offline."},
+    {"phase": "NIC / Government mail", "steps": ["Mail claiming gov.in / nic.in must originate from NIC servers; otherwise it is spoofed.",
+                                                 "Look for gov.in look-alikes (gov-in, email-gov, kavach, nic-in) in sender and link domains.",
+                                                 "For genuine NIC mail with a lure, the account is compromised: get its login history."],
+     "portal": "Flags spoofed gov.in / nic.in senders, look-alike domains, Zimbra webmail client IPs and probable account takeover."},
+    {"phase": "Content and links", "steps": ["Compare link text with the real target; expand shorteners offline; note look-alike domains.",
+                                             "Note credential forms, QR codes and pressure wording."],
+     "portal": "Lists every link with its real host and issues, forms, tracking pixels and social-engineering cues."},
+    {"phase": "Attachments", "steps": ["Hash, identify the real type, check extension tricks, macros, remote templates, PDF "
+                                       "actions, RTF objects, HTML smuggling and archive contents; detonate in a sandbox if needed."],
+     "portal": "Does all of these statically and offline; nothing is executed."},
+    {"phase": "Scope", "steps": ["Find every recipient (message trace) and every user who clicked or opened (proxy, DNS, EDR)."],
+     "portal": "Searches the uploaded logs for the Message-ID, sender, link domains, origin IP and hashes, and the "
+               "sender's log-ins (Zimbra audit oip=, sign-in logs)."},
+    {"phase": "Reporting", "steps": ["Report to CERT-In (and NIC-CERT for NIC mail) within 6 hours; keep the chain of custody."],
+     "portal": "Writes the e-mail forensic report and the case study and adds the case to the Case Library."},
+]
 
 MEM_EXT = (".mem", ".vmem", ".lime", ".dmp", ".raw", ".avml", ".core")
 DISK_EXT = (".e01", ".ex01", ".dd", ".img", ".001", ".vmdk", ".vhd", ".vhdx", ".aff", ".aff4", ".s01", ".l01", ".dmg")
@@ -263,7 +355,13 @@ _NAME_TAGS = [
     (r"\.pf$", "prefetch"), (r"\$mft", "mft"), (r"autoruns", "autoruns"), (r"schtasks|scheduled.?tasks|[\\/]tasks[\\/]", "tasks"),
     (r"winaudit|audit.?report|systeminfo", "audit_report"), (r"netstat|tasklist|processes|ipconfig|dnscache|arp\.txt|klist|ss\.txt|ps\.txt|lsof", "live_state"),
     (r"hash(es)?\.(csv|txt)|\.sha256$|sha256sums|md5sums", "hash_list"), (r"history$|places\.sqlite|login data|cookies$", "browser"),
-    (r"\.eml$|\.msg$", "email"), (r"message.?trace|unified.?audit|maillog|mail\.log|exchange", "mail_logs"),
+    (r"\.eml$|\.msg$|\.mbox$|\.emlx$", "email"),
+    (r"message.?trac(e|king)|maillog|mail\.log|zimbra\.log|postfix|exchange|smtp|delivery.?log", "mail_logs"),
+    (r"unified.?audit|mailbox.?(audit|log)|audit\.log|login.?history|sign.?in|signin|kavach|zimbra.?audit", "mailbox_audit"),
+    (r"inbox.?rule|forwarding|mail.?filter|delegate", "mailbox_rules"),
+    (r"gateway|proofpoint|mimecast|barracuda|fortimail|ironport|sophos.?email|url.?click|safelinks|sandbox", "mail_gateway"),
+    (r"whois|spf|dmarc|dkim|dig\b|nslookup|dns-", "dns_records"), (r"statement|ticket|user.?report|complaint", "user_report"),
+    (r"(^|[\\/])(sample|payload|infected)|\.(exe|dll|js|vbs|hta|lnk|iso|docm|xlsm)$", "sample"),
     (r"\.pcapng?$|\.cap$", "pcap"), (r"dhcp", "dhcp"), (r"\bnat\b", "nat"), (r"edr|crowdstrike|sentinelone|defender-detections|apex|trend|kaspersky|quarantine", "edr"),
     (r"auth\.log|secure$|syslog|messages$|journal|audit\.log|wtmp|btmp|lastlog|last\.txt", "linux_logs"),
     (r"crontab|cron\.|systemd|authorized_keys|bash_history|persist", "linux_persist"), (r"debsums|rpmva|recent\.txt", "linux_integrity"),
@@ -274,7 +372,9 @@ _TEXT_TAGS = [
     (r"WinAudit|Computer Name\s*[|:]|System Overview|Operating System\s*[|:].*Windows", "audit_report"),
     (r"Active Connections|Proto\s+Local Address", "live_state"), (r"Image Name\s+PID|USER\s+PID\s+%CPU", "live_state"),
     (r"TaskName\s*[,|].*Next Run Time|HostName,TaskName", "tasks"), (r"Entry Location.*Image Path|Autorun Entry", "autoruns"),
-    (r"^Received: from |^Message-ID:", "email"), (r"Get-ADComputer|DistinguishedName\s*:.*DC=", "ad_export"),
+    (r"^Received: from |^Message-ID:", "email"),
+    (r"status=(sent|bounced|deferred)|MessageTrackingLog|RecipientAddress|message-?id\s*[,=:]", "mail_logs"),
+    (r"cmd=Auth|\boip=\d|UserLoggedIn|MailItemsAccessed|New-InboxRule|Set-InboxRule|UpdateInboxRules", "mailbox_audit"), (r"Get-ADComputer|DistinguishedName\s*:.*DC=", "ad_export"),
 ]
 _LOGTYPE_TAGS = {"firewall": "firewall", "proxy": "proxy", "dns": "dns", "vpn": "vpn", "ids": "ids", "web": "web",
                  "windows": "evtx_security", "linux": "linux_logs", "auth": "linux_logs", "syslog": "linux_logs",
@@ -321,8 +421,13 @@ def tags_for(name, kind="", text="", log_types=(), channels=()):
     return tags
 
 
-def platforms_for(tags, text=""):
+def platforms_for(tags, text="", kind="system"):
     """Which platforms the evidence concerns (used to choose the checklist to check against)."""
+    if kind == "email":
+        p = ["email"]
+        if tags & {"evtx_security", "evtx_sysmon", "edr", "triage", "prefetch", "mem_image", "audit_report"}:
+            p.append("windows")
+        return p
     p = []
     win = {"evtx_security", "evtx_system", "evtx_sysmon", "evtx_powershell", "audit_report", "registry", "prefetch", "mft",
            "autoruns", "tasks", "triage"}
@@ -342,14 +447,14 @@ def platforms_for(tags, text=""):
     return p
 
 
-def gap_analysis(evidence):
+def gap_analysis(evidence, kind="system"):
     """evidence: [{"name", "tags": set|list}] -> per platform item: provided (with files) or missing."""
     all_tags = set()
     for e in evidence:
         all_tags |= set(e.get("tags") or ())
     text = " ".join(e.get("hint", "") for e in evidence)
     out = []
-    for pid in platforms_for(all_tags, text):
+    for pid in platforms_for(all_tags, text, kind):
         plat = next(x for x in PLATFORMS if x["id"] == pid)
         items = []
         for it in plat["items"]:
@@ -361,9 +466,10 @@ def gap_analysis(evidence):
     return out
 
 
-def markdown():
-    g = guide()
-    out = ["# When a system is compromised: what to collect and what forensics to do", "",
+def markdown(kind="system"):
+    g = guide(kind)
+    out = ["# " + ("E-mail incident (phishing / spoofing / BEC, NIC mail): what to collect and what forensics to do"
+                   if kind == "email" else "When a system is compromised: what to collect and what forensics to do"), "",
            "## Golden rules", ""]
     out += [f"- **{r['title']}.** {r['text']}" for r in g["golden_rules"]]
     out += ["", "## Order of volatility (collect top to bottom)", "", "| # | Evidence | How |", "|---|---|---|"]

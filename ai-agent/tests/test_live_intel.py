@@ -106,7 +106,7 @@ class IntelSourceTests(Isolated):
         cls.srv = ThreadingHTTPServer(("127.0.0.1", 0), FakeSources)
         threading.Thread(target=cls.srv.serve_forever, daemon=True).start()
         b = f"http://127.0.0.1:{cls.srv.server_address[1]}"
-        cls.cfg = {"otx_key": "O" * 64, "abusech_key": "K" * 48, "phishtank_enabled": True, "circl_enabled": True,
+        cls.cfg = {"offline_mode": False, "otx_key": "O" * 64, "abusech_key": "K" * 48, "phishtank_enabled": True, "circl_enabled": True,
                    "otx_url": b + "/otx", "urlhaus_url": b + "/urlhaus", "threatfox_url": b + "/threatfox",
                    "malwarebazaar_url": b + "/mb", "phishtank_url": b + "/phish/", "circl_url": b + "/circl",
                    "reputation_allow_documentation": True}

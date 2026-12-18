@@ -12,8 +12,33 @@ from datetime import datetime
 
 RISK_WORDS = {"critical": "red", "high": "red", "p1": "red", "medium": "amber", "p2": "amber", "low": "green", "p3": "green",
               "direct": "green", "supporting": "blue", "supporting (stated)": "blue", "yes": "green", "no": "red",
-              "proven": "green", "info": "blue"}
-CHIP_COLS = ("risk", "severity", "strength", "priority", "provided", "verified")
+              "proven": "green", "info": "blue", "pass": "green", "fail": "red", "softfail": "amber", "neutral": "blue",
+              "none": "blue", "note": "blue", "n/a": "blue", "temperror": "amber", "permerror": "red", "intact": "green",
+              "altered": "red", "malicious": "red", "suspicious": "amber", "no malicious indicator found": "green",
+              "clean": "green", "done": "green", "error": "red", "deleted": "red", "cancelled": "amber", "running": "blue",
+              "draft": "blue", "queued": "blue", "interrupted": "amber", "hunt": "red", "record": "blue"}
+CHIP_COLS = ("risk", "severity", "strength", "priority", "provided", "verified", "result", "verdict", "status", "ioc use")
+
+
+def _theme(brand=None):
+    try:
+        import branding
+        return branding.html_theme(brand or None)
+    except Exception:  # noqa: BLE001
+        return {"org": "Tech Guardians", "app": "CyberSec AI Agent", "subtitle": "Security Operations & Incident Response",
+                "logo": "", "primary": "#123E6B", "secondary": "#EEF3F9", "accent": "#1E9E4F", "highlight": "#F59E1E",
+                "footer": "", "header": "", "notice": "", "contact": "", "address": "", "classification": "CONFIDENTIAL",
+                "analyst": "", "version": "1.0"}
+
+
+def _mix(hexc, other, t):
+    """Blend two #rrggbb colours (t = share of `other`)."""
+    try:
+        a = [int(hexc.lstrip("#")[i:i + 2], 16) for i in (0, 2, 4)]
+        b = [int(other.lstrip("#")[i:i + 2], 16) for i in (0, 2, 4)]
+        return "#" + "".join(f"{round(x + (y - x) * t):02x}" for x, y in zip(a, b))
+    except (ValueError, IndexError):
+        return hexc
 
 
 def _e(s):
@@ -37,10 +62,11 @@ def _size(n):
 
 def _common(f, brand, kind):
     m = f["meta"]
-    return {"kind": kind, "org": brand.get("organisation_name") or "", "author": brand.get("analyst_name") or m.get("actor") or "",
-            "author_role": brand.get("report_subtitle") or "", "classification": (brand.get("classification") or "RESTRICTED").upper(),
+    t = _theme(brand)
+    return {"kind": kind, "org": t["org"], "author": t["analyst"] or m.get("actor") or "",
+            "author_role": t["subtitle"], "classification": t["classification"],
             "ref": m.get("ref") or "", "system": f.get("system") or "", "generated": m["generated"], "build": m["build"],
-            "footer": brand.get("footer_text") or ""}
+            "footer": t["footer"], "reg_no": m.get("reg_no") or "", "theme": t}
 
 
 # ====================================================================== case study
@@ -92,6 +118,9 @@ def case_study(f, brand):
                     "rows": [[p["name"], p.get("technique") or "", (p.get("evidence") or "")[:220]] for p in f["patterns"][:20]],
                     "widths": [0.3, 0.14, 0.56]}]
     ch.append({"id": "c3", "title": "Attack flow and ATT&CK mapping", "short": "Attack flow", "blocks": blocks})
+    if f.get("kind") == "email":
+        _email_chapters_for_case_study(f, ch, n)
+        return d
     # 4
     a = f["audit"]
     tool = "WinAudit profile" if any("winaudit" in s.lower() for s in a["sources"]) else ("audit profile" if a["profile"] else "")
@@ -374,6 +403,27 @@ pre{background:#0f172a;color:#e2e8f0;border-radius:6px;padding:10px 12px;font:12
 .cover .case{display:inline-block;align-self:flex-start;border:1px solid var(--gold2);color:var(--gold2);border-radius:16px;padding:4px 12px;font:600 13px var(--bf);margin-top:6px}
 .cover .auth{margin-top:34px;font-size:13px;color:#cbd5e1}.cover .auth b{display:block;color:#fff;font:700 18px var(--tf)}
 .cover .rule{align-self:flex-start;height:4px;width:90px;background:var(--gold);border-radius:2px;margin-top:18px}
+.vbox{border:1px solid var(--line);border-left:6px solid var(--green);border-radius:8px;padding:14px 16px;margin:12px 0;background:var(--gsoft)}
+.vbox.red{border-left-color:var(--red);background:var(--rsoft)}.vbox.amber{border-left-color:var(--amber);background:var(--asoft)}
+.vtop{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px}.vtop b{font:700 22px var(--tf);color:var(--ink)}
+.vlabel{font:700 11px var(--bf);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}.vkind{font-size:14px;color:var(--muted)}
+.meter{height:8px;border-radius:4px;background:#e2e8f0;margin:10px 0 6px;overflow:hidden}
+.meter i{display:block;height:100%;background:linear-gradient(90deg,#16a34a,#f59e0b 55%,#dc2626)}
+.vfoot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;font-size:13px;color:var(--muted)}
+ol.path{list-style:none;margin:10px 0;padding:0;counter-reset:hop}
+ol.path li{position:relative;padding:8px 10px 8px 40px;border-left:3px solid var(--blue);margin-left:12px;counter-increment:hop}
+ol.path li:before{content:counter(hop);position:absolute;left:-14px;top:8px;width:24px;height:24px;border-radius:50%;background:var(--blue);color:#fff;font:700 12px/24px var(--bf);text-align:center}
+ol.path li.red{border-left-color:var(--red)}ol.path li.red:before{background:var(--red)}
+ol.path li.amber{border-left-color:var(--amber)}ol.path li.amber:before{background:var(--amber)}
+ol.path li.green{border-left-color:var(--green)}ol.path li.green:before{background:var(--green)}
+ol.path b{display:block;font:600 14px var(--bf);color:var(--ink);overflow-wrap:anywhere}ol.path span{display:block;font:12.5px ui-monospace,Consolas,monospace;color:var(--muted);overflow-wrap:anywhere}
+ol.path em{display:block;font-style:normal;font-size:12.5px;color:var(--amber)}
+.brandrow{display:flex;align-items:center;gap:14px;margin-bottom:26px}.brandrow img{height:64px;width:auto}
+.brandrow .bn{font:700 18px var(--tf);color:#fff}.brandrow .ba{font:600 12px var(--bf);letter-spacing:.14em;text-transform:uppercase;color:var(--gold2)}
+.cover .contact{margin-top:18px;font-size:12.5px;color:#cbd5e1}
+.about{border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-top:22px;background:var(--soft);font-size:13.5px}
+.about h3{margin-top:0}.notice{font-size:12.5px;color:var(--muted);margin-top:8px}
+.top img{height:34px;width:auto;flex:none}.runhead img{height:16px;width:auto;vertical-align:-3px;margin-right:6px}
 .toc ol{margin:6px 0 0 22px}.toc li{margin:6px 0}.toc a{color:var(--blue2);text-decoration:none;font-weight:600}
 @media (max-width:640px){.inner{padding:24px 18px}.cover .cv{padding:36px 22px;min-height:420px}.cover h1{font-size:30px}
 .stats{grid-template-columns:repeat(2,1fr)}h2{font-size:20px}.runhead{flex-direction:column}}
@@ -421,44 +471,79 @@ def _block_html(b):
                                               for s in b["steps"]) + "</div>"
     if t == "code":
         return "<pre>" + _e("\n".join(b["lines"])) + "</pre>"
+    if t == "verdict":
+        tone = {"Malicious": "red", "Suspicious": "amber"}.get(b["verdict"], "green")
+        sc = max(0, min(100, int(b.get("score") or 0)))
+        return (f'<div class="vbox {tone}"><div class="vtop"><span class="vlabel">{_e(b.get("label") or "Verdict")}</span>'
+                f'<b>{_e(b["verdict"])}</b><span class="vkind">{_e(b.get("kind") or "")}</span></div>'
+                f'<div class="meter" role="img" aria-label="Risk score {sc} of 100"><i style="width:{sc}%"></i></div>'
+                f'<div class="vfoot"><span>Risk score <b>{sc}</b> / 100</span><span>{_e(b.get("text") or "")}</span></div></div>')
+    if t == "path":
+        items = "".join(f'<li class="{_e(x.get("tone") or "")}"><b>{_e(x["title"])}</b><span>{_e(x.get("sub") or "")}</span>'
+                        + (f'<em>{_e(x["note"])}</em>' if x.get("note") else "") + "</li>" for x in b["steps"])
+        return f'<ol class="path">{items}</ol>'
     return ""
 
 
 def to_html(doc, brand=None):
+    t = doc.get("theme") or _theme(brand)
     cls = doc["classification"]
     short_title = doc["title"]
-    meta = " · ".join(x for x in (doc["ref"], doc["system"], cls.title()) if x)
+    meta = " · ".join(x for x in (doc.get("reg_no"), doc["ref"], doc["system"], cls.title()) if x)
     nav = "".join(f'<a href="#{c["id"]}">{i} {_e(c["short"])}</a>' for i, c in enumerate(doc["chapters"], 1))
     total = len(doc["chapters"]) + 2
+    prim = t["primary"] or "#123E6B"
+    theme_css = (f":root{{--navy:{prim};--navy2:{_mix(prim, '#000000', 0.35)};--blue:{_mix(prim, '#ffffff', 0.12)};"
+                 f"--blue2:{prim};--sky:{_mix(prim, '#ffffff', 0.9)};--gold:{t['highlight']};--gold2:{_mix(t['highlight'], '#ffffff', 0.25)}}}")
+    logo = f'<img src="{t["logo"]}" alt="">' if t.get("logo") else ""
+    small_logo = f'<img src="{t["logo"]}" alt="">' if t.get("logo") else ""
+    foot_left = " · ".join(x for x in (t["org"], doc["footer"]) if x)
+    contact = " · ".join(x for x in (t.get("contact"), t.get("address")) if x)
+    about_rows = [("Organisation", t["org"]), ("Prepared by", doc["author"]), ("Role", doc["author_role"]),
+                  ("Register No.", doc.get("reg_no")), ("Reference", doc["ref"]), ("Generated", doc["generated"]),
+                  ("Classification", cls), ("Contact", t.get("contact")), ("Address", t.get("address")),
+                  ("Produced with", f"{t['app']} (offline)" + (f", report version {t['version']}" if t.get("version") else ""))]
+    about = ('<div class="about"><h3>About this document</h3><div class="tw"><table class="kv">'
+             + "".join(f"<tr><th>{_e(k)}</th><td>{_e(v)}</td></tr>" for k, v in about_rows if v) + "</table></div>"
+             + (f'<p class="notice">{_e(t["notice"])}</p>' if t.get("notice") else "") + "</div>")
     parts = [f"""<section class="page cover" aria-label="Cover"><div class="cls">{_e(cls)}</div><div class="cv">
-<div class="org">{_e(doc['series'])}{(' · ' + _e(doc['org'])) if doc['org'] else ''}</div>
+<div class="brandrow">{logo}<div><div class="bn">{_e(t['org'])}</div><div class="ba">{_e(t['subtitle'])}</div></div></div>
+<div class="org">{_e(doc['series'])}</div>
 <h1>{_e(doc['title'])}</h1><div class="sub">{_e(doc['subtitle'])}</div><p>{_e(doc['blurb'])}</p>
-{f'<span class="case">{_e(doc["ref"])}</span>' if doc['ref'] else ''}<div class="rule"></div>
+{''.join(f'<span class="case">{_e(x)}</span> ' for x in (doc.get('reg_no'), doc['ref']) if x)}<div class="rule"></div>
 <div class="auth">{'Prepared by' if doc['author'] else ''}<b>{_e(doc['author'])}</b><span>{_e(doc['author_role'])}</span><br>
-Generated {_e(doc['generated'])} · Case Builder #{_e(doc['build'])}</div></div><div class="cls">{_e(cls)}</div></section>""",
+Generated {_e(doc['generated'])}{(' · Case Builder #' + _e(doc['build'])) if doc.get('build') else ''}</div>
+{f'<div class="contact">{_e(contact)}</div>' if contact else ''}</div><div class="cls">{_e(cls)}</div></section>""",
              f"""<section class="page toc" aria-label="Contents"><div class="cls">{_e(cls)}</div><div class="inner">
-<h2>Contents</h2><ol>{''.join(f'<li><a href="#{c["id"]}">{_e(c["title"])}</a></li>' for c in doc['chapters'])}</ol>
-<div class="pageno"><span>{_e(doc['footer'])}</span><span>2 / {total}</span></div></div><div class="cls">{_e(cls)}</div></section>"""]
+<div class="runhead"><span>{small_logo}{_e(t['org'])}</span><span>{_e(doc['doc_label'])}</span></div>
+<h2>Contents</h2><ol>{''.join(f'<li><a href="#{c["id"]}">{_e(c["title"])}</a></li>' for c in doc['chapters'])}</ol>{about}
+<div class="pageno"><span>{_e(foot_left)}</span><span>2 / {total}</span></div></div><div class="cls">{_e(cls)}</div></section>"""]
     for i, c in enumerate(doc["chapters"], 1):
         body = "".join(_block_html(b) for b in c["blocks"])
-        num = c["title"].split(":")[0].replace("Annexure ", "") if c["id"] == "fa" else str(i)
+        num = "A" if c["id"] == "fa" else str(i)
+        title = c["title"].split(": ", 1)[-1] if c["id"] == "fa" else c["title"]
         parts.append(f"""<section class="page" id="{c['id']}"><div class="cls">{_e(cls)}</div><div class="inner">
-<div class="runhead"><span>{_e(short_title)}</span><span>{_e(doc['doc_label'])} {i} · {_e(c['short'])}</span></div>
-<h2><span class="n">{_e(num if c['id'] != 'fa' else 'A')}</span><span>{_e(c['title'] if c['id'] != 'fa' else c['title'].split(': ', 1)[-1])}</span></h2>
-{body}<div class="pageno"><span>{_e(doc['footer'])}</span><span>{i + 2} / {total}</span></div></div><div class="cls">{_e(cls)}</div></section>""")
+<div class="runhead"><span>{small_logo}{_e(short_title)}</span><span>{_e(doc['doc_label'])} {i} · {_e(c['short'])}</span></div>
+<h2><span class="n">{_e(num)}</span><span>{_e(title)}</span></h2>
+{body}<div class="pageno"><span>{_e(foot_left)}</span><span>{i + 2} / {total}</span></div></div><div class="cls">{_e(cls)}</div></section>""")
+    mark = logo or f'<div class="mark">{_e("".join(w[0] for w in re.findall(r"[A-Za-z]+", t["org"])[:2]).upper() or "TG")}</div>'
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{_e(doc['title'])}</title><style>{CSS}</style></head><body>
-<header class="top"><div class="mark">{_e(''.join(w[0] for w in re.findall(r'[A-Za-z]+', doc['title'])[:2]).upper() or 'CS')}</div>
-<div style="min-width:0"><b>{_e(doc['title'])}</b><small>{_e(meta)}</small></div></header>
+<title>{_e(doc['title'])}</title><style>{CSS}{theme_css}
+.cover{{background:linear-gradient(160deg,var(--navy2),var(--navy))}}</style></head><body>
+<header class="top">{mark}
+<div style="min-width:0"><b>{_e(doc['title'])}</b><small>{_e(t['org'])} · {_e(meta)}</small></div></header>
 <nav class="scroll" aria-label="Chapters">{nav}</nav><main>{''.join(parts)}</main></body></html>"""
 
 
 # ====================================================================== Markdown
 
 def to_markdown(doc):
-    out = [f"# {doc['title']}", "", f"*{doc['subtitle']}*", "", doc["blurb"], ""]
-    meta = [("Reference", doc["ref"]), ("System", doc["system"]), ("Classification", doc["classification"]),
-            ("Prepared by", doc["author"]), ("Generated", doc["generated"])]
+    th = doc.get("theme") or _theme()
+    out = [f"**{th['org']}** · {th['subtitle']} · {doc['classification']}", "", f"# {doc['title']}", "",
+           f"*{doc['subtitle']}*", "", doc["blurb"], ""]
+    meta = [("Register No.", doc.get("reg_no")), ("Reference", doc["ref"]), ("System", doc["system"]),
+            ("Classification", doc["classification"]), ("Prepared by", doc["author"]), ("Generated", doc["generated"]),
+            ("Contact", th.get("contact"))]
     out += [f"- **{k}:** {v}" for k, v in meta if v] + [""]
     for i, c in enumerate(doc["chapters"], 1):
         out += [f"## {i}. {c['title']}", ""]
@@ -483,6 +568,15 @@ def to_markdown(doc):
                 out += [" → ".join(f"{s['tactic']} ({', '.join(s['techniques'][:4])})" for s in b["steps"]), ""]
             elif t == "code":
                 out += ["```"] + b["lines"] + ["```", ""]
+            elif t == "verdict":
+                out += [f"> **{b.get('label') or 'Verdict'}: {b['verdict']}** — {b.get('kind') or ''} (risk score {b.get('score', 0)}/100)"
+                        + (f". {b['text']}" if b.get("text") else ""), ""]
+            elif t == "path":
+                out += [f"{n}. **{x['title']}** — {x.get('sub') or ''}" + (f" *({x['note']})*" if x.get("note") else "")
+                        for n, x in enumerate(b["steps"], 1)] + [""]
+    out += ["---", "", f"*{' · '.join(x for x in (th['org'], th['footer']) if x)}. Produced offline with {th['app']}.*"]
+    if th.get("notice"):
+        out += ["", f"*{th['notice']}*"]
     return "\n".join(out)
 
 
@@ -511,7 +605,7 @@ def to_pdf(doc, brand=None):
 
     class DocPDF(rp._Report):
         def __init__(self):
-            super().__init__({"kind": "case", "findings": []}, {"ref": doc["ref"] or f"{b.get('doc_prefix', 'TG')}-CB-{doc['build']}"}, "", b)
+            super().__init__({"kind": "case", "findings": []}, {"ref": doc.get("reg_no") or doc["ref"] or f"{b.get('doc_prefix', 'TG')}-CB-{doc.get('build', '')}"}, "", b)
             self.title = doc["doc_label"]
 
         def block(self, blk):
@@ -557,6 +651,14 @@ def to_pdf(doc, brand=None):
                                     [0.35, 0.65]), Spacer(1, 2 * mm)]
             if t == "code":
                 return [Paragraph(rp._esc("\n".join(blk["lines"]), 4000).replace("\n", "<br/>"), self.st["TGCode"])]
+            if t == "verdict":
+                return self.block({"t": "callout", "tone": {"Malicious": "red", "Suspicious": "amber"}.get(blk["verdict"], "green"),
+                                   "title": f"{blk.get('label') or 'Verdict'}: {blk['verdict']} (risk {blk.get('score', 0)}/100)",
+                                   "text": " ".join(x for x in (blk.get("kind"), blk.get("text")) if x)})
+            if t == "path":
+                return [self._table(["#", "Server", "Detail"], [[str(n), x["title"], (x.get("sub") or "") + (f" ({x['note']})" if x.get("note") else "")]
+                                                               for n, x in enumerate(blk["steps"], 1)], [0.06, 0.4, 0.54], font_small=True),
+                        Spacer(1, 2 * mm)]
             return []
 
         def build(self):
@@ -568,8 +670,10 @@ def to_pdf(doc, brand=None):
             s = [Spacer(1, 8 * mm), self._logo(26 * mm), Spacer(1, 5 * mm),
                  Paragraph(rp._esc(doc["series"]), self.st["TGTitle"]), Paragraph(rp._esc(doc["title"]), self.st["TGH1"]),
                  Paragraph(rp._esc(doc["subtitle"]), self.st["TGH2"]), self._p(doc["blurb"]), Spacer(1, 4 * mm),
-                 self._kv([["Reference", doc["ref"] or "—"], ["System", doc["system"] or "—"], ["Prepared by", doc["author"] or "—"],
-                           ["Generated", doc["generated"]], ["Classification", doc["classification"]]]), PageBreak()]
+                 self._kv([["Register No.", doc.get("reg_no") or "—"], ["Reference", doc["ref"] or "—"], ["System", doc["system"] or "—"],
+                           ["Organisation", (doc.get("theme") or {}).get("org") or b.get("brand_name") or "—"],
+                           ["Prepared by", doc["author"] or "—"], ["Generated", doc["generated"]],
+                           ["Classification", doc["classification"]]]), PageBreak()]
             for c in doc["chapters"]:
                 s += self._h1(c["title"])
                 for blk in c["blocks"]:
@@ -579,3 +683,327 @@ def to_pdf(doc, brand=None):
             return buf.getvalue()
 
     return DocPDF().build()
+
+
+# ====================================================================== e-mail forensic report
+
+def _df(v):
+    """Defang for printed indicators (hxxp, [.]) so nothing in the report is clickable."""
+    try:
+        import email_forensics
+        return email_forensics.defang(v)
+    except Exception:  # noqa: BLE001
+        return str(v)
+
+
+def _secs(s):
+    if s is None:
+        return ""
+    s = int(s)
+    sign = "-" if s < 0 else ""
+    s = abs(s)
+    return f"{sign}{s} s" if s < 90 else (f"{sign}{s // 60} min" if s < 5400 else f"{sign}{s / 3600:.1f} h")
+
+
+def _msg_blocks(r, i):
+    """All the blocks of one examined message."""
+    a, nic = r["auth"], r["nic"]
+    B = [{"t": "verdict", "label": f"Message {i} verdict", "verdict": r["verdict"], "score": r["score"], "kind": r["kind"],
+          "text": f"{len(r['reasons'])} observations"}]
+    B += [{"t": "h3", "text": "Header summary"},
+          {"t": "kv", "rows": [[k, v] for k, v in (
+              ("Subject", r["subject"]), ("From", (f"{r['from_name']} " if r["from_name"] else "") + f"<{r['from']}>"),
+              ("Return-Path", r["return_path"]), ("Reply-To", r["reply_to"]), ("Sender", r["sender"]),
+              ("To / Cc", ", ".join(r["to"][:12])), ("Date (header)", r["date_raw"]), ("Date (UTC)", r["date"]),
+              ("Message-ID", r["message_id"]), ("Mailer / client", r["mailer"]), ("X-Originating-IP", r["x_originating_ip"]),
+              ("Evidence file", f"{r['label']} ({r['format']})")) if v]}]
+    B += [{"t": "h3", "text": "Sender identity checks"},
+          {"t": "table", "head": ["Check", "Result", "Detail"], "rows": [[c["check"], c["result"], c["detail"]] for c in r["checks"]]
+           or [["Identity", "n/a", "no identity headers"]], "widths": [0.26, 0.12, 0.62]}]
+    rows = [["SPF", a["spf"] or "none", f"envelope domain {a['spf_domain'] or r['return_path'] or '—'}"],
+            ["DKIM", a["dkim"] or ("signed" if r["dkim"] else "none"), f"signing domain {a['dkim_domain'] or ', '.join(d['domain'] for d in r['dkim']) or '—'}"
+             + ("; aligned with From" if r["dkim_aligned"] else "")],
+            ["DMARC", a["dmarc"] or "none", f"From domain {r['from_domain'] or '—'}" + (f", policy p={a['dmarc_policy']}" if a["dmarc_policy"] else "")]]
+    if a["compauth"]:
+        rows.append(["Composite (Microsoft)", a["compauth"], ""])
+    for d in r["dkim"]:
+        if d["body_hash_ok"] is not None:
+            rows.append([f"DKIM body hash ({d['domain']})", "intact" if d["body_hash_ok"] else "altered",
+                         f"selector {d['selector']}, {d['algorithm']}, canonicalisation {d['canon']}; checked offline"])
+        else:
+            rows.append([f"DKIM body hash ({d['domain']})", "n/a", "not checkable from this file format"])
+    B += [{"t": "h3", "text": "Authentication (as recorded by the receiving server)"},
+          {"t": "table", "head": ["Mechanism", "Result", "Detail"], "rows": rows, "widths": [0.26, 0.14, 0.6]},
+          {"t": "note", "text": f"Authentication-Results added by {a['server'] or 'the receiving server'}. The DKIM signature itself "
+                                "needs the sender's public key from DNS and is not re-verified offline; the body hash is."}]
+    if nic["claims_gov"] or nic["imitation"] or nic["webmail"] or any(t.endswith(("gov.in", "nic.in")) for t in r["to"]):
+        tone = "red" if nic["spoofed"] or nic["imitation"] or nic["account_compromise_suspected"] else "blue"
+        title = ("Spoofed Government sender" if nic["spoofed"] else "Imitation of a Government domain" if nic["imitation"]
+                 else "Genuine NIC mailbox, probably compromised" if nic["account_compromise_suspected"]
+                 else "Government (NIC) mail")
+        rows = [["Claims gov.in / nic.in sender", "Yes" if nic["claims_gov"] else "No"],
+                ["Originated from NIC servers", "Yes" if nic.get("origin_nic") else "No"],
+                ["NIC servers in the path", "; ".join(nic["nic_hops"]) or "none"]]
+        if nic["webmail"]:
+            rows.append(["Webmail client", nic["webmail"]])
+        if nic["client_ip"]:
+            rows.append(["Sender's client IP", nic["client_ip"]])
+        B += [{"t": "h3", "text": "NIC / Government mail"}, {"t": "callout", "tone": tone, "title": title,
+                                                             "text": " ".join(nic["notes"]) or "See the checks below."},
+              {"t": "kv", "rows": rows}]
+    hops = r["path"]["hops"]
+    if hops:
+        steps = []
+        for h in hops:
+            tone = "red" if any("back" in n for n in h["note"]) else ("amber" if h["kind"] == "public" and h is hops[0] else
+                                                                     "green" if "NIC mail server" in h["note"] else "")
+            steps.append({"title": f"{h['from'] or '?'}" + (f" [{h['ip']}]" if h["ip"] else "") + f"  →  {h['by'] or '?'}",
+                          "sub": " · ".join(x for x in (h["date"], h["with"], f"+{_secs(h['delay'])}" if h["delay"] is not None else "") if x),
+                          "note": ", ".join(h["note"]), "tone": tone})
+        o = r["path"]["origin"]
+        B += [{"t": "h3", "text": "Delivery path (oldest hop first)"}, {"t": "path", "steps": steps},
+              {"t": "table", "head": ["Hop", "From (IP)", "By", "Protocol", "Time (UTC)", "Delay", "Note"],
+               "rows": [[str(h["n"]), f"{h['from']} {('[' + h['ip'] + ']') if h['ip'] else ''}".strip(), h["by"], h["with"],
+                         h["date"], _secs(h["delay"]), ", ".join(h["note"])] for h in hops],
+               "widths": [0.06, 0.25, 0.2, 0.09, 0.18, 0.08, 0.14], "mono": [1]},
+              {"t": "p", "text": (f"Origin: {o['ip']} ({o.get('rdns') or o.get('from') or 'no reverse name'}), handed to {o['by']}."
+                                  if o else "No public origin IP in the Received chain (internal mail or a trusted relay only).")
+                                 + (f" Total transit time {_secs(r['path']['total_seconds'])}." if r["path"]["total_seconds"] is not None else "")}]
+    else:
+        B.append({"t": "note", "text": "The message has no Received headers (a draft, a sent-items copy or stripped headers)."})
+    if r["links"]:
+        B += [{"t": "h3", "text": f"Links ({len(r['links'])})"},
+              {"t": "table", "head": ["Shown text", "Real target (defanged)", "Risk", "Why"],
+               "rows": [[x["shown"][:80] or "—", _df(x["url"])[:160], x["risk"], "; ".join(t for _, t in x["issues"]) or "—"]
+                        for x in r["links"][:40]], "widths": [0.2, 0.37, 0.1, 0.33], "mono": [1]}]
+    c = r["content"]
+    cont = [f"{x['cue']} ({x.get('where', 'body')}): “{x['quote']}”" for x in c["cues"]]
+    if c["forms"]:
+        cont.append(f"{c['forms']} HTML form(s) in the body" + (" with a password field" if c["password_field"] else ""))
+    if c["tracking_pixels"]:
+        cont.append(f"{c['tracking_pixels']} tracking pixel(s): opening the mail tells the sender")
+    if c["hidden_text"]:
+        cont.append("Hidden text in the HTML body")
+    if c["qr"]:
+        cont.append("Asks the reader to scan a QR code")
+    B += [{"t": "h3", "text": "Content and social engineering"}, {"t": "list", "items": cont or ["No social-engineering cue found."]}]
+    if r["body_preview"]:
+        import email_forensics as _ef
+        B.append({"t": "code", "lines": [_ef.RX_URL.sub(lambda m: _ef.defang(m.group(0)), r["body_preview"][:900])]})
+    if r["attachments"]:
+        B += [{"t": "h3", "text": f"Attachments ({len(r['attachments'])})"},
+              {"t": "table", "head": ["Name", "Real type", "Size", "SHA-256", "Risk", "Findings"],
+               "rows": [[x["name"], x["real_type"], _size(x["bytes"]), x["sha256"], x["risk"],
+                         "; ".join(f["text"] for f in x["findings"]) or x.get("note") or "—"] for x in r["attachments"]],
+               "widths": [0.17, 0.15, 0.07, 0.3, 0.08, 0.23], "mono": [3]}]
+        for x in r["attachments"]:
+            if x["members"]:
+                B += [{"t": "note", "text": f"Inside {x['name']}:"},
+                      {"t": "table", "head": ["File in archive", "Size", "Encrypted", "Risk"],
+                       "rows": [[m["name"], _size(m["bytes"]), "yes" if m["encrypted"] else "no", "high" if m["risky"] else "low"]
+                                for m in x["members"][:30]], "widths": [0.55, 0.15, 0.15, 0.15]}]
+        B.append({"t": "note", "text": "MD5 / SHA-1 are in the facts file. Attachments were examined statically; nothing was opened or run."})
+    if r["reasons"]:
+        B += [{"t": "h3", "text": "Why: observations behind the verdict"},
+              {"t": "table", "head": ["Severity", "Observation", "Area", "ATT&CK"],
+               "rows": [[x["severity"], x["text"], x["area"], x["technique"]] for x in r["reasons"][:40]],
+               "widths": [0.11, 0.6, 0.13, 0.16]}]
+    sc = r.get("scope") or {}
+    if sc.get("recipients") or sc.get("link_clients") or sc.get("sender_logins") or sc.get("status"):
+        B += [{"t": "h3", "text": "Delivery scope and activity in the logs"},
+              {"t": "kv", "rows": [[k, v] for k, v in (
+                  ("Recipients found in the logs", ", ".join(sc.get("recipients", [])[:40]) or "—"),
+                  ("Delivery actions", ", ".join(f"{k} {v}" for k, v in (sc.get("status") or {}).items()) or "—"),
+                  ("Clients that reached the link domains / origin", ", ".join(sc.get("link_clients", [])[:30]) or "—"))]}]
+        if sc.get("sender_logins"):
+            B += [{"t": "table", "head": ["Sender login IP", "Logins", "First", "Last", "Client"],
+                   "rows": [[x["ip"], str(x["count"]), x["first"], x["last"], x.get("ua") or ""] for x in sc["sender_logins"][:20]],
+                   "widths": [0.18, 0.08, 0.2, 0.2, 0.34], "mono": [0]}]
+    if r.get("raw_headers"):
+        lines = r["raw_headers"].splitlines()
+        B += [{"t": "h3", "text": "Original headers (as received)"},
+              {"t": "code", "lines": lines[:160] + ([f"… {len(lines) - 160} more lines in the evidence file"] if len(lines) > 160 else [])}]
+    return B
+
+
+def email_report(f, brand):
+    E = f["email"]
+    msgs = E["messages"]
+    ov = E["overall"]
+    m = f["meta"]
+    n = f["narrative"]["sections"]
+    d = _common(f, brand, "email_report")
+    d.update({"series": "E-mail Forensic Examination", "title": f"E-mail Forensic Report: {m['title']}",
+              "subtitle": f"{ov['kind'] or 'E-mail examination'} — {len(msgs)} message{'s' if len(msgs) != 1 else ''} examined",
+              "blurb": n.get("email") or f"Verdict: {ov['verdict']}.", "doc_label": "E-mail Forensic Report", "chapters": []})
+    ch = d["chapters"]
+    flagged_links = sum(1 for r in msgs for x in r["links"] if x["risk"] in ("critical", "high"))
+    flagged_att = sum(1 for r in msgs for x in r["attachments"] if x["risk"] in ("critical", "high"))
+    iocs = [i for i in f["indicators"] if "email" in i["sources"]]
+    prim = msgs[ov.get("primary") or 0] if msgs else None
+    key = [x["text"] for x in (prim["reasons"] if prim else [])[:6]]
+    blocks = [{"t": "verdict", "label": "Overall verdict", "verdict": ov["verdict"], "score": ov.get("score", 0), "kind": ov["kind"],
+               "text": f"{ov['counts'].get('Malicious', 0)} malicious · {ov['counts'].get('Suspicious', 0)} suspicious · "
+                       f"{ov['counts'].get('No malicious indicator found', 0)} without malicious indicators"},
+              {"t": "lead", "text": n.get("email") or ""},
+              {"t": "stats", "items": [["Messages", len(msgs), "examined"], ["Links flagged", flagged_links, "high / critical"],
+                                       ["Attachments flagged", flagged_att, "high / critical"],
+                                       ["Indicators", sum(1 for i in iocs if i["hunt"]), "for blocking & hunting"]]}]
+    if key:
+        blocks += [{"t": "h3", "text": "Key findings" + (f" (message '{prim['subject'][:60]}')" if prim else "")}, {"t": "list", "items": key}]
+    nicm = [r for r in msgs if r["nic"]["claims_gov"] or r["nic"]["imitation"]]
+    if nicm:
+        blocks.append({"t": "callout", "tone": "red" if any(r["nic"]["spoofed"] or r["nic"]["imitation"] or r["nic"]["account_compromise_suspected"]
+                                                            for r in nicm) else "blue",
+                       "title": "Government (NIC) mail",
+                       "text": " ".join(("Spoofed gov.in / nic.in sender in " if r["nic"]["spoofed"] else
+                                         "Government-domain imitation in " if r["nic"]["imitation"] else
+                                         "Genuine NIC mailbox, probably compromised, sent " if r["nic"]["account_compromise_suspected"] else
+                                         "Genuine NIC route for ") + f"'{r['subject'][:50]}'." for r in nicm[:4])})
+    ch.append({"id": "e1", "title": "Executive summary", "short": "Summary", "blocks": blocks})
+    ch.append({"id": "e2", "title": "Case details, scope and evidence", "short": "Evidence", "blocks": [
+        {"t": "kv", "rows": [["Case", m["title"]], ["Register No.", m.get("reg_no") or "—"], ["Reference", m["ref"] or "—"],
+                             ["Mailbox(es)", f["system"] or "—"], ["Examiner", d["author"] or "—"],
+                             ["Examination", f"build #{m['build']}, started {m['started']}, report {m['generated']}"],
+                             ["Type of incident", f["crime_type"]], ["Severity", f["severity"].upper()]]},
+        {"t": "h3", "text": "Questions examined"},
+        {"t": "list", "items": ["Is the message genuine, spoofed or sent from a compromised account?",
+                                "Where did it really come from (origin server and IP) and how was it delivered?",
+                                "What do its links and attachments do?", "Who else received it, and who opened it?",
+                                "Which indicators must be blocked and hunted, and what must be collected next?"]},
+        {"t": "h3", "text": "Evidence register"},
+        {"t": "table", "head": ["ID", "File", "Type", "Size", "SHA-256", "Verified"],
+         "rows": [[e["id"], e["name"] + (f" (in {e['parent']})" if e.get("parent") else ""), e["kind"], _size(e["bytes"]),
+                   e["sha256"], "Yes" if e.get("unchanged") else ("—" if e.get("parent") else "No")] for e in f["evidence"]],
+         "widths": [0.07, 0.26, 0.09, 0.09, 0.39, 0.1], "mono": [4]},
+        {"t": "note", "text": "Each file was hashed (SHA-256) on intake and again after the examination. The examination ran "
+                              "offline: no link was opened, no attachment was run and nothing was looked up on the internet."}]})
+    ch.append({"id": "e3", "title": "Messages examined", "short": "Messages", "blocks": [
+        {"t": "table", "head": ["#", "Date (UTC)", "From", "Subject", "Verdict", "Score"],
+         "rows": [[str(k), r["date"][:16], r["from"], r["subject"][:90], r["verdict"], str(r["score"])] for k, r in enumerate(msgs, 1)],
+         "widths": [0.05, 0.17, 0.24, 0.32, 0.14, 0.08]}]})
+    for k, r in enumerate(msgs[:12], 1):
+        ch.append({"id": f"m{k}", "title": f"Message {k}: {r['subject'][:70] or '(no subject)'}", "short": f"Message {k}",
+                   "blocks": _msg_blocks(r, k)})
+    if len(msgs) > 12:
+        ch[-1]["blocks"].append({"t": "note", "text": f"{len(msgs) - 12} further messages are summarised in chapter 3 and the facts file."})
+    techs = {}
+    for r in msgs:
+        for t in r["techniques"]:
+            techs.setdefault(t["id"], {"name": t["name"], "n": 0})["n"] += 1
+    ch.append({"id": "ei", "title": "Indicators of compromise and ATT&CK", "short": "Indicators", "blocks": [
+        {"t": "table", "head": ["Type", "Indicator (defanged)", "Context", "IoC use", "Seen in"],
+         "rows": [[i["type"], _df(i["value"]), i["context"][:120], "hunt" if i["hunt"] else "record", "; ".join(i["seen_in"])[:120]]
+                  for i in sorted(iocs, key=lambda i: (not i["hunt"], i["type"]))[:120]] or [["—", "—", "no indicators", "", ""]],
+         "widths": [0.08, 0.34, 0.3, 0.1, 0.18], "mono": [1]},
+        {"t": "note", "text": "'hunt' indicators are in the portal's IoC feed and are matched against every log import; Government "
+                              "and impersonated addresses, private and trusted IPs are kept as 'record' only and never blocked."},
+        {"t": "h3", "text": "ATT&CK techniques"},
+        {"t": "table", "head": ["ID", "Technique", "Messages"], "rows": [[t, v["name"], str(v["n"])] for t, v in sorted(techs.items())]
+         or [["—", "no technique mapped", ""]], "widths": [0.18, 0.62, 0.2]}]})
+    c = f["conclusions"]
+    ch.append({"id": "ec", "title": "Conclusions", "short": "Conclusions", "blocks": [
+        {"t": "lead", "text": n.get("conclusion") or ""},
+        {"t": "h3", "text": "Proven by the evidence"}, {"t": "list", "items": c["proven"][:14] or ["Nothing is proven by the evidence alone."]},
+        {"t": "h3", "text": "Supported"}, {"t": "list", "items": c["supported"][:10] or ["—"]},
+        {"t": "h3", "text": "Not determined"}, {"t": "list", "items": c["not_determined"][:14] or ["—"]},
+        {"t": "callout", "tone": "red" if ov["verdict"] == "Malicious" else ("amber" if ov["verdict"] == "Suspicious" else "green"),
+         "title": "Verdict", "text": f["verdict"] + "."}]})
+    ch.append({"id": "ea", "title": "Response actions and lessons", "short": "Actions", "blocks": [
+        {"t": "table", "head": ["Priority", "Action", "Why"], "rows": [[x["priority"], x["action"], x["why"]] for x in f["actions"]],
+         "widths": [0.11, 0.64, 0.25]} if f["actions"] else {"t": "p", "text": "No actions."},
+        {"t": "h3", "text": "Lessons"}, {"t": "list", "items": f["lessons"] or ["—"]}]})
+    blocks = []
+    for p in f["gaps"]:
+        blocks += [{"t": "h3", "text": f"{p['name']} — {p['provided']} of {p['total']} provided"},
+                   {"t": "table", "head": ["Priority", "Evidence", "Provided", "Files"],
+                    "rows": [[i["priority"], i["what"], "Yes" if i["provided"] else "No", ", ".join(i["files"][:4])] for i in p["items"]],
+                    "widths": [0.1, 0.42, 0.12, 0.36]}]
+    ch.append({"id": "eg", "title": "Collection completeness", "short": "Completeness", "blocks": blocks or [{"t": "p", "text": "—"}]})
+    cmds = []
+    for p in f["gaps"]:
+        for i in p["items"]:
+            if not i["provided"] and i["priority"] in ("P1", "P2"):
+                cmds += [{"t": "h3", "text": f"[{i['priority']}] {i['what']}"}, {"t": "p", "text": i["why"]}, {"t": "code", "lines": i["how"]}]
+    if cmds:
+        ch.append({"id": "fa", "title": "Annexure A: how to collect the missing evidence", "short": "Annexure",
+                   "blocks": [{"t": "p", "text": "Collect from the mail service (for NIC mail: through the nodal officer / NIC-CERT), "
+                                                 "hash what you receive and record it in the chain of custody."}] + cmds})
+    return d
+
+
+def _email_chapters_for_case_study(f, ch, n):
+    """Case study chapters 4-9 for an e-mail incident (chapters 1-3 are shared with the system case study)."""
+    msgs = f["email"]["messages"]
+    blocks = [{"t": "lead", "text": n.get("system") or ""}]
+    for k, r in enumerate(msgs[:6], 1):
+        o = r["path"]["origin"]
+        blocks += [{"t": "h3", "text": f"Message {k}: {r['subject'][:80] or '(no subject)'}"},
+                   {"t": "kv", "rows": [["From", f"{r['from_name']} <{r['from']}>".strip()], ["To", ", ".join(r["to"][:8]) or "—"],
+                                        ["Date", r["date"] or r["date_raw"]], ["Origin", f"{o['ip']} ({o.get('rdns') or o.get('from') or ''})" if o else "—"],
+                                        ["SPF / DKIM / DMARC", f"{r['auth']['spf'] or 'none'} / {r['auth']['dkim'] or 'none'} / {r['auth']['dmarc'] or 'none'}"],
+                                        ["Verdict", f"{r['verdict']} — {r['kind']} (score {r['score']})"]]}]
+    ch.append({"id": "c4", "title": "The message and its sender", "short": "The message", "blocks": blocks})
+    rows = [[x["text"], x["area"], x["severity"]] for r in msgs for x in r["reasons"] if x["severity"] in ("critical", "high", "medium")][:40]
+    ch.append({"id": "c5", "title": "Security findings in the e-mail", "short": "Findings", "blocks": [
+        {"t": "lead", "text": n.get("findings") or ""},
+        {"t": "table", "head": ["Finding", "Area", "Severity"], "rows": rows, "widths": [0.68, 0.14, 0.18]} if rows else
+        {"t": "p", "text": "No finding of medium or higher severity."},
+        {"t": "callout", "tone": "amber", "title": "Handling",
+         "text": "Do not forward the mail or open its links and attachments; keep the .eml files and purge the message only after "
+                 "every copy is recorded."}]})
+    ch.append({"id": "c6", "title": "Evidence and proof", "short": "Proof", "blocks": [
+        {"t": "table", "head": ["Evidence", "Source", "Strength"], "rows": [[p["evidence"], p["source"], p["strength"]] for p in f["proof"]],
+         "widths": [0.58, 0.27, 0.15]} if f["proof"] else {"t": "p", "text": "The evidence holds no direct proof items."}]})
+    scope = [[r["subject"][:50], ", ".join((r.get("scope") or {}).get("recipients", [])[:10]) or "—",
+              ", ".join((r.get("scope") or {}).get("link_clients", [])[:8]) or "—"] for r in msgs]
+    ch.append({"id": "c7", "title": "Delivery scope and log coverage", "short": "Scope", "blocks": [
+        {"t": "table", "head": ["Message", "Recipients in the logs", "Clients that reached the links"], "rows": scope,
+         "widths": [0.3, 0.4, 0.3]},
+        {"t": "table", "head": ["Source", "File", "Events", "First", "Last"],
+         "rows": [[c["source"], c["file"], f"{c['events']:,}", c["first"], c["last"]] for c in f["coverage"]],
+         "widths": [0.18, 0.34, 0.12, 0.18, 0.18]} if f["coverage"] else {"t": "note", "text": "No logs were uploaded: the delivery scope "
+                                                                                            "needs the message trace and proxy / DNS logs."}]})
+    inds = [i for i in f["indicators"] if i["hunt"]] + [i for i in f["indicators"] if not i["hunt"]]
+    ch.append({"id": "c8", "title": "Indicators of compromise", "short": "Indicators", "blocks": [
+        {"t": "table", "head": ["Type", "Indicator (defanged)", "Context", "Seen in"],
+         "rows": [[i["type"], _df(i["value"]), i["context"][:140], "; ".join(i["seen_in"]) or "—"] for i in inds[:80]],
+         "widths": [0.1, 0.34, 0.34, 0.22], "mono": [1]} if inds else {"t": "p", "text": "No indicators."}]})
+    ch.append({"id": "c9", "title": "Lessons and open actions", "short": "Lessons", "blocks": [
+        {"t": "lead", "text": n.get("lessons") or ""}, {"t": "list", "items": f["lessons"] or ["—"]},
+        {"t": "h3", "text": "Open actions"},
+        {"t": "table", "head": ["Priority", "Action", "Why"], "rows": [[x["priority"], x["action"], x["why"]] for x in f["actions"]],
+         "widths": [0.11, 0.64, 0.25]}]})
+
+
+# ====================================================================== case register
+
+def register_doc(reg, brand=None):
+    t = _theme(brand)
+    now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    st = reg["stats"]
+    rows = reg["rows"]
+    d = {"kind": "register", "org": t["org"], "author": t["analyst"], "author_role": t["subtitle"], "classification": t["classification"],
+         "ref": "", "system": "", "generated": now, "build": "", "footer": t["footer"], "reg_no": "", "theme": t,
+         "series": "Case Register", "title": "Register of Cases Built in the Portal",
+         "subtitle": f"{st['total']} cases · {st['system']} compromised systems · {st['email']} e-mail incidents",
+         "blurb": "Every case opened in the Case Builder, with its register number, analyst, timings, verdict and reports. "
+                  "Deleted cases stay on the register, marked as deleted.", "doc_label": "Case Register", "chapters": []}
+    d["chapters"].append({"id": "r1", "title": "Summary", "short": "Summary", "blocks": [
+        {"t": "stats", "items": [["Cases", st["total"], "on the register"], ["Completed", st["done"], "reports ready"],
+                                 ["Critical / high", st["critical_high"], "severity"], ["Malicious e-mail", st["malicious_email"], "confirmed"]]},
+        {"t": "table", "head": ["Case type", "Cases"], "rows": [["Compromised system", str(st["system"])], ["E-mail incident", str(st["email"])]],
+         "widths": [0.7, 0.3]}]})
+    d["chapters"].append({"id": "r2", "title": "Register", "short": "Register", "blocks": [
+        {"t": "table", "head": ["Register No.", "Opened", "Case", "Type", "Analyst", "Status", "Severity", "Verdict / crime"],
+         "rows": [[r["reg_no"], r["created"][:16], r["title"][:60] + (f" ({r['ref']})" if r["ref"] else ""),
+                   "E-mail" if r["kind_key"] == "email" else "System", r["actor"] or "—", r["status"], r["severity"] or "—",
+                   r["email_verdict"] or r["crime_type"] or "—"] for r in rows] or [["—"] * 8],
+         "widths": [0.14, 0.12, 0.24, 0.07, 0.1, 0.09, 0.09, 0.15], "mono": [0]}]})
+    det = []
+    for r in rows[:200]:
+        det += [{"t": "h3", "text": f"{r['reg_no']} — {r['title'][:80]}"},
+                {"t": "kv", "rows": [[h, str(r[k])] for k, h in reg["columns"] if r.get(k) not in (None, "")]
+                 + ([["Deleted", f"{r['deleted']} by {r['deleted_by'] or '—'}"]] if r["deleted"] else [])}]
+    d["chapters"].append({"id": "r3", "title": "Case details", "short": "Details", "blocks": det or [{"t": "p", "text": "No cases."}]})
+    return d

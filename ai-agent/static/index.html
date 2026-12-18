@@ -521,6 +521,7 @@
     <button class="btn sm ghost menu-btn" id="menuBtn" aria-label="Menu">☰</button>
     <div><h1 id="pageTitle">SOC Dashboard</h1><div class="sub" id="pageSub">Imported-log security operations at a glance</div></div>
     <div class="spacer"></div>
+    <span class="pill hidden" id="offBadge" style="--c:var(--green)" title="Offline mode: no internet look-ups, AI runs on this machine / LAN, nothing leaves the network">🔒 Offline</span>
     <button class="btn sm ghost" id="themeBtn" title="Toggle light / dark">🌓 Theme</button>
   </div>
 
@@ -663,27 +664,39 @@
 
   <!-- ================= ANALYZE ================= -->
   <section class="page" id="page-builder">
-    <div class="panel"><div class="ph"><b>🧪 New case build — upload the evidence of a compromised system</b><div class="spacer"></div><span class="small" id="bOcr" style="color:#b9c7db"></span></div>
+    <div class="panel"><div class="ph"><b id="bFormHead">🧪 New case build — upload the evidence of a compromised system</b><div class="spacer"></div><span class="small" id="bOcr" style="color:#b9c7db"></span></div>
       <div class="pb">
+        <div class="seg" id="bKindSeg" style="margin-bottom:12px" role="tablist" aria-label="Case type"><button class="active" data-bkind="system">🖥️ Compromised system</button><button data-bkind="email">✉️ E-mail incident (phishing / spoofing / BEC — incl. NIC mail)</button></div>
         <div class="bform">
           <label>Case title *<input id="bTitle" maxlength="160" placeholder="e.g. Finance PC compromise, Oct 2026"></label>
           <label>Reference (CERT-In / FIR / case no.)<input id="bRef" maxlength="120" placeholder="e.g. CIVN-2026-0412"></label>
-          <label>Affected system<input id="bSystem" maxlength="120" placeholder="host name (optional: read from the audit report)"></label>
+          <label><span id="bSysLbl">Affected system</span><input id="bSystem" maxlength="120" placeholder="host name (optional: read from the audit report)"></label>
           <label class="bwide">Notes for the case study<textarea id="bNotes" rows="2" maxlength="4000" placeholder="How it was detected, who reported it, what was done so far…"></textarea></label>
         </div>
-        <label class="drop" id="bDrop" for="bFile"><b>Drop the collected evidence here</b> or click to choose — many files at once<br>
-          <span class="small">Logs (.evtx, syslog, firewall / proxy / DNS / VPN exports, CSV / JSON), KAPE / triage .zip, WinAudit &amp; audit reports, CERT-In notice and other reports (PDF, scanned PDF, HTML, DOCX), screenshots &amp; photos (OCR), phishing e-mail (.eml), memory &amp; disk images. Everything stays on this machine.</span></label>
+        <label class="drop" id="bDrop" for="bFile" style="display:block"><b>Drop the collected evidence here</b> or click to choose — many files at once<br>
+          <span class="small" id="bDropHint">Logs (.evtx, syslog, firewall / proxy / DNS / VPN exports, CSV / JSON), KAPE / triage .zip, WinAudit &amp; audit reports, CERT-In notice and other reports (PDF, scanned PDF, HTML, DOCX), screenshots &amp; photos (OCR), phishing e-mail (.eml), memory &amp; disk images. Everything stays on this machine.</span></label>
         <input type="file" id="bFile" multiple class="hidden">
         <div id="bFiles"></div>
         <div class="row" style="gap:10px;margin-top:10px;flex-wrap:wrap;align-items:center">
           <button class="btn primary" id="bGo">▶ Build case study &amp; forensic report</button>
+          <button class="btn" id="bPaste" type="button" title="Paste the raw headers of a suspicious e-mail (View source / Show original)">📋 Paste e-mail headers</button>
           <label class="small" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="bAi" checked> Local AI writes the narrative (checked against the facts; rules are used when the AI is offline)</label>
           <span class="small muted" id="bUpMsg"></span></div>
       </div></div>
     <div class="panel"><div class="ph"><b>⏱ Builds</b><div class="spacer"></div><span class="small" style="color:#b9c7db">run in the background, one at a time — you can leave this page</span></div>
       <div id="bList"></div></div>
     <div id="bDetail"></div>
-    <div class="panel"><div class="ph"><b>📋 When a system is compromised — what to collect and what forensics to do</b><div class="spacer"></div><a class="btn sm" href="/api/builder/guide.md" download>⬇ Checklist (Markdown)</a></div>
+    <div class="panel"><div class="ph"><b>🗂 Case register — record of every case built in the portal</b><div class="spacer"></div>
+        <a class="btn sm" id="rgCsv" download>⬇ CSV</a><a class="btn sm" id="rgHtml" download>⬇ HTML</a><a class="btn sm primary" id="rgPdf" download>⬇ PDF</a></div>
+      <div class="pb">
+        <div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:10px">
+          <input id="rgQ" placeholder="Search register no., title, reference, system, verdict…" style="flex:1;min-width:220px">
+          <select id="rgKind" aria-label="Case type"><option value="">All case types</option><option value="system">Compromised system</option><option value="email">E-mail incident</option></select>
+          <select id="rgStatus" aria-label="Status"><option value="">Any status</option><option value="done">Done</option><option value="running">Running</option><option value="queued">Queued</option><option value="error">Failed</option><option value="cancelled">Cancelled</option><option value="deleted">Deleted</option></select>
+          <select id="rgYear" aria-label="Year"><option value="">All years</option></select></div>
+        <div class="kgrid" id="rgStats" style="margin-bottom:10px"></div>
+        <div style="overflow-x:auto"><table class="stbl" id="rgTbl"></table></div></div></div>
+    <div class="panel"><div class="ph"><b id="bGuideHead">📋 When a system is compromised — what to collect and what forensics to do</b><div class="spacer"></div><a class="btn sm" id="bGuideMd" href="/api/builder/guide.md" download>⬇ Checklist (Markdown)</a></div>
       <div class="pb" id="bGuide"><span class="muted">Loading…</span></div></div>
   </section>
 
@@ -1163,7 +1176,7 @@ const PAGES = { dashboard: ["SOC Dashboard", "Imported-log security operations a
   forensics: ["Forensics", "The analysis by attack type: what happened, what each device did, what to do and how to investigate"],
   history: ["History & Learning", "Stored analyses and logs, and what the agent has learned from them"],
   caselib: ["Case Library", "Import case reports (PDF / HTML / DOCX / scanned PDF / images) - the type of crime, attack patterns, ATT&CK techniques and indicators are extracted automatically"],
-  builder: ["Case Builder", "Upload the evidence of a compromised system - the case study and forensic report are built in the background"] };
+  builder: ["Case Builder", "Compromised systems and e-mail incidents (incl. NIC mail) - reports are built in the background and recorded in the case register"] };
 function showPage(p) {
   $$("nav button").forEach((b) => b.classList.toggle("active", b.dataset.page === p));
   $$(".page").forEach((s) => s.classList.toggle("active", s.id === "page-" + p));
@@ -1197,6 +1210,7 @@ $("#menuBtn").onclick = () => $("#sidebar").classList.toggle("open");
 /* ---------- status & settings ---------- */
 function renderStatus(s) {
   status = s;
+  $("#offBadge").classList.toggle("hidden", !s.offline_mode);
   $("#signedIn").classList.toggle("hidden", s.login === "none"); $("#signedUser").textContent = s.user || "access token";
   document.body.classList.toggle("nobrand", s.ui_show_branding === false);
   $('nav button[data-page="branding"]').classList.toggle("hidden", !!s.ui_hide_branding_page);
@@ -2302,7 +2316,7 @@ $("#saveQ").onclick = async () => {
 let PACKS = [];
 loaders.packs = async () => {
   PACKS = (await api("/api/hunt/packs")).packs;
-  $("#packs").innerHTML = PACKS.map((p) => `<tr><td class="mono"><a href="https://attack.mitre.org/techniques/${esc(p.technique.replace(".", "/"))}" target="_blank" rel="noopener noreferrer">${esc(p.technique)}</a></td>
+  $("#packs").innerHTML = PACKS.map((p) => `<tr><td class="mono" title="MITRE ATT&amp;CK technique (offline reference)">${esc(p.technique)}</td>
     <td><b>${esc(p.name)}</b>${p.description ? `<div class="small muted">${esc(p.description)}</div>` : ""}</td>
     <td class="mono small">${p.query ? esc(p.query) : '<span class="muted">built-in analytic</span>'}</td>
     <td style="white-space:nowrap"><button class="btn sm primary" data-run="${esc(p.id)}">Run</button>${p.query ? ` <a href="#" class="btn sm" data-q="${esc(p.query)}">Edit</a>` : ""}</td></tr>`).join("");
@@ -3037,7 +3051,29 @@ async function openCaseReport(id) {
   };
 }
 // ------------------------------------------------------------------ Case Builder
-const B = {sel: null, last: 0, pending: [], state: {}, stages: [], guide: null, plat: null, timer: null, ticker: null, busy: false, facts: {}};
+const B = {sel: null, last: 0, pending: [], state: {}, stages: [], guide: null, plat: null, timer: null, ticker: null, busy: false, facts: {}, kind: "system", gkind: null};
+const BKIND = {
+  system: {head: "🧪 New case build — upload the evidence of a compromised system", sys: "Affected system", sysPh: "host name (optional: read from the audit report)",
+    title: "e.g. Finance PC compromise, Oct 2026", go: "▶ Build case study &amp; forensic report",
+    hint: "Logs (.evtx, syslog, firewall / proxy / DNS / VPN exports, CSV / JSON), KAPE / triage .zip, WinAudit &amp; audit reports, CERT-In notice and other reports (PDF, scanned PDF, HTML, DOCX), screenshots &amp; photos (OCR), phishing e-mail (.eml / .msg), memory &amp; disk images. Everything stays on this machine.",
+    guide: "📋 When a system is compromised — what to collect and what forensics to do"},
+  email: {head: "✉️ New e-mail forensic case — phishing, spoofing, BEC, NIC / gov.in mail", sys: "Affected mailbox(es)", sysPh: "e.g. user@dept.gov.in (optional: read from the messages)",
+    title: "e.g. Spoofed MHA advisory to accounts section", go: "▶ Build e-mail forensic report &amp; case study",
+    hint: "The original message as a file: <b>.eml</b> (NIC / Zimbra webmail: ⋯ → Show original → Download, or drag the mail out of Thunderbird / Outlook), Outlook <b>.msg</b>, <b>.mbox</b> exports, or pasted headers. Add the NIC / Zimbra mail logs, message trace, mailbox audit &amp; inbox rules, proxy / DNS logs, the user's report and screenshots for correlation. Attachments are examined statically — never opened. Everything stays on this machine.",
+    guide: "📋 E-mail incident (incl. NIC mail) — what to collect and what forensics to do"}};
+function bSetKind(k) {
+  B.kind = k; const c = BKIND[k];
+  $$("#bKindSeg [data-bkind]").forEach((b) => b.classList.toggle("active", b.dataset.bkind === k));
+  $("#bFormHead").textContent = c.head; $("#bSysLbl").textContent = c.sys; $("#bSystem").placeholder = c.sysPh; $("#bTitle").placeholder = c.title;
+  $("#bGo").innerHTML = c.go; $("#bDropHint").innerHTML = c.hint; $("#bPaste").classList.toggle("hidden", k !== "email");
+  if (B.gkind !== k) { B.gkind = k; B.guide = null; B.plat = null; loadGuide(); }
+}
+$$("#bKindSeg [data-bkind]").forEach((b) => b.onclick = () => bSetKind(b.dataset.bkind));
+$("#bPaste").onclick = () => {
+  const t = prompt("Paste the full original headers (and body if you have it) of the e-mail:");
+  if (!t || !t.trim()) return;
+  const f = new File([t], `pasted-headers-${B.pending.length + 1}.eml`, {type: "message/rfc822"}); addPending([f]);
+};
 const bDur = (s) => { s = Math.max(0, Math.round(s || 0)); return s >= 3600 ? `${Math.floor(s / 3600)}h ${String(Math.floor(s % 3600 / 60)).padStart(2, "0")}m` : s >= 60 ? `${Math.floor(s / 60)}m ${String(s % 60).padStart(2, "0")}s` : `${s}s`; };
 const bSize = (n) => { n = +n || 0; for (const u of ["B", "KB", "MB", "GB", "TB"]) { if (n < 1024 || u === "TB") return u === "B" ? `${n} B` : `${n.toFixed(1)} ${u}`; n /= 1024; } };
 const BST = {draft: ["Draft", "var(--muted)"], queued: ["Queued", "var(--medium)"], running: ["Running", "var(--brand-hi)"], done: ["Done", "var(--green)"],
@@ -3069,7 +3105,7 @@ function iconFor(n) {
   if (/\.evtx$|\.log$|\.jsonl?$|\.cef$|\.csv$|syslog|\.xml$/.test(n)) return "📜";
   if (/\.(png|jpe?g|tiff?|bmp|gif|webp)$/.test(n)) return "🖼️";
   if (/\.(mem|vmem|lime|dmp|raw|e01|dd|img|001|vmdk|vhdx?)$/.test(n)) return "💽";
-  if (/\.zip$/.test(n)) return "🗜️"; if (/\.eml$/.test(n)) return "✉️";
+  if (/\.zip$/.test(n)) return "🗜️"; if (/\.(eml|msg|mbox|emlx)$/.test(n)) return "✉️";
   return "📄";
 }
 function addPending(files) { for (const f of files) { f._icon = iconFor(f.name); B.pending.push(f); } renderPending(); }
@@ -3096,7 +3132,7 @@ $("#bGo").onclick = async () => {
   B.busy = true; $("#bGo").disabled = true;
   const msg = $("#bUpMsg");
   try {
-    const b = await api("/api/builder/create", {title, ref: $("#bRef").value.trim(), system: $("#bSystem").value.trim(), notes: $("#bNotes").value.trim(), use_ai: $("#bAi").checked});
+    const b = await api("/api/builder/create", {title, ref: $("#bRef").value.trim(), system: $("#bSystem").value.trim(), notes: $("#bNotes").value.trim(), use_ai: $("#bAi").checked, kind: B.kind});
     const total = B.pending.reduce((a, f) => a + f.size, 0); let done = 0; const t0 = Date.now();
     for (const [i, f] of B.pending.entries()) {
       msg.textContent = `Uploading ${i + 1}/${B.pending.length}: ${f.name}…`;
@@ -3121,17 +3157,44 @@ async function loadBuilder() {
   const o = d.ocr; $("#bOcr").textContent = o.available ? `OCR: Tesseract (${o.using})` : "OCR not installed — scanned pages and screenshots cannot be read";
   d.builds.forEach(bRemember);
   $("#bList").innerHTML = d.builds.length ? d.builds.map((b) => `<div class="bcard ${b.id === B.sel ? "sel" : ""}" data-bid="${b.id}">
-      <div><div class="t">#${b.id} ${esc(b.title)} ${bPill(b.status)}</div>
-        <div class="m">${esc([b.ref, b.system, b.files != null ? b.files + " evidence files" : "", b.verdict ? `${b.verdict.crime_type} · ${b.verdict.findings} findings · ${b.verdict.indicators} IoCs` : "", b.error ? "⚠ " + b.error : ""].filter(Boolean).join(" · "))}</div></div>
-      <div>${live(b.status) ? `<div class="small">${b.status === "running" ? `<span class="bspin"></span> <span class="bst">${esc(bStageName(b))}</span>` : "waiting for the build before it"} · <span class="bpc">${Math.round(b.pct || 0)}</span>%</div><div class="progress"><i style="width:${b.pct || 0}%"></i></div>` : b.status === "done" ? '<div class="small">✔ case study &amp; forensic report ready</div>' : ""}</div>
+      <div><div class="t">${b.kind === "email" ? "✉️" : "🖥️"} <span class="mono small">${esc(b.reg_no || "#" + b.id)}</span> ${esc(b.title)} ${bPill(b.status)}</div>
+        <div class="m">${esc([b.ref, b.system, b.verdict && b.verdict.email_verdict ? `e-mail: ${b.verdict.email_verdict} (${b.verdict.emails} message${b.verdict.emails === 1 ? "" : "s"})` : "", b.files != null ? b.files + " evidence files" : "", b.verdict ? `${b.verdict.crime_type} · ${b.verdict.findings} findings · ${b.verdict.indicators} IoCs` : "", b.error ? "⚠ " + b.error : ""].filter(Boolean).join(" · "))}</div></div>
+      <div>${live(b.status) ? `<div class="small">${b.status === "running" ? `<span class="bspin"></span> <span class="bst">${esc(bStageName(b))}</span>` : "waiting for the build before it"} · <span class="bpc">${Math.round(b.pct || 0)}</span>%</div><div class="progress"><i style="width:${b.pct || 0}%"></i></div>` : b.status === "done" ? `<div class="small">✔ ${b.kind === "email" ? "e-mail forensic report &amp; case study" : "case study &amp; forensic report"} ready</div>` : ""}</div>
       <div class="btime"><span data-bel="${b.id}">${bDur(b.elapsed)}</span><br><span class="muted" data-beta="${b.id}"></span></div></div>`).join("")
     : '<div class="empty-s">No builds yet — fill in the form, drop the evidence and press Build.</div>';
   $$("#bList [data-bid]").forEach((r) => r.onclick = () => { B.sel = +r.dataset.bid; B.last = 0; loadBuilder(); });
   if (!B.sel && d.builds.length) B.sel = d.builds[0].id;
   if (B.sel) await loadBuild(true); else $("#bDetail").innerHTML = "";
   bTick();
-  if (!B.guide) loadGuide();
+  if (!B.gkind) bSetKind(B.kind); else if (!B.guide) loadGuide();
+  loadRegister();
 }
+
+// ---- case register
+const RG = {t: null};
+function rgQuery() { const p = new URLSearchParams(); for (const [k, id] of [["q", "#rgQ"], ["kind", "#rgKind"], ["status", "#rgStatus"], ["year", "#rgYear"]]) { const v = $(id).value.trim(); if (v) p.set(k, v); } return p; }
+async function loadRegister() {
+  const p = rgQuery(); let d;
+  try { d = await api("/api/builder/register?" + p); } catch (e) { $("#rgTbl").innerHTML = `<tr><td class="muted">${esc(e.message)}</td></tr>`; return; }
+  for (const [id, f] of [["#rgCsv", "csv"], ["#rgHtml", "html"], ["#rgPdf", "pdf"]]) { const q = new URLSearchParams(p); q.set("format", f); $(id).href = "/api/builder/register?" + q; }
+  const yrs = new Set(d.rows.map((r) => (r.created || "").slice(0, 4)).filter(Boolean)), ys = $("#rgYear");
+  for (const y of yrs) if (![...ys.options].some((o) => o.value === y)) ys.add(new Option(y, y));
+  const s = d.stats;
+  $("#rgStats").innerHTML = [["Cases", s.total, "in this view", "var(--brand-hi)"], ["Completed", s.done, "reports ready", "var(--green)"], ["Compromised systems", s.system, "case builds", "var(--medium)"],
+    ["E-mail incidents", s.email, "incl. NIC mail", "var(--orange)"], ["Critical / high", s.critical_high, "severity", "var(--critical)"], ["Malicious e-mails", s.malicious_email, "verdict", "var(--high)"]]
+    .map(([l, v, sub, c]) => `<div class="ktile" style="--kc:${c}"><div class="l">${esc(l)}</div><div class="v">${esc(v)}</div><div class="s">${esc(sub)}</div></div>`).join("");
+  const sev = (x) => x ? `<span class="pill" style="--c:var(--${{critical: "critical", high: "high", medium: "medium"}[x] || "muted"})">${esc(x)}</span>` : "";
+  $("#rgTbl").innerHTML = `<tr><th>Register No.</th><th>Case type</th><th>Case</th><th>System / mailbox</th><th>Opened</th><th>Status</th><th>Type of crime</th><th>Severity</th><th>E-mail verdict</th><th>IoCs</th><th>Analyst</th><th>Reports</th></tr>` +
+    (d.rows.length ? d.rows.map((r) => `<tr class="${r.status === "deleted" ? "muted" : ""}" ${r.status !== "deleted" ? `data-rgb="${r.id}" style="cursor:pointer"` : ""} title="${r.status === "deleted" ? esc("Deleted " + (r.deleted || "") + (r.deleted_by ? " by " + r.deleted_by : "") + " — record kept") : "Open this build"}">
+      <td class="mono nw">${esc(r.reg_no)}</td><td class="nw">${r.kind_key === "email" ? "✉️ E-mail" : "🖥️ System"}</td><td style="min-width:200px"><b>${esc(r.title)}</b>${r.ref ? `<br><span class="small muted">${esc(r.ref)}</span>` : ""}</td>
+      <td class="mono small" style="word-break:break-all;min-width:140px">${esc(r.system)}</td><td class="nw small">${esc((r.created || "").slice(0, 10))}<br>${esc((r.created || "").slice(11, 16))}</td>
+      <td>${r.status === "deleted" ? '<span class="pill" style="--c:var(--muted)">Deleted</span>' : bPill(r.status)}</td><td class="small">${esc(r.crime_type)}</td><td>${sev(r.severity)}</td>
+      <td class="small">${esc(r.email_verdict)}</td><td class="num">${esc(r.indicators)}</td><td class="small">${esc(r.actor)}</td><td class="small">${esc(r.reports)}</td></tr>`).join("")
+      : '<tr><td colspan="12" class="muted">No cases match.</td></tr>');
+  $$("#rgTbl [data-rgb]").forEach((tr) => tr.onclick = () => { B.sel = +tr.dataset.rgb; B.last = 0; loadBuilder(); $("#bDetail").scrollIntoView({behavior: "smooth"}); });
+}
+$("#rgQ").oninput = () => { clearTimeout(RG.t); RG.t = setTimeout(loadRegister, 300); };
+["#rgKind", "#rgStatus", "#rgYear"].forEach((s) => $(s).onchange = loadRegister);
 
 async function loadBuild(full) {
   full = full || !$("#bCon") || +$("#bDetail").dataset.id !== B.sel;
@@ -3163,7 +3226,7 @@ function renderBuild(b) {
       ${["pdf", "html", "md"].filter((f) => b.outputs.includes(`${doc}.${f}`)).map((f) => `<a class="btn sm ${f === "pdf" ? "primary" : ""}" href="/api/builder/file?id=${b.id}&doc=${doc}&format=${f}" download>⬇ ${f.toUpperCase()}</a>`).join("")}
       ${b.outputs.includes(doc + ".pdf") ? `<a class="btn sm" href="/api/builder/file?id=${b.id}&doc=${doc}&format=pdf&inline=1" target="_blank" rel="noopener">👁 View</a>` : ""}</div>`;
   $("#bDetail").dataset.id = b.id;
-  $("#bDetail").innerHTML = `<div class="panel"><div class="ph"><b>#${b.id} ${esc(b.title)}</b> ${bPill(b.status)}<div class="spacer"></div>
+  $("#bDetail").innerHTML = `<div class="panel"><div class="ph"><b>${b.kind === "email" ? "✉️" : "🖥️"} <span class="mono">${esc(b.reg_no || "#" + b.id)}</span> · ${esc(b.title)}</b> ${bPill(b.status)}<div class="spacer"></div>
       ${live(b.status) ? '<button class="btn sm" id="bCancel">■ Cancel</button>' : ""}
       ${["done", "error", "cancelled", "interrupted"].includes(b.status) ? '<button class="btn sm" id="bRerun">↻ Run again</button>' : ""}
       ${!live(b.status) ? '<button class="btn sm" id="bDel" style="color:var(--critical)">🗑 Delete</button>' : ""}</div>
@@ -3178,7 +3241,8 @@ function renderBuild(b) {
       ${b.status === "done" ? `<div class="kgrid" style="margin:10px 0">${[["Type of crime", st.crime_type, st.severity, "var(--orange)"], ["Findings", st.findings, "in the evidence", "var(--critical)"], ["ATT&CK", st.techniques, "techniques", "var(--medium)"], ["Indicators", st.indicators, "for hunting", "var(--green)"], ["Evidence", st.evidence_count, `${fmtN(st.events || 0)} events`, "var(--brand-hi)"], ["Missing P1 evidence", st.gaps_p1, "see completeness", "var(--high)"]]
           .map(([l, v, s, c]) => `<div class="ktile" style="--kc:${c}"><div class="l">${esc(l)}</div><div class="v" style="${typeof v === "string" ? "font-size:16px" : ""}">${esc(v == null ? "–" : v)}</div><div class="s">${esc(s || "")}</div></div>`).join("")}</div>
         <div class="callout" style="margin:8px 0;padding:10px 12px;border-left:4px solid var(--green);background:var(--surface2);border-radius:8px"><b>${esc(st.verdict || "")}</b> · narrative by ${esc(st.narrative_by === "rules" ? "rules (AI offline / off)" : "local AI, fact-checked")}</div>
-        <div style="display:grid;gap:8px;margin:10px 0">${out("case_study", "📘 Case study")}${out("forensic_report", "🔬 Forensic report")}
+        ${st.emails ? `<div class="callout" style="margin:8px 0;padding:10px 12px;border-left:4px solid ${st.email_verdict === "Malicious" ? "var(--critical)" : st.email_verdict === "Suspicious" ? "var(--high)" : "var(--green)"};background:var(--surface2);border-radius:8px">✉️ <b>E-mail verdict: ${esc(st.email_verdict)}</b> · ${st.emails} message${st.emails === 1 ? "" : "s"} examined</div>` : ""}
+        <div style="display:grid;gap:8px;margin:10px 0">${b.outputs.some((o) => o.startsWith("email_report.")) ? out("email_report", "✉️ E-mail forensic report") : ""}${out("case_study", "📘 Case study")}${b.outputs.some((o) => o.startsWith("forensic_report.")) ? out("forensic_report", "🔬 Forensic report") : ""}
           <div class="row" style="gap:6px;flex-wrap:wrap"><b style="min-width:130px">📚 Case Library</b>${b.case_id ? `<button class="btn sm" id="bOpenCase">Open case #${b.case_id}</button>` : ""}<a class="btn sm" href="/api/builder/file?id=${b.id}&doc=facts&format=json" download>⬇ Facts (JSON)</a></div></div>
         <div id="bGaps"></div>` : ""}
       <h3 style="margin:14px 0 6px;font-size:14px">What the backend is doing</h3>
@@ -3190,7 +3254,7 @@ function renderBuild(b) {
   const bind = (id, fn) => { const el = $(id); if (el) el.onclick = fn; };
   bind("#bCancel", async () => { await api("/api/builder/cancel", {id: b.id}); toast("Cancelling…"); loadBuilder(); });
   bind("#bRerun", async () => { try { await api("/api/builder/start", {id: b.id}); B.last = 0; delete B.facts[b.id]; loadBuilder(); } catch (e) { toast("Error: " + e.message); } });
-  bind("#bDel", async () => { if (!confirm("Delete this build, its evidence copy and its reports? (The Case Library case stays.)")) return; await api("/api/builder/delete", {id: b.id}); B.sel = null; loadBuilder(); });
+  bind("#bDel", async () => { if (!confirm("Delete this build's evidence copy and reports? The entry stays in the case register marked as deleted, and the Case Library case stays.")) return; await api("/api/builder/delete", {id: b.id}); B.sel = null; loadBuilder(); });
   bind("#bOpenCase", () => { showPage("caselib"); setTimeout(() => openCaseReport(b.case_id), 300); });
   if (B.facts[b.id]) renderGaps(B.facts[b.id]);
 }
@@ -3211,7 +3275,8 @@ function renderGaps(f) {
 }
 
 async function loadGuide() {
-  try { B.guide = await api("/api/builder/guide"); } catch (e) { $("#bGuide").innerHTML = `<span class="muted">${esc(e.message)}</span>`; return; }
+  const gk = B.gkind || "system"; $("#bGuideHead").textContent = BKIND[gk].guide; $("#bGuideMd").href = "/api/builder/guide.md?kind=" + gk;
+  try { B.guide = B.guide || await api("/api/builder/guide?kind=" + gk); } catch (e) { $("#bGuide").innerHTML = `<span class="muted">${esc(e.message)}</span>`; return; }
   const g = B.guide; B.plat = B.plat || g.platforms[0].id;
   const plat = g.platforms.find((p) => p.id === B.plat);
   $("#bGuide").innerHTML = `<h3 style="margin:0 0 8px;font-size:14px">Golden rules</h3><div class="grules">${g.golden_rules.map((r) => `<div class="grule"><b>${esc(r.title)}</b>${esc(r.text)}</div>`).join("")}</div>

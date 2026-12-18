@@ -103,7 +103,7 @@ class ReputationTests(Isolated):
         cls.srv = ThreadingHTTPServer(("127.0.0.1", 0), FakeIntel)
         threading.Thread(target=cls.srv.serve_forever, daemon=True).start()
         base = f"http://127.0.0.1:{cls.srv.server_address[1]}"
-        cls.cfg = {"abuseipdb_key": "A" * 32, "virustotal_key": "V" * 64, "abuseipdb_url": base + "/abuse",
+        cls.cfg = {"offline_mode": False, "abuseipdb_key": "A" * 32, "virustotal_key": "V" * 64, "abuseipdb_url": base + "/abuse",
                    "virustotal_url": base + "/vt", "virustotal_per_min": 6000, "abuseipdb_per_min": 6000,
                    "reputation_allow_documentation": True}
 
@@ -228,7 +228,8 @@ class ApiHistoryTests(Isolated):
         cfg.update(base_url="http://127.0.0.1:9", access_token="", password_hash="", host="127.0.0.1",
                    keep_uploads=False, history_enabled=True, store_logs=True, learn_from_data=True,
                    abuseipdb_key="A" * 32, virustotal_key="V" * 64, abuseipdb_url=base + "/abuse",
-                   virustotal_url=base + "/vt", virustotal_per_min=6000, reputation_allow_documentation=True)
+                   virustotal_url=base + "/vt", virustotal_per_min=6000, reputation_allow_documentation=True,
+                   offline_mode=False)
         agent.Handler.cfg = cfg
         cls.httpd = ThreadingHTTPServer(("127.0.0.1", 0), agent.Handler)
         threading.Thread(target=cls.httpd.serve_forever, daemon=True).start()
