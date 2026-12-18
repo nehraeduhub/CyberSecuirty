@@ -216,7 +216,7 @@ class EmailBuildTests(Isolated):
 
     def test_email_build_register_and_soft_delete(self):
         b = case_builder.create("NIC phishing wave", "CERT-In test", "officer@dept.gov.in", "", False, "analyst", kind="email")
-        self.assertRegex(b["reg_no"], r"^[A-Z]{1,6}-EM-\d{4}-0001$")
+        self.assertRegex(b["reg_no"], r"^[A-Z]{1,6}-EM-\d{4}-\d{4}$")
         for n, d in (("spoof.eml", SPOOF), ("nic.eml", NIC_COMP), ("zimbra_audit.log", ZIMBRA_LOG)):
             _add(b["id"], n, d)
         sysb = case_builder.create("PC build", "", "PC-1", "", False, "analyst")
@@ -237,7 +237,7 @@ class EmailBuildTests(Isolated):
         self.assertNotIn('href="http://email.gov.in', html, "no live phishing links in the report")
         self.assertNotIn("https://drive-notes", html, "URLs in the message preview are defanged")
         self.assertNotRegex(html, r'(src|href)="https?://', "the report loads nothing from the internet")
-        reg = case_builder.register()
+        reg = case_builder.register(q="NIC phishing wave")
         self.assertEqual(reg["stats"]["email"], 1)
         self.assertEqual(reg["stats"]["malicious_email"], 1)
         case_builder.delete(b["id"], "analyst")
@@ -246,11 +246,43 @@ class EmailBuildTests(Isolated):
         self.assertEqual(rows[b["reg_no"]]["status"], "deleted", "the register keeps deleted cases")
         self.assertEqual(rows[b["reg_no"]]["deleted_by"], "analyst")
         self.assertNotIn(b["id"], [x["id"] for x in case_builder.list_builds()])
-        self.assertEqual(case_builder.register(kind="system")["stats"]["total"], 1)
+        self.assertEqual(case_builder.register(q="PC build", kind="system")["stats"]["total"], 1)
+        self.assertEqual(case_builder.register(q="PC build", kind="email")["stats"]["total"], 0)
         csv = case_builder.register_csv(case_builder.register())
         self.assertIn("Register No.", csv.splitlines()[0])
         doc = case_docs.register_doc(case_builder.register())
         self.assertTrue(doc)
+
+    def test_build_reputation_enrichment(self):
+        calls = []
+
+        def fake(cfg, value, inv=None, force=False):
+            calls.append(value)
+            if value.startswith("10."):
+                raise reputation.RefusedError("private")
+            bad = "203.0.113.77" in value
+            return {"value": value, "type": "ip", "verdict": "malicious" if bad else "no known abuse",
+                    "summary": "OTX: 3 pulses" if bad else "", "cached": False, "checked": "now"}
+        saved = reputation.lookup
+        reputation.lookup = fake
+        try:
+            b = case_builder.create("Rep build", "", "", "", False, "analyst", kind="email")
+            _add(b["id"], "spoof.eml", SPOOF)
+            case_builder.start(b["id"], dict(self.CFG, otx_key="O" * 64, builder_reputation_max=5), "analyst")
+            self.assertTrue(case_builder.wait_idle(240))
+        finally:
+            reputation.lookup = saved
+        g = case_builder.get(b["id"])
+        self.assertEqual(g["status"], "done", g.get("error"))
+        self.assertIn("203.0.113.77", calls)
+        self.assertLessEqual(len(calls), 5)
+        facts = json.loads((case_builder.build_dir(b["id"]) / "out" / "facts.json").read_text(encoding="utf-8"))
+        self.assertEqual(facts["reputation"]["malicious"], 1)
+        ind = next(i for i in facts["indicators"] if i["value"] == "203.0.113.77")
+        self.assertEqual(ind["reputation"]["verdict"], "malicious")
+        html = (case_builder.build_dir(b["id"]) / "out" / "email_report.html").read_text(encoding="utf-8")
+        self.assertIn("Reputation", html)
+        self.assertIn("1 malicious", html)
 
     def test_guide_for_email(self):
         g = compromise_guide.guide("email")
@@ -273,10 +305,14 @@ class OfflineTests(unittest.TestCase):
         with self.assertRaises(agent.LLMError):
             agent._request("http://8.8.8.8/api/tags", dict(cfg, base_url="http://8.8.8.8"))
         cfg.update(virustotal_key="V" * 64, otx_key="O" * 64)
+        self.assertTrue(cfg["reputation_online"], "threat-intel look-ups are the allowed exception by default")
+        self.assertEqual(reputation.providers(cfg), ["otx", "virustotal"])
+        cfg["reputation_online"] = False
         self.assertEqual(reputation.providers(cfg), [])
-        with self.assertRaisesRegex(ValueError, "Offline mode"):
+        with self.assertRaisesRegex(ValueError, "switched off"):
             reputation.lookup(cfg, "203.0.113.9")
         self.assertIn("offline", reputation.otx(cfg, "ip", "203.0.113.9")["error"])
+        self.assertTrue(reputation.allowed(dict(cfg, offline_mode=False)))
 
     def test_ui_and_reports_load_nothing_from_the_internet(self):
         page = (ROOT / "static" / "index.html").read_text(encoding="utf-8")
@@ -311,6 +347,7 @@ class EmailHttpTests(ServerCase):
         self.assertEqual(json.loads(data)["platforms"][0]["id"], "email")
         code, data, _ = self.raw("GET", "/api/status", headers=self.AUTH)
         self.assertTrue(json.loads(data)["offline_mode"])
+        self.assertTrue(json.loads(data)["reputation_online"])
         code, data, _ = post("/api/config", {"base_url": "http://8.8.8.8:11434"})
         self.assertEqual(code, 400, data)
         self.assertIn(b"Offline mode", data)

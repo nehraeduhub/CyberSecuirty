@@ -848,10 +848,14 @@
 
   <!-- ======================= IOCS ======================= -->
   <section class="hpage" id="p-iocs">
+    <div class="card"><h2>🌐 Reputation check <span class="count" id="hRepNote">IP, domain, URL, file hash or CVE from a hunt — checked with your threat-intel sources (OTX, AbuseIPDB, VirusTotal, abuse.ch…). Only public indicators are sent; private and trusted addresses are refused. Malicious results join the local IoC feed and are retro-hunted.</span></h2>
+      <div class="row" style="gap:8px;flex-wrap:wrap"><input id="hRepVal" class="mono" placeholder="e.g. 203.0.113.9, bad-domain.xyz, https://…, SHA-256" style="flex:1;min-width:260px">
+        <button class="btn brand" id="hRepGo" type="button">Check</button><label class="small" style="display:flex;gap:4px;align-items:center"><input type="checkbox" id="hRepForce"> skip cache</label></div>
+      <div id="hRepOut" style="margin-top:8px"></div></div>
     <div class="card"><h2>Indicators found in your history
       <span class="count">offline feeds (config/ioc) + indicators learned from analyst verdicts, matched against every stored event. Trusted networks are never reported.</span>
       <span class="spacer"></span><button class="btn sm brand" id="retroBtn">↻ Retro-hunt everything now</button></h2>
-      <div class="tablewrap"><table><thead><tr><th>Type</th><th>Indicator</th><th>Source</th><th>Description</th><th>Events</th><th>First seen</th><th>Last seen</th></tr></thead><tbody id="iocSum"></tbody></table></div>
+      <div class="tablewrap"><table><thead><tr><th>Type</th><th>Indicator</th><th>Source</th><th>Description</th><th>Events</th><th>First seen</th><th>Last seen</th><th>Reputation</th></tr></thead><tbody id="iocSum"></tbody></table></div>
       <h3>Matching events</h3>
       <div class="tablewrap" style="max-height:420px"><table><thead><tr><th>Time</th><th>Indicator</th><th>Field</th><th>Host</th><th>User</th><th>Source</th><th>Destination</th><th>Event</th><th></th></tr></thead><tbody id="iocHits"></tbody></table></div>
     </div>
@@ -1211,6 +1215,8 @@ $("#menuBtn").onclick = () => $("#sidebar").classList.toggle("open");
 function renderStatus(s) {
   status = s;
   $("#offBadge").classList.toggle("hidden", !s.offline_mode);
+  $("#offBadge").textContent = s.reputation_online ? "🔒 Offline · 🌐 Intel" : "🔒 Offline";
+  $("#offBadge").title = s.reputation_online ? "Offline mode: AI runs on this machine / LAN and nothing external is loaded. Exception: threat-intel reputation look-ups of public indicators (outbound HTTPS to the configured sources)." : "Offline mode: no internet look-ups, AI runs on this machine / LAN, nothing leaves the network";
   $("#signedIn").classList.toggle("hidden", s.login === "none"); $("#signedUser").textContent = s.user || "access token";
   document.body.classList.toggle("nobrand", s.ui_show_branding === false);
   $('nav button[data-page="branding"]').classList.toggle("hidden", !!s.ui_hide_branding_page);
@@ -2353,12 +2359,26 @@ loaders.saved = async () => {
 loaders.iocs = async () => {
   const r = await api("/api/hunt/ioc-hits");
   $("#iocSum").innerHTML = r.summary.length ? r.summary.map((s) => `<tr><td>${esc(s.ioc_type)}</td><td class="mono"><a href="#" data-ent="${s.ioc_type === "ip" ? "ip" : s.ioc_type === "hash" ? "hash" : "domain"}" data-val="${esc(s.ioc_value)}">${esc(s.ioc_value)}</a></td>
-    <td>${esc(s.source)}</td><td class="small">${esc(s.description)}</td><td>${fmtN(s.events)}</td><td class="mono small">${esc(s.first || "")}</td><td class="mono small">${esc(s.last || "")}</td></tr>`).join("")
-    : `<tr><td colspan="7" class="muted">No indicator has been seen in the stored events.</td></tr>`;
+    <td>${esc(s.source)}</td><td class="small">${esc(s.description)}</td><td>${fmtN(s.events)}</td><td class="mono small">${esc(s.first || "")}</td><td class="mono small">${esc(s.last || "")}</td><td><button class="btn sm" type="button" data-hrep="${esc(s.ioc_value)}" title="Reputation look-up">🌐</button></td></tr>`).join("")
+    : `<tr><td colspan="8" class="muted">No indicator has been seen in the stored events.</td></tr>`;
   $("#iocHits").innerHTML = r.hits.map((h) => `<tr><td class="mono small">${esc(h.ts || "")}</td><td class="mono">${esc(h.ioc_value)}</td><td>${esc(h.field)}</td>
     <td>${cell("host", h.host)}</td><td>${cell("user", h.user)}</td><td class="mono">${cell("src_ip", h.src_ip)}</td><td class="mono">${cell("dst_ip", h.dst_ip)}</td>
     <td class="small">${esc((h.message || "").slice(0, 160))}</td><td><a href="#" data-ev="${h.event}">⋯</a></td></tr>`).join("");
 };
+async function hRep(value) {
+  value = (value || "").trim(); if (!value) return;
+  const out = $("#hRepOut"); out.innerHTML = `<span class="muted small">Checking ${esc(value)}…${status?.reputation_providers?.includes("virustotal") ? " (VirusTotal free tier: 4 per minute)" : ""}</span>`;
+  try {
+    const r = await api("/api/reputation/check", {value, force: $("#hRepForce").checked});
+    const col = {malicious: "var(--critical)", suspicious: "var(--high)", "no known abuse": "var(--green)"}[r.verdict] || "var(--muted)";
+    out.innerHTML = `<div style="border-left:4px solid ${col};padding:8px 12px;background:var(--surface2);border-radius:8px"><b class="mono">${esc(r.value)}</b> (${esc(r.type)}) — <b style="color:${col}">${esc(r.verdict)}</b>${r.cached ? ' <span class="tag">cached</span>' : ""}
+      <table style="margin-top:6px">${(r.sources || []).map((x) => `<tr><td><b>${esc(x.label)}</b></td><td>${esc(x.level)}</td><td class="small">${esc(x.text)}</td></tr>`).join("")}</table>
+      ${r.verdict === "malicious" ? '<div class="small" style="margin-top:4px">Added to the local IoC feed — press “Retro-hunt everything now” to search all stored events.</div>' : ""}</div>`;
+  } catch (e) { out.innerHTML = `<span style="color:var(--critical)">${esc(e.message)}</span>`; }
+}
+$("#hRepGo").onclick = () => hRep($("#hRepVal").value);
+$("#hRepVal").onkeydown = (e) => { if (e.key === "Enter") hRep(e.target.value); };
+$("#iocSum").addEventListener("click", (e) => { const b = e.target.closest("[data-hrep]"); if (b) { $("#hRepVal").value = b.dataset.hrep; hRep(b.dataset.hrep); $("#hRepOut").scrollIntoView({behavior: "smooth", block: "center"}); } });
 $("#retroBtn").onclick = async () => {
   const b = $("#retroBtn"); b.disabled = true; b.innerHTML = '<span class="spin"></span> Matching…';
   try { const r = await api("/api/hunt/retro", {}); toast(`${fmtN(r.indicators)} indicators checked; ${fmtN(r.new)} new matches${r.trusted_skipped ? `; ${r.trusted_skipped} trusted / private indicators skipped` : ""}`); loaders.iocs(); }

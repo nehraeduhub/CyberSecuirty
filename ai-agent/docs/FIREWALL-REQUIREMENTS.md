@@ -1,0 +1,70 @@
+# Firewall requirements for the SOC portal
+
+The deployment server (**PORTAL**) needs the rules below so every portal feature works.
+Everything else to and from PORTAL is denied. The spreadsheet version, with a status column for the firewall
+team, is [`Firewall-Requirements-SOC-Portal.xlsx`](Firewall-Requirements-SOC-Portal.xlsx).
+
+Offline mode stays on. The AI runs on PORTAL or your LAN, and the UI and reports load nothing from the internet.
+The one internet exception is the **threat-intel reputation look-up** (`reputation_online: true`). It sends only
+public indicators (IPs, domains, URLs, hashes and CVE ids) over HTTPS to the sources you have API keys for.
+
+## Address objects
+
+| Object | What it is |
+|---|---|
+| `PORTAL` | Deployment server (this portal) |
+| `SOC_LAN` | Analyst workstations / SOC room LAN |
+| `ADMIN_PC` | Server administrator workstation(s) |
+| `DNS_INT` | Internal DNS resolver(s) |
+| `NTP_INT` | Internal NTP server |
+| `PROXY` | Outbound web proxy (if used) |
+| `AI_HOST` | Local AI server (Ollama / LM Studio), if not on PORTAL |
+| `MON_DEVICES` | Devices in Systems Monitor (servers, firewalls, switches) |
+| `TI_FQDNS` | Threat-intel FQDN group (see rules R10-R17) — api.abuseipdb.com, www.virustotal.com, otx.alienvault.com, urlhaus-api.abuse.ch, threatfox-api.abuse.ch, mb-api.abuse.ch, checkurl.phishtank.com, cve.circl.lu |
+
+## Rules
+
+| Rule | Priority | Direction | Source | Destination | Port | Protocol | Purpose | Setting |
+|---|---|---|---|---|---|---|---|---|
+| R01 | Required | Inbound | SOC_LAN | PORTAL | 8787 | TCP | Portal web UI, API, log / evidence uploads, Case Builder, reports, browser SSH (WebSocket) | `port: 8787, host: "0.0.0.0"` |
+| R02 | Required if feature used | Inbound | SOC_LAN | PORTAL | 80 | TCP | Redirect http:// to https:// | `http_redirect_port: 80` |
+| R03 | Required | Inbound | ADMIN_PC | PORTAL | 22 | TCP | Server administration (SSH), updates, backups | `-` |
+| R04 | Not required (live logs off) | Inbound | SIEM | PORTAL | 8787 | TCP | Live ingest API /api/live/ingest | `live_enabled: false` |
+| R05 | Not required (live logs off) | Inbound | SIEM | PORTAL | 5514 | UDP+TCP | Live syslog receiver | `live_syslog_port: 0` |
+| R10 | Required if feature used | Outbound | PORTAL (or PROXY) | api.abuseipdb.com | 443 | TCP (HTTPS) | Reputation: AbuseIPDB (IP) | `abuseipdb_key` |
+| R11 | Required if feature used | Outbound | PORTAL (or PROXY) | www.virustotal.com | 443 | TCP (HTTPS) | Reputation: VirusTotal (IP, domain, URL, hash) | `virustotal_key` |
+| R12 | Required if feature used | Outbound | PORTAL (or PROXY) | otx.alienvault.com | 443 | TCP (HTTPS) | Reputation: AlienVault OTX (IP, domain, URL, hash) | `otx_key` |
+| R13 | Required if feature used | Outbound | PORTAL (or PROXY) | urlhaus-api.abuse.ch | 443 | TCP (HTTPS) | Reputation: URLhaus (URL, domain, IP, hash) | `abusech_key` |
+| R14 | Required if feature used | Outbound | PORTAL (or PROXY) | threatfox-api.abuse.ch | 443 | TCP (HTTPS) | Reputation: ThreatFox (IoCs) | `abusech_key` |
+| R15 | Required if feature used | Outbound | PORTAL (or PROXY) | mb-api.abuse.ch | 443 | TCP (HTTPS) | Reputation: MalwareBazaar (file hashes) | `abusech_key` |
+| R16 | Required if feature used | Outbound | PORTAL (or PROXY) | checkurl.phishtank.com | 443 | TCP (HTTPS) | Reputation: PhishTank (URLs) | `phishtank_enabled: true` |
+| R17 | Required if feature used | Outbound | PORTAL (or PROXY) | cve.circl.lu | 443 | TCP (HTTPS) | CVE details (CIRCL) | `circl_enabled: true` |
+| R18 | Required | Outbound | PORTAL | DNS_INT | 53 | UDP+TCP | Name resolution for the threat-intel hosts | `-` |
+| R19 | Required | Outbound | PORTAL | NTP_INT | 123 | UDP | Time sync: evidence hashing time, timelines, report dates | `-` |
+| R20 | Required if feature used | Outbound | PORTAL | PROXY | 3128 / 8080 (your proxy) | TCP | Threat-intel look-ups through the corporate proxy | `env HTTPS_PROXY=http://PROXY:port` |
+| R21 | Required if feature used | Outbound | PORTAL | AI_HOST | 11434 | TCP | Local AI (Ollama). LM Studio: 1234, llama.cpp: 8080 | `base_url: "http://AI_HOST:11434"` |
+| R22 | Required if feature used | Outbound | PORTAL | MON_DEVICES | ICMP echo + 443, 80, 22, 3389 (+ device check ports) | ICMP + TCP | Systems Monitor up / down checks | `monitor_enabled: true` |
+| R23 | Required if feature used | Outbound | PORTAL | MON_DEVICES | 22 (device SSH port) | TCP | Browser SSH from the portal to monitored devices | `device ssh_port` |
+| R30 | Optional (install / update only) | Outbound | PORTAL | github.com, codeload.github.com | 443 | TCP (HTTPS) | Portal updates (git pull) | `-` |
+| R31 | Optional (install / update only) | Outbound | PORTAL | pypi.org, files.pythonhosted.org | 443 | TCP (HTTPS) | Python package for PDF reports (reportlab) | `-` |
+| R32 | Optional (install / update only) | Outbound | PORTAL | OS package mirror (e.g. archive.ubuntu.com, security.ubuntu.com) | 80, 443 | TCP | OS packages: tesseract-ocr (OCR), openssh-client, OS security updates | `-` |
+| R99 | Required | Outbound | PORTAL | any (internet) | any | any | Default deny: everything else from the portal | `offline_mode: true` |
+| R98 | Required | Inbound | any (internet) | PORTAL | any | any | Default deny: the portal is never published to the internet | `-` |
+
+Use **FQDN objects** for the threat-intel hosts. These services sit behind CDNs and their IP addresses change.
+If PORTAL must use the corporate proxy, set `HTTPS_PROXY=http://PROXY:port` in the portal's service
+environment (rule R20). Then either exclude the threat-intel hosts from TLS inspection, or add the proxy CA to
+the server's CA store.
+
+## Checks after the rules are in place
+
+| # | Check | Command / action | Expected |
+|---|---|---|---|
+| 1 | Portal reachable from SOC LAN | `From an analyst PC: open http(s)://PORTAL:8787` | Login page; top bar shows '🔒 Offline · 🌐 Intel' |
+| 2 | Threat-intel reachable | `curl -sS -o /dev/null -w '%{http_code}\n' https://otx.alienvault.com/api/v1/pulses/subscribed` | 401 or 403 (reached the service; no key in this test). Timeout = blocked |
+| 3 | Every TI host | `for h in api.abuseipdb.com www.virustotal.com otx.alienvault.com urlhaus-api.abuse.ch threatfox-api.abuse.ch mb-api.abuse.ch checkurl.phishtank.com cve.circl.lu; do curl -s -o /dev/null -m 8 -w "$h %{http_code}\n" https://$h/; done` | An HTTP code for each host (not 000) |
+| 4 | Through a proxy | `HTTPS_PROXY=http://PROXY:3128 curl -sI https://www.virustotal.com` | HTTP response; then add HTTPS_PROXY to the portal's service environment |
+| 5 | Portal look-up | `Threat Hunting → Indicators (retro-hunt) → Reputation check → enter 8.8.8.8 → Check` | Verdict with one row per configured source |
+| 6 | Default deny works | `curl -m 5 https://example.com` | Blocked / timeout |
+| 7 | Local AI | `curl -s http://AI_HOST:11434/api/tags` | JSON model list (skip if AI runs on PORTAL) |
+| 8 | Time sync | `timedatectl | grep synchronized` | System clock synchronized: yes |

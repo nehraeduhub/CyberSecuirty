@@ -294,9 +294,10 @@ def forensic_report(f, brand):
     ch.append({"id": "f6", "title": "Timeline of events", "short": "Timeline", "blocks": [
         {"t": "table", "head": ["Date", "Event", "Source"], "rows": [[t["date"], t["event"], t["source"]] for t in f["timeline"]],
          "widths": [0.2, 0.6, 0.2]} if f["timeline"] else {"t": "p", "text": "No dated events."}]})
-    blocks = [{"t": "table", "head": ["Type", "Indicator", "Named in", "Found in the evidence"],
-               "rows": [[i["type"], i["value"], ", ".join(i["sources"]), "; ".join(i["seen_in"]) or "not found"]
-                        for i in f["indicators"] if i["hunt"] or i["seen_in_evidence"]][:100], "widths": [0.1, 0.34, 0.18, 0.38]}]
+    blocks = [{"t": "table", "head": ["Type", "Indicator", "Named in", "Found in the evidence", "Reputation"],
+               "rows": [[i["type"], i["value"], ", ".join(i["sources"]), "; ".join(i["seen_in"]) or "not found", _rep(i)]
+                        for i in f["indicators"] if i["hunt"] or i["seen_in_evidence"]][:100], "widths": [0.1, 0.3, 0.15, 0.3, 0.15]}]
+    blocks += _rep_note(f)
     for evid, hits in f["image_hits"].items():
         e = next((x for x in f["evidence"] if x["id"] == evid), {"name": evid})
         if hits:
@@ -687,6 +688,22 @@ def to_pdf(doc, brand=None):
 
 # ====================================================================== e-mail forensic report
 
+def _rep(i):
+    r = i.get("reputation") or {}
+    return r.get("verdict") or ("—" if not i.get("hunt") else "not checked")
+
+
+def _rep_note(f):
+    r = f.get("reputation") or {}
+    if r.get("checked"):
+        return [{"t": "note", "text": f"Reputation: {r['checked']} indicator(s) checked with {', '.join(r.get('providers') or [])}: "
+                                      f"{r.get('malicious', 0)} malicious, {r.get('suspicious', 0)} suspicious. Only public "
+                                      "indicators were sent. Reputation is context and never changes a finding's severity."}]
+    if r.get("note"):
+        return [{"t": "note", "text": f"Reputation look-ups: {r['note']}."}]
+    return []
+
+
 def _df(v):
     """Defang for printed indicators (hxxp, [.]) so nothing in the report is clickable."""
     try:
@@ -892,10 +909,11 @@ def email_report(f, brand):
         for t in r["techniques"]:
             techs.setdefault(t["id"], {"name": t["name"], "n": 0})["n"] += 1
     ch.append({"id": "ei", "title": "Indicators of compromise and ATT&CK", "short": "Indicators", "blocks": [
-        {"t": "table", "head": ["Type", "Indicator (defanged)", "Context", "IoC use", "Seen in"],
-         "rows": [[i["type"], _df(i["value"]), i["context"][:120], "hunt" if i["hunt"] else "record", "; ".join(i["seen_in"])[:120]]
-                  for i in sorted(iocs, key=lambda i: (not i["hunt"], i["type"]))[:120]] or [["—", "—", "no indicators", "", ""]],
-         "widths": [0.08, 0.34, 0.3, 0.1, 0.18], "mono": [1]},
+        {"t": "table", "head": ["Type", "Indicator (defanged)", "Context", "IoC use", "Seen in", "Reputation"],
+         "rows": [[i["type"], _df(i["value"]), i["context"][:120], "hunt" if i["hunt"] else "record", "; ".join(i["seen_in"])[:120], _rep(i)]
+                  for i in sorted(iocs, key=lambda i: (not i["hunt"], i["type"]))[:120]] or [["—", "—", "no indicators", "", "", ""]],
+         "widths": [0.08, 0.3, 0.26, 0.08, 0.16, 0.12], "mono": [1]},
+        *_rep_note(f),
         {"t": "note", "text": "'hunt' indicators are in the portal's IoC feed and are matched against every log import; Government "
                               "and impersonated addresses, private and trusted IPs are kept as 'record' only and never blocked."},
         {"t": "h3", "text": "ATT&CK techniques"},
@@ -966,9 +984,9 @@ def _email_chapters_for_case_study(f, ch, n):
                                                                                             "needs the message trace and proxy / DNS logs."}]})
     inds = [i for i in f["indicators"] if i["hunt"]] + [i for i in f["indicators"] if not i["hunt"]]
     ch.append({"id": "c8", "title": "Indicators of compromise", "short": "Indicators", "blocks": [
-        {"t": "table", "head": ["Type", "Indicator (defanged)", "Context", "Seen in"],
-         "rows": [[i["type"], _df(i["value"]), i["context"][:140], "; ".join(i["seen_in"]) or "—"] for i in inds[:80]],
-         "widths": [0.1, 0.34, 0.34, 0.22], "mono": [1]} if inds else {"t": "p", "text": "No indicators."}]})
+        {"t": "table", "head": ["Type", "Indicator (defanged)", "Context", "Seen in", "Reputation"],
+         "rows": [[i["type"], _df(i["value"]), i["context"][:140], "; ".join(i["seen_in"]) or "—", _rep(i)] for i in inds[:80]],
+         "widths": [0.1, 0.3, 0.3, 0.18, 0.12], "mono": [1]} if inds else {"t": "p", "text": "No indicators."}, *_rep_note(f)]})
     ch.append({"id": "c9", "title": "Lessons and open actions", "short": "Lessons", "blocks": [
         {"t": "lead", "text": n.get("lessons") or ""}, {"t": "list", "items": f["lessons"] or ["—"]},
         {"t": "h3", "text": "Open actions"},

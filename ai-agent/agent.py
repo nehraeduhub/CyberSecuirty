@@ -89,7 +89,10 @@ DEFAULTS = {
     "history_max_days": 0,    # delete analyses older than this (0 = keep until deleted)
     "history_max_gb": 20,     # delete the oldest analyses when history exceeds this size (0 = no limit)
     "learn_from_data": True,  # use analyst verdicts, learned indicators and earlier sightings
-    "offline_mode": True,     # fully offline: no internet look-ups, AI server must be on this machine / your LAN
+    "offline_mode": True,     # offline: AI server must be on this machine / your LAN, UI and reports load nothing external
+    "reputation_online": True,  # the one exception: threat-intel look-ups of public indicators (needs outbound HTTPS)
+    "builder_reputation": True,  # Case Builder looks up the case indicators automatically
+    "builder_reputation_max": 25,  # at most this many indicators per build (cached results are free)
     "abuseipdb_key": "",      # reputation look-ups (optional, sent only when you ask): abuseipdb.com
     "virustotal_key": "",     # virustotal.com (free key: 4 look-ups/minute, 500/day)
     "otx_key": "",            # AlienVault OTX (otx.alienvault.com, free key) - shown first
@@ -1141,7 +1144,7 @@ class Handler(BaseHTTPRequestHandler):
         info = {"version": VERSION, "provider": cfg["provider"], "base_url": cfg["base_url"],
                 "model": cfg["model"], "temperature": cfg["temperature"],
                 "has_api_key": bool(cfg.get("api_key")), "pdf": report_pdf.AVAILABLE,
-                "offline_mode": bool(cfg.get("offline_mode", True)),
+                "offline_mode": bool(cfg.get("offline_mode", True)), "reputation_online": reputation.allowed(cfg),
                 "num_ctx": cfg["num_ctx"], "num_predict": cfg["num_predict"], "num_thread": cfg["num_thread"],
                 "is_root": hasattr(os, "geteuid") and os.geteuid() == 0,
                 "platform": sys.platform, "branding": _public_branding(),

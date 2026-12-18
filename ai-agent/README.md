@@ -11,14 +11,28 @@ IDS, proxy, DNS, EDR, web) and it will:
 - let a **local, uncensored AI model** investigate the evidence
 - produce a **branded 15-section A4 PDF report**
 
-Nothing leaves your machine. **Offline mode is on by default** (`"offline_mode": true`):
-- internet reputation look-ups are switched off
+**Offline mode is on by default** (`"offline_mode": true`):
 - the AI server must run on this machine or your LAN (a public AI address is refused)
 - the web UI and every report load nothing from the internet (fonts, logos and scripts are built in)
 
-A green **🔒 Offline** badge in the top bar shows the mode. To use the optional reputation look-ups, set
-`"offline_mode": false` in `config.json`. They send only public indicators (IPs, domains, URLs, hashes,
-CVE IDs) to the sources you enable, and only when you ask.
+The one exception is **threat-intel reputation look-ups** (`"reputation_online": true`, the default). They use
+the API keys saved in Settings (OTX, AbuseIPDB, VirusTotal, abuse.ch, PhishTank, CIRCL). Only public
+indicators (IPs, domains, URLs, hashes, CVE IDs) are sent; private and Trusted Networks addresses are refused.
+
+The top bar shows **🔒 Offline · 🌐 Intel**. Set `"reputation_online": false` for a fully air-gapped portal.
+
+Where look-ups are used:
+- **Log Analysis**: the reputation card (click, or automatic with `reputation_auto`)
+- **Case Builder**: the case's hunt indicators are looked up automatically (`builder_reputation`, at most
+  `builder_reputation_max` = 25 per build, cached for 24 h). The verdicts appear in the Reputation column
+  of the forensic, e-mail and case-study reports.
+- **Threat Hunting → Indicators (retro-hunt)**: a Reputation check box, and a 🌐 button on every indicator
+
+Malicious results join the local IoC feed, which is matched in every later import and retro-hunt.
+
+🧱 Firewall rules the deployment server needs: [docs/FIREWALL-REQUIREMENTS.md](docs/FIREWALL-REQUIREMENTS.md).
+The same rules, with a status column for the firewall team, are in
+[docs/Firewall-Requirements-SOC-Portal.xlsx](docs/Firewall-Requirements-SOC-Portal.xlsx).
 
 📘 **Full guide: [docs/SIEM-ANALYSIS-GUIDE.md](docs/SIEM-ANALYSIS-GUIDE.md)** · 🐧 CPU-only Linux setup: [docs/LINUX-GUIDE.md](docs/LINUX-GUIDE.md)
 

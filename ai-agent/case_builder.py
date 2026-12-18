@@ -930,6 +930,7 @@ class Run:
         self.stage("correlate")
         self.facts.update(correlate(self))
         f = self.facts
+        self.reputation()
         self.log(f"Timeline {len(f['timeline'])} entries, {len(f['techniques'])} ATT&CK techniques across "
                  f"{len(f['tactics'])} tactics, {sum(1 for i in f['indicators'] if i['hunt'])} indicators "
                  f"({sum(1 for i in f['indicators'] if i['seen_in_evidence'])} seen in the evidence)")
@@ -937,6 +938,57 @@ class Run:
         self.log(f"Evidence completeness: {sum(p['provided'] for p in f['gaps'])}/{sum(p['total'] for p in f['gaps'])} "
                  f"checklist items provided" + (f"; missing P1: {', '.join(i['what'] for i in miss[:6])}" if miss else ""))
         self.progress(1.0)
+
+    def reputation(self):
+        """Look up the case's public hunt indicators with the configured threat-intel sources (cached, throttled)."""
+        import reputation
+        import trust
+        f = self.facts
+        f["reputation"] = {"checked": 0, "malicious": 0, "suspicious": 0, "providers": [], "note": ""}
+        if not self.cfg.get("builder_reputation", True):
+            f["reputation"]["note"] = "switched off (builder_reputation)"
+            return
+        have = reputation.providers(self.cfg)
+        if not have:
+            f["reputation"]["note"] = ("switched off (offline mode)" if not reputation.allowed(self.cfg)
+                                       else "no threat-intel API key configured")
+            self.log(f"Reputation look-ups skipped: {f['reputation']['note']}")
+            return
+        cands = [i for i in f["indicators"] if i["hunt"] and i["type"] in ("ip", "domain", "url", "hash", "sha256", "md5", "sha1")]
+        cands = cands[:max(0, int(self.cfg.get("builder_reputation_max", 25) or 0))]
+        if not cands:
+            return
+        inv = trust.Inventory.load()
+        self.log(f"Reputation look-ups for {len(cands)} indicators ({', '.join(reputation.SOURCES[p][0] for p in have)}); "
+                 "only public indicators are sent")
+        rep = f["reputation"]
+        rep["providers"] = [reputation.SOURCES[p][0] for p in have]
+        for n, i in enumerate(cands):
+            self.check()
+            try:
+                res = reputation.lookup(self.cfg, i["value"], inv)
+            except reputation.RefusedError:
+                continue
+            except ValueError as e:
+                self.log(f"  {i['value']}: {e}", "warn")
+                continue
+            i["reputation"] = {"verdict": res["verdict"], "summary": (res.get("summary") or "")[:300],
+                               "checked": res.get("checked", ""), "cached": bool(res.get("cached"))}
+            rep["checked"] += 1
+            if res["verdict"] in ("malicious", "suspicious"):
+                rep[res["verdict"]] += 1
+                self.log(f"  {i['value']}: {res['verdict'].upper()} - {res.get('summary', '')[:160]}", "warn")
+            else:
+                self.log(f"  {i['value']}: {res['verdict']}" + (" (cached)" if res.get("cached") else ""), "debug")
+            if self.cfg.get("learn_from_data", True):
+                try:
+                    import memory
+                    memory.learn_reputation(res, self.actor)
+                except Exception:  # noqa: BLE001
+                    pass
+            self.progress((n + 1) / len(cands))
+        self.log(f"Reputation: {rep['checked']} checked, {rep['malicious']} malicious, {rep['suspicious']} suspicious"
+                 + ("; malicious ones joined the local IoC feed (matched in every import and retro-hunt)" if rep["malicious"] else ""))
 
     # --------------------------------------------------------------- stage: ai
     def s_ai(self):
