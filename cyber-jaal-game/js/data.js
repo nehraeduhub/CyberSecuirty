@@ -41,14 +41,16 @@ const PART=n=>Math.min(9,Math.floor((n-1)/10)),SFIRST=k=>k*10+1,SLAST=k=>k===9?1
 const PCOL=["#38bdf8","#f2c14e","#f97316","#ec4899","#84cc16","#a78bfa","#22d3ee","#fb7185","#facc15","#ef4444"];
 const PNAME=SNAME.map((s,k)=>`STAGE ${String(k+1).padStart(2,"0")} – ${s[0]}`);
 const BOSS=[10,20,30,40,50,60,70,80,90,101];
-/* SAMPLE: Level 21 (Digital Arrest, story narration + game) is open to play now, in Hindi only */
-const SAMPLE=window.CJ&&CJ.lang==="en"?[]:[21];
+/* SAMPLE: the book's first 10 stories (chapters 1-10), each a voiced story and then its level, open now in Hindi only.
+   BOOK[k] = the level of chapter k+1 */
+const BOOK=[21,31,33,61,62,51,52,49,32,40];
+const SAMPLE=window.CJ&&CJ.lang==="en"?[]:BOOK.slice();
 const PLAYABLE=[1,2,3,4,5,6,7,8,9,10].concat(SAMPLE);
 /* the hook line of each level, shown on the level board (a teaser, not the answer) */
 const TEASE={1:"आज रात बिजली कट जाएगी…?",2:"पासवर्ड आज ही बदलें!",3:"आपने 25 लाख जीते हैं!",4:"घर बैठे ₹40,000 महीना",5:"आपका खाता आज बंद हो जाएगा",
- 6:"बस वह 6 अंकों वाला नंबर बता दीजिए",7:"₹24,999 कट गए… आप नहीं थे?",8:"गूगल पर मिला ‘हेल्पलाइन’ नंबर",9:"सरकार दे रही है मुफ़्त रिचार्ज!",21:"आप डिजिटल अरेस्ट में हैं, फोन मत काटिए",10:"एक रात, चार हमले… और गिरोह का सरगना"};
+ 6:"बस वह 6 अंकों वाला नंबर बता दीजिए",7:"₹24,999 कट गए… आप नहीं थे?",8:"गूगल पर मिला ‘हेल्पलाइन’ नंबर",9:"सरकार दे रही है मुफ़्त रिचार्ज!",21:"आप डिजिटल अरेस्ट में हैं, फोन मत काटिए",31:"एक फ्रेंड रिक्वेस्ट… और महीनों की बातचीत",32:"‘सिमरन’ बस थोड़ा-सा जानना चाहती है",33:"रात 11 बजे… एक अनजान वीडियो कॉल",40:"दो हफ़्ते में 325 फ्रेंड रिक्वेस्ट",49:"जो बात सिर्फ़ फोन पर हुई, वो उन्हें कैसे पता?",51:"गलती से तुम्हारे नंबर पर कोड चला गया",52:"8th CPC Salary Calculator डाउनलोड करें",61:"IPS अधिकारी का वीडियो: घर बैठे ₹30,000",62:"पापा… मैं मुसीबत में हूँ",10:"एक रात, चार हमले… और गिरोह का सरगना"};
 /* each playable level: [chapters, minutes] (the level files load only when a level starts) */
 const META=Object.fromEntries(PLAYABLE.map(n=>[n,[9,n===21?10:11]]));
 const RANKS=[[0,"रिक्रूट"],[300,"साइबर कैडेट"],[900,"साइबर स्काउट"],[2000,"साइबर रक्षक"],[4000,"साइबर कमांडो"],[8000,"साइबर जनरल"]];
-return {SAMPLE,META,TEASE,STAGES,CRIME,SNAME,PART,SFIRST,SLAST,PCOL,PNAME,BOSS,PLAYABLE,RANKS};
+return {BOOK,SAMPLE,META,TEASE,STAGES,CRIME,SNAME,PART,SFIRST,SLAST,PCOL,PNAME,BOSS,PLAYABLE,RANKS};
 })();

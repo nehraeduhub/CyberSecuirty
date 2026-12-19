@@ -1,17 +1,24 @@
-"""Builds one chapter of the 'साइबर जाल' audio series from chNN/script.json:
-the narration in RJ Nehra's cloned voice (XTTS-v2 via ../cyber-jaal-game/tools/story/clone.py), voice directions as
-small changes of speed, pitch and level, scene-by-scene background music and sound effects (all generated here, no
-outside music), then chNN/audio.mp3 and chNN/script.md (the recording script with timestamps and directions).
+"""Builds one chapter of the 'साइबर जाल' audio series from chNN/script.json, then chNN/audio.mp3 and chNN/script.md
+(the recording script with timestamps and directions). With "level" in the script it also writes the game's story:
+../cyber-jaal-game/audio/storyN.mp3 and js/storyN.js (lines with times, for the story player's subtitles and pictures).
 
-Usage: XTTS_PY=/path/to/python-with-coqui-tts python3 build.py 01
-The voice sample is read from ../cyber-jaal-game/tools/story/.voice/ref.wav (kept out of git)."""
+Voices, by each line's "who" (free voices the author chose from samples/voices):
+  nar (default) - Piper hi_IN pratham, male: the storyteller (sample 02)
+  f             - Piper hi_IN priyamvada, female (sample 03)
+  x             - Meta MMS-TTS Hindi, male: the criminals and other men (sample 08)
+  me            - the author's cloned voice (XTTS-v2), no longer used
+Voice directions (tag) are small changes of speed, pitch and level; music is generated here (no outside music).
+
+Usage: python3 build.py 01
+  needs piper-tts (system python); MMS_PY = a python with transformers + torch (for who "x"); XTTS_PY only for "me"."""
 import json, os, sys, subprocess, hashlib, wave
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-STORY = os.path.join(HERE, "..", "cyber-jaal-game", "tools", "story")
+GAME = os.path.join(HERE, "..", "cyber-jaal-game")
+STORY = os.path.join(GAME, "tools", "story"); VDIR = os.path.join(GAME, "tools", "voice", ".voices")
 REF = os.path.join(STORY, ".voice", "ref.wav")
-XTTS_PY = os.environ.get("XTTS_PY", "python3")
+XTTS_PY = os.environ.get("XTTS_PY", "python3"); MMS_PY = os.environ.get("MMS_PY", "python3")
 CH = sys.argv[1]; D = os.path.join(HERE, f"ch{CH}"); S = json.load(open(os.path.join(D, "script.json"), encoding="utf-8"))
 if S.get("plain"):   # plain mode: the voice over one light music bed, no sound effects or phone-line voice
     for ln in S["lines"]:
@@ -19,53 +26,74 @@ if S.get("plain"):   # plain mode: the voice over one light music bed, no sound 
     S["lines"][0]["music"] = "light"
 CACHE = os.path.join(HERE, ".cache"); os.makedirs(CACHE, exist_ok=True)
 SR = 24000
-TEMPO = S.get("tempo", 1.3); DEEP = 1.04          # speed and pitch the author chose from the samples (pitch a touch higher)
+TEMPO = S.get("tempo", 1.0)
+# who: (engine, model, own tempo, own pitch)
+VOICES = {"nar": ("piper", "pratham", 1.0, 1.0), "f": ("piper", "priyamvada", 1.0, 1.0), "x": ("mms", "hin", 1.1, 1.0),
+          "me": ("xtts", "ref", 1.3, 1.04)}
+WHO_NAME = {"nar": "कथावाचक", "f": "महिला आवाज़", "x": "पुरुष पात्र", "me": "लेखक"}
 # loud and clear: cut the boom and mud, lift presence and air, even out the level (no reverb, it blurs words)
-CLEAR = ("highpass=f=95,equalizer=f=250:t=o:w=1.2:g=-4,equalizer=f=3500:t=o:w=1.4:g=3.5,highshelf=f=8000:g=2.5,"
-         "acompressor=threshold=-22dB:ratio=3.5:attack=4:release=100:makeup=2")
+CLEAR = ("highpass=f=90,equalizer=f=250:t=o:w=1.2:g=-3,equalizer=f=3500:t=o:w=1.4:g=3,highshelf=f=8000:g=2,"
+         "acompressor=threshold=-22dB:ratio=3:attack=4:release=100:makeup=2")
 PHONE = "highpass=f=320,lowpass=f=3300,acompressor=threshold=-20dB:ratio=4"
 # voice direction: (name, tempo factor, pitch factor, gain, extra filter)
 TAGS = {
     "n":       ("सामान्य आवाज़", 1.00, 1.00, 1.00, None),
-    "slow":    ("धीमी आवाज़",   0.88, 1.00, 0.95, None),
-    "heavy":   ("भारी आवाज़",   0.93, 0.95, 1.00, "bass=g=4"),
-    "emo":     ("भावुक आवाज़",  0.90, 0.99, 0.97, None),
-    "stern":   ("सख़्त आवाज़",   1.00, 0.96, 1.05, None),
-    "whisper": ("फुसफुसाकर",    0.88, 1.00, 0.75, "highpass=f=200,treble=g=4"),
-    "stress":  ("ज़ोर देकर",     0.94, 0.99, 1.12, None),
+    "slow":    ("धीमी आवाज़",   0.90, 1.00, 0.95, None),
+    "heavy":   ("भारी आवाज़",   0.94, 0.96, 1.00, "bass=g=3"),
+    "emo":     ("भावुक आवाज़",  0.92, 0.99, 0.97, None),
+    "stern":   ("सख़्त आवाज़",   1.00, 0.97, 1.05, None),
+    "whisper": ("फुसफुसाकर",    0.90, 1.00, 0.78, "highpass=f=200,treble=g=4"),
+    "stress":  ("ज़ोर देकर",     0.95, 0.99, 1.10, None),
 }
 MUSIC = {"suspense": "Low cinematic suspense", "soft": "Soft emotional (piano)", "tension": "Subtle tension, mysterious ambience",
          "dark": "Dark suspense atmosphere", "emotional": "Soft piano, emotional", "calm": "Calm, informative",
          "inspire": "Inspiring, memorable", "light": "Light, soft music throughout", "none": "Silence"}
 SFXNAME = {"ring": "फोन की घंटी", "connect": "कॉल कनेक्ट", "ding": "मैसेज टोन", "tick": "घड़ी की टिक-टिक"}
 
-def xtext(t):   # the cloned voice reads plain sentences best
-    for a, b in (("…", ","), ("‘", ""), ("’", ""), (":", ",")): t = t.replace(a, b)
+def speak_text(ln):   # what the engine reads: "say" (numbers and English spelled out) or the line
+    t = ln.get("say", ln["t"])
+    for a, b in (("…", ","), ("‘", ""), ("’", ""), ("“", ""), ("”", "")): t = t.replace(a, b)
+    if VOICES[ln.get("who", "nar")][0] != "piper": t = t.replace(":", ",")
     return t
+def raw(ln):
+    eng, model = VOICES[ln.get("who", "nar")][:2]
+    return os.path.join(CACHE, eng + "-" + model + "-" + hashlib.sha1(speak_text(ln).encode()).hexdigest()[:16] + ".raw.wav")
 
-# 1. speak every line not yet in the cache (one run: the model is slow to load)
-raw = lambda txt: os.path.join(CACHE, hashlib.sha1(txt.encode()).hexdigest()[:16] + ".raw.wav")
-jobs = []
+# 1. speak every line not yet in the cache
+need = {}
 for ln in S["lines"]:
-    txt = xtext(ln.get("say", ln["t"]))
-    if not os.path.exists(raw(txt)) and not any(j["out"] == raw(txt) for j in jobs): jobs.append({"text": txt, "out": raw(txt)})
-if jobs:
+    if not os.path.exists(raw(ln)): need.setdefault(VOICES[ln.get("who", "nar")][0], {})[raw(ln)] = (ln, speak_text(ln))
+if need.get("piper"):
+    from piper import PiperVoice
+    from piper.config import SynthesisConfig
+    pv = {}
+    for out, (ln, txt) in need["piper"].items():
+        m = VOICES[ln.get("who", "nar")][1]
+        if m not in pv: pv[m] = PiperVoice.load(os.path.join(VDIR, f"hi_IN-{m}-medium.onnx"))
+        with wave.open(out, "wb") as w: pv[m].synthesize_wav(txt, w, syn_config=SynthesisConfig(length_scale=1.0))
+    print(f"piper: {len(need['piper'])} lines", flush=True)
+for eng, script in (("mms", "mms.py"), ("xtts", None)):
+    if not need.get(eng): continue
+    jobs = [{"text": txt, "out": out} for out, (ln, txt) in need[eng].items()]
     jf = os.path.join(CACHE, "jobs.json"); json.dump(jobs, open(jf, "w", encoding="utf-8"), ensure_ascii=False)
-    print(f"cloned voice: {len(jobs)} lines", flush=True)
-    subprocess.run([XTTS_PY, os.path.join(STORY, "clone.py"), jf, REF], check=True)
+    print(f"{eng}: {len(jobs)} lines", flush=True)
+    if eng == "mms": subprocess.run([MMS_PY, os.path.join(HERE, "mms.py"), jf], check=True)
+    else: subprocess.run([XTTS_PY, os.path.join(STORY, "clone.py"), jf, REF], check=True)
 
 def load(path):
     with wave.open(path) as w: return np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16).astype(np.float32) / 32768
 def voice(ln):
     _, tf, pf, gain, extra = TAGS[ln.get("tag", "n")]
-    p = DEEP * pf; tempo = TEMPO * tf
-    f = [f"asetrate={int(24000 * p)}", f"aresample={SR}", f"atempo={tempo / p:.4f}", CLEAR]
+    eng, _, vt, vp = VOICES[ln.get("who", "nar")]
+    with wave.open(raw(ln)) as w: rate = w.getframerate()
+    p = vp * pf; tempo = TEMPO * vt * tf
+    f = [f"asetrate={int(rate * p)}", f"aresample={SR}", f"atempo={tempo / p:.4f}", CLEAR]
     if extra: f.append(extra)
     if ln.get("phone"): f.append(PHONE)
     f += ["silenceremove=start_periods=1:start_threshold=-45dB", "areverse", "silenceremove=start_periods=1:start_threshold=-45dB", "areverse",
           "loudnorm=I=-15:TP=-1", f"volume={gain}"]
     out = os.path.join(CACHE, "line.wav")
-    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", raw(xtext(ln.get("say", ln["t"]))), "-af", ",".join(f), "-ac", "1", "-ar", str(SR), out], check=True)
+    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", raw(ln), "-af", ",".join(f), "-ac", "1", "-ar", str(SR), out], check=True)
     return load(out)
 
 # 2. sound effects
@@ -175,13 +203,13 @@ mm = lambda x: f"{int(x // 60)}:{int(x % 60):02d}"
 o = [f"# अध्याय {S['chapter']} · {S['title']}", "", f"> {S['hook']}", "", "**RJ NEHRA | TECH GUARDIANS** · साइबर जाल · डर नहीं, जागरूकता ज़रूरी है।", "",
      "## 1–3. शीर्षक, हुक और संदर्भ", f"- **स्रोत:** {S['source']}", f"- **घटना-संदर्भ:** {S['context']}", "",
      "## 4–7. रिकॉर्डिंग स्क्रिप्ट (टाइमस्टैम्प, आवाज़ के निर्देश और म्यूज़िक)",
-     f"आवाज़: RJ Nehra की क्लोन आवाज़ · रफ़्तार {TEMPO}x · पिच हल्की गहरी · समय इस ऑडियो से नापा गया है।", ""]
+     "आवाज़ें: " + " · ".join(f"{WHO_NAME[w]} ({VOICES[w][0]} {VOICES[w][1]})" for w in dict.fromkeys(l.get("who", "nar") for l in S["lines"])) + " · समय इस ऑडियो से नापा गया है।", ""]
 cur = None
 for k, ln in enumerate(lines):
     if ln.get("part"): o += ["", f"### {ln['part']}"]
     m = ln.get("music") or (music[0][1] if k == 0 else None)
     if m and m != cur: o.append(f"🎵 *Music: {MUSIC[m]}*"); cur = m
-    d = [f"[{TAGS[ln.get('tag', 'n')][0]}]"] + (["[फोन पर]"] if ln.get("phone") else [])
+    d = [f"**{ln.get('lab') or WHO_NAME[ln.get('who', 'nar')]}**", f"[{TAGS[ln.get('tag', 'n')][0]}]"] + (["[फोन पर]"] if ln.get("phone") else [])
     if ln.get("sfx_before"): d.insert(0, f"[SFX: {SFXNAME[ln['sfx_before']]}]")
     tail = []
     if ln.get("sfx"): tail.append(f"[SFX: {SFXNAME[ln['sfx']]}]")
@@ -193,4 +221,18 @@ o += ["", "## 8. साइबर जागरूकता और बचाव"] 
 o += ["", "## 9. ऑडियो की अवधि", f"**{mm(total)}** (रफ़्तार {TEMPO}x पर, पूरे म्यूज़िक और ठहराव सहित)", "",
       "## 10. तथ्य-जाँच नोट और स्रोत"] + [f"- {n}" for n in S.get("notes", [])]
 open(os.path.join(D, "script.md"), "w", encoding="utf-8").write("\n".join(o) + "\n")
+# 6. the game's story (the story player shows these lines as subtitles, with a picture per scene)
+if S.get("level"):
+    N = S["level"]; sc = "title"; out = []
+    for ln in lines:
+        sc = ln.get("scene", sc)
+        out.append({k: v for k, v in (("t", ln["t"]), ("who", ln.get("who", "nar")), ("lab", ln.get("lab")), ("scene", sc), ("s", round(ln["s"], 2)), ("e", round(ln["e"], 2))) if v is not None})
+    gmp3 = os.path.join(GAME, "audio", f"story{N}.mp3")
+    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", mp3, "-ac", "1", "-ar", "24000", "-b:a", "56k", gmp3], check=True)
+    data = {"title": S.get("gtitle", S["title"].split("–")[0].strip()), "sub": S.get("gsub", S["title"].split("–")[-1].strip()), "chapter": S["chapter"],
+            "source": S.get("gsource", S["source"]), "audio": f"audio/story{N}.mp3", "dur": round(total, 1), "lines": out}
+    open(os.path.join(GAME, "js", f"story{N}.js"), "w", encoding="utf-8").write(
+        f"/* The story told before level {N}: book chapter {S['chapter']} (made by cyber-jaal-audiobook/build.py from ch{CH}/script.json; do not edit by hand). */\n"
+        f"(window.CJ=window.CJ||{{}}).stories=CJ.stories||{{}};CJ.stories[{N}]={json.dumps(data, ensure_ascii=False)};\n")
+    print(f"game: level {N} story -> {gmp3} ({os.path.getsize(gmp3) // 1024} KB)")
 print(f"chapter {CH}: {mm(total)}, {len(lines)} lines -> {mp3} ({os.path.getsize(mp3) // 1024} KB)")
