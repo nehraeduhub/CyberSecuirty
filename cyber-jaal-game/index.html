@@ -672,7 +672,7 @@ body.touch.lefty #phBtn{right:auto;left:calc(116px + env(safe-area-inset-left))}
 <script>
 /* language: Hindi files are in js/, the English ones (made by tools/i18n) in js/en/. The choice is kept on this device. */
 (function(){var L="hi";try{L=localStorage.getItem("cjLang")||"hi"}catch(e){}if(L!=="en")L="hi";window.CJ=window.CJ||{};CJ.lang=L;CJ.cases=CJ.cases||{};document.documentElement.lang=L;
- var d=L==="en"?"js/en/":"js/",F=["data.js","@voice-index.js","@voice.js"].concat(L==="en"?["html.js"]:[],["phone.js","kit.js","lessons.js","reels.js","reel.js","guide.js","game.js"]);
+ var d=L==="en"?"js/en/":"js/",F=["data.js","@voice-index.js","@voice.js"].concat(L==="en"?["html.js"]:[],["phone.js","kit.js","lessons.js","reels.js","reel.js","guide.js","game.js"],L==="en"?[]:["@story.js"]);
  /* the cases are not in this list: each case file loads when its case is picked (CJ.loadCase), so the app stays light with 101 cases */
  var LC={};CJ.loadCase=function(n){if(CJ.cases[n])return Promise.resolve(CJ.cases[n]);if(!LC[n])LC[n]=new Promise(function(ok,no){var s=document.createElement("script");s.src=d+"case"+n+".js";
   s.onload=function(){CJ.cases[n]?ok(CJ.cases[n]):no(new Error("case "+n))};s.onerror=function(){delete LC[n];no(new Error("case "+n))};document.head.appendChild(s)});return LC[n]};

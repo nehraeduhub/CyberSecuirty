@@ -41,12 +41,14 @@ const PART=n=>Math.min(9,Math.floor((n-1)/10)),SFIRST=k=>k*10+1,SLAST=k=>k===9?1
 const PCOL=["#38bdf8","#f2c14e","#f97316","#ec4899","#84cc16","#a78bfa","#22d3ee","#fb7185","#facc15","#ef4444"];
 const PNAME=SNAME.map((s,k)=>`STAGE ${String(k+1).padStart(2,"0")} – ${s[0]}`);
 const BOSS=[10,20,30,40,50,60,70,80,90,101];
-const PLAYABLE=[1,2,3,4,5,6,7,8,9,10];
+/* SAMPLE: Level 21 (Digital Arrest, story narration + game) is open to play now, in Hindi only */
+const SAMPLE=window.CJ&&CJ.lang==="en"?[]:[21];
+const PLAYABLE=[1,2,3,4,5,6,7,8,9,10].concat(SAMPLE);
 /* the hook line of each level, shown on the level board (a teaser, not the answer) */
 const TEASE={1:"Your power will be cut tonight…?",2:"Change your password today!",3:"You have won 25 lakh!",4:"₹40,000 a month from home",5:"Your account will be closed today",
- 6:"Just tell me that 6-digit number",7:"₹24,999 debited… wasn't you?",8:"A ‘helpline’ number found on Google",9:"The government is giving free recharge!",10:"One night, four attacks… and the gang's mastermind"};
+ 6:"Just tell me that 6-digit number",7:"₹24,999 debited… wasn't you?",8:"A ‘helpline’ number found on Google",9:"The government is giving free recharge!",21:"You are under digital arrest, do not hang up",10:"One night, four attacks… and the gang's mastermind"};
 /* each playable level: [chapters, minutes] (the level files load only when a level starts) */
-const META=Object.fromEntries(PLAYABLE.map(n=>[n,[9,11]]));
+const META=Object.fromEntries(PLAYABLE.map(n=>[n,[9,n===21?10:11]]));
 const RANKS=[[0,"Recruit"],[300,"Cyber Cadet"],[900,"Cyber Scout"],[2000,"Cyber Rakshak"],[4000,"Cyber Commando"],[8000,"Cyber General"]];
-return {META,TEASE,STAGES,CRIME,SNAME,PART,SFIRST,SLAST,PCOL,PNAME,BOSS,PLAYABLE,RANKS};
+return {SAMPLE,META,TEASE,STAGES,CRIME,SNAME,PART,SFIRST,SLAST,PCOL,PNAME,BOSS,PLAYABLE,RANKS};
 })();

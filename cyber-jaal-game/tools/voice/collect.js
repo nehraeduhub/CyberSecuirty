@@ -20,8 +20,9 @@ async function page(ctx,lang){const p=await ctx.newPage();
  await p.evaluate(()=>{CJ.speed=.08;CJ.voice.dry=true});return p}
 
 /* ---------- static walk, inside the page so the real clean() and keys are used ---------- */
-const CASES=Array.from({length:101},(_,i)=>i+1).filter(n=>fs.existsSync(GAME+`/js/case${n}.js`));
 async function staticLines(p,lang){const dir=GAME+(lang==="en"?"/js/en/":"/js/");
+ /* the levels made in this language (a sample level can be Hindi only) */
+ const CASES=Array.from({length:101},(_,i)=>i+1).filter(n=>fs.existsSync(dir+`case${n}.js`));
  SRC.game=fs.readFileSync(dir+"game.js","utf8");SRC.cases=CASES.map(n=>fs.readFileSync(dir+`case${n}.js`,"utf8")).join("\n");
  const mist=[...SRC.cases.matchAll(/(?:\bM|W\.mistake)\((?:"[^"]+"|d\.ev),(?:"([^"]+)"|d\.ev===?"\w+"\?"([^"]+)":"([^"]+)"),"([^"]+)"/g)].flatMap(m=>[m[1],m[2],m[3]].filter(Boolean).map(t=>[t,m[4]]));
  const goods=[...SRC.cases.matchAll(/W\.good\("([^"]+)"(?:,(\d+))?/g)].map(m=>[m[1],m[2]||"20"]);

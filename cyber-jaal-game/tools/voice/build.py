@@ -90,7 +90,7 @@ for ln in lines:
 ids = sorted((i for i in lang_of if os.path.exists(os.path.join(audio, i + ".mp3"))), key=lambda i: (lang_of[i], i))
 # join the clips into packs of about PACK_BYTES; the pack name carries a hash so browsers never mix old and new
 for f in os.listdir(packdir):
-    if f.endswith((".bin", ".mp3")):
+    if f.endswith((".bin", ".mp3")) and not f.startswith("story"):  # storyN.mp3 is made by tools/story/build.py
         os.remove(os.path.join(packdir, f))
 packs, index, buf, part = [], [], bytearray(), []
 def flush():

@@ -1,6 +1,6 @@
 /* Cyber Jaal: realistic 3D colony (CC0 PBR assets), story cinematics, step machine, HUD, lobby. Uses CJ.makePhone and CJ.cases[n]. */
 (function(){
-const CJ=window.CJ,{META,TEASE,STAGES,CRIME,SNAME,PART,SFIRST,SLAST,PCOL,PNAME,PLAYABLE,RANKS}=window.CJ_DATA;
+const CJ=window.CJ,{SAMPLE,META,TEASE,STAGES,CRIME,SNAME,PART,SFIRST,SLAST,PCOL,PNAME,PLAYABLE,RANKS}=window.CJ_DATA;
 const T=window.THREE,$=id=>document.getElementById(id),esc=CJ.esc;
 const coarse=matchMedia("(pointer:coarse)").matches;
 /* a short vibration on phones (a mistake, a ringing call), so the game feels like a real phone in the hand */
@@ -780,14 +780,14 @@ $("start").onclick=()=>{onBoard=true;tab=PART(sel);want(sel);drawLobby()};$("bac
 const cmeta=n=>META[n]?{steps:{length:META[n][0]},mins:META[n][1]}:null;
 function drawLobby(){$("splash").classList.toggle("hide",onBoard);$("cboard").classList.toggle("hide",!onBoard);
  $("pXP").textContent=P.xp;$("pRank").textContent=rankOf(P.xp);$("pClr").textContent=P.cleared.length+"/101";
- $("tabs").innerHTML=SNAME.map((nm,k)=>{const so=k===0||P.cleared.includes(SFIRST(k)-1);return `<button role="tab" data-t="${k}" class="${k===tab?"on":""} ${so?"":"slk"}" aria-selected="${k===tab}" style="--sc:${PCOL[k]}"><small>STAGE ${String(k+1).padStart(2,"0")}</small>${esc(nm[0])}</button>`}).join("");
+ $("tabs").innerHTML=SNAME.map((nm,k)=>{const so=k===0||P.cleared.includes(SFIRST(k)-1)||SAMPLE.some(x=>PART(x)===k);return `<button role="tab" data-t="${k}" class="${k===tab?"on":""} ${so?"":"slk"}" aria-selected="${k===tab}" style="--sc:${PCOL[k]}"><small>STAGE ${String(k+1).padStart(2,"0")}</small>${esc(nm[0])}</button>`}).join("");
  const sDone=Array.from({length:SLAST(tab)-SFIRST(tab)+1},(_,i)=>SFIRST(tab)+i).filter(x=>P.cleared.includes(x)).length,sTot=SLAST(tab)-SFIRST(tab)+1;
  let h=`<div class="sthead" style="--sc:${PCOL[tab]}"><div><small>STAGE ${String(tab+1).padStart(2,"0")}</small><b>${esc(SNAME[tab][0])}</b>${SNAME[tab][1].toLowerCase()===SNAME[tab][0].toLowerCase()?"":`<span>${esc(SNAME[tab][1])}</span>`}</div><div class="stp"><i style="width:${Math.round(sDone/sTot*100)}%"></i></div><em>${sDone}/${sTot} levels${sDone===sTot?" · 🏆 Stage complete":""}</em></div>`;
- for(let n=SFIRST(tab);n<=SLAST(tab);n++){const open=n===1||P.cleared.includes(n-1),d=P.cleared.includes(n),pl=open&&PLAYABLE.includes(n),C=cmeta(n);
+ for(let n=SFIRST(tab);n<=SLAST(tab);n++){const open=n===1||SAMPLE.includes(n)||P.cleared.includes(n-1),d=P.cleared.includes(n),pl=open&&PLAYABLE.includes(n),C=cmeta(n);
   const ch=C?Math.min(C.steps.length,(P.ch&&P.ch[n])||0):0,pr=d?100:C?Math.round(ch/C.steps.length*100):0;
   h+=`<button class="cc ${n===sel?"on":""} ${d?"done":pl?"play":open?"":"lk"}" data-n="${n}" aria-disabled="${!open}"><span class="cn">${n%10===0||n===101?"⭐ Finale · ":""}Level ${String(n).padStart(2,"0")}</span><span class="ct">${esc(caseName(n))}</span><span class="cr">${esc(open?(TEASE[n]?"“"+TEASE[n]+"”":CRIME[n-1]):"🔒 Finish the previous level")}</span>
    <span class="cs">${d?"✔ Done · 🎬 Reel":pl?(ch?"Continue ▸":"New level ▸"):open?"Coming soon":LOCK}</span><span class="cp"><i style="width:${pr}%"></i></span></button>`}
- $("stages").innerHTML=h;const n=sel,open=n===1||P.cleared.includes(n-1),C=cmeta(n),d=P.cleared.includes(n);
+ $("stages").innerHTML=h;const n=sel,open=n===1||SAMPLE.includes(n)||P.cleared.includes(n-1),C=cmeta(n),d=P.cleared.includes(n);
  $("selInfo").innerHTML=C&&open?`<b style="color:var(--ink);font-size:16px">Level ${n}: ${esc(caseName(n))}</b> <span style="color:#94a3b8">· ${esc(CRIME[n-1])}</span><br>${d?`You have solved this level. ${P.best[n]?`Best: ${P.best[n]} XP · `:""}Watch the whole level's revision in the reel.`:`${TEASE[n]?`<span style="color:#fde68a">“${esc(TEASE[n])}”</span> · `:""}Spot the scammer's trick, tell your family, report it, armour your phone and reach the gang. ${C.steps.length} chapters · about ${C.mins||10} minutes.`}`
   :open?`<b style="color:var(--ink)">Level ${n}: ${esc(caseName(n))}</b> · ${esc(CRIME[n-1])}<br>Unlocked! This level is coming in the next update.`:`<b style="color:var(--ink)">Level ${n}: ${esc(caseName(n))}</b> · ${esc(CRIME[n-1])}<br>Finish the previous level to open this one.`;
  $("reelB").classList.toggle("hide",!(d&&CJ.reels&&CJ.reels[n]));$("guideB").classList.toggle("hide",!(d&&CJ.guide&&CJ.guide.has(n)));
@@ -799,7 +799,10 @@ $("reelB").onclick=()=>CJ.reel.play(sel,{});$("guideB").onclick=()=>CJ.guide.ope
 /* a case's file is fetched when it is picked (and again, if needed, when it starts), so 101 cases never load all at once */
 const want=n=>{if(PLAYABLE.includes(n)&&CJ.loadCase)CJ.loadCase(n).catch(()=>{})};
 $("play").onclick=()=>{if(!LD.ok)return;goFull();const b=$("play"),t=b.textContent,n=sel;
- const go=()=>{if(mode!=="lobby"||sel!==n)return;b.textContent=t;$("lobby").classList.add("hide");mode="game";newMatch();rotChk()};
+ const go=()=>{if(mode!=="lobby"||sel!==n)return;b.textContent=t;
+  /* a level with a story: the whole story is told first, then the game starts */
+  if(CJ.story&&CJ.story.has(n)&&!b.dataset.st){b.dataset.st=1;CJ.voice.stop();CJ.story.play(n,()=>{delete b.dataset.st;if(mode!=="lobby"||sel!==n)return;$("lobby").classList.add("hide");mode="game";newMatch();rotChk()});return}
+  $("lobby").classList.add("hide");mode="game";newMatch();rotChk()};
  if(CJ.cases[n]||!CJ.loadCase){go();return}b.textContent="Loading the level…";
  CJ.loadCase(n).then(go,()=>{b.textContent=t;$("selInfo").innerHTML="<b style='color:#ff5a1f'>The level did not load. Check the internet and press again.</b>"})};
 
