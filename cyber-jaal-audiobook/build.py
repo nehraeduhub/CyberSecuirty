@@ -15,16 +15,19 @@ XTTS_PY = os.environ.get("XTTS_PY", "python3")
 CH = sys.argv[1]; D = os.path.join(HERE, f"ch{CH}"); S = json.load(open(os.path.join(D, "script.json"), encoding="utf-8"))
 CACHE = os.path.join(HERE, ".cache"); os.makedirs(CACHE, exist_ok=True)
 SR = 24000
-TEMPO = S.get("tempo", 1.2); DEEP = 0.97          # default speed 1.2x; voice a touch deeper
+TEMPO = S.get("tempo", 1.3); DEEP = 1.04          # speed and pitch the author chose from the samples (pitch a touch higher)
+# loud and clear: cut the boom and mud, lift presence and air, even out the level (no reverb, it blurs words)
+CLEAR = ("highpass=f=95,equalizer=f=250:t=o:w=1.2:g=-4,equalizer=f=3500:t=o:w=1.4:g=3.5,highshelf=f=8000:g=2.5,"
+         "acompressor=threshold=-22dB:ratio=3.5:attack=4:release=100:makeup=2")
 PHONE = "highpass=f=320,lowpass=f=3300,acompressor=threshold=-20dB:ratio=4"
 # voice direction: (name, tempo factor, pitch factor, gain, extra filter)
 TAGS = {
     "n":       ("सामान्य आवाज़", 1.00, 1.00, 1.00, None),
-    "slow":    ("धीमी आवाज़",   0.88, 1.00, 0.85, None),
+    "slow":    ("धीमी आवाज़",   0.88, 1.00, 0.95, None),
     "heavy":   ("भारी आवाज़",   0.93, 0.95, 1.00, "bass=g=4"),
-    "emo":     ("भावुक आवाज़",  0.90, 0.99, 0.90, None),
+    "emo":     ("भावुक आवाज़",  0.90, 0.99, 0.97, None),
     "stern":   ("सख़्त आवाज़",   1.00, 0.96, 1.05, None),
-    "whisper": ("फुसफुसाकर",    0.88, 1.00, 0.62, "highpass=f=200,treble=g=4"),
+    "whisper": ("फुसफुसाकर",    0.88, 1.00, 0.75, "highpass=f=200,treble=g=4"),
     "stress":  ("ज़ोर देकर",     0.94, 0.99, 1.12, None),
 }
 MUSIC = {"suspense": "Low cinematic suspense", "soft": "Soft emotional (piano)", "tension": "Subtle tension, mysterious ambience",
@@ -52,7 +55,7 @@ def load(path):
 def voice(ln):
     _, tf, pf, gain, extra = TAGS[ln.get("tag", "n")]
     p = DEEP * pf; tempo = TEMPO * tf
-    f = [f"asetrate={int(24000 * p)}", f"aresample={SR}", f"atempo={tempo / p:.4f}", "highpass=f=60"]
+    f = [f"asetrate={int(24000 * p)}", f"aresample={SR}", f"atempo={tempo / p:.4f}", CLEAR]
     if extra: f.append(extra)
     if ln.get("phone"): f.append(PHONE)
     f += ["silenceremove=start_periods=1:start_threshold=-45dB", "areverse", "silenceremove=start_periods=1:start_threshold=-45dB", "areverse",
@@ -152,14 +155,14 @@ for k, (s, name) in enumerate(music):
 for s, e in drops:   # music drop: a hard stop, then silence until the next line
     i, j = int(s * SR), int(e * SR); mus[i:j] *= np.linspace(1, 0, j - i) ** 6
 speech = np.convolve((np.abs(vo) > 0.03).astype(np.float32), np.ones(int(0.35 * SR)) / int(0.35 * SR), "same")
-mus *= 1 - 0.5 * np.clip(speech * 3, 0, 1)
+mus *= 0.8 * (1 - 0.6 * np.clip(speech * 3, 0, 1))   # music stays well under the voice
 fade = np.ones(N); f2 = int(2 * SR); fade[-f2:] = np.linspace(1, 0, f2)
 mix = (vo + mus) * fade; mix /= max(1.0, np.abs(mix).max() / 0.95)
 tmp = os.path.join(CACHE, "mix.wav")
 with wave.open(tmp, "wb") as w:
     w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((mix * 32767).astype(np.int16).tobytes())
 mp3 = os.path.join(D, "audio.mp3")
-subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", tmp, "-af", "loudnorm=I=-16:TP=-1.5", "-ac", "1", "-ar", "44100", "-b:a", "96k",
+subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", tmp, "-af", "loudnorm=I=-11:TP=-0.8,alimiter=limit=0.97", "-ac", "1", "-ar", "44100", "-b:a", "128k",
                 "-metadata", f"title={S['title']}", "-metadata", "artist=RJ Nehra | Tech Guardians", "-metadata", "album=साइबर जाल", mp3], check=True)
 
 # 5. the recording script with timestamps
