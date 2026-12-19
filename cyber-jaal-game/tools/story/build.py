@@ -5,6 +5,8 @@ then the lines are joined with dramatic pauses over a soft background bed, with 
 message tone, clock). Writes audio/storyN.mp3 and js/storyN.js (the lines with their start and end times, for subtitles).
 
 Usage: python3 build.py N   (voices are read from tools/voice/.voices; run tools/voice/build.sh once to fetch them)
+Lines with who "me" use the author's cloned voice: put the voice sample at tools/story/.voice/ref.wav and set XTTS_PY
+to a Python that has coqui-tts (pip install coqui-tts torch torchaudio torchcodec).
 """
 import json, os, subprocess, sys, tempfile, wave, hashlib
 import numpy as np
@@ -26,12 +28,35 @@ WHO = {
     "old":  ("pratham",    0.90, 1.18, None, 0.95),   # Ramesh
     "scam": ("pratham",    0.86, 0.98, PHONE, 1.0),   # the caller, on a phone line
     "boss": ("pratham",    0.82, 1.05, PHONE + "," + ROOM, 1.0),  # the 'officer' on the video call
+    "me":   ("clone",      1.0,  1.0,  None, 1.0),    # the author's own voice (cloned, see clone.py)
 }
+TEMPO = S.get("tempo", 1.0)   # speech speed for the cloned voice (1.2 = 20% faster, pitch kept)
+REF = os.path.join(HERE, ".voice", "ref.wav")   # the author's voice sample: kept out of git
+XTTS_PY = os.environ.get("XTTS_PY", "python3")
+def ckey(who, text):
+    extra = [TEMPO, os.path.getsize(REF)] if who == "me" else []
+    return hashlib.sha1(json.dumps([who, WHO[who], text] + extra, ensure_ascii=False).encode()).hexdigest()[:16]
+def xtext(text):   # the cloned voice reads plain sentences best
+    for a, b in (("…", ","), ("‘", ""), ("’", ""), (":", ","), ("?", "?")): text = text.replace(a, b)
+    return text
+# speak every missing cloned line in one run (the model takes a while to load)
+jobs = []
+for ln in S["lines"]:
+    if ln["who"] == "me":
+        txt = ln.get("say", ln["t"]); out = os.path.join(CACHE, ckey("me", txt) + ".wav")
+        if not os.path.exists(out): jobs.append({"text": xtext(txt), "out": out + ".raw.wav"})
+if jobs:
+    jf = os.path.join(CACHE, "jobs.json"); json.dump(jobs, open(jf, "w", encoding="utf-8"), ensure_ascii=False)
+    print(f"cloned voice: {len(jobs)} lines"); subprocess.run([XTTS_PY, os.path.join(HERE, "clone.py"), jf, REF], check=True)
 voices = {}
 def synth(who, text):
     v, pitch, length, extra, gain = WHO[who]
-    key = hashlib.sha1(json.dumps([who, WHO[who], text], ensure_ascii=False).encode()).hexdigest()[:16]
-    out = os.path.join(CACHE, key + ".wav")
+    out = os.path.join(CACHE, ckey(who, text) + ".wav")
+    if who == "me" and not os.path.exists(out):
+        filt = [f"atempo={TEMPO}", "highpass=f=60", "silenceremove=start_periods=1:start_threshold=-45dB", "areverse",
+                "silenceremove=start_periods=1:start_threshold=-45dB", "areverse", "loudnorm=I=-17:TP=-1.5"]
+        subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", out + ".raw.wav", "-af", ",".join(filt), "-ac", "1", "-ar", str(SR), out], check=True)
+        os.unlink(out + ".raw.wav")
     if not os.path.exists(out):
         if v not in voices:
             voices[v] = PiperVoice.load(os.path.join(VDIR, f"hi_IN-{v}-medium.onnx"))
@@ -72,7 +97,7 @@ for ln in S["lines"]:
     lines.append({"t": ln["t"], "who": ln["who"], "scene": ln["scene"], "s": round(start, 2), "e": round(pos, 2)})
     if ln.get("sfx"):
         fx = SFX[ln["sfx"]](); parts.append((pos + 0.15, fx * 0.9)); pos += 0.15 + len(fx) / SR
-    pos += ln.get("gap", 0.6)
+    pos += ln.get("gap", 0.6) / (TEMPO if ln["who"] == "me" else 1)
 total = pos + 1.0
 voice = np.zeros(int(total * SR) + SR)
 for s, a in parts:
