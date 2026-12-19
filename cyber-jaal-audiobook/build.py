@@ -13,6 +13,10 @@ STORY = os.path.join(HERE, "..", "cyber-jaal-game", "tools", "story")
 REF = os.path.join(STORY, ".voice", "ref.wav")
 XTTS_PY = os.environ.get("XTTS_PY", "python3")
 CH = sys.argv[1]; D = os.path.join(HERE, f"ch{CH}"); S = json.load(open(os.path.join(D, "script.json"), encoding="utf-8"))
+if S.get("plain"):   # plain mode: the voice over one light music bed, no sound effects or phone-line voice
+    for ln in S["lines"]:
+        for k in ("sfx", "sfx_before", "rise", "drop", "phone", "music"): ln.pop(k, None)
+    S["lines"][0]["music"] = "light"
 CACHE = os.path.join(HERE, ".cache"); os.makedirs(CACHE, exist_ok=True)
 SR = 24000
 TEMPO = S.get("tempo", 1.3); DEEP = 1.04          # speed and pitch the author chose from the samples (pitch a touch higher)
@@ -32,7 +36,7 @@ TAGS = {
 }
 MUSIC = {"suspense": "Low cinematic suspense", "soft": "Soft emotional (piano)", "tension": "Subtle tension, mysterious ambience",
          "dark": "Dark suspense atmosphere", "emotional": "Soft piano, emotional", "calm": "Calm, informative",
-         "inspire": "Inspiring, memorable", "none": "Silence"}
+         "inspire": "Inspiring, memorable", "light": "Light, soft music throughout", "none": "Silence"}
 SFXNAME = {"ring": "फोन की घंटी", "connect": "कॉल कनेक्ट", "ding": "मैसेज टोन", "tick": "घड़ी की टिक-टिक"}
 
 def xtext(t):   # the cloned voice reads plain sentences best
@@ -59,7 +63,7 @@ def voice(ln):
     if extra: f.append(extra)
     if ln.get("phone"): f.append(PHONE)
     f += ["silenceremove=start_periods=1:start_threshold=-45dB", "areverse", "silenceremove=start_periods=1:start_threshold=-45dB", "areverse",
-          "loudnorm=I=-17:TP=-1.5", f"volume={gain}"]
+          "loudnorm=I=-15:TP=-1", f"volume={gain}"]
     out = os.path.join(CACHE, "line.wav")
     subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", raw(xtext(ln.get("say", ln["t"]))), "-af", ",".join(f), "-ac", "1", "-ar", str(SR), out], check=True)
     return load(out)
@@ -119,6 +123,7 @@ def bed(name, n):
     if name == "dark":     return 0.11 * pad([41.2, 61.7, 82.4], n, 0.03) + 0.07 * brown(n, 2)
     if name == "emotional": return 0.05 * pad([110, 130.8, 164.8], n) + notes(n, AM, 1.4, 0.10, 4.0)
     if name == "calm":     return 0.045 * pad([130.8, 164.8, 196, 261.6], n, 0.05) + notes(n, [523.3, 587.3, 659.3, 784, 880], 2.2, 0.05)
+    if name == "light":    return 0.04 * pad([130.8, 196, 261.6, 329.6], n, 0.04) + notes(n, [523.3, 659.3, 784, 659.3, 587.3, 523.3], 2.6, 0.045, 4.0)
     if name == "inspire":
         sw = np.clip(t / max(t[-1], 1) * 1.5, 0.4, 1)
         return sw * (0.07 * pad([146.8, 185, 220, 293.7], n) + notes(n, [293.7, 370, 440, 587.3, 440, 370], 0.45, 0.07))
@@ -162,14 +167,14 @@ tmp = os.path.join(CACHE, "mix.wav")
 with wave.open(tmp, "wb") as w:
     w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((mix * 32767).astype(np.int16).tobytes())
 mp3 = os.path.join(D, "audio.mp3")
-subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", tmp, "-af", "loudnorm=I=-11:TP=-0.8,alimiter=limit=0.97", "-ac", "1", "-ar", "44100", "-b:a", "128k",
+subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", tmp, "-af", "acompressor=threshold=-18dB:ratio=2.5:attack=10:release=200:makeup=3,loudnorm=I=-11:TP=-0.8:LRA=5,volume=2dB,alimiter=limit=0.93:attack=2:release=60", "-ac", "1", "-ar", "44100", "-b:a", "128k",
                 "-metadata", f"title={S['title']}", "-metadata", "artist=RJ Nehra | Tech Guardians", "-metadata", "album=साइबर जाल", mp3], check=True)
 
 # 5. the recording script with timestamps
 mm = lambda x: f"{int(x // 60)}:{int(x % 60):02d}"
 o = [f"# अध्याय {S['chapter']} · {S['title']}", "", f"> {S['hook']}", "", "**RJ NEHRA | TECH GUARDIANS** · साइबर जाल · डर नहीं, जागरूकता ज़रूरी है।", "",
      "## 1–3. शीर्षक, हुक और संदर्भ", f"- **स्रोत:** {S['source']}", f"- **घटना-संदर्भ:** {S['context']}", "",
-     "## 4–7. रिकॉर्डिंग स्क्रिप्ट (टाइमस्टैम्प, आवाज़ के निर्देश, म्यूज़िक और SFX)",
+     "## 4–7. रिकॉर्डिंग स्क्रिप्ट (टाइमस्टैम्प, आवाज़ के निर्देश और म्यूज़िक)",
      f"आवाज़: RJ Nehra की क्लोन आवाज़ · रफ़्तार {TEMPO}x · पिच हल्की गहरी · समय इस ऑडियो से नापा गया है।", ""]
 cur = None
 for k, ln in enumerate(lines):
