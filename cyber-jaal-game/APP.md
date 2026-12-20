@@ -18,6 +18,15 @@ This note says what is ready, how to package it, and what to keep in mind while 
 | No outside servers | Three.js and the fonts are served with the game; nothing is sent anywhere; progress stays on the phone |
 | Two languages | Hindi and English, chosen on the start screen |
 
+## The Android app is ready (Capacitor)
+
+The Android project is in `../cyber-jaal-android`. See its `README.md`.
+- Every file is inside the app (about 80 MB), so it works offline from the first start.
+- It runs landscape and full screen, the same game as the website.
+- Make a test APK with `./gradlew assembleDebug`. For the Play Store, make a signed `.aab` in Android Studio.
+
+The Trusted Web Activity route below still works too, if you prefer a small app that loads the game from your website.
+
 ## Packaging for the Play Store
 
 **Recommended: a Trusted Web Activity (TWA).** The app is a thin Android shell that opens the hosted game full screen.
