@@ -1,0 +1,9 @@
+{
+  "appId": "in.techguardians.cyberrakshak",
+  "appName": "Cyber Rakshak",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#0b0d12",
+    "allowMixedContent": false
+  }
+}

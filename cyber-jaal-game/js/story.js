@@ -101,16 +101,30 @@ const css=`
 .stp .top{position:absolute;left:0;right:0;top:0;padding:14px 18px 40px;background:linear-gradient(#000c,#0000);display:flex;align-items:center;gap:12px}
 .stp .top .k{font-size:12px;letter-spacing:.12em;color:#fca5a5;border:1px solid #7f1d1d;border-radius:20px;padding:3px 10px;white-space:nowrap}
 .stp .top b{font-family:Teko,Hind,sans-serif;font-size:26px;letter-spacing:.04em}.stp .top small{color:#94a3b8;font-size:13px}
-.stp .sub{position:absolute;left:50%;transform:translateX(-50%);bottom:86px;width:min(940px,92vw);text-align:center;pointer-events:none}
+.stp .sub{position:absolute;left:50%;transform:translateX(-50%);bottom:118px;width:min(940px,92vw);text-align:center;pointer-events:none}
 .stp .who{display:inline-block;font-size:13px;color:#fde68a;background:#0009;border-radius:8px;padding:2px 10px;margin-bottom:6px;min-height:0}
 .stp .who:empty{display:none}
 .stp .ln{font-size:clamp(17px,2.6vw,27px);line-height:1.5;background:#000b;border-radius:12px;padding:10px 16px;text-shadow:0 2px 6px #000;transition:opacity .3s}
 .stp .ln.q{color:#fecaca}.stp .ln.f{color:#bbf7d0}
-.stp .bar{position:absolute;left:18px;right:18px;bottom:60px;height:4px;background:#ffffff22;border-radius:4px;overflow:hidden}.stp .bar i{display:block;height:100%;width:0;background:#f97316}
-.stp .ctl{position:absolute;left:12px;right:12px;bottom:12px;display:flex;align-items:center;gap:10px}
-.stp .ctl button{background:#0f172acc;color:#f8fafc;border:1px solid #334155;border-radius:22px;padding:8px 16px;font:inherit;font-size:15px;cursor:pointer;min-height:40px}
-.stp .ctl .tm{color:#94a3b8;font-size:13px;font-variant-numeric:tabular-nums}.stp .ctl .sp{flex:1}
-.stp .ctl .src{color:#64748b;font-size:11px;max-width:40vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stp .ctl{position:absolute;left:0;right:0;bottom:0;padding:26px 14px 10px;background:linear-gradient(#0000,#000d 40%);display:flex;flex-direction:column;gap:6px}
+.stp .r1{display:flex;align-items:center;gap:10px}.stp .r2{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.stp .tm{color:#cbd5e1;font-size:13px;font-variant-numeric:tabular-nums;min-width:38px;text-align:center}
+.stp .seek{flex:1;-webkit-appearance:none;appearance:none;height:22px;background:transparent;cursor:pointer;margin:0}
+.stp .seek::-webkit-slider-runnable-track{height:6px;border-radius:6px;background:linear-gradient(90deg,#f97316 var(--p,0%),#ffffff33 var(--p,0%))}
+.stp .seek::-moz-range-track{height:6px;border-radius:6px;background:linear-gradient(90deg,#f97316 var(--p,0%),#ffffff33 var(--p,0%))}
+.stp .seek::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:#fff;margin-top:-6px;box-shadow:0 0 0 4px #f9731655}
+.stp .seek::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#fff;border:0}
+.stp .ctl button{background:#0f172acc;color:#f8fafc;border:1px solid #334155;border-radius:22px;padding:6px 14px;font:inherit;font-size:15px;cursor:pointer;min-height:40px;min-width:44px}
+.stp .ctl .pp{background:#f97316;border-color:#f97316;color:#fff;font-weight:700;min-width:64px}
+.stp .ctl .spd{font-weight:700;color:#fde68a;border-color:#a16207}
+.stp .ctl .sp{flex:1}.stp .ctl .hide{display:none}
+.stp .ctl .src{color:#64748b;font-size:11px;max-width:34vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stp .scp{position:absolute;top:56px;right:10px;bottom:118px;width:min(380px,86vw);background:#0b1020f2;border:1px solid #334155;border-radius:14px;overflow:auto;padding:6px;z-index:3}
+.stp .scp.hide{display:none}.stp .scp button{display:flex;gap:8px;width:100%;text-align:left;background:none;border:0;border-radius:8px;color:#cbd5e1;font:inherit;font-size:14px;padding:6px 8px;cursor:pointer;line-height:1.4}
+.stp .scp button:hover{background:#ffffff12}.stp .scp button.on{background:#7c2d1240;color:#fff}.stp .scp em{font-style:normal;color:#f97316;font-size:12px;min-width:34px;font-variant-numeric:tabular-nums}
+.stp .scp i{font-style:normal;color:#fde68a;font-size:12px;display:block}
+.stp .gate .bs{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}.stp .gate .b3,.stp .gate .b4{background:#1f2937;box-shadow:none;font-size:17px;padding:12px 22px;border:1px solid #475569}
+.stp .gate .hide{display:none}
 .stp .gate{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#000d;text-align:center;padding:20px}
 .stp .gate.hide{display:none}.stp .gate h2{margin:0;font-family:Teko,Hind,sans-serif;font-size:clamp(30px,5vw,48px);letter-spacing:.03em}.stp .gate p{margin:0;color:#cbd5e1;max-width:620px}
 .stp .gate button{background:linear-gradient(#f97316,#c2410c);color:#fff;border:0;border-radius:30px;padding:14px 30px;font:inherit;font-size:20px;font-weight:700;cursor:pointer;box-shadow:0 6px 24px #f9731666}
@@ -134,67 +148,164 @@ const css=`
 @keyframes spPop{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}.stp .sp-pop{transform-box:fill-box;transform-origin:center;opacity:0;animation:spPop .5s cubic-bezier(.2,1.6,.4,1) forwards}
 @keyframes spCrack{0%,40%{transform:translate(0);opacity:1}100%{transform:translate(0,260px) rotate(14deg);opacity:0}}.stp .sp-crack{transform-box:fill-box;transform-origin:center;animation:spCrack 7s ease-in forwards}
 @media (prefers-reduced-motion:reduce){.stp *{animation:none!important}.stp .sp-tick text,.stp .sp-pop,.stp .sp-days text:nth-child(4){opacity:1}}
-@media (max-height:480px){.stp .sub{bottom:70px}.stp .ln{font-size:16px;padding:6px 12px}.stp .top{padding:8px 12px 24px}.stp .top b{font-size:20px}.stp .ctl{bottom:6px}.stp .bar{bottom:50px}.stp .ctl .src{display:none}}`;
+@media (max-height:480px){.stp .sub{bottom:96px}.stp .ctl{padding:16px 10px 6px;gap:3px}.stp .ctl button{min-height:34px;padding:3px 10px;font-size:14px}.stp .scp{top:44px;bottom:96px}.stp .ln{font-size:16px;padding:6px 12px}.stp .top{padding:8px 12px 24px}.stp .top b{font-size:20px}.stp .ctl .src{display:none}}`;
 
-let root,au,D,cur=-1,scene="",raf=0,done=null,heard={};
-try{heard=JSON.parse(localStorage.getItem("cjStoryHeard"))||{}}catch(e){}
-function mount(){if(root)return;const st=document.createElement("style");st.textContent=css;document.head.appendChild(st);
+let root,au,D,N=0,cur=-1,scene="",raf=0,opt={},heard={},pos={},spd=1,drag=false,lastSave=0;
+const rd=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}},wr=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+heard=rd("cjStoryHeard",{});pos=rd("cjAbPos",{});spd=+rd("cjAbSpd",1)||1;
+const SPD=[.75,1,1.1,1.25,1.5,1.75,2];
+const mm=s=>{s=Math.max(0,s||0);return Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0")};
+
+/* the book's first 10 chapters: what the audiobook tab and the level board's book stage show */
+const BOOK=[
+ {t:"डिजिटल अरेस्ट",tag:"चार दिन की अदृश्य क़ैद",th:"ring",src:"नवभारत टाइम्स",hero:"विनोद गुप्ता",
+  sum:"रमेश जी को ‘पुलिस मुख्यालय’ से कॉल आता है। वीडियो कॉल पर नकली अफ़सर उन्हें चार दिन घर में ‘डिजिटल अरेस्ट’ रखते हैं और ज़िंदगी भर की बचत ले जाते हैं।"},
+ {t:"हनी ट्रैप",tag:"एक फ्रेंड रिक्वेस्ट की कीमत",th:"profile",src:"The Indian Express",hero:"हवलदार अमित",
+  sum:"सेना के हवलदार अमित को फ़ेसबुक पर एक महिला का संदेश आता है। दोस्ती धीरे-धीरे जासूसी के जाल में बदलती है, और नतीजा: कोर्ट मार्शल।"},
+ {t:"सेक्सटॉर्शन",tag:"पंद्रह सेकंड की भूल",th:"vcall",src:"India Today",hero:"विनोद शर्मा",
+  sum:"एक अनजान वीडियो कॉल, पंद्रह सेकंड, और फिर ब्लैकमेल: ‘पैसे भेजो, वरना वीडियो सबको भेज देंगे।’ विनोद शर्मा की वो रात।"},
+ {t:"डीपफेक स्कैम",tag:"जब चेहरा आपका हो, सच आपका न हो",th:"deep",src:"Times of India",hero:"अंजलि",
+  sum:"एक बड़ी पुलिस अधिकारी का वीडियो, घर बैठे कमाई का वादा। चेहरा असली, आवाज़ असली जैसी, पर पूरा वीडियो नकली (डीपफेक)।"},
+ {t:"AI वॉइस क्लोन",tag:"पापा… मैं मुसीबत में हूँ",th:"voice",src:"Times of India",hero:"महेश गुप्ता",
+  sum:"‘पापा… मुझे पकड़ लिया है।’ बेटे की हूबहू आवाज़ और तीन लाख की माँग। AI से बनाई गई नकली आवाज़ का फ्रॉड।"},
+ {t:"व्हाट्सऐप हाईजैकिंग",tag:"OTP जिसने भरोसा चुरा लिया",th:"otp",src:"The Indian Express",hero:"लक्ष्मी पुरी",
+  sum:"परिचित के नंबर से संदेश: ‘ग़लती से आपके नंबर पर OTP आया है।’ छह अंक बताते ही लक्ष्मी पुरी का WhatsApp किसी और के हाथ में।"},
+ {t:"APK मालवेयर",tag:"वेतन बढ़ोतरी का झूठ",th:"apk",src:"I4C चेतावनी",hero:"सुरेश यादव",
+  sum:"‘आठवें वेतन आयोग का कैलकुलेटर’ नाम की APK फ़ाइल। एक क्लिक, कुछ अनुमतियाँ, और फोन ठगों के क़ब्ज़े में।"},
+ {t:"स्पाइवेयर",tag:"जेब में बैठा जासूस",th:"spy",src:"सुप्रीम कोर्ट का आदेश",hero:"नेहा वर्मा",
+  sum:"पेगासस प्रकरण: जेब में रखा फोन चुपचाप सब देखता, सब सुनता हुआ। स्पाइवेयर कैसे घुसता है और उससे कैसे बचें।"},
+ {t:"फर्जी महिला प्रोफ़ाइल",tag:"मुस्कान के पीछे का मिशन",th:"chat",src:"India Today",hero:"दीपक चौहान",
+  sum:"‘हरलीन गिल’ नाम की फ़ेसबुक प्रोफ़ाइल। मुस्कान, वीडियो कॉल, और फिर सवाल: ‘आपकी नियुक्ति कहाँ है?’ एक जासूसी मिशन।"},
+ {t:"सोशल मीडिया जासूसी",tag:"दुश्मन अब सीमा पर नहीं था",th:"army",src:"India Today",hero:"मेजर अंजलि राणा",
+  sum:"दो हफ़्तों में 325 से ज़्यादा संपर्क। महिलाओं के नाम वाली फर्जी प्रोफ़ाइलें और सेना के अधिकारियों से जानकारी निकालने की साज़िश।"}];
+const DUR=[402,240,220,203,193,193,205,201,202,216];
+const BK=()=>LEVELS().slice(0,BOOK.length).map((n,i)=>Object.assign({n,ch:i+1,dur:DUR[i]},BOOK[i]));
+
+function mount(){if(root)return;const st=document.createElement("style");st.textContent=css+abCss;document.head.appendChild(st);
  root=document.createElement("div");root.className="stp hide";root.id="storyP";root.setAttribute("role","dialog");root.setAttribute("aria-label","कहानी");
  root.innerHTML=`<div class="art"></div><div class="top"><span class="k">📖 कहानी</span><b class="ti"></b><small class="st"></small></div>
- <div class="sub" aria-live="polite"><div class="who"></div><div class="ln"></div></div><div class="bar"><i></i></div>
- <div class="ctl"><button class="pp" aria-label="रोकें">⏸ रोकें</button><span class="tm">0:00</span><span class="sp"></span><span class="src"></span><button class="sk">कहानी छोड़ें ⏭</button></div>
+ <div class="sub" aria-live="polite"><div class="who"></div><div class="ln"></div></div>
+ <div class="scp hide" aria-label="पूरी स्क्रिप्ट"></div>
+ <div class="ctl"><div class="r1"><span class="tm t0">0:00</span><input class="seek" type="range" min="0" max="1000" step="1" value="0" aria-label="कहानी में आगे-पीछे जाएँ"><span class="tm t1">0:00</span></div>
+  <div class="r2"><button class="bk" aria-label="10 सेकंड पीछे">⏪ 10</button><button class="pp" aria-label="रोकें">❚❚</button><button class="fw" aria-label="10 सेकंड आगे">10 ⏩</button>
+  <button class="spd" aria-label="स्पीड बदलें">1x</button><button class="scr" aria-label="स्क्रिप्ट दिखाएँ">📜 स्क्रिप्ट</button><span class="sp"></span><span class="src"></span>
+  <button class="pv hide" aria-label="पिछला अध्याय">⏮</button><button class="nx hide" aria-label="अगला अध्याय">⏭</button><button class="sk">छोड़ें ⏭</button></div></div>
  <div class="gate g1 hide"><h2></h2><p class="gs"></p><button class="b1">🎧 कहानी सुनिए</button><span class="hp">लगभग <b class="dm"></b> मिनट · हेडफ़ोन लगाकर सुनें तो और मज़ा आएगा</span></div>
- <div class="gate g2 hide"><h2>अब आपकी बारी</h2><p>वही गिरोह… वही चाल… अब आपके फोन पर। ठग को पहचानिए, परिवार को बताइए, रिपोर्ट कीजिए और फोन को कवच पहनाइए।</p><button class="b2">🛡️ मिशन शुरू करें</button><span class="hp">खेल: लगभग 6-7 मिनट</span></div>`;
+ <div class="gate g2 hide"><h2 class="gh">अब आपकी बारी</h2><p class="gp"></p><div class="bs"><button class="b2">🛡️ मिशन शुरू करें</button><button class="b3 hide">▶ अगला अध्याय</button><button class="b4 hide">📚 सूची</button></div><span class="hp gh2"></span></div>`;
  document.body.appendChild(root);
- root.querySelector(".pp").onclick=()=>{if(!au)return;if(au.paused){au.play().catch(()=>{});}else au.pause();ppl()};
- root.querySelector(".sk").onclick=()=>finish();
- root.querySelector(".b1").onclick=()=>{root.querySelector(".g1").classList.add("hide");au.play().catch(()=>{})};
- root.querySelector(".b2").onclick=()=>close()}
+ q(".pp").onclick=toggle;q(".bk").onclick=()=>jump(-10);q(".fw").onclick=()=>jump(10);
+ q(".spd").onclick=()=>{spd=SPD[(SPD.indexOf(spd)+1)%SPD.length]||1;wr("cjAbSpd",spd);rate()};
+ q(".scr").onclick=()=>{const p=q(".scp");p.classList.toggle("hide");if(!p.classList.contains("hide")){const b=p.querySelector("button.on");b&&b.scrollIntoView({block:"center"})}};
+ q(".scp").onclick=e=>{const b=e.target.closest("button[data-i]");if(!b||!au||!D)return;au.currentTime=D.lines[+b.dataset.i].s;tick1();if(au.paused)au.play().catch(()=>{})};
+ const sk=q(".seek");sk.oninput=()=>{drag=true;const t=sk.value/1000*dur();q(".t0").textContent=mm(t);sk.style.setProperty("--p",sk.value/10+"%")};
+ sk.onchange=()=>{drag=false;if(!au)return;au.currentTime=sk.value/1000*dur();tick1()};
+ sk.onpointerup=sk.ontouchend=()=>{if(drag)sk.onchange()};
+ q(".sk").onclick=()=>{if(opt.book){close("x")}else finish()};
+ q(".pv").onclick=()=>step(-1);q(".nx").onclick=()=>step(1);
+ q(".b1").onclick=()=>{q(".g1").classList.add("hide");au.play().catch(()=>{})};
+ q(".b2").onclick=()=>close(opt.book?"game":"done");q(".b3").onclick=()=>step(1);q(".b4").onclick=()=>close("x");
+ root.addEventListener("keydown",e=>{if(e.target.tagName==="INPUT"&&e.key!==" ")return;if(e.key===" "){e.preventDefault();toggle()}else if(e.key==="ArrowLeft")jump(-10);else if(e.key==="ArrowRight")jump(10);else if(e.key==="Escape")q(".sk").click()});
+ root.tabIndex=-1}
 const q=s=>root.querySelector(s);
-const ppl=()=>{q(".pp").textContent=au&&au.paused?"▶ सुनें":"⏸ रोकें"};
-const mm=s=>Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0");
+const dur=()=>au&&isFinite(au.duration)&&au.duration||D&&D.dur||1;
+const ppl=()=>{const p=q(".pp");p.textContent=au&&au.paused?"▶":"❚❚";p.setAttribute("aria-label",au&&au.paused?"सुनें":"रोकें")};
+const rate=()=>{q(".spd").textContent=(spd===1?"1":spd)+"x";if(au){au.defaultPlaybackRate=spd;au.playbackRate=spd}};
+function toggle(){if(!au)return;if(au.paused)au.play().catch(()=>{});else au.pause();ppl()}
+function jump(s){if(!au)return;au.currentTime=Math.max(0,Math.min(dur()-.3,au.currentTime+s));tick1()}
 function show(i){if(i===cur)return;cur=i;const L=D.lines[i];if(!L)return;
  if(L.scene!==scene){scene=L.scene;const old=q(".art .sc.on");const el=document.createElement("div");el.className="sc";el.innerHTML=art(L.scene);q(".art").appendChild(el);
   requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add("on")));if(old){old.classList.remove("on");setTimeout(()=>old.remove(),1300)}}
- q(".who").textContent=L.lab||WHO[L.who]||"";const ln=q(".ln");ln.textContent=L.t;ln.className="ln"+(L.who==="scam"||L.who==="boss"||L.who==="x"?" q":L.who==="f"?" f":"")}
-function tick(){if(!au)return;const t=au.currentTime;let i=0;for(let k=0;k<D.lines.length;k++)if(D.lines[k].s<=t+.15)i=k;show(i);
- q(".bar i").style.width=(t/(au.duration||D.dur)*100).toFixed(2)+"%";q(".tm").textContent=mm(t)+" / "+mm(au.duration||D.dur);raf=requestAnimationFrame(tick)}
-function finish(){if(!au)return;au.pause();cancelAnimationFrame(raf);q(".g1").classList.add("hide");q(".g2").classList.remove("hide");q(".g2 .b2").focus()}
-function close(){if(au){au.pause();au.src="";au=null}cancelAnimationFrame(raf);root.classList.add("hide");q(".art").innerHTML="";const f=done;done=null;f&&f()}
+ q(".who").textContent=L.lab||WHO[L.who]||"";const ln=q(".ln");ln.textContent=L.t;ln.className="ln"+(L.who==="scam"||L.who==="boss"||L.who==="x"?" q":L.who==="f"?" f":"");
+ const sc=q(".scp"),o=sc.querySelector("button.on"),b=sc.querySelector(`button[data-i="${i}"]`);if(o)o.classList.remove("on");if(b){b.classList.add("on");if(!sc.classList.contains("hide"))b.scrollIntoView({block:"nearest"})}}
+function tick1(){if(!au||!D)return;const t=au.currentTime;let i=0;for(let k=0;k<D.lines.length;k++)if(D.lines[k].s<=t+.15)i=k;show(i);
+ if(!drag){const sk=q(".seek"),v=Math.round(t/dur()*1000);sk.value=v;sk.style.setProperty("--p",v/10+"%");q(".t0").textContent=mm(t)}q(".t1").textContent=mm(dur());
+ if(opt.book&&performance.now()-lastSave>3000){lastSave=performance.now();pos[N]=t;wr("cjAbPos",pos)}}
+function tick(){tick1();raf=requestAnimationFrame(tick)}
+function finish(){if(!au)return;au.pause();cancelAnimationFrame(raf);q(".g1").classList.add("hide");const g=q(".g2"),bi=BK().findIndex(b=>b.n===N),nb=BK()[bi+1];
+ if(opt.book){q(".gh").textContent="अध्याय "+(bi+1)+" पूरा ✔";q(".gp").textContent="अब वही अपराध खेल में पहचानिए और रोकिए: ठग की चाल पकड़िए, परिवार को बताइए, रिपोर्ट कीजिए और फोन को कवच पहनाइए।";
+  q(".b2").textContent="🎮 यही अपराध खेलें";q(".b3").classList.toggle("hide",!nb);if(nb)q(".b3").textContent="▶ अगला अध्याय: "+nb.t;q(".b4").classList.remove("hide");q(".gh2").textContent="खेल: लगभग 10 मिनट"}
+ else{q(".gh").textContent="अब आपकी बारी";q(".gp").textContent="वही गिरोह… वही चाल… अब आपके फोन पर। ठग को पहचानिए, परिवार को बताइए, रिपोर्ट कीजिए और फोन को कवच पहनाइए।";
+  q(".b2").textContent="🛡️ मिशन शुरू करें";q(".b3").classList.add("hide");q(".b4").classList.add("hide");q(".gh2").textContent="खेल: लगभग 10 मिनट"}
+ g.classList.remove("hide");q(".b2").focus()}
+function stop(){if(au){if(opt.book&&!au.ended){pos[N]=au.currentTime;wr("cjAbPos",pos)}au.pause();au.src="";au=null}cancelAnimationFrame(raf)}
+function close(why){stop();root.classList.add("hide");q(".art").innerHTML="";q(".scp").classList.add("hide");const o=opt;opt={};
+ if(o.book){if(why==="game"&&o.onGame)o.onGame(N);else if(o.onClose)o.onClose(N)}else if(o.done)o.done()}
+function step(d){const L=BK(),i=L.findIndex(b=>b.n===N)+d;if(!L[i])return;const o=opt;stop();opt={};start(L[i].n,o)}
 const load=n=>CJ.stories&&CJ.stories[n]?Promise.resolve(CJ.stories[n]):new Promise((ok,no)=>{const s=document.createElement("script");s.src="js/story"+n+".js";s.onload=()=>CJ.stories&&CJ.stories[n]?ok(CJ.stories[n]):no();s.onerror=no;document.head.appendChild(s)});
-CJ.story={art:k=>art(k),has:n=>CJ.lang!=="en"&&LEVELS().includes(n),load,audio:()=>au,
- play(n,cb){if(!CJ.story.has(n)){cb&&cb();return}mount();done=cb;
-  load(n).then(d=>{D=d;cur=-1;scene="";q(".art").innerHTML="";q(".ti").textContent=d.title;q(".st").textContent=d.sub;q(".src").textContent=d.source;
-   q(".g2").classList.add("hide");q(".who").textContent="";q(".ln").textContent="";q(".bar i").style.width="0";
-   au=new Audio(d.audio);au.preload="auto";au.onended=()=>{heard[n]=1;try{localStorage.setItem("cjStoryHeard",JSON.stringify(heard))}catch(e){}finish()};
-   au.onplay=au.onpause=ppl;q(".sk").textContent=heard[n]?"कहानी छोड़ें ⏭":"छोड़ें ⏭";
-   show(0);root.classList.remove("hide");raf=requestAnimationFrame(tick);
-   /* the story starts by itself (the Play button was a tap); if the browser blocks sound, a button starts it */
-   au.play().then(ppl).catch(()=>{const g=q(".g1");q(".g1 h2").textContent=d.title;q(".gs").textContent=d.sub+" · "+d.source;q(".dm").textContent=Math.round(d.dur/60);g.classList.remove("hide")})},
-  ()=>{cb&&cb()})}};
+function start(n,o){mount();opt=o||{};N=n;
+ load(n).then(d=>{if(opt!==o&&o)return;D=d;cur=-1;scene="";q(".art").innerHTML="";q(".ti").textContent=d.title;q(".st").textContent=d.sub;q(".src").textContent=d.source;
+  q(".g1").classList.add("hide");q(".g2").classList.add("hide");q(".who").textContent="";q(".ln").textContent="";
+  q(".scp").innerHTML=d.lines.map((L,i)=>`<button type="button" data-i="${i}"><em>${mm(L.s)}</em><span>${L.lab?`<i>${esc(L.lab)}</i>`:""}${esc(L.t)}</span></button>`).join("");
+  const bi=BK().findIndex(b=>b.n===n);q(".k").textContent=opt.book?"🎧 ऑडियोबुक · अध्याय "+(bi+1):"📖 कहानी";
+  q(".pv").classList.toggle("hide",!opt.book||bi<=0);q(".nx").classList.toggle("hide",!opt.book||bi>=BK().length-1);
+  q(".sk").textContent=opt.book?"✕ बंद करें":heard[n]?"कहानी छोड़ें ⏭":"छोड़ें ⏭";
+  au=new Audio(d.audio);au.preload="auto";rate();
+  const from=opt.book&&pos[n]>5&&pos[n]<d.dur-8?pos[n]-2:0;if(from)au.addEventListener("loadedmetadata",()=>{au.currentTime=from;tick1()},{once:true});
+  au.onended=()=>{heard[n]=1;wr("cjStoryHeard",heard);delete pos[n];wr("cjAbPos",pos);finish()};
+  au.onplay=au.onpause=ppl;au.onratechange=()=>{if(au&&au.playbackRate!==spd)au.playbackRate=spd};
+  show(0);tick1();root.classList.remove("hide");root.focus({preventScroll:true});raf=requestAnimationFrame(tick);
+  /* the story starts by itself (the button was a tap); if the browser blocks sound, a button starts it */
+  au.play().then(ppl).catch(()=>{const g=q(".g1");q(".g1 h2").textContent=d.title;q(".gs").textContent=d.sub+" · "+d.source;q(".dm").textContent=Math.round(d.dur/60);g.classList.remove("hide");ppl()})},
+ ()=>{const f=opt;opt={};if(f.book){alert("कहानी लोड नहीं हुई। इंटरनेट जाँचकर फिर से कोशिश करें।");f.onClose&&f.onClose(n)}else f.done&&f.done()})}
 
-/* the start screen: a card that opens the book's first 10 stories; each one is told, then its level starts */
-const BOOKT=[["डिजिटल अरेस्ट","चार दिन की अदृश्य क़ैद"],["हनी ट्रैप","एक फ्रेंड रिक्वेस्ट की कीमत"],["सेक्सटॉर्शन","पंद्रह सेकंड की भूल"],["डीपफेक स्कैम","जब चेहरा आपका हो, सच आपका न हो"],
- ["AI वॉइस क्लोन","पापा… मैं मुसीबत में हूँ"],["व्हाट्सऐप हाईजैकिंग","OTP जिसने भरोसा चुरा लिया"],["APK मालवेयर","वेतन बढ़ोतरी का झूठ"],["स्पाइवेयर","जेब में बैठा जासूस"],
- ["फर्जी महिला प्रोफ़ाइल","मुस्कान के पीछे का मिशन"],["सोशल मीडिया जासूसी","दुश्मन अब सीमा पर नहीं था"]];
-function go(n){const st=$("start");$("bookL")&&$("bookL").remove();st.click();
- setTimeout(()=>{const t=document.querySelector(`#tabs [data-t="${Math.min(9,Math.floor((n-1)/10))}"]`);t&&t.click();
-  setTimeout(()=>{const c=document.querySelector(`#stages .cc[data-n="${n}"]`);c&&c.click();c&&c.scrollIntoView({block:"nearest"})},30)},30)}
-function list(){if($("bookL"))return;const L=LEVELS(),w=document.createElement("div");w.id="bookL";
- w.style.cssText="position:fixed;inset:0;z-index:95;background:#000c;display:flex;align-items:center;justify-content:center;font-family:Hind,system-ui,sans-serif";
- w.innerHTML=`<div style="background:#0b1020;border:1px solid #f97316;border-radius:18px;max-width:520px;width:94%;max-height:92vh;overflow:auto;padding:14px 14px 10px;color:#f8fafc">
-  <div style="display:flex;align-items:center;gap:8px"><b style="font-size:19px;color:#fdba74;flex:1">📖 पुस्तक “साइबर जाल” की पहली 10 कहानियाँ</b><button type="button" class="bx" aria-label="बंद करें" style="background:#1f2937;border:0;color:#fff;border-radius:10px;font-size:20px;width:36px;height:36px;cursor:pointer">✕</button></div>
-  <p style="margin:4px 0 10px;color:#94a3b8;font-size:14px">हर अध्याय: पहले सच्ची घटना की कहानी सुनिए, फिर वही ठगी खेल में पहचानिए और रोकिए।</p>
-  ${L.map((n,k)=>`<button type="button" data-n="${n}" style="display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:#111827;border:1px solid #334155;border-radius:12px;padding:8px 10px;margin:0 0 7px;color:#f8fafc;font:inherit;cursor:pointer">
-   <span style="min-width:34px;height:34px;border-radius:50%;background:#7c2d12;display:flex;align-items:center;justify-content:center;font-weight:700">${k+1}</span>
-   <span style="flex:1"><b>${esc(BOOKT[k][0])}</b><br><small style="color:#fca5a5">${esc(BOOKT[k][1])}</small></span><small style="color:#64748b">${heard[n]?"✔ ":""}लेवल ${n}</small></button>`).join("")}</div>`;
- w.onclick=e=>{const b=e.target.closest("button");if(!b||e.target===w){if(e.target===w)w.remove();return}if(b.classList.contains("bx")){w.remove();return}go(+b.dataset.n)};
- document.body.appendChild(w);w.querySelector("button[data-n]").focus()}
-function card(){const sp=$("splash"),st=$("start");if(!sp||!st||$("spSample")||CJ.lang==="en")return;
- try{heard=JSON.parse(localStorage.getItem("cjStoryHeard")||"{}")||{}}catch(e){}
- const b=document.createElement("button");b.id="spSample";b.type="button";
- b.style.cssText="display:flex;align-items:center;gap:12px;margin:12px auto 0;max-width:460px;width:92%;text-align:left;background:linear-gradient(135deg,#450a0a,#1e1b4b);border:1px solid #f97316;border-radius:16px;padding:10px 14px;color:#f8fafc;font:inherit;cursor:pointer;box-shadow:0 4px 20px #f9731633";
- b.innerHTML=`<span style="font-size:30px">🎧</span><span><b style="color:#fdba74">नया · पहले कहानी, फिर खेल</b><br><span style="font-size:14px">पुस्तक “साइबर जाल” की पहली 10 सच्ची कहानियाँ</span><br><small style="color:#94a3b8">डिजिटल अरेस्ट · हनी ट्रैप · सेक्सटॉर्शन · डीपफेक · और 6 और</small></span>`;
- b.onclick=list;st.insertAdjacentElement("afterend",b)}
-if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",card);else card();
+CJ.story={art:k=>art(k),has:n=>CJ.lang!=="en"&&LEVELS().includes(n),load,audio:()=>au,get book(){return CJ.lang==="en"?null:BK()},
+ heard:n=>!!heard[n],mm,
+ play(n,cb){if(!CJ.story.has(n)){cb&&cb();return}start(n,{done:cb})},
+ listen(n,o){start(n,Object.assign({book:true},o||{}))}};
+
+/* ---------------- the audiobook tab: the book's chapters to listen to, with details ---------------- */
+const abCss=`
+.abk{position:fixed;inset:0;z-index:85;background:radial-gradient(ellipse at 20% 0%,#3b0d0d 0,#0b0f1a 55%,#05070b);color:#f8fafc;font-family:Hind,system-ui,sans-serif;overflow:auto;-webkit-user-select:none;user-select:none}
+.abk.hide{display:none}.abk .in{max-width:980px;margin:0 auto;padding:14px 16px 30px}
+.abk .hd{display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:2;padding:8px 0;background:linear-gradient(#0b0f1af2 70%,#0b0f1a00)}
+.abk .hd button{background:#1f2937;border:1px solid #334155;color:#fff;border-radius:12px;min-width:44px;min-height:44px;font-size:20px;cursor:pointer}
+.abk .hd b{font-family:Teko,Hind,sans-serif;font-size:30px;line-height:1;letter-spacing:.03em}.abk .hd small{display:block;color:#94a3b8;font-size:13px}
+.abk .hero{display:grid;grid-template-columns:150px 1fr;gap:18px;align-items:center;background:linear-gradient(120deg,#7c2d12cc,#1e1b4bcc);border:1px solid #f9731688;border-radius:20px;padding:16px;margin:6px 0 14px;box-shadow:0 10px 40px #f9731622}
+.abk .cov{width:150px;height:200px;border-radius:10px 14px 14px 10px;background:linear-gradient(160deg,#111827,#450a0a);border-left:8px solid #7f1d1d;box-shadow:6px 8px 24px #000a;display:flex;flex-direction:column;justify-content:space-between;padding:14px 12px;position:relative;overflow:hidden}
+.abk .cov:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(60deg,#f9731618 0 1px,transparent 1px 22px),repeating-linear-gradient(-60deg,#f9731618 0 1px,transparent 1px 22px)}
+.abk .cov b{font-size:30px;line-height:1.05;color:#fecaca;position:relative}.abk .cov small{color:#fdba74;font-size:12px;position:relative}.abk .cov span{font-size:34px;position:relative}
+.abk .hero h2{margin:0;font-size:clamp(22px,3.4vw,32px);line-height:1.2}.abk .hero p{margin:6px 0;color:#e2e8f0;font-size:15px}
+.abk .meta{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.abk .meta span{background:#0007;border:1px solid #ffffff22;border-radius:20px;padding:2px 10px;font-size:13px;color:#fde68a}
+.abk .cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+.abk .cta button,.abk .abr .acts button{border-radius:26px;border:0;font:inherit;font-weight:700;cursor:pointer;min-height:44px;padding:8px 20px;font-size:16px}
+.abk .pl{background:linear-gradient(#f97316,#c2410c);color:#fff;box-shadow:0 6px 20px #f9731655}.abk .gm{background:#0f766e;color:#fff}
+.abk .vo{font-size:12.5px;color:#94a3b8;margin:4px 0 0}
+.abk h3{margin:16px 2px 8px;font-size:18px;color:#fdba74}
+.abk .abr{display:grid;grid-template-columns:96px 1fr auto;gap:14px;align-items:center;background:#111827d9;border:1px solid #ffffff1a;border-radius:16px;padding:10px;margin-bottom:10px;transition:transform .15s,border-color .15s}
+.abk .abr:hover{transform:translateY(-2px);border-color:#f9731688}
+.abk .abth{width:96px;height:96px;border-radius:12px;overflow:hidden;position:relative;background:#000}.abk .abth svg{width:100%;height:100%;display:block}
+.abk .abth em{position:absolute;left:6px;top:6px;background:#000b;border-radius:8px;padding:0 7px;font-style:normal;font-weight:700;font-size:13px}
+.abk .abr h4{margin:0;font-size:18px}.abk .abr .abt{color:#fca5a5;font-size:14px}.abk .abr p{margin:4px 0;color:#cbd5e1;font-size:13.5px;line-height:1.45}
+.abk .abr .mt{font-size:12.5px;color:#94a3b8}.abk .abr .mt b{color:#86efac;font-weight:600}
+.abk .pr{height:4px;border-radius:4px;background:#ffffff1a;overflow:hidden;margin-top:6px}.abk .pr i{display:block;height:100%;background:#f97316}
+.abk .abr .acts{display:flex;flex-direction:column;gap:8px}.abk .abr .acts button{font-size:14px;padding:6px 14px;min-height:40px;white-space:nowrap}
+.abk .ft{color:#64748b;font-size:12px;margin-top:14px;line-height:1.6}
+@media (max-width:700px){.abk .hero{grid-template-columns:1fr}.abk .cov{display:none}.abk .abr{grid-template-columns:64px 1fr}.abk .abth{width:64px;height:64px}.abk .abr .acts{grid-column:1/-1;flex-direction:row}.abk .abr .acts button{flex:1}}
+@media (max-height:480px){.abk .hero{grid-template-columns:1fr}.abk .cov{display:none}.abk .abr p{display:none}}`;
+let ab;
+function abOpen(){mount();if(!ab){ab=document.createElement("div");ab.className="abk hide";ab.id="abook";ab.setAttribute("role","dialog");ab.setAttribute("aria-label","ऑडियोबुक");document.body.appendChild(ab);
+  ab.onclick=e=>{const b=e.target.closest("button[data-a]");if(!b)return;const a=b.dataset.a,n=+b.dataset.n;
+   if(a==="x"){ab.classList.add("hide");return}
+   if(a==="play")CJ.story.listen(n,{onClose:abDraw,onGame:g=>{ab.classList.add("hide");CJ.openBook&&CJ.openBook(g,true)}});
+   if(a==="game"){ab.classList.add("hide");CJ.openBook&&CJ.openBook(n)}}}
+ abDraw();ab.classList.remove("hide");ab.scrollTop=0;const f=ab.querySelector(".pl");f&&f.focus({preventScroll:true})}
+function abDraw(){if(!ab)return;pos=rd("cjAbPos",{});heard=rd("cjStoryHeard",{});const L=BK(),tot=L.reduce((a,b)=>a+b.dur,0);
+ const cont=L.find(b=>pos[b.n]>5)||L.find(b=>!heard[b.n])||L[0],ci=L.indexOf(cont),hn=L.filter(b=>heard[b.n]).length;
+ const thumbs=L.map(b=>{let s="";try{s=art(b.th)}catch(e){}return s});
+ ab.innerHTML=`<div class="in"><div class="hd"><button data-a="x" aria-label="वापस">◂</button><div><b>🎧 ऑडियोबुक</b><small>साइबर जाल · RJ Nehra · Tech Guardians</small></div></div>
+ <div class="hero"><div class="cov"><span>🕸️</span><b>साइबर<br>जाल</b><small>RJ NEHRA<br>101 सच्ची कहानियाँ</small></div><div>
+  <h2>पुस्तक “साइबर जाल” की सच्ची कहानियाँ, अब सुनिए</h2>
+  <p>हर अध्याय एक असली साइबर अपराध की कहानी है: ठग ने कैसे फँसाया, क्या गलती हुई, और आप कैसे बच सकते हैं। आख़िर में बचाव के आसान उपाय और हेल्पलाइन 1930।</p>
+  <div class="meta"><span>📚 ${L.length} अध्याय</span><span>⏱️ कुल ${Math.round(tot/60)} मिनट</span><span>🗣️ हिंदी · नाटकीय आवाज़ें</span><span>✔ सुने: ${hn}/${L.length}</span></div>
+  <div class="cta"><button class="pl" data-a="play" data-n="${cont.n}">▶ ${pos[cont.n]>5?"जारी रखें":"सुनें"}: अध्याय ${ci+1} · ${esc(cont.t)}</button><button class="gm" data-a="game" data-n="${cont.n}">🎮 इसका गेम खेलें</button></div>
+  <p class="vo">प्लेयर में: ⏪ 10 सेकंड पीछे · ⏩ 10 सेकंड आगे · पट्टी खींचकर कहीं भी जाएँ · स्पीड 0.75x से 2x · 📜 पूरी स्क्रिप्ट, किसी भी लाइन पर टैप करें</p></div></div>
+ <h3>सभी अध्याय</h3>
+ ${L.map((b,i)=>{const p=heard[b.n]?100:Math.round((pos[b.n]||0)/b.dur*100);return `<div class="abr"><div class="abth">${thumbs[i]}<em>${i+1}</em></div>
+  <div><h4>अध्याय ${i+1}: ${esc(b.t)}</h4><div class="abt">“${esc(b.tag)}”</div><p>${esc(b.sum)}</p>
+  <div class="mt">⏱️ ${mm(b.dur)} · सच्ची घटना · संदर्भ: ${esc(b.src)} · गेम में आप: ${esc(b.hero)}${heard[b.n]?" · <b>✔ सुना</b>":pos[b.n]>5?` · <b>${mm(pos[b.n])} तक सुना</b>`:""}</div><div class="pr"><i style="width:${p}%"></i></div></div>
+  <div class="acts"><button class="pl" data-a="play" data-n="${b.n}">${pos[b.n]>5?"▶ जारी रखें":heard[b.n]?"↻ फिर सुनें":"▶ सुनें"}</button><button class="gm" data-a="game" data-n="${b.n}">🎮 गेम खेलें</button></div></div>`}).join("")}
+ <p class="ft">आवाज़ें: कथावाचक Piper (Pratham), महिला पात्र Piper (Priyamvada), ठग की आवाज़ Meta MMS · सभी आवाज़ें कंप्यूटर से बनी हैं (TTS)।<br>कहानियाँ पुस्तक “साइबर जाल” (RJ Nehra) से, सच्ची घटनाओं पर आधारित; पीड़ितों की निजता के लिए कुछ नाम बदले गए हैं और कुछ दृश्य नाटकीय रूप में हैं। गेम के सभी नाम और नंबर काल्पनिक हैं।<br>ठगी हो जाए तो तुरंत 1930 पर कॉल करें और cybercrime.gov.in पर शिकायत करें।</p></div>`}
+CJ.audiobook={open:abOpen};
+function wire(){const a=$("goAudio");if(a)a.onclick=abOpen}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",wire);else wire();
 })();

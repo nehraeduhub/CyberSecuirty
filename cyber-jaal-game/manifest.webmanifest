@@ -1,7 +1,7 @@
 {
   "name": "Cyber Rakshak – डिजिटल सुरक्षा की जंग · Tech Guardians",
   "short_name": "Cyber Rakshak",
-  "description": "Tech Guardians का जागरूकता गेम, रचनाकार RJ Nehra। 10 स्टेज, 101 लेवल: हर लेवल एक नया साइबर अपराध। खेलकर सीखें कि ठगी कैसे होती है और उससे कैसे बचें। हिंदी और English।",
+  "description": "Tech Guardians का जागरूकता गेम, रचनाकार RJ Nehra। 10 स्टेज, 101 लेवल: हर लेवल एक नया साइबर अपराध। पुस्तक “साइबर जाल” की सच्ची कहानियाँ ऑडियोबुक में सुनें, फिर वही अपराध खेल में रोकें। हिंदी और English।",
   "lang": "hi",
   "start_url": "./index.html",
   "scope": "./",

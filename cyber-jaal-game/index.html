@@ -480,6 +480,50 @@ body.cin #hud,body.cin #phBtn,body.cin #touch,body.cin #taxi{opacity:0;pointer-e
 #phone .pbtn.glow{animation:pglow 1.4s ease-in-out infinite}
 @keyframes pglow{50%{box-shadow:0 0 0 5px rgba(245,158,11,.55)}}
 @media (prefers-reduced-motion:reduce){#hintB.glow,#phone .pbtn.glow{animation:none}}
+
+/* start screen v2: brand on the left, three big choices on the right */
+.spl{max-width:1060px;width:100%;display:grid;grid-template-columns:1.05fr 1fr;gap:18px 34px;align-items:center;text-align:left;padding:22px 26px}
+.spl .sl{display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+.spl .ttl{font-size:clamp(56px,8.4vw,112px)}.spl .ttl small{letter-spacing:.32em}
+.chips{display:flex;flex-wrap:wrap;gap:6px;animation:fin .8s .35s both}.chips span{font-size:13px;padding:3px 11px;border-radius:20px;background:#ffffff10;border:1px solid #ffffff24;color:#e2e8f0}
+.opts{display:flex;gap:16px;align-items:center;flex-wrap:wrap}.opts .lang{flex-direction:row;gap:8px}.opts .vt{margin:0}
+.menu{display:flex;flex-direction:column;gap:12px}
+.mcard{display:flex;align-items:center;gap:14px;text-align:left;width:100%;padding:14px 16px;border-radius:18px;border:1px solid #ffffff2a;color:#fff;position:relative;overflow:hidden;min-height:92px;transition:transform .15s,box-shadow .15s;animation:fin .7s both}
+.mcard:before{content:"";position:absolute;inset:0;background:linear-gradient(115deg,#ffffff1c,#0000 40%);pointer-events:none}
+.mcard:hover,.mcard:focus-visible{transform:translateY(-3px) scale(1.01)}
+.mcard .mi{font-size:38px;width:62px;height:62px;flex:none;display:grid;place-items:center;border-radius:16px;background:#0005;box-shadow:inset 0 0 0 1px #ffffff26}
+.mcard .mt{flex:1;display:flex;flex-direction:column;line-height:1.25}
+.mcard small{font-size:12px;letter-spacing:.06em;color:#fde68a}.mcard b{font:700 clamp(24px,2.8vw,30px)/1.05 Teko,Hind,sans-serif;letter-spacing:.02em}.mcard em{font-style:normal;font-size:13.5px;color:#e2e8f0;opacity:.9}
+.mcard .ma{font-size:20px;width:42px;height:42px;flex:none;border-radius:50%;display:grid;place-items:center;background:#fff;color:#111}
+.m1{background:linear-gradient(120deg,#c2410c,#7c2d12 55%,#3b0764);box-shadow:0 10px 34px #f9731655;animation-delay:.3s}
+.m1 .ma{background:#fff;color:#c2410c;animation:pulse 2s 1.4s infinite}
+.m2{background:linear-gradient(120deg,#4338ca,#1e1b4b 60%,#0f172a);box-shadow:0 10px 30px #6366f144;animation-delay:.42s}
+.m3{background:linear-gradient(120deg,#0f766e,#134e4a 60%,#0f172a);box-shadow:0 10px 30px #14b8a644;animation-delay:.54s}
+#start.mcard{font:inherit;font-size:inherit;padding:14px 16px;border-radius:18px;animation:fin .7s .54s both}
+.spl .byl{text-align:center}
+.spl .cred{grid-column:1/-1;text-align:center;max-width:none}
+html[lang=en] .hiOnly{display:none}
+html[lang=en] .spl .ttl small{letter-spacing:.1em}
+@media (max-width:820px){.spl{grid-template-columns:1fr;text-align:center;padding:16px}.spl .sl{align-items:center}.chips,.opts{justify-content:center}}
+@media (max-height:520px){.spl{gap:8px 20px;padding:10px 16px}.spl .ttl{font-size:clamp(44px,7vw,70px)}.spl .sl{gap:6px}.brand b{font-size:20px}.brand img{width:30px;height:37px}
+ .mcard{min-height:0;padding:8px 12px;gap:10px}.mcard .mi{width:44px;height:44px;font-size:26px}.mcard em{font-size:12px}.mcard b{font-size:22px}.menu{gap:7px}.chips span{font-size:11.5px;padding:1px 8px}.tagl{font-size:14px}}
+@media (max-height:520px) and (min-width:600px){.spl{grid-template-columns:1fr 1.1fr;text-align:left}.spl .sl{align-items:flex-start}.chips,.opts{justify-content:flex-start}}
+/* level board v2 */
+.cc{transition:transform .15s,box-shadow .15s;border-top:3px solid var(--sc,#ff5a1f)}
+.cc:not(.lk):hover{transform:translateY(-3px);box-shadow:0 10px 26px #0008}
+.cc .wm{position:absolute;right:8px;top:2px;font:700 54px/1 Teko,sans-serif;color:#ffffff0d;pointer-events:none}
+.cc.play{background:linear-gradient(160deg,color-mix(in srgb,var(--sc,#ff5a1f) 26%,#1d2230),#11141b)}
+.cc.play .cs:after{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--or);margin-left:6px;animation:pulse 1.6s infinite}
+.ctabs button.bkt{background:linear-gradient(120deg,#7c2d12,#3b0764);border-color:#f97316;color:#fff}
+.bkc{min-height:168px;justify-content:flex-end}
+.bkc .bkth{position:absolute;inset:0;opacity:.42;pointer-events:none}.bkc .bkth svg{width:100%;height:100%;display:block}
+.bkc:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0000 0,#0b0d12cc 55%,#0b0d12f2);pointer-events:none}
+.bkc>span:not(.bkth){position:relative;z-index:1}.bkc .cn{color:#fdba74}
+.bkc .bkbd{position:absolute!important;top:8px;left:10px;display:flex;gap:4px}.bkc .bkbd i{font-style:normal;font-size:11px;background:#000b;border-radius:10px;padding:1px 7px;color:#e2e8f0}
+.bkc .bkbd i.ok{background:#065f46;color:#d1fae5}
+.bookh{background:linear-gradient(100deg,#7c2d12,#3b0764 70%,#0000)!important;border-color:#f97316!important}
+@media (max-height:520px){.bookh{padding:6px 12px!important;gap:8px!important}.bookh>div>span{display:none}.bookh b{font-size:24px!important}.bkc{min-height:140px}}
+.bookh .bka{display:flex;gap:8px;flex-wrap:wrap}.bookh .bka button{min-height:36px;font-size:14px;border-radius:20px;background:#0006;border-color:#fdba74;color:#fff;padding:3px 14px}
 </style>
 <style id="mobcss">
 .selbtn{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto;align-items:center}
@@ -641,15 +685,21 @@ body.touch.lefty #phBtn{right:auto;left:calc(116px + env(safe-area-inset-left))}
 
 <div id="lobby" class="ov lob">
   <div id="splash" class="spl">
+   <div class="sl">
     <div class="brand"><img class="tgl" src="assets/brand/tg-shield.png" alt="Tech Guardians लोगो" width="42" height="52"><span><b>TECH <i>GUARDIANS</i></b><small>प्रस्तुत करते हैं</small></span></div>
     <h1 class="ttl"><span>Cyber Rakshak</span><small>डिजिटल सुरक्षा की जंग</small></h1>
-    <p class="sub2">10 स्टेज · 101 लेवल · हर लेवल एक नया साइबर अपराध</p>
-    <p class="tagl">ठग की चाल पहचानिए, अपनों को बचाइए, रिपोर्ट कीजिए, फोन को कवच पहनाइए, और गिरोह तक पहुँचिए</p>
-    <div class="lang" role="group" aria-label="भाषा चुनें / Choose language"><span>भाषा / Language</span><div><button data-l="hi" lang="hi">हिंदी</button><button data-l="en" lang="en">English</button></div></div>
-    <button class="go" id="start">▶ खेलें</button>
-    <label class="vt"><input type="checkbox" id="vOn" checked> आवाज़ चालू</label>
+    <p class="tagl">ठग की चाल पहचानिए, अपनों को बचाइए, रिपोर्ट कीजिए और फोन को कवच पहनाइए</p>
+    <div class="chips"><span>🛡️ 101 साइबर अपराध</span><span>🎧 सच्ची कहानियाँ</span><span>📱 असली जैसा फोन</span><span>🆓 मुफ़्त</span></div>
+    <div class="opts"><div class="lang" role="group" aria-label="भाषा चुनें / Choose language"><span>भाषा / Language</span><div><button data-l="hi" lang="hi">हिंदी</button><button data-l="en" lang="en">English</button></div></div>
+    <label class="vt"><input type="checkbox" id="vOn" checked> आवाज़ चालू</label></div>
+   </div>
+   <div class="menu">
+    <button class="mcard m1 hiOnly" id="goBook" type="button"><span class="mi">📖</span><span class="mt"><small>नया · पुस्तक “साइबर जाल”</small><b>कहानी सुनो, फिर खेलो</b><em>10 सच्ची घटनाएँ · हर कहानी के बाद वही अपराध खेल में रोकिए</em></span><span class="ma">▶</span></button>
+    <button class="mcard m2 hiOnly" id="goAudio" type="button"><span class="mi">🎧</span><span class="mt"><small>ऑडियोबुक</small><b>साइबर जाल: सुनिए</b><em>10 अध्याय · 38 मिनट · स्पीड, आगे-पीछे और पूरी स्क्रिप्ट</em></span><span class="ma">▶</span></button>
+    <button class="mcard m3" id="start" type="button"><span class="mi">🎮</span><span class="mt"><small>लेवल बोर्ड</small><b>सभी लेवल खेलें</b><em>10 स्टेज · 101 लेवल · हर लेवल एक नया साइबर अपराध</em></span><span class="ma">▶</span></button>
     <p class="byl">रचनाकार: <b>RJ Nehra</b> · Tech Guardians · <a href="https://www.techguardians.in" rel="noopener" target="_blank">techguardians.in</a></p>
-    <p class="cred">जागरूकता के लिए एक मुफ़्त गेम, पुस्तक “साइबर जाल” से प्रेरित। सभी नाम, नंबर और फॉर्म काल्पनिक हैं (अभ्यास)।<br>आवाज़ें: <a href="https://github.com/rhasspy/piper" rel="noopener">Piper TTS</a> (<a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" rel="noopener">CC BY-NC-SA 4.0</a>), English: <a href="http://festvox.org/cmu_arctic/" rel="noopener">CMU ARCTIC</a>, <a href="https://psi.engr.tamu.edu/l2-arctic-corpus/" rel="noopener">L2-ARCTIC</a> (<a href="https://creativecommons.org/licenses/by-nc/4.0/" rel="noopener">CC BY-NC 4.0</a>) · 3D: <a href="https://polyhaven.com" rel="noopener">Poly Haven</a>, <a href="https://quaternius.com" rel="noopener">Quaternius</a> (CC0) · <a href="https://threejs.org" rel="noopener">Three.js</a> (MIT) · Fonts: Hind, Teko (OFL)</p>
+   </div>
+   <p class="cred">जागरूकता के लिए एक मुफ़्त गेम, पुस्तक “साइबर जाल” से प्रेरित। सभी नाम, नंबर और फॉर्म काल्पनिक हैं (अभ्यास)।<br>आवाज़ें: <a href="https://github.com/rhasspy/piper" rel="noopener">Piper TTS</a> (<a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" rel="noopener">CC BY-NC-SA 4.0</a>), ऑडियोबुक में ठग की आवाज़: <a href="https://huggingface.co/facebook/mms-tts-hin" rel="noopener">Meta MMS</a> (<a href="https://creativecommons.org/licenses/by-nc/4.0/" rel="noopener">CC BY-NC 4.0</a>), English: <a href="http://festvox.org/cmu_arctic/" rel="noopener">CMU ARCTIC</a>, <a href="https://psi.engr.tamu.edu/l2-arctic-corpus/" rel="noopener">L2-ARCTIC</a> (<a href="https://creativecommons.org/licenses/by-nc/4.0/" rel="noopener">CC BY-NC 4.0</a>) · 3D: <a href="https://polyhaven.com" rel="noopener">Poly Haven</a>, <a href="https://quaternius.com" rel="noopener">Quaternius</a> (CC0) · <a href="https://threejs.org" rel="noopener">Three.js</a> (MIT) · Fonts: Hind, Teko (OFL)</p>
   </div>
   <div id="cboard" class="brd hide">
     <div class="bh"><button id="back" aria-label="वापस">◂</button><div class="bt"><b>लेवल बोर्ड</b><small>Cyber Rakshak · Tech Guardians · RJ Nehra</small></div>
@@ -679,6 +729,6 @@ body.touch.lefty #phBtn{right:auto;left:calc(116px + env(safe-area-inset-left))}
  F.forEach(function(f){document.write('<script src="'+(f[0]==="@"?"js/"+f.slice(1):d+f)+'"><\/script>')})})();
 </script>
 <script>/* offline support when the game runs as its own web app (not inside another page) */
-if("serviceWorker" in navigator&&window.top===window&&(location.protocol==="https:"||location.hostname==="localhost"))addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});</script>
+if("serviceWorker" in navigator&&window.top===window&&!window.Capacitor&&(location.protocol==="https:"||location.hostname==="localhost"))addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});</script>
 </body>
 </html>

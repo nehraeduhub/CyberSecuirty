@@ -1,0 +1,17 @@
+{
+  "name": "cyber-rakshak-android",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Cyber Rakshak Android app: the web game packed inside an Android app (Capacitor)",
+  "scripts": {
+    "copy": "bash copy-web.sh",
+    "sync": "bash copy-web.sh && npx cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/core": "^9.2.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.2.0"
+  }
+}
