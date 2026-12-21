@@ -55,7 +55,7 @@ import reputation
 import trust
 
 VERSION = "3.2.0"
-UI_BUILD = "2026.12.21"   # must match UI_BUILD in static/index.html: a mismatch means the server was not restarted
+UI_BUILD = "2026.12.21b"   # must match UI_BUILD in static/index.html: a mismatch means the server was not restarted
 ROOT = Path(__file__).resolve().parent
 STATIC = ROOT / "static"
 SAMPLES = ROOT / "samples"
@@ -136,6 +136,8 @@ DEFAULTS = {
     "ocr_enabled": True,           # OCR scanned PDFs and images (needs Tesseract: apt install tesseract-ocr poppler-utils)
     "ocr_languages": "auto",       # 'auto' = English (+ Hindi when installed), or e.g. 'eng+hin'
     "analysis_to_hunt": True,      # Log Analysis: add the analysed logs to the hunting store and give hunt steps
+    "digest_ai": True,             # Report Digest: local AI writes the conclusion / summaries (rules text without it)
+    "digest_max_upload_mb": 150,   # Report Digest: largest report that can be uploaded
     "auto_hunt_on_import": True,   # run hunt packs, Sigma rules, saved hunts and IoC hits on every import
     "auto_hunt_sigma": True,
     "monitor_enabled": True,       # Systems monitor: ping / TCP up-down checks of the device list
@@ -1100,6 +1102,8 @@ class Handler(BaseHTTPRequestHandler):
             return case_api.get(self, path)
         if path.startswith("/api/builder/"):
             return case_api.builder_get(self, path)
+        if path.startswith("/api/digest/"):
+            return case_api.digest_get(self, path)
         if path == "/api/ssh/ws":
             return soc_api.websocket(self)
         if path == "/ssh":
@@ -1256,6 +1260,8 @@ class Handler(BaseHTTPRequestHandler):
             return case_api.upload(self)
         if path == "/api/upload/builder":
             return case_api.builder_upload(self)
+        if path == "/api/upload/digest":
+            return case_api.digest_upload(self)
         try:
             body = self._json_body(64 * 1024 if public else MAX_BODY)
         except ValueError as e:
@@ -1273,6 +1279,8 @@ class Handler(BaseHTTPRequestHandler):
             return case_api.post(self, path, body)
         if path.startswith("/api/builder/"):
             return case_api.builder_post(self, path, body)
+        if path.startswith("/api/digest/"):
+            return case_api.digest_post(self, path, body)
         if path == "/api/logout":
             return self._logout(bool(body.get("everywhere")))
         if path == "/api/analyze":

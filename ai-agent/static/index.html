@@ -229,6 +229,13 @@
   .scorebar { display: inline-block; width: 70px; height: 7px; border-radius: 4px; background: var(--surface3); vertical-align: middle; overflow: hidden; }
   .scorebar i { display: block; height: 100%; background: var(--c); }
   .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+  #dgView textarea { width: 100%; font-family: inherit; font-size: 13px; line-height: 1.5; }
+  #dgView .dgsec { margin-top: 12px; }
+  #dgView .dgsec label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 4px; text-transform: uppercase; letter-spacing: .03em; }
+  #dgView .dglog { font-family: ui-monospace, monospace; font-size: 11.5px; max-height: 160px; overflow: auto; background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; padding: 8px; white-space: pre-wrap; }
+  #dgView .dgbar { height: 6px; border-radius: 4px; background: var(--surface3); overflow: hidden; margin: 8px 0; }
+  #dgView .dgbar i { display: block; height: 100%; width: 40%; background: var(--green); animation: dgmove 1.4s ease-in-out infinite; }
+  @keyframes dgmove { 0% { margin-left: -40%; } 100% { margin-left: 100%; } }
   .entry-off td { opacity: .5; }
   .formgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px 14px; }
   .formgrid label { display: block; font-size: 12px; color: var(--muted); font-weight: 600; margin-bottom: 4px; }
@@ -994,6 +1001,20 @@
 
   <!-- ================= REPORT ================= -->
   <section class="page" id="page-report">
+    <div class="card" id="dgCard">
+      <h2>📑 Report Digest — conclusion, short report and handy report <span class="count" id="dgCount"></span></h2>
+      <p class="muted small" style="margin-top:0">Upload any report: one made by this agent or by someone else, typed or handwritten. It can be PDF, Word, Excel, PowerPoint, CSV, text or an image. The portal reads it on this machine (with OCR for scans and photos) and writes three things: a <b>conclusion</b>, a <b>short report</b> and a one-page <b>handy report</b>. You can check and edit them, finalise, and download them as branded Word (.docx) files.</p>
+      <label class="drop" id="dgDrop" for="dgFile" style="display:block"><b>Drop reports here</b> or click to choose<br>
+        <span class="small">.pdf .docx .doc .xlsx .xls .csv .pptx .ppt .odt .ods .rtf .txt .md .html · .png .jpg .tif (scanned / handwritten pages)</span></label>
+      <input type="file" id="dgFile" multiple class="hidden" accept=".pdf,.docx,.doc,.docm,.odt,.rtf,.xlsx,.xlsm,.xls,.ods,.csv,.tsv,.pptx,.ppt,.odp,.txt,.md,.log,.json,.html,.htm,.png,.jpg,.jpeg,.tif,.tiff,.bmp,.webp,.gif">
+      <div class="row" style="margin-top:10px">
+        <label><input type="checkbox" id="dgAi" checked> Let the local AI write the wording (fact-checked; rules text is used if the AI is off)</label>
+        <span class="muted small" id="dgOcr"></span>
+      </div>
+      <div class="small muted" id="dgUpMsg" style="margin-top:6px"></div>
+      <div style="overflow-x:auto;max-height:300px;margin-top:10px"><table><thead><tr><th>#</th><th>Report</th><th>Type</th><th>Risk</th><th>Status</th><th>Written by</th><th>Uploaded</th><th></th></tr></thead><tbody id="dgRows"></tbody></table></div>
+    </div>
+    <div class="card hidden" id="dgView"></div>
     <div class="card">
       <h2>Report details</h2>
       <div class="form">
@@ -1174,7 +1195,7 @@ document.addEventListener("click", async (e) => {
     body: JSON.stringify({everywhere})});
   location.reload();
 });
-const UI_BUILD = "2026.12.21";   // must match UI_BUILD in agent.py
+const UI_BUILD = "2026.12.21b";   // must match UI_BUILD in agent.py
 const STALE_MSG = "the portal server is running older code than this page - restart the portal (stop agent.py and start it again, or: sudo systemctl restart <your portal service>) after every update";
 function apiError(path, status, msg) {
   if (status === 404 && msg === "not found" && path.startsWith("/api/")) return new Error("This feature is missing on the server: " + STALE_MSG);
@@ -1201,7 +1222,7 @@ const PAGES = { dashboard: ["SOC Dashboard", "Imported-log security operations a
   analyze: ["Log Analysis", "Analyse every type of log (SIEM exports, .evtx, cloud, network, endpoint, .zip) or audit this machine — fully offline"],
   hunt: ["Threat Hunting", "Hunt across your whole log history, ATT&CK packs, Sigma, IoC retro-hunting, AI hunter and offline EVTX forensics"],
   chat: ["AI Analyst", "Local, uncensored AI — nothing leaves this machine"],
-  report: ["Reports", "Branded PDF incident / audit report"], settings: ["Settings", "AI engine and performance"],
+  report: ["Reports", "Report Digest (any PDF / Word / Excel / image report → conclusion, short and handy report in .docx) and the branded PDF report of the current analysis"], settings: ["Settings", "AI engine and performance"],
   trust: ["Trusted Networks & Assets", "Your networks, ISP addresses and assets - context for the engine and the AI"],
   branding: ["Branding", "Application name, logo, colours and report labels"],
   forensics: ["Forensics", "The analysis by attack type: what happened, what each device did, what to do and how to investigate"],
@@ -1213,7 +1234,7 @@ function showPage(p) {
   $$(".page").forEach((s) => s.classList.toggle("active", s.id === "page-" + p));
   $("#pageTitle").textContent = PAGES[p][0]; $("#pageSub").textContent = PAGES[p][1];
   $("#sidebar").classList.remove("open");
-  if (p === "report") refreshReportPage();
+  if (p === "report") { refreshReportPage(); window.dgOpen && window.dgOpen(); }
   if (p === "trust") loadTrust();
   if (p === "branding") loadBranding();
   if (p === "history") loadHistory();
@@ -3464,5 +3485,152 @@ addEventListener("hashchange", () => { const h = location.hash.slice(1) || "dash
 })();
 </script>
 
+<script>
+/* ================= Report Digest ================= */
+(() => {
+"use strict";
+const DG = {id: null, timer: null, tab: "conclusion", rec: null, dirty: false};
+const KIND = {done: ["Done", "low"], running: ["Running", "medium"], queued: ["Queued", "info"], error: ["Error", "critical"], cancelled: ["Cancelled", "info"]};
+const BY = {ai: "Local AI + rules", "ai+rules": "Local AI + rules", rules: "Rules (offline)"};
+function up(url, file) {
+  return new Promise((res, rej) => {
+    const x = new XMLHttpRequest(); x.open("POST", url); x.setRequestHeader("Content-Type", "application/octet-stream");
+    x.upload.onprogress = (e) => { if (e.lengthComputable) $("#dgUpMsg").textContent = `Uploading ${file.name}: ${Math.round(e.loaded / e.total * 100)} %`; };
+    x.onload = () => { let d = {}; try { d = JSON.parse(x.responseText); } catch (e) { /* */ }
+      if (x.status === 401) { location.reload(); return; } x.status < 300 ? res(d) : rej(apiError(url, x.status, d.error || x.statusText)); };
+    x.onerror = () => rej(new Error("network error")); x.send(file);
+  });
+}
+async function sendFiles(files) {
+  let last = null;
+  for (const f of files) {
+    try { last = await up(`/api/upload/digest?name=${encodeURIComponent(f.name)}&ai=${$("#dgAi").checked ? 1 : 0}`, f); }
+    catch (e) { toast(`${f.name}: ${e.message}`, 6000); }
+  }
+  $("#dgUpMsg").textContent = last ? `Uploaded — the digest runs in the background (#${last.id}).` : "";
+  await loadList(); if (last) openDigest(last.id);
+}
+$("#dgFile").onchange = (e) => { const fs = [...e.target.files]; e.target.value = ""; if (fs.length) sendFiles(fs); };
+const drop = $("#dgDrop");
+["dragenter", "dragover"].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.add("over"); }));
+["dragleave", "drop"].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.remove("over"); }));
+drop.addEventListener("drop", (e) => { const fs = [...(e.dataTransfer.files || [])]; if (fs.length) sendFiles(fs); });
+
+async function loadList() {
+  let d; try { d = await api("/api/digest/list"); } catch (e) { $("#dgRows").innerHTML = `<tr><td colspan="8" class="muted">${esc(e.message)}</td></tr>`; return; }
+  $("#dgCount").textContent = d.digests.length ? `${d.digests.length} report(s)` : "";
+  $("#dgOcr").textContent = d.ocr && d.ocr.available ? `OCR: Tesseract (${d.ocr.using})` : "OCR not installed — scans, photos and handwriting cannot be read (run: sudo ./scripts/install-tools.sh)";
+  $("#dgRows").innerHTML = d.digests.map((r) => { const k = KIND[r.status] || [r.status, "info"];
+    return `<tr data-id="${r.id}"><td>${r.id}</td><td><b>${esc(r.title || r.name)}</b><br><span class="muted small">${esc(r.name)}</span></td><td class="small">${esc(r.doc_type || "")}</td>
+      <td>${r.severity ? `<span class="pill" style="--c:${sevVar(r.severity)}">${esc(r.severity)}</span>` : ""}</td>
+      <td><span class="pill" style="--c:${sevVar(k[1])}">${esc(k[0])}</span>${r.final ? ' <span class="pill" style="--c:var(--green)">Final</span>' : ""}${r.error ? `<br><span class="small" style="color:var(--critical)">${esc(r.error)}</span>` : ""}</td>
+      <td class="small">${esc(BY[r.by] || "")}</td><td class="small">${esc(r.created)}</td>
+      <td style="white-space:nowrap"><button class="btn sm" data-dg="open">Open</button>${r.status === "done" ? ` <a class="btn sm" href="/api/digest/file?id=${r.id}&part=brief">⬇ .docx</a>` : ""} <button class="btn sm ghost" data-dg="del" title="Delete">🗑</button></td></tr>`; }).join("")
+    || '<tr><td colspan="8" class="muted">No reports yet — drop one above.</td></tr>';
+  $$("#dgRows [data-dg]").forEach((b) => b.onclick = async () => {
+    const id = +b.closest("tr").dataset.id;
+    if (b.dataset.dg === "open") return openDigest(id);
+    if (!confirm("Delete this digest and the uploaded report?")) return;
+    try { await api("/api/digest/delete", {id}); if (DG.id === id) { DG.id = null; $("#dgView").classList.add("hidden"); } loadList(); } catch (e) { toast(e.message); }
+  });
+}
+
+async function openDigest(id) {
+  if (DG.id !== id) { DG.dirty = false; DG.tab = "conclusion"; }
+  DG.id = id; clearTimeout(DG.timer);
+  let r; try { r = await api(`/api/digest/get?id=${id}`); } catch (e) { toast(e.message); return; }
+  DG.rec = r; render(r);
+  if (r.status === "queued" || r.status === "running") DG.timer = setTimeout(() => { if (DG.id === id && $("#page-report").classList.contains("active")) openDigest(id); }, 2000);
+  else loadList();
+}
+
+const lines = (a) => (a || []).join("\n");
+function sec(key, label, value, rows) {
+  return `<div class="dgsec"><label for="dg_${key}">${label}</label><textarea id="dg_${key}" rows="${rows}" data-k="${key}">${esc(value || "")}</textarea></div>`;
+}
+function render(r) {
+  const v = $("#dgView"); v.classList.remove("hidden");
+  const k = KIND[r.status] || [r.status, "info"];
+  const logHtml = `<div class="dglog">${esc((r.log || []).slice(-40).join("\n"))}</div>`;
+  if (r.status !== "done") {
+    v.innerHTML = `<h2>${esc(r.name)} <span class="pill" style="--c:${sevVar(k[1])}">${esc(k[0])}</span>
+      ${r.status === "running" || r.status === "queued" ? '<button class="btn sm" id="dgCancel" style="margin-left:auto">Stop</button>' : '<button class="btn sm" id="dgRerun" style="margin-left:auto">↻ Run again</button>'}</h2>
+      ${r.status === "running" || r.status === "queued" ? '<div class="dgbar"><i></i></div><p class="muted small">Reading and summarising… big or scanned reports and a CPU-only AI can take a few minutes. You can leave this page; it keeps running.</p>' : ""}
+      ${r.error ? `<div class="note">${esc(r.error)}</div>` : ""}${logHtml}`;
+    const c = $("#dgCancel"); if (c) c.onclick = async () => { await api("/api/digest/cancel", {id: r.id}); openDigest(r.id); };
+    const rr = $("#dgRerun"); if (rr) rr.onclick = () => rerun(null);
+    return;
+  }
+  const d = r.view || {}, sev = d.severity || "info";
+  const q = d.ocr_quality;
+  const tabs = [["conclusion", "Conclusion"], ["short", "Short report"], ["handy", "Handy report"], ["text", "Extracted text"], ["log", "Log"]];
+  v.innerHTML = `<h2>${esc(d.title || r.name)} <span class="pill" style="--c:${sevVar(sev)}">${esc(sev)} risk</span>
+      ${r.final ? '<span class="pill" style="--c:var(--green)">Finalised</span>' : '<span class="pill" style="--c:var(--medium)">Draft — review, then finalise</span>'}</h2>
+    <div class="muted small">${esc(d.doc_type || "")} · ${esc(r.name)} · ${(d.stats || {}).words?.toLocaleString() || 0} words (≈ ${(d.stats || {}).read_minutes || 1} min) · read with ${esc((r.read || {}).method || "")} · written by ${esc(BY[d.by] || d.by || "")}${d.model ? " (" + esc(d.model) + ")" : ""}${d.dropped ? ` · ${d.dropped} AI line(s) removed by the fact check` : ""}</div>
+    ${q != null && q < 0.7 ? `<div class="note" style="margin-top:10px">⚠ OCR could read only ${Math.round(q * 100)} % of the words cleanly (handwriting or a poor scan). Open <b>Extracted text</b>, correct it and press <b>Re-run with this text</b>.</div>` : ""}
+    <div class="tabs" style="margin-top:12px">${tabs.map(([t, n]) => `<button class="btn sm ${DG.tab === t ? "brand" : ""}" data-tab="${t}">${n}</button>`).join("")}</div>
+    <div id="dgPane"></div>
+    <div class="row" style="margin-top:14px;flex-wrap:wrap;gap:8px">
+      <button class="btn" id="dgSave">💾 Save edits</button>
+      <button class="btn ${r.final ? "" : "primary"}" id="dgFinal">${r.final ? "↩ Reopen for editing" : "✔ Finalise"}</button>
+      <span style="flex:1"></span>
+      <a class="btn brand" href="/api/digest/file?id=${r.id}&part=brief">⬇ Full digest (.docx)</a>
+      <a class="btn sm" href="/api/digest/file?id=${r.id}&part=conclusion">Conclusion</a>
+      <a class="btn sm" href="/api/digest/file?id=${r.id}&part=short">Short report</a>
+      <a class="btn sm" href="/api/digest/file?id=${r.id}&part=handy">Handy report</a>
+    </div>`;
+  $$("#dgView [data-tab]").forEach((b) => b.onclick = () => { collect(); DG.tab = b.dataset.tab; render(DG.rec); });
+  const pane = $("#dgPane"), E = r.edits || {};
+  if (DG.tab === "conclusion") {
+    pane.innerHTML = sec("title", "Title", d.title, 1) + sec("conclusion", "Conclusion", d.conclusion, 6) + sec("analyst_note", "Analyst's note (optional, printed under the conclusion)", d.analyst_note, 3);
+  } else if (DG.tab === "short") {
+    pane.innerHTML = sec("overview_text", "Summary", d.overview_text, 7) + sec("findings", "Key findings (one per line · **text** prints bold)", lines(d.findings), 8)
+      + sec("recommendations", "Recommendations (one per line)", lines(d.recommendations), 7)
+      + `<p class="muted small">Timeline, key numbers, spreadsheet statistics, indicators and ATT&CK techniques are added to the document automatically from the report.</p>`;
+  } else if (DG.tab === "handy") {
+    pane.innerHTML = sec("one_liner", "In one line", d.one_liner, 2) + sec("key_points", "Key points (one per line, 5–6 is best · **text** prints bold)", lines(d.key_points), 7)
+      + sec("actions", "Do this now (one per line)", lines(d.actions), 6);
+  } else if (DG.tab === "text") {
+    pane.innerHTML = `<p class="muted small" style="margin-top:0">The text the portal read from the report. Correct OCR mistakes (handwriting) here, then re-run: your edits on the other tabs are replaced by a new digest.</p>
+      <textarea id="dgText" rows="16" style="font-family:ui-monospace,monospace;font-size:12px">Loading…</textarea>
+      <div class="row" style="margin-top:8px"><button class="btn primary" id="dgRerunText">↻ Re-run with this text</button><button class="btn" id="dgRerunFile">↻ Re-read the original file</button></div>`;
+    api(`/api/digest/text?id=${r.id}`).then((t) => { $("#dgText").value = t.text; }).catch((e) => { $("#dgText").value = e.message; });
+    $("#dgRerunText").onclick = () => rerun($("#dgText").value);
+    $("#dgRerunFile").onclick = () => rerun(null);
+  } else {
+    pane.innerHTML = logHtml;
+  }
+  $$("#dgPane textarea[data-k]").forEach((t) => {
+    t.disabled = !!r.final; t.oninput = () => { DG.dirty = true; };
+    if (E[t.dataset.k] !== undefined) t.style.borderColor = "var(--green)";
+  });
+  $("#dgSave").disabled = !!r.final;
+  $("#dgSave").onclick = () => save(null);
+  $("#dgFinal").onclick = () => save(!r.final);
+}
+function collect() {
+  const out = {};
+  $$("#dgPane textarea[data-k]").forEach((t) => { const k = t.dataset.k;
+    out[k] = ["findings", "recommendations", "key_points", "actions"].includes(k) ? t.value.split("\n").map((x) => x.trim()).filter(Boolean) : t.value; });
+  if (Object.keys(out).length && DG.dirty) DG.pending = Object.assign(DG.pending || {}, out);
+  return DG.pending || {};
+}
+async function save(final) {
+  const edits = collect();
+  try {
+    const body = {id: DG.id, edits}; if (final !== null) body.final = final;
+    const r = await api("/api/digest/update", body);
+    DG.pending = null; DG.dirty = false; DG.rec = r; render(r); loadList();
+    toast(final === true ? "Finalised — download the .docx" : final === false ? "Reopened for editing" : "Saved");
+  } catch (e) { toast(e.message); }
+}
+async function rerun(text) {
+  if (DG.rec && DG.rec.final && !confirm("This digest is finalised. Re-running replaces it with a new draft. Continue?")) return;
+  try { const body = {id: DG.id, use_ai: $("#dgAi").checked}; if (text !== null) body.text = text;
+    await api("/api/digest/rerun", body); DG.pending = null; DG.dirty = false; DG.tab = "conclusion"; openDigest(DG.id); } catch (e) { toast(e.message); }
+}
+window.dgOpen = () => { loadList(); if (DG.id) openDigest(DG.id); };
+})();
+</script>
 </body>
 </html>

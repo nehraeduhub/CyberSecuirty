@@ -126,6 +126,7 @@ Builder then show "OCR not installed". Install everything with one command:
 cd CyberSecuirty/ai-agent
 sudo ./scripts/install-tools.sh                 # English + Hindi OCR
 sudo ./scripts/install-tools.sh --lang "eng hin ben tam"   # more OCR languages
+sudo ./scripts/install-tools.sh --office        # + LibreOffice for old .doc / .xls / .ppt
 ./scripts/install-tools.sh --check              # show what is installed
 # then restart the portal
 ```
@@ -143,6 +144,8 @@ zypper (openSUSE). `setup-linux.sh` runs it too.
 | PyYAML | `python3-yaml` | Sigma rules in YAML |
 | OpenSSH client | `openssh-client` | Browser SSH in Systems Monitor |
 | OpenSSL | `openssl` | Self-signed HTTPS certificate |
+| catdoc | `catdoc` | Old Word `.doc` / Excel `.xls` text for Report Digest (light) |
+| LibreOffice (optional) | `install-tools.sh --office` | Best reader for old `.doc` / `.xls` / `.ppt` (about 300 MB) |
 
 After the restart, the Case Builder shows **OCR: Tesseract (eng+hin)**.
 
@@ -471,6 +474,64 @@ The logo, organisation name, colours, contact, address, footer, notice and class
 
 The logo is embedded in each file, so the reports open offline.
 
+## 📑 Report Digest — any report → conclusion, short report, handy report (.docx)
+
+**Reports → Report Digest.** Drop in any report: one made by this agent or by someone else, typed or handwritten.
+
+| Format | How it is read |
+|---|---|
+| PDF | Text layer (pypdf / pdftotext); scanned pages go through OCR |
+| Word `.docx` `.odt` `.rtf` | Built-in reader |
+| Old Word `.doc` | LibreOffice (`install-tools.sh --office`) or catdoc |
+| Excel `.xlsx` `.ods` `.csv` | Built-in reader with column statistics |
+| Old Excel `.xls` | LibreOffice or xls2csv (catdoc) |
+| PowerPoint `.pptx` | Built-in reader, slide by slide |
+| Old PowerPoint `.ppt` | LibreOffice |
+| Images `.png` `.jpg` `.tif` `.bmp` `.webp` | OCR (Tesseract, English + Hindi): photos, scans, handwritten notes |
+| `.txt` `.md` `.html` `.json` `.log` | Built-in reader |
+
+Everything runs on this machine, in the background, one report after another. The portal writes three outputs:
+
+* **Conclusion.** One paragraph:
+  * the author's own conclusion if the report has one
+  * the severity spread, for example "2 critical, 4 high, 5 medium, 3 low"
+  * the overall risk and the priority action
+* **Short report.** It contains:
+  * a summary
+  * the key findings: titled findings such as "3.1 SQL Injection (Critical)" first, highest severity first
+  * what the data shows, for spreadsheets (for example "6 of 8 items are still open, including 3 critical / high")
+  * key numbers, a timeline and recommendations
+  * the indicators and ATT&CK techniques mentioned
+* **Handy report.** The report on one page: one line, 5–6 key points, "Do this now" actions and an at-a-glance table.
+
+**Local AI.** When the local AI (Ollama / LM Studio) is reachable, it writes the wording. Every AI sentence or bullet
+that names a number, date, IP, domain, hash or ID that is not in the uploaded report is removed. Without AI, the rules
+text is used, so the feature also works with no model.
+
+**Review and finalise.** Edit the title, conclusion, summary, findings, key points and actions. For handwriting or a
+poor scan, the portal warns when OCR read fewer than 70 % of the words cleanly. Open **Extracted text**, correct it and
+press **Re-run with this text**. **✔ Finalise** locks the digest. The document then says "reviewed and finalised by the
+analyst".
+
+**Download** as Word (.docx) in four versions:
+* **Full digest**: all three outputs
+* **Conclusion**
+* **Short report**
+* **Handy report**
+
+Each file has the portal branding: logo, organisation name, colours, classification, footer and page numbers. It opens
+in MS Word, LibreOffice and Google Docs. Uploaded reports and digests are kept in `data/digests/` (git-ignored), and
+every upload, finalise and delete is written to the audit log.
+
+Settings in `config.json`:
+* `digest_ai` (default `true`): let the local AI write the wording
+* `digest_max_upload_mb` (default `150`): largest report that can be uploaded
+
+API routes:
+* `POST /api/upload/digest?name=&ai=1`
+* `GET /api/digest/list|get|text|file?part=brief|conclusion|short|handy`
+* `POST /api/digest/update|rerun|cancel|delete`
+
 ## 🛡️ SOC dashboard, alert queue and systems monitor
 
 The portal opens on the **SOC Dashboard** (Tech Guardians theme: navy, orange and green; 🌓 switches to night mode).
@@ -670,6 +731,8 @@ ai-agent/
 ├── case_builder.py        # background evidence → case build (stages, live log, ETA, correlation, local AI)
 ├── case_docs.py           # case study, forensic report, e-mail forensic report, case register (HTML, Markdown, PDF)
 ├── email_forensics.py     # offline e-mail forensics: .eml / .msg / .mbox / pasted headers, NIC mail checks
+├── report_digest.py       # Report Digest: any report → conclusion, short report, handy report
+├── docx_writer.py         # branded Word (.docx) writer, standard library only
 ├── netscan.py             # trusted-network discovery scan (ping + TCP ports + reverse DNS, role guess)
 ├── hunt_advisor.py        # after Log Analysis: is a hunt needed, and the steps to run
 ├── playbooks/             # domain-compromise response playbook (override: config/domain_playbook.json)

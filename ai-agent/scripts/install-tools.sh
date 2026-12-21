@@ -4,6 +4,7 @@
 #   sudo ./scripts/install-tools.sh            # install everything (English + Hindi OCR)
 #   ./scripts/install-tools.sh --check         # only show what is installed
 #   sudo ./scripts/install-tools.sh --lang "eng hin ben"   # extra OCR languages
+#   sudo ./scripts/install-tools.sh --office   # also LibreOffice (old .doc / .xls / .ppt in Report Digest)
 #
 # What each tool is for:
 #   tesseract-ocr (+ eng, hin)  OCR: scanned PDF pages and images (.png .jpg .tif ...) in Case Library / Case Builder
@@ -14,16 +15,20 @@
 #   python3 PyYAML              Sigma rules written in YAML
 #   openssh-client              Browser SSH in Systems Monitor
 #   openssl                     the self-signed HTTPS certificate
+#   catdoc                      old Word .doc / Excel .xls text (light fallback for Report Digest)
+#   libreoffice (--office)      best reader for old .doc / .xls / .ppt files (about 300 MB)
 # Safe to run again. Restart the portal afterwards so it picks the tools up.
 set -uo pipefail
 
 CHECK_ONLY=0
+OFFICE=0
 LANGS="eng hin"
 while [ $# -gt 0 ]; do
   case "$1" in
     --check) CHECK_ONLY=1; shift ;;
     --lang) LANGS="$2"; shift 2 ;;
-    -h|--help) sed -n 2,17p "$0"; exit 0 ;;
+    --office) OFFICE=1; shift ;;
+    -h|--help) sed -n 2,20p "$0"; exit 0 ;;
     *) echo "Unknown option: $1"; exit 1 ;;
   esac
 done
@@ -39,7 +44,7 @@ check() {
   if command -v tesseract >/dev/null; then
     ok tesseract "$(tesseract --version 2>&1 | head -1); languages: $(tesseract --list-langs 2>/dev/null | tail -n +2 | tr '\n' ' ')"
   else no tesseract "OCR of scanned PDFs and images"; fi
-  for t in pdftoppm pdftotext ssh openssl; do
+  for t in pdftoppm pdftotext ssh openssl catdoc soffice; do
     if command -v "$t" >/dev/null; then ok "$t" "$(command -v "$t")"; else no "$t" ""; fi
   done
   for m in pypdf reportlab PIL yaml; do
@@ -60,8 +65,9 @@ pip_install() {  # last resort for Python packages the OS does not ship
 if command -v apt-get >/dev/null; then
   say "Debian / Ubuntu packages"
   $SUDO apt-get update -qq || warn "apt-get update failed (no internet / mirror?)"
-  PKGS="tesseract-ocr poppler-utils python3-reportlab python3-pil python3-yaml openssh-client openssl"
+  PKGS="tesseract-ocr poppler-utils python3-reportlab python3-pil python3-yaml openssh-client openssl catdoc"
   for l in $LANGS; do PKGS="$PKGS tesseract-ocr-$l"; done
+  [ "$OFFICE" = 1 ] && PKGS="$PKGS libreoffice-writer-nogui libreoffice-calc-nogui libreoffice-impress-nogui"
   for p in $PKGS; do
     $SUDO apt-get install -y -qq "$p" >/dev/null 2>&1 && echo "  installed $p" || warn "could not install $p"
   done
@@ -73,8 +79,9 @@ elif command -v dnf >/dev/null || command -v yum >/dev/null; then
   if [ -f /etc/redhat-release ] && ! grep -qi fedora /etc/redhat-release; then
     $SUDO "$PM" install -y -q epel-release >/dev/null 2>&1 || warn "could not enable EPEL (needed for tesseract)"
   fi
-  PKGS="tesseract poppler-utils python3-reportlab python3-pillow python3-pyyaml openssh-clients openssl"
+  PKGS="tesseract poppler-utils python3-reportlab python3-pillow python3-pyyaml openssh-clients openssl catdoc"
   for l in $LANGS; do PKGS="$PKGS tesseract-langpack-$l"; done
+  [ "$OFFICE" = 1 ] && PKGS="$PKGS libreoffice-writer libreoffice-calc libreoffice-impress"
   for p in $PKGS; do
     $SUDO "$PM" install -y -q "$p" >/dev/null 2>&1 && echo "  installed $p" || warn "could not install $p"
   done
@@ -82,6 +89,7 @@ elif command -v dnf >/dev/null || command -v yum >/dev/null; then
 elif command -v zypper >/dev/null; then
   say "openSUSE packages"
   PKGS="tesseract-ocr poppler-tools python3-reportlab python3-Pillow python3-PyYAML openssh-clients openssl"
+  [ "$OFFICE" = 1 ] && PKGS="$PKGS libreoffice-writer libreoffice-calc libreoffice-impress"
   for l in $LANGS; do PKGS="$PKGS tesseract-ocr-traineddata-$( [ "$l" = eng ] && echo english || echo "$l")"; done
   for p in $PKGS; do
     $SUDO zypper -q -n install "$p" >/dev/null 2>&1 && echo "  installed $p" || warn "could not install $p"

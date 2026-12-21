@@ -188,3 +188,95 @@ def builder_post(h, path, body):
     except ValueError as e:
         return h._send(400, {"error": str(e)})
     return h._send(404, {"error": "not found"})
+
+
+# ====================================================================== Report Digest (any report -> conclusion, short, handy .docx)
+
+def digest_upload(h):
+    """POST /api/upload/digest?name=&ai=1  (application/octet-stream) -> starts a digest in the background."""
+    import agent
+    import config_store
+    import report_digest
+    q = _q(h)
+    name = agent.safe_filename(h.headers.get("X-Filename") or q.get("name") or "report.pdf")
+    limit = min(report_digest.MAX_BYTES, int(h.cfg.get("digest_max_upload_mb", 150)) * 1024 * 1024)
+    try:
+        n = h._length(limit)
+    except ValueError as e:
+        return h._send(413 if "too large" in str(e) else 400, {"error": str(e)})
+    if n <= 0:
+        return h._send(400, {"error": "empty upload"})
+    data = h.rfile.read(n)
+    rec = report_digest.create(data, name, h._actor(), q.get("ai", "1") != "0")
+    config_store.audit(h._actor(), "report_digest", "upload", name, detail=f"digest {rec['id']}")
+    report_digest.start(rec["id"], h.cfg)
+    return h._send(200, report_digest.get(rec["id"]))
+
+
+def digest_get(h, path):
+    import report_digest
+    q = _q(h)
+    did = _int(q.get("id"))
+    if path == "/api/digest/list":
+        import ocr
+        return h._send(200, {"digests": report_digest.list_all(), "ocr": ocr.status(h.cfg),
+                             "formats": list(report_digest.DOC_EXT)})
+    rec = report_digest.get(did) if did else None
+    if not rec:
+        return h._send(404, {"error": "no such digest"})
+    if path == "/api/digest/get":
+        rec = dict(rec, view=report_digest.view(rec) if rec.get("result") else None)
+        return h._send(200, rec)
+    if path == "/api/digest/text":
+        return h._send(200, {"text": report_digest.text(did)})
+    if path == "/api/digest/file":
+        part = q.get("part") or "brief"
+        if rec.get("status") != "done":
+            return h._send(409, {"error": "the digest is not finished yet"})
+        try:
+            body = report_digest.docx(rec, part)
+        except ValueError as e:
+            return h._send(400, {"error": str(e)})
+        return h._send(200, body, "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                       {"Content-Disposition": f"attachment; filename*=UTF-8''{quote(report_digest.filename(rec, part))}"})
+    return h._send(404, {"error": "not found"})
+
+
+def digest_post(h, path, body):
+    import config_store
+    import report_digest
+    did = _int(body.get("id"))
+    actor = h._actor()
+    try:
+        if path == "/api/digest/update":
+            rec = report_digest.update(did, body.get("edits") or {}, actor, body.get("final"))
+            if body.get("final") is not None:
+                config_store.audit(actor, "report_digest", "finalise" if body.get("final") else "reopen", rec["name"],
+                                   detail=f"digest {did}")
+            return h._send(200, dict(rec, view=report_digest.view(rec)))
+        if path == "/api/digest/rerun":
+            rec = report_digest.get(did)
+            if not rec:
+                return h._send(404, {"error": "no such digest"})
+            if "use_ai" in body:
+                rec["use_ai"] = bool(body["use_ai"])
+                report_digest._save(did, rec)
+            text = body.get("text")
+            if text is not None and len(str(text).strip()) < 20:
+                return h._send(400, {"error": "the corrected text is too short"})
+            report_digest.start(did, h.cfg, str(text) if text is not None else None)
+            return h._send(200, report_digest.get(did))
+        if path == "/api/digest/cancel":
+            report_digest.cancel(did)
+            return h._send(200, {"ok": True})
+        if path == "/api/digest/delete":
+            rec = report_digest.get(did)
+            if not rec or not report_digest.delete(did):
+                return h._send(404, {"error": "no such digest"})
+            config_store.audit(actor, "report_digest", "delete", rec["name"], detail=f"digest {did}")
+            return h._send(200, {"ok": True})
+    except LookupError as e:
+        return h._send(404, {"error": str(e)})
+    except ValueError as e:
+        return h._send(400, {"error": str(e)})
+    return h._send(404, {"error": "not found"})
