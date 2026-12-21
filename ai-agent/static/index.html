@@ -457,29 +457,57 @@
   .check-l input { margin-top: 3px; }
   /* systems monitor */
   .sumbar { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
-  .sumbar .sb { flex: 1; min-width: 140px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 16px;
+  .sumbar .sb { flex: 1; min-width: 130px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 12px 16px;
                 display: flex; gap: 12px; align-items: center; box-shadow: var(--shadow); }
   .sumbar .sb .v { font-size: 26px; font-weight: 800; color: var(--title); font-variant-numeric: tabular-nums; }
   .sumbar .sb .l { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .5px; font-weight: 700; }
   .sdot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; flex: none; background: var(--c); box-shadow: 0 0 0 4px color-mix(in srgb, var(--c) 22%, transparent); }
   .sdot.down { animation: blink 1.2s infinite; }
   @keyframes blink { 50% { box-shadow: 0 0 0 8px color-mix(in srgb, var(--c) 8%, transparent); } }
-  .devgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; }
-  .dev { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 14px; box-shadow: var(--shadow);
-         border-left: 4px solid var(--c); display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-  .dev .top { display: flex; gap: 10px; align-items: center; min-width: 0; }
-  .dev .ic { width: 34px; height: 34px; border-radius: 8px; display: grid; place-items: center; background: var(--surface3); flex: none; }
-  .dev .ic svg { width: 20px; height: 20px; stroke: var(--title); fill: none; stroke-width: 1.7; }
-  .dev .nm { font-weight: 700; color: var(--title); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .dev .ip { font-family: ui-monospace, Consolas, monospace; font-size: 12px; color: var(--ink2); }
-  .dev .stx { margin-left: auto; font-weight: 800; font-size: 12px; color: var(--c); letter-spacing: .6px; display: flex; gap: 6px; align-items: center; }
-  .dev .meta { font-size: 12px; color: var(--muted); display: flex; gap: 10px; flex-wrap: wrap; }
-  .dev .spark { display: flex; gap: 1px; height: 14px; align-items: stretch; }
-  .dev .spark i { flex: 1; border-radius: 1px; background: var(--clean); opacity: .75; }
+  .devgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 14px; }
+  .dev { position: relative; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 14px 14px 12px 18px; box-shadow: var(--shadow);
+         display: flex; flex-direction: column; gap: 10px; overflow: hidden; transition: transform .12s ease, box-shadow .12s ease, border-color .12s ease; }
+  .dev::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--c); }
+  .dev:hover { transform: translateY(-1px); border-color: color-mix(in srgb, var(--c) 45%, var(--border)); box-shadow: 0 6px 22px color-mix(in srgb, var(--c) 14%, transparent); }
+  .dev.st-down { background: linear-gradient(180deg, color-mix(in srgb, var(--critical) 7%, var(--surface)), var(--surface) 60%); }
+  .dev .top { display: flex; gap: 11px; align-items: center; min-width: 0; }
+  .dev .ic { width: 40px; height: 40px; border-radius: 11px; display: grid; place-items: center; flex: none;
+             background: color-mix(in srgb, var(--c) 14%, var(--surface3)); }
+  .dev .ic svg { width: 22px; height: 22px; stroke: var(--c); fill: none; stroke-width: 1.7; }
+  .dev .nm { font-weight: 800; font-size: 15px; color: var(--title); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.25; }
+  .dev .ip { font-family: ui-monospace, Consolas, monospace; font-size: 12px; color: var(--ink2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .dev .stx { margin-left: auto; flex: none; font-weight: 800; font-size: 11px; color: var(--c); letter-spacing: .7px; display: flex; gap: 6px; align-items: center;
+              padding: 4px 9px; border-radius: 999px; background: color-mix(in srgb, var(--c) 12%, transparent); }
+  .dev .stx .sdot { width: 8px; height: 8px; box-shadow: none; }
+  .dev .tags { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; font-size: 11.5px; }
+  .dev .tags span { padding: 2px 8px; border-radius: 999px; background: var(--surface3); color: var(--ink2); white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+  .dev .tags .rp { background: color-mix(in srgb, var(--brand-hi) 16%, transparent); color: var(--title); font-weight: 700; }
+  .dev .tags .crit { background: color-mix(in srgb, var(--orange) 18%, transparent); color: var(--orange); font-weight: 800; letter-spacing: .4px; }
+  .dev .svc { border-top: 1px dashed var(--border); padding-top: 8px; }
+  .dev .svc .sh { display: flex; align-items: center; gap: 6px; font-size: 10.5px; text-transform: uppercase; letter-spacing: .6px; font-weight: 800; color: var(--muted); margin-bottom: 6px; }
+  .dev .svc .sh .when { text-transform: none; letter-spacing: 0; font-weight: 500; }
+  .dev .svc .sh button { margin-left: auto; border: 0; background: none; color: var(--brand-hi); cursor: pointer; font-size: 11.5px; font-weight: 700; padding: 0; }
+  .dev .svc .sh button:disabled { opacity: .5; cursor: wait; }
+  .dev .chipz { display: flex; flex-wrap: wrap; gap: 5px; }
+  .svchip { display: inline-flex; align-items: baseline; gap: 5px; padding: 3px 8px; border-radius: 7px; font-size: 11.5px; font-weight: 700; color: var(--title);
+            background: var(--surface3); border: 1px solid var(--border); }
+  .svchip i { font-style: normal; font-family: ui-monospace, Consolas, monospace; font-weight: 500; color: var(--muted); font-size: 11px; }
+  .svchip.rdp { border-color: color-mix(in srgb, var(--brand-hi) 50%, var(--border)); }
+  .svchip.new { border-color: var(--orange); background: color-mix(in srgb, var(--orange) 12%, var(--surface3)); }
+  .svchip.new::after { content: "NEW"; font-size: 9px; color: var(--orange); letter-spacing: .5px; }
+  .dev .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .dev .stats div { background: var(--surface2, var(--surface3)); border-radius: 9px; padding: 6px 8px; min-width: 0; }
+  .dev .stats b { display: block; font-size: 13.5px; color: var(--title); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .dev .stats small { font-size: 10px; text-transform: uppercase; letter-spacing: .5px; color: var(--muted); font-weight: 700; }
+  .dev .spark { display: flex; gap: 1px; height: 12px; align-items: stretch; border-radius: 3px; overflow: hidden; }
+  .dev .spark i { flex: 1; background: var(--clean); opacity: .55; }
   .dev .spark i.d { background: var(--critical); opacity: 1; }
-  .dev .btns { display: flex; gap: 6px; margin-top: 2px; }
-  .dev .btns .btn { padding: 3px 9px; font-size: 12px; }
-  .dev .crit { color: var(--orange); font-size: 11px; font-weight: 800; }
+  .dev .btns { display: flex; gap: 6px; align-items: center; }
+  .dev .btns .btn { padding: 4px 10px; font-size: 12px; }
+  .dev .btns .sp { flex: 1; }
+  .dev .btns .ib { padding: 4px 7px; }
+  .rdpbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; font-size: 12.5px; color: var(--ink2); }
+  .rdpbar label { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; font-weight: 700; color: var(--title); }
   #page-systems:fullscreen { background: var(--bg); padding: 20px; overflow: auto; max-width: none; }
   #page-systems:fullscreen .devgrid { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
   dialog.sdlg { border: 1px solid var(--border); border-radius: 12px; padding: 0; background: var(--surface); color: var(--ink); width: min(640px, 94vw); box-shadow: var(--shadow); }
@@ -641,13 +669,14 @@
         <div id="mScanRes"></div></div></div>
     <div class="rolebar" id="mRoles"></div>
     <div class="devgrid" id="mGrid"></div>
-    <div class="panel" style="margin-top:18px"><div class="ph"><b>Up / down history</b><div class="spacer"></div><span style="font-size:12px;color:#b9c7db">state changes, newest first</span></div>
+    <div class="panel" style="margin-top:18px"><div class="ph"><b>Up / down &amp; service history</b><div class="spacer"></div><span style="font-size:12px;color:#b9c7db">state changes and ports that opened or closed, newest first</span></div>
       <div id="mEvents"></div></div>
   </section>
   <dialog class="sdlg" id="mDlg"><div class="dh" id="mDlgT">Add device</div>
     <form method="dialog" id="mForm">
       <label>IP address or host name *<input name="ip" required maxlength="253" placeholder="10.0.0.10"></label>
-      <label>Name<input name="name" maxlength="200" placeholder="core-sw-01"></label>
+      <label>Custom name (shown on the dashboard)<input name="label" maxlength="120" placeholder="e.g. Main Web Server"></label>
+      <label>Host name<input name="name" maxlength="200" placeholder="core-sw-01"></label>
       <label>Role<input name="role" list="mRoleList" maxlength="60" placeholder="Web server, App server, DB server…"><datalist id="mRoleList"></datalist></label>
       <label>Category<select name="category" id="mFormCat"></select></label>
       <label>Group / site<input name="group" maxlength="200" placeholder="DC-1 / Rack A"></label>
@@ -1201,7 +1230,7 @@ document.addEventListener("click", async (e) => {
     body: JSON.stringify({everywhere})});
   location.reload();
 });
-const UI_BUILD = "2026.12.21c";   // must match UI_BUILD in agent.py
+const UI_BUILD = "2026.12.21d";   // must match UI_BUILD in agent.py
 const STALE_MSG = "the portal server is running older code than this page - restart the portal (stop agent.py and start it again, or: sudo systemctl restart <your portal service>) after every update";
 function apiError(path, status, msg) {
   if (status === 404 && msg === "not found" && path.startsWith("/api/")) return new Error("This feature is missing on the server: " + STALE_MSG);
@@ -2811,7 +2840,7 @@ async function loadDashboard() {
   $$("#dRecent [data-alert]").forEach((r) => r.onclick = () => openAlert(r.dataset.alert));
   $("#dDown").innerHTML = !d.monitor_enabled ? `<div class="empty-s">The systems monitor is turned off (monitor_enabled).</div>`
     : !ms.total ? `<div class="empty-s">No devices yet. <a href="#systems" data-go="systems">Add your systems</a> to see what is up or down.</div>`
-    : m.down.length ? `<table class="stbl">${m.down.map((x) => `<tr class="click" data-go="systems"><td><span class="sdot down" style="--c:var(--critical)"></span></td><td><b>${esc(x.name || x.ip)}</b> ${x.critical ? '<span class="crit">CRITICAL</span>' : ""}<br><span class="muted" style="font-size:12px">${esc(x.ip)} · ${esc(x.category || "")}</span></td><td class="num" style="color:var(--critical);font-weight:700">${fmtDur(x.for_s)}</td></tr>`).join("")}</table>`
+    : m.down.length ? `<table class="stbl">${m.down.map((x) => `<tr class="click" data-go="systems"><td><span class="sdot down" style="--c:var(--critical)"></span></td><td><b>${esc(x.label || x.name || x.ip)}</b> ${x.critical ? '<span class="crit">CRITICAL</span>' : ""}<br><span class="muted" style="font-size:12px">${esc(x.ip)} · ${esc(x.category || "")}</span></td><td class="num" style="color:var(--critical);font-weight:700">${fmtDur(x.for_s)}</td></tr>`).join("")}</table>`
     : `<div class="empty-s">✅ All ${ms.total} systems are up</div>`;
   if (ms.total && (m.roles || []).length) $("#dDown").innerHTML += `<div class="rolebar" style="margin:10px 0 0">${m.roles.map((r) => `<a class="rolechip ${r.down ? "bad" : ""}" href="#systems" data-go="systems"><b>${esc(r.role)}</b><span>${r.total}</span>${r.down ? `<em>${r.down} down</em>` : `<i>${r.up} up</i>`}</a>`).join("")}</div>`;
   $("#dTech").innerHTML = s.top_techniques.length ? hbars(s.top_techniques.map((t) => ({k: t.technique, n: t.count}))) : `<div class="empty-s">No ATT&amp;CK-mapped alerts yet</div>`;
@@ -2988,7 +3017,11 @@ const M = {filter: "", cat: "", q: "", data: null, editing: null};
 $$("#mFilter button").forEach((b) => b.onclick = () => { $$("#mFilter button").forEach((x) => x.classList.toggle("active", x === b)); M.filter = b.dataset.f; renderDevices(); });
 $("#mCat").onchange = (e) => { M.cat = e.target.value; renderDevices(); };
 $("#mQ").oninput = (e) => { M.q = e.target.value.trim().toLowerCase(); renderDevices(); };
-$("#mNow").onclick = async () => { $("#mNow").disabled = true; try { const r = await api("/api/monitor/check", {}); toast(`Checked ${r.checked} devices`); await loadSystems(); } catch (e) { toast(e.message); } $("#mNow").disabled = false; };
+$("#mNow").onclick = async () => { $("#mNow").disabled = true; try { const r = await api("/api/monitor/check", {}); const sv = await api("/api/monitor/services", {}).catch(() => ({})); toast(`Checked ${r.checked} devices${sv.started ? " · open services are being re-scanned in the background" : ""}`); await loadSystems(); if (sv.started) setTimeout(loadSystems, 8000); } catch (e) { toast(e.message); } $("#mNow").disabled = false; };
+const RDPL = {get on() { try { return localStorage.getItem("tg_rdp_launcher") === "1"; } catch (e) { return false; } },
+  set on(v) { try { localStorage.setItem("tg_rdp_launcher", v ? "1" : "0"); } catch (e) { /* ignore */ } }};
+const devTitle = (x) => x.label || x.name || x.ip;
+const agoS = (ts) => { if (!ts) return ""; const s = Math.max(0, Math.round(Date.now() / 1000 - ts)); return s < 60 ? "just now" : fmtDur(s).split(" ")[0] + " ago"; };
 $("#mFull").onclick = () => { const el = $("#page-systems"); document.fullscreenElement ? document.exitFullscreen() : el.requestFullscreen && el.requestFullscreen().catch(() => toast("Full screen is not allowed here")); };
 $("#mExport").onclick = () => { location.href = "/api/monitor/export"; };
 $("#mImport").onclick = () => $("#mFile").click();
@@ -3007,7 +3040,7 @@ $("#mAccess").onchange = accFields;
 function editDevice(dev) {
   M.editing = dev; const f = $("#mForm");
   $("#mRoleList").innerHTML = (MS.roles || []).map((x) => `<option value="${esc(x)}">`).join("");
-  $("#mDlgT").textContent = dev ? `Edit ${dev.name || dev.ip}` : "Add device";
+  $("#mDlgT").textContent = dev ? `Edit ${devTitle(dev)}` : "Add device";
   $("#mFormCat").innerHTML = (M.data ? M.data.categories : ["Server"]).map((c) => `<option>${esc(c)}</option>`).join("");
   for (const el of f.elements) { if (!el.name) continue; const v = dev ? dev[el.name] : ""; if (el.type === "checkbox") el.checked = !!v; else el.value = el.name === "check_ports" ? (v || []).join(" ") : el.name === "ssh_port" ? (v || 22) : el.name === "rdp_port" ? (v || 3389) : el.name === "access" ? (v || "auto") : el.name === "category" ? (v || "Server") : (v ?? ""); }
   accFields(); $("#mDlg").showModal();
@@ -3044,24 +3077,25 @@ function renderScan(j) {
   if (!f.length) { $("#mScanRes").innerHTML = j.status === "running" ? '<div class="muted small">Live machines appear here as they are found…</div>' : (j.status === "idle" ? "" : '<div class="empty-s">No live machines found.</div>'); return; }
   const roleOpts = (cur) => MS.roles.map((r) => `<option ${r === cur ? "selected" : ""}>${esc(r)}</option>`).join("");
   const newOnes = f.filter((x) => !x.in_monitor).length;
-  $("#mScanRes").innerHTML = `<div class="row" style="gap:8px;align-items:center;margin-bottom:6px;flex-wrap:wrap"><b>${f.length} live machine(s)</b><span class="muted small">${newOnes} not yet monitored · name them, check the role, tick and add</span><div class="spacer"></div>
+  $("#mScanRes").innerHTML = `<div class="row" style="gap:8px;align-items:center;margin-bottom:6px;flex-wrap:wrap"><b>${f.length} live machine(s)</b><span class="muted small">${newOnes} not yet monitored · give each a custom name (e.g. "Main Web Server"), check the role, tick and add</span><div class="spacer"></div>
       <button class="btn sm" id="mScanAll">Select all new</button><button class="btn sm primary" id="mScanAdd">+ Add selected to monitor</button></div>
-    <div style="overflow-x:auto"><table class="stbl"><tr><th></th><th>IP</th><th>Name (you set)</th><th>Role</th><th>Critical</th><th>Open services</th><th>DNS name</th><th class="num">Ping</th></tr>
+    <div style="overflow-x:auto"><table class="stbl"><tr><th></th><th>IP</th><th>Host name</th><th>Custom name</th><th>Role</th><th>Critical</th><th>Open services</th><th>DNS name</th><th class="num">Ping</th></tr>
     ${f.map((x) => { const e = MS.edits[x.ip] || {}; return `<tr data-sip="${esc(x.ip)}">
       <td>${x.in_monitor ? '<span class="pill" style="--c:var(--green)">monitored</span>' : `<input type="checkbox" data-ssel ${MS.sel.has(x.ip) ? "checked" : ""} aria-label="select ${esc(x.ip)}">`}</td>
       <td class="mono nw">${esc(x.ip)}</td>
       <td><input data-sname value="${esc(e.name ?? (x.hostname || "").split(".")[0])}" placeholder="e.g. WEB-SRV-01" maxlength="200" style="min-width:150px" ${x.in_monitor ? "disabled" : ""}></td>
+      <td><input data-slabel value="${esc(e.label ?? "")}" placeholder="e.g. Main Web Server" maxlength="120" style="min-width:150px" ${x.in_monitor ? "disabled" : ""}></td>
       <td><select data-srole ${x.in_monitor ? "disabled" : ""}>${roleOpts(e.role || x.role)}</select></td>
       <td><input type="checkbox" data-scrit ${e.critical ? "checked" : ""} ${x.in_monitor ? "disabled" : ""}></td>
       <td class="small">${x.services.length ? x.services.map(esc).join(", ") : '<span class="muted">none open (answers ping)</span>'}</td>
       <td class="mono small">${esc(x.hostname || "—")}</td><td class="num small">${x.rtt_ms != null ? x.rtt_ms + " ms" : "—"}</td></tr>`; }).join("")}</table></div>`;
-  const keep = (tr) => { const ip = tr.dataset.sip; MS.edits[ip] = {name: tr.querySelector("[data-sname]").value, role: tr.querySelector("[data-srole]").value, critical: tr.querySelector("[data-scrit]").checked}; };
+  const keep = (tr) => { const ip = tr.dataset.sip; MS.edits[ip] = {name: tr.querySelector("[data-sname]").value, label: tr.querySelector("[data-slabel]").value, role: tr.querySelector("[data-srole]").value, critical: tr.querySelector("[data-scrit]").checked}; };
   $$("#mScanRes tr[data-sip]").forEach((tr) => tr.oninput = tr.onchange = (ev) => { keep(tr); const c = tr.querySelector("[data-ssel]"); if (c) { if (ev.target !== c && !c.checked) c.checked = true; c.checked ? MS.sel.add(tr.dataset.sip) : MS.sel.delete(tr.dataset.sip); } });
   $("#mScanAll").onclick = () => { f.filter((x) => !x.in_monitor).forEach((x) => MS.sel.add(x.ip)); renderScan(j); };
   $("#mScanAdd").onclick = async () => {
     const items = [...$$("#mScanRes tr[data-sip]")].filter((tr) => MS.sel.has(tr.dataset.sip)).map((tr) => { keep(tr); const x = f.find((y) => y.ip === tr.dataset.sip); return {ip: x.ip, ports: x.ports, ...MS.edits[x.ip]}; });
     if (!items.length) { toast("Tick the machines to add"); return; }
-    const unnamed = items.filter((i) => !i.name.trim()).length;
+    const unnamed = items.filter((i) => !i.name.trim() && !(i.label || "").trim()).length;
     if (unnamed && !confirm(`${unnamed} machine(s) have no name — add them with the IP as the name?`)) return;
     try { const r = await api("/api/monitor/scan/add", {items}); toast(`${r.added} machine(s) added to the monitor${r.errors.length ? `, ${r.errors.length} skipped` : ""}`); if (r.errors.length) console.warn(r.errors);
       items.forEach((i) => MS.sel.delete(i.ip)); await api("/api/monitor/check", {}).catch(() => {}); loadSystems(); loadScan(false); } catch (e) { toast(e.message); }
@@ -3074,11 +3108,16 @@ $("#mScanGo").onclick = async () => {
 };
 $("#mScanStop").onclick = async () => { await api("/api/monitor/scan/stop", {}).catch(() => {}); loadScan(false); };
 
+const svcChange = (dt) => { dt = dt || {}; const f = (arr, c, sign) => (arr || []).map((p) => `<span class="svchip" style="border-color:${c}">${sign} ${esc(p.name || "")}<i>${p.port}</i></span>`).join(" ");
+  return `<span class="chipz" style="display:inline-flex;gap:4px;flex-wrap:wrap">${f(dt.opened, "var(--orange)", "opened")} ${f(dt.closed, "var(--muted)", "closed")}</span>`; };
 async function loadSystems() {
   let d; try { d = await api("/api/monitor/status"); } catch (e) { return; }
   M.data = d; const s = d.summary;
-  $("#mSum").innerHTML = [["Total", s.total, "var(--brand-hi)"], ["Up", s.up, "var(--clean)"], ["Down", s.down, "var(--critical)"], ["Unknown", s.unknown, "var(--info)"]].map(([l, v, c]) => `<div class="sb"><span class="sdot ${l === "Down" && v ? "down" : ""}" style="--c:${c}"></span><div><div class="v">${fmtN(v)}</div><div class="l">${l}</div></div></div>`).join("")
-    + `<div class="sb" style="flex:2"><div style="font-size:12.5px;color:var(--ink2)">${d.enabled ? `Checks every <b>${d.interval || 15} s</b> by ${d.ping ? "ICMP ping, then TCP" : "TCP connect (ping not installed)"}${d.last_round ? ` · last round ${new Date(d.last_round * 1000).toLocaleTimeString()} (${d.round_ms} ms)` : ""}` : "<b>Monitoring is off</b> (monitor_enabled)"}<br>SSH: ${d.ssh.enabled ? `browser terminal ready · ${d.ssh.sessions.length} open session(s)` : esc(d.ssh.reason || "off")} · RDP: ${d.rdp && d.rdp.enabled ? ".rdp file for Remote Desktop (mstsc / Remmina)" : "off (rdp_enabled)"}</div></div>`;
+  const nSvc = d.devices.reduce((n, x) => n + (x.services || []).length, 0), nNew = d.devices.reduce((n, x) => n + (x.services || []).filter((p) => p.new).length, 0);
+  $("#mSum").innerHTML = [["Machines", s.total, "var(--brand-hi)"], ["Up", s.up, "var(--clean)"], ["Down", s.down, "var(--critical)"], ["Unknown", s.unknown, "var(--info)"], ["Open services", nSvc, nNew ? "var(--orange)" : "var(--medium)", nNew ? `${nNew} new` : ""]].map(([l, v, c, sub]) => `<div class="sb"><span class="sdot ${l === "Down" && v ? "down" : ""}" style="--c:${c}"></span><div><div class="v">${fmtN(v)}</div><div class="l">${l}${sub ? ` · <span style="color:var(--orange)">${sub}</span>` : ""}</div></div></div>`).join("")
+    + `<div class="sb" style="flex:2.4;min-width:260px"><div style="font-size:12.5px;color:var(--ink2);line-height:1.55">${d.enabled ? `Checks every <b>${d.interval || 15} s</b> by ${d.ping ? "ICMP ping, then TCP" : "TCP connect (ping not installed)"}${d.last_round ? ` · last round ${new Date(d.last_round * 1000).toLocaleTimeString()} (${d.round_ms} ms)` : ""}` : "<b>Monitoring is off</b> (monitor_enabled)"}${d.services_busy ? " · <b>scanning open services…</b>" : ""}<br>SSH: ${d.ssh.enabled ? `browser terminal · ${d.ssh.sessions.length} open session(s)` : esc(d.ssh.reason || "off")}
+      ${d.rdp && d.rdp.enabled ? `<div class="rdpbar" style="margin-top:4px"><label title="Needs the one-time RDP launcher on this Windows PC"><input type="checkbox" id="mRdpL" ${RDPL.on ? "checked" : ""}> RDP button opens mstsc directly</label><a href="/api/monitor/rdp/launcher" download title="One-time install for this Windows user, no admin rights. Registers tgrdp:// so the RDP button opens Remote Desktop with the IP filled in.">⬇ RDP launcher for Windows</a></div>` : "<br>RDP: off (rdp_enabled)"}</div></div>`;
+  const rl = $("#mRdpL"); if (rl) rl.onchange = () => { RDPL.on = rl.checked; toast(rl.checked ? "RDP opens mstsc directly. If nothing happens, run the RDP launcher once on this PC." : "RDP downloads a .rdp file", 5000); };
   const cats = [...new Set(d.devices.map((x) => x.category))].sort();
   if ($("#mCat").options.length - 1 !== cats.length) $("#mCat").innerHTML = `<option value="">All categories</option>` + cats.map((c) => `<option ${c === M.cat ? "selected" : ""}>${esc(c)}</option>`).join("");
   const roles = {};
@@ -3088,34 +3127,49 @@ async function loadSystems() {
   $("#mRoles").innerHTML = rk.length ? rk.map((k) => { const o = roles[k]; return `<button class="rolechip ${M.role === k ? "active" : ""} ${o.down ? "bad" : ""}" data-role="${esc(k)}"><b>${esc(k)}</b><span>${o.total}</span>${o.down ? `<em>${o.down} down</em>` : `<i>${o.up} up</i>`}</button>`; }).join("") : "";
   $$("#mRoles [data-role]").forEach((b) => b.onclick = () => { M.role = M.role === b.dataset.role ? "" : b.dataset.role; $("#mRole").value = M.role; loadSystems(); });
   renderDevices();
-  try { const ev = await api("/api/monitor/events?limit=60"); $("#mEvents").innerHTML = ev.events.length ? `<table class="stbl"><tr><th>When</th><th>Device</th><th>Change</th><th class="num">Previous state lasted</th></tr>${ev.events.map((e) => `<tr><td>${fmtTs(e.ts)}</td><td><b>${esc(e.name || e.ip)}</b> <span class="muted">${esc(e.ip)} · ${esc(e.category)}</span></td><td><span style="color:${STC[e.status]};font-weight:700">${esc(e.prev)} → ${esc(e.status).toUpperCase()}</span></td><td class="num">${fmtDur(Math.round(Date.parse(e.ts) / 1000 - e.prev_since))}</td></tr>`).join("")}</table>` : `<div class="empty-s">No state changes yet.</div>`; } catch (e) { /* ignore */ }
+  try { const ev = await api("/api/monitor/events?limit=60"); $("#mEvents").innerHTML = ev.events.length ? `<table class="stbl"><tr><th>When</th><th>Device</th><th>Change</th><th class="num">Previous state lasted</th></tr>${ev.events.map((e) => `<tr><td>${fmtTs(e.ts)}</td><td><b>${esc(e.name || e.ip)}</b> <span class="muted">${esc(e.ip)} · ${esc(e.category)}</span></td><td>${e.status === "services" ? svcChange(e.detail) : `<span style="color:${STC[e.status]};font-weight:700">${esc(e.prev)} → ${esc(e.status).toUpperCase()}</span>`}</td><td class="num">${e.prev_since ? fmtDur(Math.round(Date.parse(e.ts) / 1000 - e.prev_since)) : "—"}</td></tr>`).join("")}</table>` : `<div class="empty-s">No changes yet.</div>`; } catch (e) { /* ignore */ }
 }
 function renderDevices() {
   const d = M.data; if (!d) return;
-  const rows = d.devices.filter((x) => (!M.filter || x.status === M.filter) && (!M.cat || x.category === M.cat) && (!M.role || (x.role || "Unassigned") === M.role) && (!M.q || [x.name, x.ip, x.role, x.location, x.model, x.brand, x.group, x.notes].join(" ").toLowerCase().includes(M.q)))
-    .sort((a, b) => ({down: 0, unknown: 1, up: 2}[a.status] - {down: 0, unknown: 1, up: 2}[b.status]) || (b.critical - a.critical) || String(a.name || a.ip).localeCompare(String(b.name || b.ip)));
-  $("#mGrid").innerHTML = rows.length ? rows.map((x) => `<div class="dev" style="--c:${STC[x.status]}">
+  const rows = d.devices.filter((x) => (!M.filter || x.status === M.filter) && (!M.cat || x.category === M.cat) && (!M.role || (x.role || "Unassigned") === M.role) && (!M.q || [x.label, x.name, x.ip, x.role, x.location, x.model, x.brand, x.group, x.notes].join(" ").toLowerCase().includes(M.q)))
+    .sort((a, b) => ({down: 0, unknown: 1, up: 2}[a.status] - {down: 0, unknown: 1, up: 2}[b.status]) || (b.critical - a.critical) || String(devTitle(a)).localeCompare(String(devTitle(b))));
+  $("#mGrid").innerHTML = rows.length ? rows.map((x) => { const sv = x.services || [], canRdp = d.rdp && d.rdp.enabled && (x.remote === "rdp" || x.remote === "both"), canSsh = d.ssh.enabled && (x.remote === "ssh" || x.remote === "both");
+      const sub = [x.label && x.name && x.name !== x.label ? x.name : "", x.ip].filter(Boolean).join(" · ");
+      const place = [x.group, x.location, [x.brand, x.model].filter(Boolean).join(" ")].filter(Boolean);
+      return `<div class="dev st-${x.status}" style="--c:${STC[x.status]}">
       <div class="top"><span class="ic" title="${esc(x.category)}"><svg viewBox="0 0 24 24">${CATICON[x.category] || CATICON.Other}</svg></span>
-        <div style="min-width:0"><div class="nm" title="${esc(x.name || x.ip)}">${esc(x.name || x.ip)}</div><div class="ip">${esc(x.ip)}</div></div>
+        <div style="min-width:0;flex:1"><div class="nm" title="${esc(devTitle(x))}">${esc(devTitle(x))}</div><div class="ip" title="${esc(sub)}">${esc(sub)}</div></div>
         <span class="stx"><span class="sdot ${x.status === "down" ? "down" : ""}" style="--c:${STC[x.status]}"></span>${x.status.toUpperCase()}</span></div>
-      <div class="meta">${x.critical ? '<span class="crit">CRITICAL</span>' : ""}<span><b>${esc(x.role || x.category)}</b></span>${x.status === "up" && x.rtt_ms != null ? `<span>${x.rtt_ms} ms · ${esc(x.method)}</span>` : ""}${x.status === "down" ? `<span style="color:var(--critical);font-weight:700">down ${fmtDur(x.for_s)}</span>` : x.status === "up" && x.for_s != null ? `<span>up ${fmtDur(x.for_s)}</span>` : ""}${x.availability != null ? `<span>${x.availability}% avail.</span>` : ""}</div>
-      ${x.location || x.group || x.model ? `<div class="meta">${[x.group, x.location, [x.brand, x.model].filter(Boolean).join(" ")].filter(Boolean).map(esc).join(" · ")}</div>` : ""}
+      <div class="tags">${x.critical ? '<span class="crit">CRITICAL</span>' : ""}<span class="rp">${esc(x.role || x.category)}</span>${place.map((p) => `<span title="${esc(p)}">${esc(p)}</span>`).join("")}</div>
+      <div class="stats"><div><small>${x.status === "down" ? "Down for" : "Up for"}</small><b ${x.status === "down" ? 'style="color:var(--critical)"' : ""}>${x.for_s != null && x.status !== "unknown" ? fmtDur(x.for_s) : "—"}</b></div><div><small>Latency</small><b>${x.status === "up" && x.rtt_ms != null ? x.rtt_ms + " ms" : "—"}</b></div><div><small>Availability</small><b>${x.availability != null ? x.availability + "%" : "—"}</b></div></div>
       <div class="spark" title="last ${x.spark.length} checks">${x.spark.map((v) => `<i class="${v ? "" : "d"}"></i>`).join("")}</div>
-      <div class="btns">${d.rdp && d.rdp.enabled && (x.remote === "rdp" || x.remote === "both") ? `<button class="btn sm brand" data-rdp="${x.id}" title="Remote Desktop: downloads a .rdp file for ${esc(x.ip)}:${x.rdp_port || 3389} (mstsc / Remmina / FreeRDP); you type the password there">🖥 RDP</button>` : ""}${d.ssh.enabled && (x.remote === "ssh" || x.remote === "both") ? `<button class="btn sm brand" data-ssh="${x.id}">&gt;_ SSH</button>` : ""}<button class="btn sm" data-edit="${x.id}">Edit</button><button class="btn sm ghost" data-del="${x.id}" title="Remove">🗑</button></div></div>`).join("")
-    : `<div class="empty-s" style="grid-column:1/-1">${d.devices.length ? "No devices match the filter." : "No devices yet. <b>+ Add device</b> or <b>Import</b> a CSV (header: ip,name,category,role,location,access,rdp_user,ssh_user) or the DC-kit devices.json."}</div>`;
+      <div class="svc"><div class="sh">Open services${x.services_ts ? `<span class="when">· ${agoS(x.services_ts)}</span>` : ""}<button data-svc="${x.id}" title="Scan the common service ports on ${esc(x.ip)} now">↻ Scan</button></div>
+        <div class="chipz">${sv.length ? sv.map((p) => `<span class="svchip ${p.port === (x.rdp_port || 3389) ? "rdp" : ""} ${p.new ? "new" : ""}" title="${esc(p.name)} on TCP ${p.port}${p.new ? " — newly opened since the previous scan" : ""}">${esc(p.name)}<i>${p.port}</i></span>`).join("") : `<span class="muted small">${x.services_ts ? "No common service port open" : "Not scanned yet — click ↻ Scan"}</span>`}</div></div>
+      <div class="btns">${canRdp ? `<button class="btn sm brand" data-rdp="${x.id}" title="Remote Desktop to ${esc(x.ip)}:${x.rdp_port || 3389}${RDPL.on ? " — opens mstsc with the address filled in" : " — downloads a .rdp file (tick 'opens mstsc directly' above to launch it straight away)"}; you type the password there">🖥 RDP</button>` : ""}${canSsh ? `<button class="btn sm brand" data-ssh="${x.id}">&gt;_ SSH</button>` : ""}<span class="sp"></span><button class="btn sm" data-edit="${x.id}">✎ Edit</button><button class="btn sm ghost ib" data-del="${x.id}" title="Remove" aria-label="Remove ${esc(devTitle(x))}">🗑</button></div></div>`; }).join("")
+    : `<div class="empty-s" style="grid-column:1/-1">${d.devices.length ? "No devices match the filter." : "No devices yet. <b>+ Add device</b> or <b>Import</b> a CSV (header: ip,name,label,category,role,location,access,rdp_user,ssh_user) or the DC-kit devices.json."}</div>`;
   $$("#mGrid [data-rdp]").forEach((b) => b.onclick = async () => {
     const id = b.dataset.rdp, x = d.devices.find((y) => String(y.id) === id);
     b.disabled = true;
     try {
       const c = await api(`/api/monitor/rdp/check?id=${encodeURIComponent(id)}`);
-      if (!c.open && !confirm(`RDP port ${c.port} on ${c.ip} is ${c.state === "closed" ? "closed (the host refused it — is Remote Desktop enabled?)" : "not answering from the portal (filtered by a firewall, or the host is down)"}.\nDownload the .rdp file anyway?`)) return;
-      const a = document.createElement("a"); a.href = `/api/monitor/rdp?id=${encodeURIComponent(id)}`; a.download = ""; document.body.appendChild(a); a.click(); a.remove();
-      toast(`Opening Remote Desktop to ${x.name || x.ip} — enter the password in the RDP window`, 5000);
+      if (!c.open && !confirm(`RDP port ${c.port} on ${c.ip} is ${c.state === "closed" ? "closed (the host refused it — is Remote Desktop enabled?)" : "not answering from the portal (filtered by a firewall, or the host is down)"}.\nOpen Remote Desktop anyway?`)) return;
+      if (RDPL.on && c.uri) {
+        location.href = c.uri;
+        toast(`Opening mstsc to ${devTitle(x)} (${x.ip}) — enter the password in the Remote Desktop window. Nothing opened? Run "RDP launcher for Windows" once on this PC.`, 7000);
+      } else {
+        const a = document.createElement("a"); a.href = `/api/monitor/rdp?id=${encodeURIComponent(id)}`; a.download = ""; document.body.appendChild(a); a.click(); a.remove();
+        toast(`Downloaded a .rdp file for ${devTitle(x)} — open it to start Remote Desktop`, 5000);
+      }
     } catch (e) { toast(e.message); } finally { b.disabled = false; }
+  });
+  $$("#mGrid [data-svc]").forEach((b) => b.onclick = async () => {
+    b.disabled = true; b.textContent = "scanning…";
+    try { const r = await api("/api/monitor/services", {id: b.dataset.svc}); toast(r.answered ? `${r.open.length} open service(s): ${r.open.map((p) => p.name + " " + p.port).join(", ") || "none"}` : "The machine did not answer on any port", 5000); await loadSystems(); }
+    catch (e) { toast(e.message); b.disabled = false; b.textContent = "↻ Scan"; }
   });
   $$("#mGrid [data-ssh]").forEach((b) => b.onclick = () => { const w = window.open("/ssh?device=" + encodeURIComponent(b.dataset.ssh), "_blank", "noopener"); if (!w) location.href = "/ssh?device=" + encodeURIComponent(b.dataset.ssh); });
   $$("#mGrid [data-edit]").forEach((b) => b.onclick = () => editDevice(d.devices.find((x) => String(x.id) === b.dataset.edit)));
-  $$("#mGrid [data-del]").forEach((b) => b.onclick = async () => { const x = d.devices.find((y) => String(y.id) === b.dataset.del); if (!confirm(`Remove ${x.name || x.ip} from monitoring?`)) return; try { await api("/api/monitor/delete", {ids: [x.id]}); loadSystems(); } catch (e) { toast(e.message); } });
+  $$("#mGrid [data-del]").forEach((b) => b.onclick = async () => { const x = d.devices.find((y) => String(y.id) === b.dataset.del); if (!confirm(`Remove ${devTitle(x)} from monitoring?`)) return; try { await api("/api/monitor/delete", {ids: [x.id]}); loadSystems(); } catch (e) { toast(e.message); } });
 }
 
 /* ================= wiring ================= */

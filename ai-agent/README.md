@@ -557,12 +557,22 @@ Everything on it comes from **imported logs**. The portal does not watch live lo
   closes its alerts as true or false positive.
 * **Systems Monitor** (new tab). Shows whether each of your systems is up or down right now:
   * Add devices one by one, or import a CSV
-    (`ip,name,category,role,location,group,access,rdp_user,rdp_port,ssh_user,ssh_port,check_ports,critical`).
+    (`ip,name,label,category,role,location,group,access,rdp_user,rdp_port,ssh_user,ssh_port,check_ports,critical`).
     The DC-kit `devices.json` also imports as it is. Export the list as CSV.
   * Checks run every 15 s: ICMP ping first, then TCP to the SSH port and 443 / 80 / 22 / 3389. A refused connection
     still means the host is up. A device turns **DOWN** only after 2 missed checks in a row.
-  * Each device card shows its category icon, latency, how long it has been up or down, its availability and a
-    sparkline. The page also has an up / down history and a **⛶ full-screen** mode for the SOC wall screen.
+  * **Custom name.** Give any server a name of your own (`label`, e.g. "Main Web Server", "Payroll App"), in the
+    Add / Edit dialog or in the scan results. The card, search, history and SOC dashboard show it; the host name and
+    IP stay underneath.
+  * Each device card shows a status stripe, its category icon, role and site tags, how long it has been up or down,
+    latency, availability, a sparkline and its **open services**. The page also has an up / down history and a
+    **⛶ full-screen** mode for the SOC wall screen.
+  * **Open services under each machine.** Every 10 minutes (`monitor_services_interval`) the portal does a TCP
+    connect to about 40 common service ports (SSH, RDP, SMB, HTTP/S, SQL, LDAP, WinRM, …) plus the device's own
+    ports, and shows them as chips (`RDP 3389`, `SMB 445`). A port that was not open at the previous scan is
+    marked **NEW** and written to the history ("opened" / "closed"). **↻ Scan** on a card re-scans that machine
+    now, and **↻ Check now** re-scans all. A machine that does not answer keeps its last known list. Kept in
+    `data/monitor/services.json`. Only connects, never logs in.
   * The list is kept in `data/monitor/devices.json`, and state changes in `data/monitor/events.jsonl`.
 * **Remote access per device: RDP or SSH.** Each device has a **Remote access** setting:
   * **Auto** (default): Windows machines get **RDP only**, and SSH is skipped. A machine counts as Windows when its
@@ -580,6 +590,19 @@ Everything on it comes from **imported logs**. The portal does not watch live lo
   * Drives, printers, smart cards and COM ports are **not shared** with the remote host, so nothing is copied to or
     from a possibly compromised machine. The clipboard is on (`rdp_clipboard`).
   * Each download is written to the audit log.
+* **🖥 RDP opens mstsc directly (Windows).** Browsers cannot start programs on their own, so a small one-time helper
+  does it:
+  1. On the Systems page, click **⬇ RDP launcher for Windows** and run `RDP-Launcher-Install.cmd` once on the
+     analyst PC. It installs for the current Windows user only (no admin rights): a script in
+     `%LOCALAPPDATA%\TechGuardians\tg-rdp.ps1` and the `tgrdp://` link type under `HKCU\Software\Classes`.
+  2. Tick **RDP button opens mstsc directly** (remembered per browser).
+  3. Click **🖥 RDP**: the browser asks once to open the launcher (tick *Always allow*), then Remote Desktop opens
+     with the IP, port and user filled in. You type the password in mstsc.
+  * The launcher accepts only `tgrdp://host[:port]/[?user=…]` with a strict pattern check. Anything else is ignored,
+    and the link is never run as a command. Drives, printers and smart cards are not shared.
+  * Remove it with `RDP-Launcher-Install.cmd /uninstall`.
+  * Without the launcher the button keeps downloading the `.rdp` file. In Chrome / Edge you can also choose
+    *Always open files of this type* for `.rdp` downloads.
 * **Browser SSH.** The **>_ SSH** button opens a terminal in a new tab, using xterm.js 5.5 from `static/vendor`, MIT
   licensed.
   * The agent runs the system `ssh` client in a pseudo-terminal: `sudo apt install -y openssh-client`. Linux and macOS
@@ -604,6 +627,7 @@ Settings in `config.json`:
 | `monitor_enabled` / `monitor_interval` | `true` / `15` | Systems monitor and its check interval (seconds) |
 | `ssh_enabled` / `ssh_max_sessions` / `ssh_idle_minutes` | `true` / `8` / `30` | Browser SSH |
 | `rdp_enabled` / `rdp_clipboard` | `true` / `true` | RDP button (.rdp file) and clipboard in RDP sessions |
+| `monitor_services` / `monitor_services_interval` | `true` / `600` | Open-service scan of each machine and how often (seconds) |
 | `netscan_max_hosts` / `netscan_workers` | `4096` / `64` | Trusted-network scan: addresses per scan, parallel probes |
 | `analysis_to_hunt` | `true` | Log Analysis uploads are also imported into the hunting store (auto-hunt + retro-hunt) |
 

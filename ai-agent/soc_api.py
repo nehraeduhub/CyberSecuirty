@@ -179,6 +179,12 @@ def get(h, path):
                       rdp={"enabled": bool(h.cfg.get("rdp_enabled", True)),
                            "clipboard": bool(h.cfg.get("rdp_clipboard", True))})
             return h._send(200, st)
+        if path == "/api/monitor/rdp/launcher":
+            import branding
+            config_store.audit(h._actor(), "rdp", "launcher_download", "")
+            return h._send(200, monitor.rdp_launcher_cmd(branding.load().get("organisation_name")),
+                           "application/octet-stream",
+                           {"Content-Disposition": 'attachment; filename="RDP-Launcher-Install.cmd"'})
         if path in ("/api/monitor/rdp", "/api/monitor/rdp/check"):
             if not h.cfg.get("rdp_enabled", True):
                 return h._send(403, {"error": "RDP is turned off (rdp_enabled)"})
@@ -192,7 +198,7 @@ def get(h, path):
                 import netscan
                 state = netscan._port(dev["ip"], port, 1.5)   # "open", "closed" (refused) or None (no answer)
                 return h._send(200, {"open": state == "open", "state": state or "no answer", "ip": dev["ip"],
-                                     "port": port})
+                                     "port": port, "uri": monitor.rdp_uri(dev)})
             config_store.audit(h._actor(), "rdp", "connection_file", dev["ip"],
                                detail=f"{dev.get('name') or ''} port {port}".strip())
             stem = re.sub(r"[^\w.-]+", "_", dev.get("name") or dev["ip"])[:60] or "device"
@@ -254,6 +260,15 @@ def post(h, path, body):
             if isinstance(nets, str):
                 nets = [x for x in nets.replace(",", " ").split() if x]
             return h._send(200, netscan.start(nets[:32], actor, h.cfg))
+        if path == "/api/monitor/services":
+            if body.get("id"):
+                dev = monitor.get_device(body["id"])
+                if not dev:
+                    return h._send(404, {"error": "no such device"})
+                rec = monitor.scan_services(dev)
+                return h._send(200, {"device": dev["id"], "answered": rec is not None,
+                                     "open": [{"port": p, "name": monitor.service_name(p)} for p in (rec or {}).get("open", [])]})
+            return h._send(200, {"started": monitor.start_services_round(dict(h.cfg), True)})
         if path == "/api/monitor/scan/stop":
             import netscan
             return h._send(200, {"stopped": netscan.stop()})

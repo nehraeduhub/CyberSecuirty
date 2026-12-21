@@ -222,10 +222,13 @@ def add_found(items, actor):
         role = str(it.get("role") or "Other").strip()[:60]
         try:
             d = monitor.add({"ip": it.get("ip"), "name": str(it.get("name") or "").strip()[:200],
+                             "label": str(it.get("label") or "").strip()[:120],
                              "category": category_for(role), "role": role, "group": it.get("group") or "",
                              "check_ports": " ".join(str(p) for p in (it.get("ports") or [])[:8]),
                              "critical": bool(it.get("critical")), "notes": "added from network scan",
                              "access": _access_from_ports(it.get("ports") or [], role)}, actor)
+            open_ports = [int(p) for p in (it.get("ports") or []) if str(p).isdigit()]
+            monitor.record_services(d["id"], open_ports)       # the scan already knows the open services
             added.append(d)
         except ValueError as e:
             errors.append(f"{it.get('ip')}: {e}")
