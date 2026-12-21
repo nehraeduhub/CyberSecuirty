@@ -117,6 +117,49 @@ or `pip install reportlab`. Everything else works without it.
 
 ---
 
+## 🧰 Tools for reports, PDFs and images (OCR)
+
+The portal runs without these tools, but it then **cannot read scanned PDFs or images**. The Case Library and Case
+Builder then show "OCR not installed". Install everything with one command:
+
+```bash
+cd CyberSecuirty/ai-agent
+sudo ./scripts/install-tools.sh                 # English + Hindi OCR
+sudo ./scripts/install-tools.sh --lang "eng hin ben tam"   # more OCR languages
+./scripts/install-tools.sh --check              # show what is installed
+# then restart the portal
+```
+
+The script works with apt (Ubuntu / Debian), dnf / yum (RHEL / Rocky / Alma, where Tesseract comes from EPEL) and
+zypper (openSUSE). `setup-linux.sh` runs it too.
+
+| Tool | Ubuntu / Debian package | Used for |
+|---|---|---|
+| Tesseract OCR | `tesseract-ocr`, `tesseract-ocr-eng`, `tesseract-ocr-hin` | Scanned PDF pages, screenshots and photos (.png .jpg .tif .bmp .webp) |
+| Poppler | `poppler-utils` | `pdftoppm` (PDF page → image for OCR), `pdftotext` (PDFs with a text layer) |
+| pypdf | `python3-pypdf` or `pip install pypdf` | Normal PDF reports (CERT-In advisories, case reports) |
+| ReportLab | `python3-reportlab` | Branded PDF reports (forensic, case study, hunting, e-mail) |
+| Pillow | `python3-pil` | Logo on the Branding page |
+| PyYAML | `python3-yaml` | Sigma rules in YAML |
+| OpenSSH client | `openssh-client` | Browser SSH in Systems Monitor |
+| OpenSSL | `openssl` | Self-signed HTTPS certificate |
+
+After the restart, the Case Builder shows **OCR: Tesseract (eng+hin)**.
+
+**Server with no internet (air-gapped).**
+1. On a machine with internet and the **same OS version**, download the packages:
+   ```bash
+   mkdir debs && cd debs
+   apt-get download $(apt-cache depends --recurse --no-recommends --no-suggests --no-conflicts \
+     --no-breaks --no-replaces --no-enhances tesseract-ocr tesseract-ocr-eng tesseract-ocr-hin \
+     poppler-utils python3-reportlab python3-pil python3-yaml | grep "^\w" | sort -u)
+   ```
+2. Copy the `debs` folder to the server (about 150 files, about 100 MB on Ubuntu 24.04) and install it:
+   `sudo dpkg -i *.deb`.
+3. Run `./scripts/install-tools.sh --check` to confirm.
+
+For pypdf, run `pip download pypdf` on the internet machine. On the server, run `pip install --user pypdf-*.whl`.
+
 ## 🦙 Recommended models
 
 | Model | Size | RAM | Notes |
@@ -297,15 +340,11 @@ The same file is never imported twice (it is matched by SHA-256). You can correc
 
 **Private addresses and anything in Trusted Networks are never used as indicators.** They are kept only as assets. To keep cases out of the feed, set `"cases_feed_enabled": false` in `config.json`.
 
-**PDF reading.** Install one of the following for the best results:
-- `pip install pypdf` (or `apt install python3-pypdf`)
-- `apt install poppler-utils` (for `pdftotext`)
-
-Without them, a built-in reader handles plain text PDFs, but not PDFs that use CID fonts (for example, PDFs printed from a browser).
-
-**Scanned PDFs and screenshots (OCR).** When a PDF has no text layer, its pages are run through OCR on this machine. Images (PNG, JPG, TIFF, BMP, WEBP) and `.docx` files are accepted too. Install:
-- Linux: `apt install tesseract-ocr poppler-utils`, plus `tesseract-ocr-hin` for Hindi
-- Windows: Tesseract from UB Mannheim (default path `C:\Program Files\Tesseract-OCR`), plus `pip install pypdfium2` to render PDF pages
+**PDF reading and OCR.** Install the tools with `sudo ./scripts/install-tools.sh` (see
+[Tools for reports, PDFs and images](#-tools-for-reports-pdfs-and-images-ocr)). Without them, a built-in reader handles
+plain text PDFs, but not PDFs that use CID fonts or scanned pages. Images (PNG, JPG, TIFF, BMP, WEBP) and `.docx` files
+are accepted too. On Windows, install Tesseract from UB Mannheim (default path `C:\Program Files\Tesseract-OCR`), plus
+`pip install pypdfium2` to render PDF pages.
 
 `ocr_enabled` (default `true`) and `ocr_languages` (`"auto"` = English, plus Hindi when installed, or for example `"eng+hin"`) are set in `config.json`.
 
@@ -636,6 +675,7 @@ ai-agent/
 ├── playbooks/             # domain-compromise response playbook (override: config/domain_playbook.json)
 ├── samples/               # example attack logs; samples/siem/ = seven-source SIEM incident
 ├── scripts/setup-linux.sh # one-command, speed-tuned Linux install
+├── scripts/install-tools.sh # OCR (Tesseract + Hindi), PDF readers, report and SSH tools
 ├── scripts/benchmark.py   # tokens/second per model on this machine
 ├── docs/LINUX-GUIDE.md    # guide for CPU-only Linux servers
 ├── tests/                 # unit tests

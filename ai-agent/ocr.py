@@ -3,7 +3,7 @@
 Uses the Tesseract OCR engine (https://github.com/tesseract-ocr/tesseract) through its command line, so nothing
 leaves this machine and no Python package is needed:
 
-    Linux    apt install tesseract-ocr poppler-utils        (add tesseract-ocr-hin for Hindi)
+    Linux    sudo ./scripts/install-tools.sh   (tesseract-ocr + eng + hin, poppler-utils, pypdf, reportlab)
     Windows  install Tesseract from the UB Mannheim build; it is found in C:\\Program Files\\Tesseract-OCR
 
 Scanned PDF pages are rendered to images with pdftoppm (poppler-utils), or with pypdfium2 / PyMuPDF when one of
@@ -69,15 +69,15 @@ def status(cfg=None):
     exe = tesseract_path()
     return {"available": bool(exe), "engine": "tesseract" if exe else None, "languages": languages() if exe else [],
             "using": lang_arg(cfg) if exe else None, "pdf_renderer": _renderer_name(),
-            "install": None if exe else "Install Tesseract OCR: 'apt install tesseract-ocr poppler-utils' (Linux) "
-                                        "or the UB Mannheim Tesseract build (Windows)"}
+            "install": None if exe else "Install OCR: sudo ./scripts/install-tools.sh (Linux: Tesseract + Hindi, "
+                                        "poppler), or the UB Mannheim Tesseract build (Windows); then restart the portal"}
 
 
 def _need():
     exe = tesseract_path()
     if not exe:
-        raise OCRUnavailable("OCR is not installed: install Tesseract ('apt install tesseract-ocr poppler-utils' on "
-                             "Linux, the UB Mannheim build on Windows) and try again")
+        raise OCRUnavailable("OCR is not installed: run 'sudo ./scripts/install-tools.sh' (Linux) or install the UB "
+                             "Mannheim Tesseract build (Windows), restart the portal and try again")
     return exe
 
 

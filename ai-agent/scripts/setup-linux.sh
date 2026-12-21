@@ -33,7 +33,7 @@ CORES=$( (lscpu -p=Core,Socket 2>/dev/null || true) | grep -v "^#" | sort -u | w
 RAM_GB=$(awk '/MemTotal/ {printf "%d", $2/1024/1024}' /proc/meminfo)
 echo "CPU: $(nproc) threads / ${CORES} physical cores   RAM: ${RAM_GB} GB   Model: ${MODEL}"
 
-say "1/6 Python and PDF library"
+say "1/6 Python, PDF and OCR tools"
 command -v python3 >/dev/null || { echo "Install python3 first"; exit 1; }
 if ! python3 -c "import reportlab" 2>/dev/null; then
   if command -v apt-get >/dev/null; then $SUDO apt-get update -qq && $SUDO apt-get install -y -qq python3-reportlab
@@ -42,6 +42,8 @@ if ! python3 -c "import reportlab" 2>/dev/null; then
   fi
 fi
 python3 -c "import reportlab; print('reportlab', reportlab.Version)"
+# OCR (Tesseract + Hindi), PDF readers, Pillow, PyYAML, ssh client: reports, scanned PDFs and images
+"$AGENT_DIR/scripts/install-tools.sh" || echo "Some optional tools failed; re-run: sudo $AGENT_DIR/scripts/install-tools.sh"
 
 say "2/6 Ollama"
 if ! command -v ollama >/dev/null; then

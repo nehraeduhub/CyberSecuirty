@@ -3297,7 +3297,7 @@ $("#bGo").onclick = async () => {
 async function loadBuilder() {
   let d; try { d = await api("/api/builder/list"); } catch (e) { $("#bList").innerHTML = `<div class="empty-s">${esc(e.message)}</div>`; return; }
   B.stages = d.stages;
-  const o = d.ocr; $("#bOcr").textContent = o.available ? `OCR: Tesseract (${o.using})` : "OCR not installed — scanned pages and screenshots cannot be read";
+  const o = d.ocr; $("#bOcr").textContent = o.available ? `OCR: Tesseract (${o.using})` : "OCR not installed — scanned pages and screenshots cannot be read. On the server run: sudo ./scripts/install-tools.sh, then restart the portal";
   d.builds.forEach(bRemember);
   $("#bList").innerHTML = d.builds.length ? d.builds.map((b) => `<div class="bcard ${b.id === B.sel ? "sel" : ""}" data-bid="${b.id}">
       <div><div class="t">${b.kind === "email" ? "✉️" : "🖥️"} <span class="mono small">${esc(b.reg_no || "#" + b.id)}</span> ${esc(b.title)} ${bPill(b.status)}</div>
