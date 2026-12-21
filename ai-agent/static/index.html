@@ -655,8 +655,14 @@
       <label>Model<input name="model" maxlength="200"></label>
       <label>Location<input name="location" maxlength="200"></label>
       <label>Serial<input name="serial" maxlength="200"></label>
-      <label>SSH user<input name="ssh_user" maxlength="64" placeholder="admin"></label>
-      <label>SSH port<input name="ssh_port" type="number" min="1" max="65535" value="22"></label>
+      <label class="full">Remote access<select name="access" id="mAccess">
+        <option value="auto">Auto — RDP for Windows (DC, workstation, port 3389), SSH for Linux / network devices</option>
+        <option value="rdp">RDP only (Windows) — no SSH</option><option value="ssh">SSH only (Linux / network) — no RDP</option>
+        <option value="both">RDP + SSH</option><option value="none">None — monitor only</option></select></label>
+      <label class="acc-rdp">RDP user<input name="rdp_user" maxlength="100" placeholder="DOMAIN\admin (optional)"></label>
+      <label class="acc-rdp">RDP port<input name="rdp_port" type="number" min="1" max="65535" value="3389"></label>
+      <label class="acc-ssh">SSH user<input name="ssh_user" maxlength="64" placeholder="admin"></label>
+      <label class="acc-ssh">SSH port<input name="ssh_port" type="number" min="1" max="65535" value="22"></label>
       <label>Extra TCP ports to check<input name="check_ports" placeholder="443 8443"></label>
       <label style="flex-direction:row;align-items:center;gap:8px;margin-top:18px"><input type="checkbox" name="critical"> Critical device</label>
       <label class="full">Notes<textarea name="notes" rows="2" maxlength="1000"></textarea></label>
@@ -1195,7 +1201,7 @@ document.addEventListener("click", async (e) => {
     body: JSON.stringify({everywhere})});
   location.reload();
 });
-const UI_BUILD = "2026.12.21b";   // must match UI_BUILD in agent.py
+const UI_BUILD = "2026.12.21c";   // must match UI_BUILD in agent.py
 const STALE_MSG = "the portal server is running older code than this page - restart the portal (stop agent.py and start it again, or: sudo systemctl restart <your portal service>) after every update";
 function apiError(path, status, msg) {
   if (status === 404 && msg === "not found" && path.startsWith("/api/")) return new Error("This feature is missing on the server: " + STALE_MSG);
@@ -1218,7 +1224,7 @@ $("#themeBtn").onclick = () => {
 };
 const PAGES = { dashboard: ["SOC Dashboard", "Imported-log security operations at a glance — alerts, cases, coverage and systems"],
   alerts: ["Alert Queue & Cases", "Every detection from analyses, EVTX cases and auto-hunts on import — triage, assign, investigate, close"],
-  systems: ["Systems Monitor", "Which of your systems are up or down right now — and SSH into them from the browser"],
+  systems: ["Systems Monitor", "Which of your systems are up or down right now — RDP into Windows machines, SSH into Linux and network devices"],
   analyze: ["Log Analysis", "Analyse every type of log (SIEM exports, .evtx, cloud, network, endpoint, .zip) or audit this machine — fully offline"],
   hunt: ["Threat Hunting", "Hunt across your whole log history, ATT&CK packs, Sigma, IoC retro-hunting, AI hunter and offline EVTX forensics"],
   chat: ["AI Analyst", "Local, uncensored AI — nothing leaves this machine"],
@@ -2992,13 +2998,19 @@ $("#mFile").onchange = async (e) => {
   try { const r = await api("/api/monitor/import", {text: await f.text()}); toast(`${r.added} added, ${r.updated} updated${r.errors.length ? `, ${r.errors.length} rows skipped` : ""}`); if (r.errors.length) console.warn(r.errors); loadSystems(); api("/api/monitor/check", {}).then(loadSystems).catch(() => {}); } catch (err) { toast(err.message); }
 };
 $("#mAdd").onclick = () => editDevice(null);
+function accFields() {
+  const sel = $("#mAccess").value, a = sel === "auto" ? ((M.editing && M.editing.remote) || "both") : sel;
+  $$("#mForm .acc-rdp").forEach((e) => e.classList.toggle("hidden", a === "ssh" || a === "none"));
+  $$("#mForm .acc-ssh").forEach((e) => e.classList.toggle("hidden", a === "rdp" || a === "none"));
+}
+$("#mAccess").onchange = accFields;
 function editDevice(dev) {
   M.editing = dev; const f = $("#mForm");
   $("#mRoleList").innerHTML = (MS.roles || []).map((x) => `<option value="${esc(x)}">`).join("");
   $("#mDlgT").textContent = dev ? `Edit ${dev.name || dev.ip}` : "Add device";
   $("#mFormCat").innerHTML = (M.data ? M.data.categories : ["Server"]).map((c) => `<option>${esc(c)}</option>`).join("");
-  for (const el of f.elements) { if (!el.name) continue; const v = dev ? dev[el.name] : ""; if (el.type === "checkbox") el.checked = !!v; else el.value = el.name === "check_ports" ? (v || []).join(" ") : el.name === "ssh_port" ? (v || 22) : el.name === "category" ? (v || "Server") : (v ?? ""); }
-  $("#mDlg").showModal();
+  for (const el of f.elements) { if (!el.name) continue; const v = dev ? dev[el.name] : ""; if (el.type === "checkbox") el.checked = !!v; else el.value = el.name === "check_ports" ? (v || []).join(" ") : el.name === "ssh_port" ? (v || 22) : el.name === "rdp_port" ? (v || 3389) : el.name === "access" ? (v || "auto") : el.name === "category" ? (v || "Server") : (v ?? ""); }
+  accFields(); $("#mDlg").showModal();
 }
 $("#mDlg").addEventListener("close", async () => {
   if ($("#mDlg").returnValue !== "ok") return;
@@ -3066,7 +3078,7 @@ async function loadSystems() {
   let d; try { d = await api("/api/monitor/status"); } catch (e) { return; }
   M.data = d; const s = d.summary;
   $("#mSum").innerHTML = [["Total", s.total, "var(--brand-hi)"], ["Up", s.up, "var(--clean)"], ["Down", s.down, "var(--critical)"], ["Unknown", s.unknown, "var(--info)"]].map(([l, v, c]) => `<div class="sb"><span class="sdot ${l === "Down" && v ? "down" : ""}" style="--c:${c}"></span><div><div class="v">${fmtN(v)}</div><div class="l">${l}</div></div></div>`).join("")
-    + `<div class="sb" style="flex:2"><div style="font-size:12.5px;color:var(--ink2)">${d.enabled ? `Checks every <b>${d.interval || 15} s</b> by ${d.ping ? "ICMP ping, then TCP" : "TCP connect (ping not installed)"}${d.last_round ? ` · last round ${new Date(d.last_round * 1000).toLocaleTimeString()} (${d.round_ms} ms)` : ""}` : "<b>Monitoring is off</b> (monitor_enabled)"}<br>SSH: ${d.ssh.enabled ? `browser terminal ready · ${d.ssh.sessions.length} open session(s)` : esc(d.ssh.reason || "off")}</div></div>`;
+    + `<div class="sb" style="flex:2"><div style="font-size:12.5px;color:var(--ink2)">${d.enabled ? `Checks every <b>${d.interval || 15} s</b> by ${d.ping ? "ICMP ping, then TCP" : "TCP connect (ping not installed)"}${d.last_round ? ` · last round ${new Date(d.last_round * 1000).toLocaleTimeString()} (${d.round_ms} ms)` : ""}` : "<b>Monitoring is off</b> (monitor_enabled)"}<br>SSH: ${d.ssh.enabled ? `browser terminal ready · ${d.ssh.sessions.length} open session(s)` : esc(d.ssh.reason || "off")} · RDP: ${d.rdp && d.rdp.enabled ? ".rdp file for Remote Desktop (mstsc / Remmina)" : "off (rdp_enabled)"}</div></div>`;
   const cats = [...new Set(d.devices.map((x) => x.category))].sort();
   if ($("#mCat").options.length - 1 !== cats.length) $("#mCat").innerHTML = `<option value="">All categories</option>` + cats.map((c) => `<option ${c === M.cat ? "selected" : ""}>${esc(c)}</option>`).join("");
   const roles = {};
@@ -3089,8 +3101,18 @@ function renderDevices() {
       <div class="meta">${x.critical ? '<span class="crit">CRITICAL</span>' : ""}<span><b>${esc(x.role || x.category)}</b></span>${x.status === "up" && x.rtt_ms != null ? `<span>${x.rtt_ms} ms · ${esc(x.method)}</span>` : ""}${x.status === "down" ? `<span style="color:var(--critical);font-weight:700">down ${fmtDur(x.for_s)}</span>` : x.status === "up" && x.for_s != null ? `<span>up ${fmtDur(x.for_s)}</span>` : ""}${x.availability != null ? `<span>${x.availability}% avail.</span>` : ""}</div>
       ${x.location || x.group || x.model ? `<div class="meta">${[x.group, x.location, [x.brand, x.model].filter(Boolean).join(" ")].filter(Boolean).map(esc).join(" · ")}</div>` : ""}
       <div class="spark" title="last ${x.spark.length} checks">${x.spark.map((v) => `<i class="${v ? "" : "d"}"></i>`).join("")}</div>
-      <div class="btns">${d.ssh.enabled ? `<button class="btn sm brand" data-ssh="${x.id}">&gt;_ SSH</button>` : ""}<button class="btn sm" data-edit="${x.id}">Edit</button><button class="btn sm ghost" data-del="${x.id}" title="Remove">🗑</button></div></div>`).join("")
-    : `<div class="empty-s" style="grid-column:1/-1">${d.devices.length ? "No devices match the filter." : "No devices yet. <b>+ Add device</b> or <b>Import</b> a CSV (header: ip,name,category,location,ssh_user,ssh_port) or the DC-kit devices.json."}</div>`;
+      <div class="btns">${d.rdp && d.rdp.enabled && (x.remote === "rdp" || x.remote === "both") ? `<button class="btn sm brand" data-rdp="${x.id}" title="Remote Desktop: downloads a .rdp file for ${esc(x.ip)}:${x.rdp_port || 3389} (mstsc / Remmina / FreeRDP); you type the password there">🖥 RDP</button>` : ""}${d.ssh.enabled && (x.remote === "ssh" || x.remote === "both") ? `<button class="btn sm brand" data-ssh="${x.id}">&gt;_ SSH</button>` : ""}<button class="btn sm" data-edit="${x.id}">Edit</button><button class="btn sm ghost" data-del="${x.id}" title="Remove">🗑</button></div></div>`).join("")
+    : `<div class="empty-s" style="grid-column:1/-1">${d.devices.length ? "No devices match the filter." : "No devices yet. <b>+ Add device</b> or <b>Import</b> a CSV (header: ip,name,category,role,location,access,rdp_user,ssh_user) or the DC-kit devices.json."}</div>`;
+  $$("#mGrid [data-rdp]").forEach((b) => b.onclick = async () => {
+    const id = b.dataset.rdp, x = d.devices.find((y) => String(y.id) === id);
+    b.disabled = true;
+    try {
+      const c = await api(`/api/monitor/rdp/check?id=${encodeURIComponent(id)}`);
+      if (!c.open && !confirm(`RDP port ${c.port} on ${c.ip} is ${c.state === "closed" ? "closed (the host refused it — is Remote Desktop enabled?)" : "not answering from the portal (filtered by a firewall, or the host is down)"}.\nDownload the .rdp file anyway?`)) return;
+      const a = document.createElement("a"); a.href = `/api/monitor/rdp?id=${encodeURIComponent(id)}`; a.download = ""; document.body.appendChild(a); a.click(); a.remove();
+      toast(`Opening Remote Desktop to ${x.name || x.ip} — enter the password in the RDP window`, 5000);
+    } catch (e) { toast(e.message); } finally { b.disabled = false; }
+  });
   $$("#mGrid [data-ssh]").forEach((b) => b.onclick = () => { const w = window.open("/ssh?device=" + encodeURIComponent(b.dataset.ssh), "_blank", "noopener"); if (!w) location.href = "/ssh?device=" + encodeURIComponent(b.dataset.ssh); });
   $$("#mGrid [data-edit]").forEach((b) => b.onclick = () => editDevice(d.devices.find((x) => String(x.id) === b.dataset.edit)));
   $$("#mGrid [data-del]").forEach((b) => b.onclick = async () => { const x = d.devices.find((y) => String(y.id) === b.dataset.del); if (!confirm(`Remove ${x.name || x.ip} from monitoring?`)) return; try { await api("/api/monitor/delete", {ids: [x.id]}); loadSystems(); } catch (e) { toast(e.message); } });

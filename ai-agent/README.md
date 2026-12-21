@@ -556,13 +556,30 @@ Everything on it comes from **imported logs**. The portal does not watch live lo
   evidence → eradicate → recover → lessons learned / CERT-In), notes and a mandatory closure note. Closing a case also
   closes its alerts as true or false positive.
 * **Systems Monitor** (new tab). Shows whether each of your systems is up or down right now:
-  * Add devices one by one, or import a CSV (`ip,name,category,location,group,ssh_user,ssh_port,check_ports,critical`).
+  * Add devices one by one, or import a CSV
+    (`ip,name,category,role,location,group,access,rdp_user,rdp_port,ssh_user,ssh_port,check_ports,critical`).
     The DC-kit `devices.json` also imports as it is. Export the list as CSV.
   * Checks run every 15 s: ICMP ping first, then TCP to the SSH port and 443 / 80 / 22 / 3389. A refused connection
     still means the host is up. A device turns **DOWN** only after 2 missed checks in a row.
   * Each device card shows its category icon, latency, how long it has been up or down, its availability and a
     sparkline. The page also has an up / down history and a **⛶ full-screen** mode for the SOC wall screen.
   * The list is kept in `data/monitor/devices.json`, and state changes in `data/monitor/events.jsonl`.
+* **Remote access per device: RDP or SSH.** Each device has a **Remote access** setting:
+  * **Auto** (default): Windows machines get **RDP only**, and SSH is skipped. A machine counts as Windows when its
+    role, name or model points to Windows (domain controller, workstation, PC, Exchange, IIS, Hyper-V, SQL Server…), or
+    when port 3389 is open. Linux servers and network devices (firewall, router, switch) get SSH.
+  * **RDP only**, **SSH only**, **RDP + SSH** or **None** (monitor only).
+  * The trusted-network scan sets it from the open ports: 3389 → RDP, 22 → SSH.
+  * Devices show only the buttons that apply. The server also refuses SSH to an RDP-only device.
+* **🖥 RDP button.**
+  * The portal first checks whether the RDP port answers, then downloads a `.rdp` file. It opens in Windows Remote
+    Desktop (mstsc), Remmina or FreeRDP on the analyst PC. The connection goes straight from the analyst PC to the
+    device (firewall rule R25).
+  * The file holds the address, port and optional `rdp_user` (`DOMAIN\user`), **never a password**. You type the
+    password in the RDP window.
+  * Drives, printers, smart cards and COM ports are **not shared** with the remote host, so nothing is copied to or
+    from a possibly compromised machine. The clipboard is on (`rdp_clipboard`).
+  * Each download is written to the audit log.
 * **Browser SSH.** The **>_ SSH** button opens a terminal in a new tab, using xterm.js 5.5 from `static/vendor`, MIT
   licensed.
   * The agent runs the system `ssh` client in a pseudo-terminal: `sudo apt install -y openssh-client`. Linux and macOS
@@ -586,6 +603,7 @@ Settings in `config.json`:
 | `auto_hunt_on_import` / `auto_hunt_sigma` | `true` | Hunt every import (packs, Sigma, saved hunts, IoCs) |
 | `monitor_enabled` / `monitor_interval` | `true` / `15` | Systems monitor and its check interval (seconds) |
 | `ssh_enabled` / `ssh_max_sessions` / `ssh_idle_minutes` | `true` / `8` / `30` | Browser SSH |
+| `rdp_enabled` / `rdp_clipboard` | `true` / `true` | RDP button (.rdp file) and clipboard in RDP sessions |
 | `netscan_max_hosts` / `netscan_workers` | `4096` / `64` | Trusted-network scan: addresses per scan, parallel probes |
 | `analysis_to_hunt` | `true` | Log Analysis uploads are also imported into the hunting store (auto-hunt + retro-hunt) |
 

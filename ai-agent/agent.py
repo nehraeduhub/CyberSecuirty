@@ -55,7 +55,7 @@ import reputation
 import trust
 
 VERSION = "3.2.0"
-UI_BUILD = "2026.12.21b"   # must match UI_BUILD in static/index.html: a mismatch means the server was not restarted
+UI_BUILD = "2026.12.21c"   # must match UI_BUILD in static/index.html: a mismatch means the server was not restarted
 ROOT = Path(__file__).resolve().parent
 STATIC = ROOT / "static"
 SAMPLES = ROOT / "samples"
@@ -143,6 +143,8 @@ DEFAULTS = {
     "monitor_enabled": True,       # Systems monitor: ping / TCP up-down checks of the device list
     "monitor_interval": 15,        # seconds between checks
     "ssh_enabled": True,           # browser SSH to devices in the monitor list (needs the openssh client)
+    "rdp_enabled": True,           # RDP button: .rdp file (mstsc / Remmina / FreeRDP) for Windows devices in the monitor
+    "rdp_clipboard": True,         # allow clipboard in the .rdp file (drives / printers are never shared)
     "ssh_max_sessions": 8,
     "ssh_idle_minutes": 30,
     "hunt_retro_on_import": True,  # match indicator feeds against newly imported events

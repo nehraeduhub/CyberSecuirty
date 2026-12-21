@@ -175,8 +175,29 @@ def get(h, path):
             st.update(enabled=bool(h.cfg.get("monitor_enabled", True)),
                       ssh={"enabled": bool(h.cfg.get("ssh_enabled", True)) and ok, "reason": why if ok is False else
                            ("" if h.cfg.get("ssh_enabled", True) else "turned off in Settings (ssh_enabled)"),
-                           "sessions": webssh.sessions()})
+                           "sessions": webssh.sessions()},
+                      rdp={"enabled": bool(h.cfg.get("rdp_enabled", True)),
+                           "clipboard": bool(h.cfg.get("rdp_clipboard", True))})
             return h._send(200, st)
+        if path in ("/api/monitor/rdp", "/api/monitor/rdp/check"):
+            if not h.cfg.get("rdp_enabled", True):
+                return h._send(403, {"error": "RDP is turned off (rdp_enabled)"})
+            dev = monitor.get_device(q.get("id"))
+            if not dev:
+                return h._send(404, {"error": "only devices in the Systems monitor list can be opened"})
+            if monitor.access_of(dev) not in ("rdp", "both"):
+                return h._send(403, {"error": "RDP is not enabled for this device (Remote access: SSH / none)"})
+            port = int(dev.get("rdp_port") or 3389)
+            if path == "/api/monitor/rdp/check":
+                import netscan
+                state = netscan._port(dev["ip"], port, 1.5)   # "open", "closed" (refused) or None (no answer)
+                return h._send(200, {"open": state == "open", "state": state or "no answer", "ip": dev["ip"],
+                                     "port": port})
+            config_store.audit(h._actor(), "rdp", "connection_file", dev["ip"],
+                               detail=f"{dev.get('name') or ''} port {port}".strip())
+            stem = re.sub(r"[^\w.-]+", "_", dev.get("name") or dev["ip"])[:60] or "device"
+            return h._send(200, monitor.rdp_file(dev, h.cfg), "application/x-rdp",
+                           {"Content-Disposition": f'attachment; filename="{stem}.rdp"'})
         if path == "/api/monitor/scan":
             import netscan
             st = netscan.status()
@@ -291,6 +312,8 @@ def websocket(h):
     dev = monitor.get_device(q.get("device"))
     if not dev:
         return h._send(404, {"error": "only devices in the Systems monitor list can be opened"})
+    if monitor.access_of(dev) not in ("ssh", "both"):
+        return h._send(403, {"error": "SSH is not enabled for this device (Remote access: RDP / none)"})
     user = (q.get("user") or dev.get("ssh_user") or "").strip()
     if not monitor.USER_RE.match(user):
         return h._send(400, {"error": "invalid SSH user name"})

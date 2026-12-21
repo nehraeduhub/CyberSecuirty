@@ -202,6 +202,19 @@ def status():
     return j
 
 
+def _access_from_ports(ports, role=""):
+    """Open 3389 -> RDP, open 22 -> SSH, both -> both; nothing known -> auto (decided from role / name)."""
+    ports = {int(p) for p in ports if str(p).isdigit()}
+    rdp, ssh = 3389 in ports, 22 in ports
+    if rdp and ssh:
+        return "both"
+    if rdp:
+        return "rdp"
+    if ssh:
+        return "ssh"
+    return "auto"
+
+
 def add_found(items, actor):
     """Add the analyst-named scan results to the Systems monitor. items: [{ip, name, role, critical, group}]"""
     added, errors = [], []
@@ -211,7 +224,8 @@ def add_found(items, actor):
             d = monitor.add({"ip": it.get("ip"), "name": str(it.get("name") or "").strip()[:200],
                              "category": category_for(role), "role": role, "group": it.get("group") or "",
                              "check_ports": " ".join(str(p) for p in (it.get("ports") or [])[:8]),
-                             "critical": bool(it.get("critical")), "notes": "added from network scan"}, actor)
+                             "critical": bool(it.get("critical")), "notes": "added from network scan",
+                             "access": _access_from_ports(it.get("ports") or [], role)}, actor)
             added.append(d)
         except ValueError as e:
             errors.append(f"{it.get('ip')}: {e}")

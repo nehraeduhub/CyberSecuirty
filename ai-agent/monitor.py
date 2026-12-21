@@ -31,7 +31,12 @@ import config_store
 CATEGORIES = ["Firewall", "Load balancer", "Router", "Switch", "Wireless", "Server", "Storage", "Management",
               "Power", "Printer", "Phone", "Camera", "Workstation", "Other", "Unknown"]
 FIELDS = ("ip", "name", "role", "category", "brand", "model", "serial", "mac", "location", "notes", "group",
-          "ssh_user", "ssh_port", "check_ports", "critical")
+          "access", "ssh_user", "ssh_port", "rdp_user", "rdp_port", "check_ports", "critical")
+ACCESS = ("auto", "rdp", "ssh", "both", "none")
+WINDOWS_HINT = re.compile(r"windows|win ?(?:7|8|10|11|server|20\d\d)|domain controller|active directory|\bad\b|\bdc\d*\b|"
+                          r"exchange|\biis\b|hyper-?v|sql server|mssql|workstation|desktop|laptop|\bpc\d*\b|"
+                          r"rdp|terminal server|remote desktop|citrix|sccm|wsus|file server|print server", re.I)
+USER_RDP_RE = re.compile(r"^[A-Za-z0-9_][A-Za-z0-9_.@\\ -]{0,99}$")
 HOST_RE = re.compile(r"^(?=.{1,253}$)[A-Za-z0-9](?:[A-Za-z0-9-]{0,62})(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,62}))*\.?$")
 USER_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_.@\\-]{0,63}$")
 MAX_DEVICES = 5000
@@ -91,6 +96,17 @@ def _clean(dev):
         if p.isdigit() and 1 <= int(p) <= 65535 and int(p) not in ports:
             ports.append(int(p))
     out["check_ports"] = ports[:8]
+    acc = str(dev.get("access") or "auto").strip().lower().replace("rdp+ssh", "both").replace("rdp + ssh", "both")
+    out["access"] = acc if acc in ACCESS else "auto"
+    ruser = str(dev.get("rdp_user") or "").strip()
+    if ruser and not USER_RDP_RE.match(ruser):
+        raise ValueError("RDP user may contain letters, digits, space, _ . - @ and DOMAIN\\user only")
+    out["rdp_user"] = ruser
+    try:
+        rport = int(dev.get("rdp_port") or 3389)
+    except (TypeError, ValueError):
+        rport = 3389
+    out["rdp_port"] = rport if 1 <= rport <= 65535 else 3389
     out["critical"] = str(dev.get("critical") or "").lower() in ("1", "true", "yes", "y")
     return out
 
@@ -191,7 +207,8 @@ def import_rows(rows, actor):
                 continue
             old = by_ip.get(d["ip"].lower())
             if old:
-                old.update({k: v for k, v in d.items() if v not in ("", [], None) or k == "critical"})
+                old.update({k: v for k, v in d.items() if (v not in ("", [], None) or k == "critical")
+                            and (k not in ("access", "rdp_port", "ssh_port") or k in r)})
                 updated += 1
             else:
                 if len(data["devices"]) >= MAX_DEVICES:
@@ -295,6 +312,38 @@ def _tcp(host, port, timeout=0.8):
         return None
 
 
+def access_of(dev):
+    """Effective remote access: 'rdp', 'ssh', 'both' or 'none'. 'auto' guesses from role, category, name and ports."""
+    acc = (dev.get("access") or "auto").lower()
+    if acc in ("rdp", "ssh", "both", "none"):
+        return acc
+    ports = set(dev.get("check_ports") or [])
+    rdp_port = dev.get("rdp_port") or 3389
+    ssh_port = dev.get("ssh_port") or 22
+    text = " ".join(str(dev.get(k) or "") for k in ("role", "name", "model", "brand", "notes", "group"))
+    rdp = rdp_port in ports or dev.get("category") == "Workstation" or bool(WINDOWS_HINT.search(text))
+    ssh = ssh_port in ports or not rdp
+    return "both" if rdp and ssh else ("rdp" if rdp else "ssh")
+
+
+def rdp_file(dev, cfg=None):
+    """A .rdp connection file (mstsc, Remmina, FreeRDP). Never contains a password; drives and printers stay
+    unshared so nothing is copied to or from a possibly compromised host."""
+    cfg = cfg or {}
+    port = int(dev.get("rdp_port") or 3389)
+    addr = dev["ip"] if port == 3389 else f"{dev['ip']}:{port}"
+    lines = [f"full address:s:{addr}", "prompt for credentials:i:1", "authentication level:i:2",
+             "enablecredsspsupport:i:1", "negotiate security layer:i:1", "screen mode id:i:2", "use multimon:i:0",
+             "session bpp:i:32", "audiomode:i:2", "audiocapturemode:i:0", "redirectprinters:i:0",
+             "redirectcomports:i:0", "redirectsmartcards:i:0", "redirectposdevices:i:0", "drivestoredirect:s:",
+             f"redirectclipboard:i:{1 if cfg.get('rdp_clipboard', True) else 0}", "autoreconnection enabled:i:1",
+             "connection type:i:7", "networkautodetect:i:1", "bandwidthautodetect:i:1",
+             f"title:s:{(dev.get('name') or dev['ip'])[:60]}"]
+    if dev.get("rdp_user"):
+        lines.insert(1, f"username:s:{dev['rdp_user']}")
+    return b"\xff\xfe" + ("\r\n".join(lines) + "\r\n").encode("utf-16-le")
+
+
 def check(dev):
     """One check -> (up: bool, rtt_ms, method)."""
     host = dev["ip"]
@@ -302,7 +351,10 @@ def check(dev):
     if rtt is not None:
         return True, rtt, "icmp"
     ports = list(dev.get("check_ports") or [])
-    for p in (dev.get("ssh_port") or 22,) + TCP_PORTS:
+    acc = access_of(dev)
+    first = ((dev.get("rdp_port") or 3389,) if acc in ("rdp", "both") else ()) + \
+        ((dev.get("ssh_port") or 22,) if acc in ("ssh", "both") else ())
+    for p in first + TCP_PORTS:
         if p not in ports:
             ports.append(p)
     ports = ports[:6]
@@ -374,7 +426,7 @@ def status():
             s = st.get("status", "unknown")
             hist = list(st.get("hist") or [])
             row = dict(d)
-            row.update(status=s, rtt_ms=st.get("rtt_ms"), method=st.get("method", ""),
+            row.update(remote=access_of(d), status=s, rtt_ms=st.get("rtt_ms"), method=st.get("method", ""),
                        since=st.get("since"), for_s=int(now - st["since"]) if st.get("since") else None,
                        last_check=st.get("last_check"),
                        availability=round(100 * sum(hist) / len(hist), 1) if hist else None,
