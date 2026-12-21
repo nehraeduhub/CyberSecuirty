@@ -20,6 +20,7 @@ public indicators (IPs, domains, URLs, hashes and CVE ids) over HTTPS to the sou
 | `PROXY` | Outbound web proxy (if used) |
 | `AI_HOST` | Local AI server (Ollama / LM Studio), if not on PORTAL |
 | `MON_DEVICES` | Devices in Systems Monitor (servers, firewalls, switches) |
+| `TRUSTED_NETS` | The CIDR ranges in Trusted Networks (only these can be discovery-scanned) |
 | `TI_FQDNS` | Threat-intel FQDN group (see rules R10-R17) — api.abuseipdb.com, www.virustotal.com, otx.alienvault.com, urlhaus-api.abuse.ch, threatfox-api.abuse.ch, mb-api.abuse.ch, checkurl.phishtank.com, cve.circl.lu |
 
 ## Rules
@@ -45,6 +46,7 @@ public indicators (IPs, domains, URLs, hashes and CVE ids) over HTTPS to the sou
 | R21 | Required if feature used | Outbound | PORTAL | AI_HOST | 11434 | TCP | Local AI (Ollama). LM Studio: 1234, llama.cpp: 8080 | `base_url: "http://AI_HOST:11434"` |
 | R22 | Required if feature used | Outbound | PORTAL | MON_DEVICES | ICMP echo + 443, 80, 22, 3389 (+ device check ports) | ICMP + TCP | Systems Monitor up / down checks | `monitor_enabled: true` |
 | R23 | Required if feature used | Outbound | PORTAL | MON_DEVICES | 22 (device SSH port) | TCP | Browser SSH from the portal to monitored devices | `device ssh_port` |
+| R24 | Required if feature used | Outbound | PORTAL | TRUSTED_NETS | ICMP echo + 21, 22, 23, 25, 53, 80, 88, 110, 135, 139, 143, 389, 443, 445, 465, 514, 587, 636, 902, 993, 995, 1433, 1514, 1521, 2049, 3128, 3268, 3306, 3389, 5432, 5900, 5985, 6379, 8006, 8080, 8443, 9100, 9200, 10050, 27017 | ICMP + TCP | Systems Monitor → Scan trusted network (machine discovery) | `Trusted Networks list` |
 | R30 | Optional (install / update only) | Outbound | PORTAL | github.com, codeload.github.com | 443 | TCP (HTTPS) | Portal updates (git pull) | `-` |
 | R31 | Optional (install / update only) | Outbound | PORTAL | pypi.org, files.pythonhosted.org | 443 | TCP (HTTPS) | Python package for PDF reports (reportlab) | `-` |
 | R32 | Optional (install / update only) | Outbound | PORTAL | OS package mirror (e.g. archive.ubuntu.com, security.ubuntu.com) | 80, 443 | TCP | OS packages: tesseract-ocr (OCR), openssh-client, OS security updates | `-` |

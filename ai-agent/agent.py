@@ -54,7 +54,8 @@ import report_pdf
 import reputation
 import trust
 
-VERSION = "3.0.0"
+VERSION = "3.2.0"
+UI_BUILD = "2026.12.21"   # must match UI_BUILD in static/index.html: a mismatch means the server was not restarted
 ROOT = Path(__file__).resolve().parent
 STATIC = ROOT / "static"
 SAMPLES = ROOT / "samples"
@@ -134,6 +135,7 @@ DEFAULTS = {
     "builder_image_scan_gb": 64,   # Case Builder: how much of each memory / disk image is searched for indicators
     "ocr_enabled": True,           # OCR scanned PDFs and images (needs Tesseract: apt install tesseract-ocr poppler-utils)
     "ocr_languages": "auto",       # 'auto' = English (+ Hindi when installed), or e.g. 'eng+hin'
+    "analysis_to_hunt": True,      # Log Analysis: add the analysed logs to the hunting store and give hunt steps
     "auto_hunt_on_import": True,   # run hunt packs, Sigma rules, saved hunts and IoC hits on every import
     "auto_hunt_sigma": True,
     "monitor_enabled": True,       # Systems monitor: ping / TCP up-down checks of the device list
@@ -871,12 +873,36 @@ def finish(cfg, result, kind, name, files=(), move=False, actor="", samples=()):
         except OSError as e:
             result.setdefault("warnings", []).append(f"Could not store this analysis in the history: {e}")
     result["stored"] = history.exists(result.get("analysis_id"))
+    if kind in ("upload", "paste") and result.get("findings") is not None:
+        hunt_advice(cfg, result, name, actor)
     if cfg.get("alert_queue_enabled", True) and kind != "live" and result.get("findings"):
         try:                                   # every analysis feeds the SOC alert queue
             result["alerts"] = soc.from_analysis(result, name)
         except Exception as e:  # noqa: BLE001 - the queue never breaks an analysis
             result.setdefault("warnings", []).append(f"Alert queue not updated: {e}")
     return result
+
+
+def hunt_advice(cfg, result, name, actor=""):
+    """Decide whether a threat hunt is needed, with the steps, and add the analysed logs to the hunting store
+    (where auto-hunt, Sigma and the IoC retro-hunt run on them)."""
+    try:
+        import hunt_advisor
+        adv = hunt_advisor.advise(result)
+        if cfg.get("analysis_to_hunt", True) and result.get("stored"):
+            paths = [p for p, _ in history.log_files(result["analysis_id"])]
+            if paths:
+                import hunt
+                job = hunt.start_job(paths, f"Log Analysis: {name}"[:150], actor or "analyst", cfg,
+                                     tz_hours=float(cfg.get("tz_hours") or 0), kind="analysis")
+                adv["import"] = {"job": job.get("id"), "files": len(paths)}
+        elif not result.get("stored"):
+            adv["import_note"] = "History is off, so the logs could not be added to the hunting store: import them on Threat Hunting."
+        result["hunt_advice"] = adv
+        if result.get("stored"):
+            history.update_result(result)
+    except Exception as e:  # noqa: BLE001 - advice never breaks an analysis
+        result.setdefault("warnings", []).append(f"Hunt advice not available: {e}")
 
 
 _LIVE = {}
@@ -1141,7 +1167,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def _status(self):
         cfg = self.cfg
-        info = {"version": VERSION, "provider": cfg["provider"], "base_url": cfg["base_url"],
+        info = {"version": VERSION, "ui_build": UI_BUILD, "provider": cfg["provider"], "base_url": cfg["base_url"],
                 "model": cfg["model"], "temperature": cfg["temperature"],
                 "has_api_key": bool(cfg.get("api_key")), "pdf": report_pdf.AVAILABLE,
                 "offline_mode": bool(cfg.get("offline_mode", True)), "reputation_online": reputation.allowed(cfg),

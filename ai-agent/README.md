@@ -486,6 +486,50 @@ Settings in `config.json`:
 | `auto_hunt_on_import` / `auto_hunt_sigma` | `true` | Hunt every import (packs, Sigma, saved hunts, IoCs) |
 | `monitor_enabled` / `monitor_interval` | `true` / `15` | Systems monitor and its check interval (seconds) |
 | `ssh_enabled` / `ssh_max_sessions` / `ssh_idle_minutes` | `true` / `8` / `30` | Browser SSH |
+| `netscan_max_hosts` / `netscan_workers` | `4096` / `64` | Trusted-network scan: addresses per scan, parallel probes |
+| `analysis_to_hunt` | `true` | Log Analysis uploads are also imported into the hunting store (auto-hunt + retro-hunt) |
+
+### 🔍 Discover machines in your Trusted Networks
+
+**Systems Monitor → 🔍 Scan trusted network.**
+
+* Only networks listed under **Trusted Networks** can be scanned. A smaller range inside them is also allowed, for
+  example `10.10.20.0/24`.
+* Each address gets one ICMP ping and a TCP connect to about 40 common service ports. It also gets a reverse-DNS
+  name. There is no exploitation and no log-in attempt.
+* The portal guesses a **role** from the open ports and the host name: Domain controller, Web server, App server,
+  DB server, Mail server, File server, Firewall and others.
+* You type the machine name, confirm or change the role, tick **critical** and press **+ Add selected to monitor**.
+* Every device has a **role**. The Systems page shows role chips with up / down counts and a role filter. The SOC
+  dashboard shows the same role breakdown.
+* API routes:
+  * `GET/POST /api/monitor/scan`
+  * `POST /api/monitor/scan/stop`
+  * `POST /api/monitor/scan/add`
+* Every scan is written to the audit log. On the firewall, allow ICMP and the scanned TCP ports from the portal to
+  your trusted networks.
+
+### 🎯 Threat hunt advisor (Log Analysis)
+
+Every Log Analysis result now has a **🎯 Threat hunt advisor** card.
+
+* It says whether a hunt is needed: **Urgent**, **Recommended**, **Routine** or **Not needed**, and why.
+* It gives numbered steps:
+  * **Scope**: every host and account each external attacker IP touched.
+  * **Confirm**: the ATT&CK hunt packs for the techniques found.
+  * **Next stage**: what attackers usually do next.
+  * **Retro-hunt** of the extracted indicators.
+* **▶ Run** opens Threat Hunting with the query or pack ready.
+* Uploaded logs are imported into the hunting store automatically (`analysis_to_hunt`). This means the auto-hunt and
+  the alert queue run on them too.
+
+### ⚠️ "Error: not found" after an update
+
+The web page is read fresh on every request, but the Python code is only loaded when `agent.py` starts. After
+`git pull`, **restart the portal** (stop `agent.py` and start it again, or `systemctl restart` your service).
+
+If the page and the server are different builds, a red banner at the top says so. A missing API route then says
+"restart the portal" instead of a bare "not found".
 
 ## 🔍 What it detects
 
@@ -587,6 +631,8 @@ ai-agent/
 ├── case_builder.py        # background evidence → case build (stages, live log, ETA, correlation, local AI)
 ├── case_docs.py           # case study, forensic report, e-mail forensic report, case register (HTML, Markdown, PDF)
 ├── email_forensics.py     # offline e-mail forensics: .eml / .msg / .mbox / pasted headers, NIC mail checks
+├── netscan.py             # trusted-network discovery scan (ping + TCP ports + reverse DNS, role guess)
+├── hunt_advisor.py        # after Log Analysis: is a hunt needed, and the steps to run
 ├── playbooks/             # domain-compromise response playbook (override: config/domain_playbook.json)
 ├── samples/               # example attack logs; samples/siem/ = seven-source SIEM incident
 ├── scripts/setup-linux.sh # one-command, speed-tuned Linux install

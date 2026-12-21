@@ -99,6 +99,12 @@
 
   .drop { border: 1.5px dashed var(--border); border-radius: 10px; padding: 22px; text-align: center; color: var(--muted); cursor: pointer;
           margin: 14px 0 10px; transition: .15s; }
+  .rolebar { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; }
+  .rolechip { display: flex; gap: 8px; align-items: center; border: 1px solid var(--border); background: var(--surface); border-radius: 999px; padding: 6px 12px; cursor: pointer; font: inherit; font-size: 13px; color: var(--ink); }
+  .rolechip span { background: var(--surface2); border-radius: 999px; padding: 0 8px; font-weight: 700; }
+  .rolechip i { color: var(--green); font-style: normal; font-size: 12px; } .rolechip em { color: var(--critical); font-style: normal; font-weight: 700; font-size: 12px; }
+  .rolechip.active { border-color: var(--brand-hi); box-shadow: 0 0 0 2px color-mix(in srgb, var(--brand-hi) 25%, transparent); }
+  .rolechip.bad { border-color: var(--critical); }
   .drop:hover, .drop.over { border-color: var(--green-hi); color: var(--ink); background: color-mix(in srgb, var(--green) 6%, transparent); }
   .drop b { color: var(--ink); }
   .audit-box { margin-top: 14px; padding: 16px; border-radius: 10px; background: var(--surface2); border: 1px solid var(--border); }
@@ -606,7 +612,9 @@
       <div class="seg" id="mFilter"><button class="active" data-f="">All</button><button data-f="down">Down</button><button data-f="up">Up</button><button data-f="unknown">Unknown</button></div>
       <select id="mCat"><option value="">All categories</option></select>
       <input type="search" id="mQ" placeholder="Search name, IP, location, model…">
-      <button class="btn primary" id="mAdd">+ Add device</button>
+      <select id="mRole"><option value="">All roles</option></select>
+      <button class="btn primary" id="mScanBtn">🔍 Scan trusted network</button>
+      <button class="btn" id="mAdd">+ Add device</button>
       <button class="btn" id="mImport">⬆ Import CSV / devices.json</button>
       <input type="file" id="mFile" class="hidden" accept=".csv,.json,.txt">
       <button class="btn" id="mExport">⬇ CSV</button>
@@ -614,6 +622,17 @@
       <button class="btn" id="mFull">⛶ Full screen</button>
     </div>
     <div class="note hidden" id="mNote"></div>
+    <div class="panel hidden" id="mScan" style="margin:0 0 16px"><div class="ph"><b>🔍 Discover machines in your Trusted Networks</b><div class="spacer"></div><button class="btn sm" id="mScanClose">✕ Close</button></div>
+      <div class="pb">
+        <p class="small muted" style="margin-top:0">Only networks listed under <b>Trusted Networks</b> can be scanned. Each address gets one ping and a TCP connect to common service ports (no exploitation, no log-in attempts), plus a reverse-DNS name from your DNS. Name each machine and pick its role, then add it to the monitor.</p>
+        <div id="mScanNets" class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:8px"></div>
+        <div class="row" style="gap:8px;flex-wrap:wrap;align-items:center">
+          <input id="mScanCustom" class="mono" placeholder="or a smaller range inside them, e.g. 10.10.20.0/24" style="flex:1;min-width:240px">
+          <button class="btn primary" id="mScanGo">▶ Start scan</button><button class="btn hidden" id="mScanStop">■ Stop</button>
+          <span class="small muted" id="mScanMsg"></span></div>
+        <div class="progress" style="height:8px;margin:10px 0"><i id="mScanBar" style="width:0%"></i></div>
+        <div id="mScanRes"></div></div></div>
+    <div class="rolebar" id="mRoles"></div>
     <div class="devgrid" id="mGrid"></div>
     <div class="panel" style="margin-top:18px"><div class="ph"><b>Up / down history</b><div class="spacer"></div><span style="font-size:12px;color:#b9c7db">state changes, newest first</span></div>
       <div id="mEvents"></div></div>
@@ -622,6 +641,7 @@
     <form method="dialog" id="mForm">
       <label>IP address or host name *<input name="ip" required maxlength="253" placeholder="10.0.0.10"></label>
       <label>Name<input name="name" maxlength="200" placeholder="core-sw-01"></label>
+      <label>Role<input name="role" list="mRoleList" maxlength="60" placeholder="Web server, App server, DB server…"><datalist id="mRoleList"></datalist></label>
       <label>Category<select name="category" id="mFormCat"></select></label>
       <label>Group / site<input name="group" maxlength="200" placeholder="DC-1 / Rack A"></label>
       <label>Brand<input name="brand" maxlength="200"></label>
@@ -753,6 +773,7 @@
         <button class="btn" data-instant="iocs">⚡ IOCs</button>
         <button class="btn ghost" id="jsonBtn">{ } JSON</button>
       </div>
+      <div class="card hidden" id="hadvCard"></div>
       <div class="card hidden" id="incCard"><h2>Correlated incidents <span class="count" id="incCount"></span></h2><div id="incidents"></div></div>
       <div class="grid2">
         <div class="card"><h2>Severity distribution</h2><div class="sevbars" id="sevBars"></div></div>
@@ -1153,11 +1174,17 @@ document.addEventListener("click", async (e) => {
     body: JSON.stringify({everywhere})});
   location.reload();
 });
+const UI_BUILD = "2026.12.21";   // must match UI_BUILD in agent.py
+const STALE_MSG = "the portal server is running older code than this page - restart the portal (stop agent.py and start it again, or: sudo systemctl restart <your portal service>) after every update";
+function apiError(path, status, msg) {
+  if (status === 404 && msg === "not found" && path.startsWith("/api/")) return new Error("This feature is missing on the server: " + STALE_MSG);
+  return new Error(msg);
+}
 async function api(path, body) {
   const r = await fetch(path, body ? {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)} : {});
   const ct = r.headers.get("Content-Type") || "";
   if (r.status === 401) { location.reload(); throw new Error("Signed out"); }
-  if (!r.ok) { const d = ct.includes("json") ? await r.json() : {}; throw new Error(d.error || r.statusText); }
+  if (!r.ok) { const d = ct.includes("json") ? await r.json() : {}; throw apiError(path, r.status, d.error || r.statusText); }
   return ct.includes("json") ? r.json() : r;
 }
 
@@ -1214,6 +1241,12 @@ $("#menuBtn").onclick = () => $("#sidebar").classList.toggle("open");
 /* ---------- status & settings ---------- */
 function renderStatus(s) {
   status = s;
+  if (s.ui_build !== UI_BUILD && !$("#staleBar")) {
+    const bar = document.createElement("div"); bar.id = "staleBar"; bar.setAttribute("role", "alert");
+    bar.style.cssText = "position:sticky;top:0;z-index:50;background:var(--critical);color:#fff;padding:10px 16px;font-weight:600";
+    bar.textContent = "⚠ Update not active: " + STALE_MSG + ". Server build: " + (s.ui_build || "older than " + UI_BUILD) + ", page build: " + UI_BUILD + ".";
+    document.body.prepend(bar);
+  }
   $("#offBadge").classList.toggle("hidden", !s.offline_mode);
   $("#offBadge").textContent = s.reputation_online ? "🔒 Offline · 🌐 Intel" : "🔒 Offline";
   $("#offBadge").title = s.reputation_online ? "Offline mode: AI runs on this machine / LAN and nothing external is loaded. Exception: threat-intel reputation look-ups of public indicators (outbound HTTPS to the configured sources)." : "Offline mode: no internet look-ups, AI runs on this machine / LAN, nothing leaves the network";
@@ -1359,13 +1392,40 @@ $("#auditBtn").onclick = async () => {
   btn.disabled = false; btn.textContent = "🛡️ Run host audit";
 };
 
+/* ---------- threat hunt advisor ---------- */
+function renderHuntAdvice(a) {
+  const c = $("#hadvCard"), h = a.hunt_advice;
+  if (!h) { c.classList.add("hidden"); return; }
+  const col = {Urgent: "var(--critical)", Recommended: "var(--high)", Routine: "var(--medium)", "Not needed": "var(--green)"}[h.priority];
+  const kinds = {scope: "Scope", confirm: "Confirm", next: "Next stage", ioc: "IoCs"};
+  c.classList.remove("hidden"); c.style.borderLeft = `5px solid ${col}`;
+  c.innerHTML = `<h2>🎯 Threat hunt advisor <span class="pill" style="--c:${col};margin-left:8px">${h.priority === "Not needed" ? "Hunt not needed now" : "Hunt " + h.priority.toLowerCase()}</span>
+      <span class="count">${h.import ? `these logs were added to the hunting store — auto-hunt, Sigma and IoC retro-hunt are running on them` : esc(h.import_note || "")}</span></h2>
+    <ul style="margin:4px 0 10px 18px">${h.reasons.map((r) => `<li>${esc(r)}</li>`).join("")}</ul>
+    ${h.steps.length ? `<table class="stbl"><tr><th>#</th><th>Step</th><th>Why</th><th>Hunt</th><th></th></tr>${h.steps.map((s) => `<tr>
+      <td class="idx">${s.n}</td><td><span class="tag">${esc(kinds[s.kind] || s.kind)}</span> <b>${esc(s.title)}</b></td><td class="small">${esc(s.why)}</td>
+      <td class="mono small" style="max-width:380px;word-break:break-word">${s.query ? esc(s.query) : s.pack === "@retro" ? "IoC retro-hunt" : "hunt pack " + esc(s.pack)}</td>
+      <td><button class="btn sm brand" data-hstep="${s.n - 1}">▶ Run</button></td></tr>`).join("")}</table>
+      <p class="small muted" style="margin:6px 0 0">▶ Run opens Threat Hunting with the query or pack. Work top to bottom: scope the attacker first, then confirm each technique, then look for the next stage.</p>` : ""}`;
+  $$("#hadvCard [data-hstep]").forEach((b) => b.onclick = () => huntStep(h.steps[+b.dataset.hstep]));
+}
+function huntStep(s) {
+  showPage("hunt");
+  setTimeout(() => {
+    if (s.pack === "@retro") { const t = document.querySelector('#hTabs [data-p="iocs"]'); if (t) t.click(); setTimeout(() => $("#retroBtn") && $("#retroBtn").click(), 400); return; }
+    if (s.query) { $("#q").value = s.query; const t = document.querySelector('#hTabs [data-p="hunt"]'); if (t) t.click(); $("#runQ").click(); return; }
+    const t = document.querySelector('#hTabs [data-p="packs"]'); if (t) t.click();
+    setTimeout(() => { const b = document.querySelector(`[data-run="${s.pack}"]`); if (b) { b.scrollIntoView({block: "center"}); b.click(); } else toast("Open the pack " + s.pack + " on ATT&CK hunt packs"); }, 700);
+  }, 300);
+}
+
 /* ---------- results ---------- */
 function setResult(a, ms) {
   analysis = a; aiReport = ""; sevFilter = "all"; query = "";
   $("#emptyState").classList.add("hidden"); $("#results").classList.remove("hidden");
   renderKpis(a, ms); renderSevBars(a); drawTimeline(a); renderFilters(a); renderFindings();
   renderActors(a); renderIocs(a); renderHost(a); renderIncidents(a); renderUeba(a); renderIngest(a); renderSoc(a); renderLimits(a);
-  renderReputation(a);
+  renderReputation(a); renderHuntAdvice(a);
   (a.warnings || []).forEach((w) => toast(w));
   if (a.duplicates_skipped) toast(`${a.duplicates_skipped.toLocaleString()} duplicate events (same log line in more than one file) were counted once`, 6000);
   if (a.alerts && a.alerts.new) toast(`${a.alerts.new} new alert(s) added to the Alert Queue`, 5000);
@@ -2190,7 +2250,7 @@ async function api(path, body) {
   const r = await fetch(path, body ? {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)} : {});
   if (r.status === 401) { location.reload(); throw new Error("login required"); }
   const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(j.error || r.statusText);
+  if (!r.ok) throw apiError(path, r.status, j.error || r.statusText);
   return j;
 }
 
@@ -2726,6 +2786,7 @@ async function loadDashboard() {
     : !ms.total ? `<div class="empty-s">No devices yet. <a href="#systems" data-go="systems">Add your systems</a> to see what is up or down.</div>`
     : m.down.length ? `<table class="stbl">${m.down.map((x) => `<tr class="click" data-go="systems"><td><span class="sdot down" style="--c:var(--critical)"></span></td><td><b>${esc(x.name || x.ip)}</b> ${x.critical ? '<span class="crit">CRITICAL</span>' : ""}<br><span class="muted" style="font-size:12px">${esc(x.ip)} · ${esc(x.category || "")}</span></td><td class="num" style="color:var(--critical);font-weight:700">${fmtDur(x.for_s)}</td></tr>`).join("")}</table>`
     : `<div class="empty-s">✅ All ${ms.total} systems are up</div>`;
+  if (ms.total && (m.roles || []).length) $("#dDown").innerHTML += `<div class="rolebar" style="margin:10px 0 0">${m.roles.map((r) => `<a class="rolechip ${r.down ? "bad" : ""}" href="#systems" data-go="systems"><b>${esc(r.role)}</b><span>${r.total}</span>${r.down ? `<em>${r.down} down</em>` : `<i>${r.up} up</i>`}</a>`).join("")}</div>`;
   $("#dTech").innerHTML = s.top_techniques.length ? hbars(s.top_techniques.map((t) => ({k: t.technique, n: t.count}))) : `<div class="empty-s">No ATT&amp;CK-mapped alerts yet</div>`;
   $("#dEnt").innerHTML = s.top_entities.length ? hbars(s.top_entities.map((t) => ({k: t.value, n: t.alerts, label: `<span class="muted">${t.type}</span> ${esc(t.value)}`})), "var(--orange)") : `<div class="empty-s">No open alerts</div>`;
   const cov = d.coverage || {};
@@ -2912,6 +2973,7 @@ $("#mFile").onchange = async (e) => {
 $("#mAdd").onclick = () => editDevice(null);
 function editDevice(dev) {
   M.editing = dev; const f = $("#mForm");
+  $("#mRoleList").innerHTML = (MS.roles || []).map((x) => `<option value="${esc(x)}">`).join("");
   $("#mDlgT").textContent = dev ? `Edit ${dev.name || dev.ip}` : "Add device";
   $("#mFormCat").innerHTML = (M.data ? M.data.categories : ["Server"]).map((c) => `<option>${esc(c)}</option>`).join("");
   for (const el of f.elements) { if (!el.name) continue; const v = dev ? dev[el.name] : ""; if (el.type === "checkbox") el.checked = !!v; else el.value = el.name === "check_ports" ? (v || []).join(" ") : el.name === "ssh_port" ? (v || 22) : el.name === "category" ? (v || "Server") : (v ?? ""); }
@@ -2924,6 +2986,61 @@ $("#mDlg").addEventListener("close", async () => {
   if (M.editing) body.id = M.editing.id;
   try { await api("/api/monitor/device", body); toast("Saved"); await api("/api/monitor/check", {}).catch(() => {}); loadSystems(); } catch (e) { toast(e.message); editDevice({...(M.editing || {}), ...body, check_ports: String(body.check_ports).split(/\s+/)}); }
 });
+// ---- network discovery scan (Trusted Networks only)
+const MS = {timer: null, roles: [], nets: [], sel: new Set(), edits: {}};
+$("#mRole").onchange = (e) => { M.role = e.target.value; loadSystems(); };
+$("#mScanBtn").onclick = () => { $("#mScan").classList.remove("hidden"); loadScan(true); $("#mScan").scrollIntoView({behavior: "smooth"}); };
+$("#mScanClose").onclick = () => { $("#mScan").classList.add("hidden"); clearInterval(MS.timer); };
+async function loadScan(first) {
+  let j; try { j = await api("/api/monitor/scan"); } catch (e) { $("#mScanMsg").textContent = e.message; return; }
+  MS.roles = j.roles || [];
+  if (first) {
+    MS.nets = j.networks_allowed || [];
+    $("#mScanNets").innerHTML = MS.nets.length ? MS.nets.map((n, i) => `<label class="chip" style="display:flex;gap:6px;align-items:center"><input type="checkbox" data-snet="${esc(n.cidr)}" ${i < 4 ? "checked" : ""}> <span class="mono">${esc(n.cidr)}</span> ${n.name ? `<span class="muted small">${esc(n.name)}</span>` : ""}</label>`).join("")
+      : '<span style="color:var(--critical)">No Trusted Networks configured — add your networks on the <b>Trusted Networks</b> page first.</span>';
+  }
+  const run = j.status === "running";
+  $("#mScanGo").disabled = run || !MS.nets.length; $("#mScanStop").classList.toggle("hidden", !run);
+  const pct = j.total ? Math.round(j.done / j.total * 100) : 0; $("#mScanBar").style.width = (j.status === "done" ? 100 : pct) + "%";
+  $("#mScanMsg").textContent = j.status === "idle" ? "" : `${j.status === "running" ? "Scanning" : j.status === "done" ? "Finished" : "Stopped"} ${(j.networks || []).join(", ")} — ${fmtN(j.done || 0)} of ${fmtN(j.total || 0)} addresses, ${j.found.length} live${run && j.eta_s != null ? `, ≈ ${fmtDur(j.eta_s)} left` : ""}`;
+  renderScan(j);
+  clearInterval(MS.timer); if (run) MS.timer = setInterval(() => loadScan(false), 2000);
+}
+function renderScan(j) {
+  const f = j.found || [];
+  if (!f.length) { $("#mScanRes").innerHTML = j.status === "running" ? '<div class="muted small">Live machines appear here as they are found…</div>' : (j.status === "idle" ? "" : '<div class="empty-s">No live machines found.</div>'); return; }
+  const roleOpts = (cur) => MS.roles.map((r) => `<option ${r === cur ? "selected" : ""}>${esc(r)}</option>`).join("");
+  const newOnes = f.filter((x) => !x.in_monitor).length;
+  $("#mScanRes").innerHTML = `<div class="row" style="gap:8px;align-items:center;margin-bottom:6px;flex-wrap:wrap"><b>${f.length} live machine(s)</b><span class="muted small">${newOnes} not yet monitored · name them, check the role, tick and add</span><div class="spacer"></div>
+      <button class="btn sm" id="mScanAll">Select all new</button><button class="btn sm primary" id="mScanAdd">+ Add selected to monitor</button></div>
+    <div style="overflow-x:auto"><table class="stbl"><tr><th></th><th>IP</th><th>Name (you set)</th><th>Role</th><th>Critical</th><th>Open services</th><th>DNS name</th><th class="num">Ping</th></tr>
+    ${f.map((x) => { const e = MS.edits[x.ip] || {}; return `<tr data-sip="${esc(x.ip)}">
+      <td>${x.in_monitor ? '<span class="pill" style="--c:var(--green)">monitored</span>' : `<input type="checkbox" data-ssel ${MS.sel.has(x.ip) ? "checked" : ""} aria-label="select ${esc(x.ip)}">`}</td>
+      <td class="mono nw">${esc(x.ip)}</td>
+      <td><input data-sname value="${esc(e.name ?? (x.hostname || "").split(".")[0])}" placeholder="e.g. WEB-SRV-01" maxlength="200" style="min-width:150px" ${x.in_monitor ? "disabled" : ""}></td>
+      <td><select data-srole ${x.in_monitor ? "disabled" : ""}>${roleOpts(e.role || x.role)}</select></td>
+      <td><input type="checkbox" data-scrit ${e.critical ? "checked" : ""} ${x.in_monitor ? "disabled" : ""}></td>
+      <td class="small">${x.services.length ? x.services.map(esc).join(", ") : '<span class="muted">none open (answers ping)</span>'}</td>
+      <td class="mono small">${esc(x.hostname || "—")}</td><td class="num small">${x.rtt_ms != null ? x.rtt_ms + " ms" : "—"}</td></tr>`; }).join("")}</table></div>`;
+  const keep = (tr) => { const ip = tr.dataset.sip; MS.edits[ip] = {name: tr.querySelector("[data-sname]").value, role: tr.querySelector("[data-srole]").value, critical: tr.querySelector("[data-scrit]").checked}; };
+  $$("#mScanRes tr[data-sip]").forEach((tr) => tr.oninput = tr.onchange = (ev) => { keep(tr); const c = tr.querySelector("[data-ssel]"); if (c) { if (ev.target !== c && !c.checked) c.checked = true; c.checked ? MS.sel.add(tr.dataset.sip) : MS.sel.delete(tr.dataset.sip); } });
+  $("#mScanAll").onclick = () => { f.filter((x) => !x.in_monitor).forEach((x) => MS.sel.add(x.ip)); renderScan(j); };
+  $("#mScanAdd").onclick = async () => {
+    const items = [...$$("#mScanRes tr[data-sip]")].filter((tr) => MS.sel.has(tr.dataset.sip)).map((tr) => { keep(tr); const x = f.find((y) => y.ip === tr.dataset.sip); return {ip: x.ip, ports: x.ports, ...MS.edits[x.ip]}; });
+    if (!items.length) { toast("Tick the machines to add"); return; }
+    const unnamed = items.filter((i) => !i.name.trim()).length;
+    if (unnamed && !confirm(`${unnamed} machine(s) have no name — add them with the IP as the name?`)) return;
+    try { const r = await api("/api/monitor/scan/add", {items}); toast(`${r.added} machine(s) added to the monitor${r.errors.length ? `, ${r.errors.length} skipped` : ""}`); if (r.errors.length) console.warn(r.errors);
+      items.forEach((i) => MS.sel.delete(i.ip)); await api("/api/monitor/check", {}).catch(() => {}); loadSystems(); loadScan(false); } catch (e) { toast(e.message); }
+  };
+}
+$("#mScanGo").onclick = async () => {
+  const custom = $("#mScanCustom").value.trim(), nets = custom ? custom.split(/[\s,]+/).filter(Boolean) : [...$$("[data-snet]:checked")].map((c) => c.dataset.snet);
+  if (!nets.length) { toast("Tick a network to scan"); return; }
+  try { await api("/api/monitor/scan", {networks: nets}); MS.sel.clear(); loadScan(false); } catch (e) { toast(e.message); $("#mScanMsg").textContent = e.message; }
+};
+$("#mScanStop").onclick = async () => { await api("/api/monitor/scan/stop", {}).catch(() => {}); loadScan(false); };
+
 async function loadSystems() {
   let d; try { d = await api("/api/monitor/status"); } catch (e) { return; }
   M.data = d; const s = d.summary;
@@ -2931,18 +3048,24 @@ async function loadSystems() {
     + `<div class="sb" style="flex:2"><div style="font-size:12.5px;color:var(--ink2)">${d.enabled ? `Checks every <b>${d.interval || 15} s</b> by ${d.ping ? "ICMP ping, then TCP" : "TCP connect (ping not installed)"}${d.last_round ? ` · last round ${new Date(d.last_round * 1000).toLocaleTimeString()} (${d.round_ms} ms)` : ""}` : "<b>Monitoring is off</b> (monitor_enabled)"}<br>SSH: ${d.ssh.enabled ? `browser terminal ready · ${d.ssh.sessions.length} open session(s)` : esc(d.ssh.reason || "off")}</div></div>`;
   const cats = [...new Set(d.devices.map((x) => x.category))].sort();
   if ($("#mCat").options.length - 1 !== cats.length) $("#mCat").innerHTML = `<option value="">All categories</option>` + cats.map((c) => `<option ${c === M.cat ? "selected" : ""}>${esc(c)}</option>`).join("");
+  const roles = {};
+  for (const x of d.devices) { const k = x.role || "Unassigned"; const o = roles[k] ||= {up: 0, down: 0, unknown: 0, total: 0}; o[x.status] = (o[x.status] || 0) + 1; o.total++; }
+  const rk = Object.keys(roles).sort((a, b) => (roles[b].down - roles[a].down) || a.localeCompare(b));
+  if ($("#mRole").options.length - 1 !== rk.length) $("#mRole").innerHTML = `<option value="">All roles</option>` + rk.map((c) => `<option ${c === M.role ? "selected" : ""}>${esc(c)}</option>`).join("");
+  $("#mRoles").innerHTML = rk.length ? rk.map((k) => { const o = roles[k]; return `<button class="rolechip ${M.role === k ? "active" : ""} ${o.down ? "bad" : ""}" data-role="${esc(k)}"><b>${esc(k)}</b><span>${o.total}</span>${o.down ? `<em>${o.down} down</em>` : `<i>${o.up} up</i>`}</button>`; }).join("") : "";
+  $$("#mRoles [data-role]").forEach((b) => b.onclick = () => { M.role = M.role === b.dataset.role ? "" : b.dataset.role; $("#mRole").value = M.role; loadSystems(); });
   renderDevices();
   try { const ev = await api("/api/monitor/events?limit=60"); $("#mEvents").innerHTML = ev.events.length ? `<table class="stbl"><tr><th>When</th><th>Device</th><th>Change</th><th class="num">Previous state lasted</th></tr>${ev.events.map((e) => `<tr><td>${fmtTs(e.ts)}</td><td><b>${esc(e.name || e.ip)}</b> <span class="muted">${esc(e.ip)} · ${esc(e.category)}</span></td><td><span style="color:${STC[e.status]};font-weight:700">${esc(e.prev)} → ${esc(e.status).toUpperCase()}</span></td><td class="num">${fmtDur(Math.round(Date.parse(e.ts) / 1000 - e.prev_since))}</td></tr>`).join("")}</table>` : `<div class="empty-s">No state changes yet.</div>`; } catch (e) { /* ignore */ }
 }
 function renderDevices() {
   const d = M.data; if (!d) return;
-  const rows = d.devices.filter((x) => (!M.filter || x.status === M.filter) && (!M.cat || x.category === M.cat) && (!M.q || [x.name, x.ip, x.location, x.model, x.brand, x.group, x.notes].join(" ").toLowerCase().includes(M.q)))
+  const rows = d.devices.filter((x) => (!M.filter || x.status === M.filter) && (!M.cat || x.category === M.cat) && (!M.role || (x.role || "Unassigned") === M.role) && (!M.q || [x.name, x.ip, x.role, x.location, x.model, x.brand, x.group, x.notes].join(" ").toLowerCase().includes(M.q)))
     .sort((a, b) => ({down: 0, unknown: 1, up: 2}[a.status] - {down: 0, unknown: 1, up: 2}[b.status]) || (b.critical - a.critical) || String(a.name || a.ip).localeCompare(String(b.name || b.ip)));
   $("#mGrid").innerHTML = rows.length ? rows.map((x) => `<div class="dev" style="--c:${STC[x.status]}">
       <div class="top"><span class="ic" title="${esc(x.category)}"><svg viewBox="0 0 24 24">${CATICON[x.category] || CATICON.Other}</svg></span>
         <div style="min-width:0"><div class="nm" title="${esc(x.name || x.ip)}">${esc(x.name || x.ip)}</div><div class="ip">${esc(x.ip)}</div></div>
         <span class="stx"><span class="sdot ${x.status === "down" ? "down" : ""}" style="--c:${STC[x.status]}"></span>${x.status.toUpperCase()}</span></div>
-      <div class="meta">${x.critical ? '<span class="crit">CRITICAL</span>' : ""}<span>${esc(x.category)}</span>${x.status === "up" && x.rtt_ms != null ? `<span>${x.rtt_ms} ms · ${esc(x.method)}</span>` : ""}${x.status === "down" ? `<span style="color:var(--critical);font-weight:700">down ${fmtDur(x.for_s)}</span>` : x.status === "up" && x.for_s != null ? `<span>up ${fmtDur(x.for_s)}</span>` : ""}${x.availability != null ? `<span>${x.availability}% avail.</span>` : ""}</div>
+      <div class="meta">${x.critical ? '<span class="crit">CRITICAL</span>' : ""}<span><b>${esc(x.role || x.category)}</b></span>${x.status === "up" && x.rtt_ms != null ? `<span>${x.rtt_ms} ms · ${esc(x.method)}</span>` : ""}${x.status === "down" ? `<span style="color:var(--critical);font-weight:700">down ${fmtDur(x.for_s)}</span>` : x.status === "up" && x.for_s != null ? `<span>up ${fmtDur(x.for_s)}</span>` : ""}${x.availability != null ? `<span>${x.availability}% avail.</span>` : ""}</div>
       ${x.location || x.group || x.model ? `<div class="meta">${[x.group, x.location, [x.brand, x.model].filter(Boolean).join(" ")].filter(Boolean).map(esc).join(" · ")}</div>` : ""}
       <div class="spark" title="last ${x.spark.length} checks">${x.spark.map((v) => `<i class="${v ? "" : "d"}"></i>`).join("")}</div>
       <div class="btns">${d.ssh.enabled ? `<button class="btn sm brand" data-ssh="${x.id}">&gt;_ SSH</button>` : ""}<button class="btn sm" data-edit="${x.id}">Edit</button><button class="btn sm ghost" data-del="${x.id}" title="Remove">🗑</button></div></div>`).join("")
@@ -3140,7 +3263,7 @@ function xhrUpload(url, file, onp) {
     const x = new XMLHttpRequest(); x.open("POST", url); x.setRequestHeader("Content-Type", "application/octet-stream");
     x.upload.onprogress = (e) => { if (e.lengthComputable) onp(e.loaded / e.total); };
     x.onload = () => { let d = {}; try { d = JSON.parse(x.responseText); } catch (e) { /* */ }
-      if (x.status === 401) { location.reload(); return; } x.status < 300 ? res(d) : rej(new Error(d.error || x.statusText)); };
+      if (x.status === 401) { location.reload(); return; } x.status < 300 ? res(d) : rej(apiError(url, x.status, d.error || x.statusText)); };
     x.onerror = () => rej(new Error("network error")); x.send(file);
   });
 }

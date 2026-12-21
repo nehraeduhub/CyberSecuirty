@@ -50,9 +50,15 @@ def dashboard(h):
     except Exception as e:  # noqa: BLE001
         out["actions"] = {"error": str(e)[:200], "top": []}
     m = monitor.status()
+    roles = {}
+    for d in m["devices"]:
+        r = roles.setdefault(d.get("role") or d.get("category") or "Unassigned", {"up": 0, "down": 0, "unknown": 0, "total": 0})
+        r[d["status"]] = r.get(d["status"], 0) + 1
+        r["total"] += 1
     out["monitor"] = {"summary": m["summary"], "running": m["running"],
+                      "roles": sorted(({"role": k, **v} for k, v in roles.items()), key=lambda x: (-x["down"], x["role"])),
                       "down": sorted([{"id": d["id"], "name": d.get("name"), "ip": d["ip"],
-                                       "category": d.get("category"), "for_s": d.get("for_s"),
+                                       "category": d.get("role") or d.get("category"), "for_s": d.get("for_s"),
                                        "critical": d.get("critical")}
                                       for d in m["devices"] if d["status"] == "down"],
                                      key=lambda d: -(d["for_s"] or 0))[:10]}
@@ -171,6 +177,11 @@ def get(h, path):
                            ("" if h.cfg.get("ssh_enabled", True) else "turned off in Settings (ssh_enabled)"),
                            "sessions": webssh.sessions()})
             return h._send(200, st)
+        if path == "/api/monitor/scan":
+            import netscan
+            st = netscan.status()
+            st["networks_allowed"] = [{"cidr": c, "name": n} for c, n in netscan.trusted_networks()]
+            return h._send(200, st)
         if path == "/api/monitor/events":
             return h._send(200, {"events": monitor.events(_int(q.get("limit"), 200))})
         if path == "/api/monitor/export":
@@ -216,6 +227,18 @@ def post(h, path, body):
             if len(text) > 8 * 1024 * 1024:
                 raise ValueError("file too large (max 8 MB)")
             return h._send(200, monitor.import_text(text, actor))
+        if path == "/api/monitor/scan":
+            import netscan
+            nets = body.get("networks") or []
+            if isinstance(nets, str):
+                nets = [x for x in nets.replace(",", " ").split() if x]
+            return h._send(200, netscan.start(nets[:32], actor, h.cfg))
+        if path == "/api/monitor/scan/stop":
+            import netscan
+            return h._send(200, {"stopped": netscan.stop()})
+        if path == "/api/monitor/scan/add":
+            import netscan
+            return h._send(200, netscan.add_found(body.get("items") or [], actor))
         if path == "/api/monitor/check":
             n = monitor.check_all()
             return h._send(200, {"checked": n})
