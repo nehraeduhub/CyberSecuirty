@@ -30,7 +30,7 @@ Where look-ups are used:
 
 Malicious results join the local IoC feed, which is matched in every later import and retro-hunt.
 
-🧱 Firewall rules the deployment server needs: [docs/FIREWALL-REQUIREMENTS.md](docs/FIREWALL-REQUIREMENTS.md).
+🧱 Firewall rules the deployment server needs: [docs/FIREWALL-REQUIREMENTS.md](docs/FIREWALL-REQUIREMENTS.md). No any / any rule. Host firewall for the server itself (ufw): `scripts/portal-host-firewall.sh`.
 The same rules, with a status column for the firewall team, are in
 [docs/Firewall-Requirements-SOC-Portal.xlsx](docs/Firewall-Requirements-SOC-Portal.xlsx).
 
