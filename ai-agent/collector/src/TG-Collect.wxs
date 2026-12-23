@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  TG Forensic Collector MSI.
+  Interactive:  double-click, then Start menu -> "TG Forensic Collector - collect now".
+  Silent run at install (GPO / SCCM / Intune / psexec):
+      msiexec /i TG-Collect.msi /qn COLLECT=1 CASEREF="INC-42" DEST="\\soc-server\collections"
+  The collection is written to C:\TG-Forensics\<HOST>_<time> and its .zip (copied to DEST when given).
+-->
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <Product Id="*" Name="TG Forensic Collector" Language="1033" Version="1.0.0" Manufacturer="Tech Guardians SOC"
+           UpgradeCode="6F1D3C52-8B7A-4E19-9C0D-2A4B7E31F5A8">
+    <Package InstallerVersion="500" Compressed="yes" InstallScope="perMachine"
+             Description="Read-only forensic triage collector for the SOC portal" Comments="Collects logs and artefacts into C:\TG-Forensics"/>
+    <MajorUpgrade DowngradeErrorMessage="A newer TG Forensic Collector is already installed."/>
+    <Media Id="1" Cabinet="collector.cab" EmbedCab="yes"/>
+    <Property Id="COLLECT" Value="0"/>
+    <Property Id="CASEREF" Value="-"/>
+    <Property Id="DEST" Value="-"/>
+
+    <Directory Id="TARGETDIR" Name="SourceDir">
+      <Directory Id="ProgramFiles64Folder">
+        <Directory Id="INSTALLDIR" Name="TG Forensic Collector">
+          <Component Id="MainExe" Guid="3B7E4C10-5A2D-4F8E-9B61-0C2D7A4E8F11" Win64="yes">
+            <File Id="TGCollectExe" Name="TG-Collect.exe" Source="TG-Collect.exe" KeyPath="yes"/>
+          </Component>
+          <Component Id="Script" Guid="8C2A6E44-1D3B-4A7F-8E25-6B9C0D1E2F33" Win64="yes">
+            <File Id="TGCollectPs1" Name="TG-Collect.ps1" Source="../TG-Collect.ps1" KeyPath="yes"/>
+          </Component>
+          <Component Id="Readme" Guid="1E9D5B77-6C4A-4B3E-A0F2-7D8E9F0A1B44" Win64="yes">
+            <File Id="ReadmeTxt" Name="README.txt" Source="README.txt" KeyPath="yes"/>
+          </Component>
+        </Directory>
+      </Directory>
+      <Directory Id="ProgramMenuFolder">
+        <Directory Id="AppMenu" Name="TG Forensic Collector">
+          <Component Id="MenuShortcut" Guid="5D4C3B2A-7E8F-4A1B-9C0D-1E2F3A4B5C66" Win64="yes">
+            <Shortcut Id="CollectShortcut" Name="TG Forensic Collector - collect now" Target="[INSTALLDIR]TG-Collect.exe"
+                      WorkingDirectory="INSTALLDIR" Description="Collect forensic data from this computer"/>
+            <RemoveFolder Id="RemoveAppMenu" On="uninstall"/>
+            <RegistryValue Root="HKLM" Key="Software\TechGuardians\TGCollect" Name="installed" Type="integer" Value="1" KeyPath="yes"/>
+          </Component>
+        </Directory>
+      </Directory>
+    </Directory>
+
+    <Feature Id="Main" Title="TG Forensic Collector" Level="1">
+      <ComponentRef Id="MainExe"/>
+      <ComponentRef Id="Script"/>
+      <ComponentRef Id="Readme"/>
+      <ComponentRef Id="MenuShortcut"/>
+    </Feature>
+
+    <!-- COLLECT=1: run the collection once, as SYSTEM, right after the files are installed -->
+    <CustomAction Id="RunCollection" FileKey="TGCollectExe" Execute="deferred" Impersonate="no" Return="asyncNoWait"
+                  ExeCommand="-Quiet -CaseRef &quot;[CASEREF]&quot; -Destination &quot;[DEST]&quot;"/>
+    <InstallExecuteSequence>
+      <Custom Action="RunCollection" Before="InstallFinalize">COLLECT="1" AND NOT REMOVE</Custom>
+    </InstallExecuteSequence>
+  </Product>
+</Wix>

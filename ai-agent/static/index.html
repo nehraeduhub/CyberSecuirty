@@ -539,6 +539,7 @@
     <button id="liveBtn" title="Opens in a separate window"><svg viewBox="0 0 24 24"><path d="M2 12h4l3-7 4 14 3-7h6"/><circle cx="20" cy="5" r="2"/></svg>Live analysis ↗<span class="tag" id="liveBadge" style="margin-left:auto;display:none"></span></button>
     <button data-page="hunt"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5l5.5 5.5M10.5 7.5v6M7.5 10.5h6"/></svg>Threat Hunting</button>
     <button data-page="forensics"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l6 6M8 10.5h5M10.5 8v5"/></svg>Forensics</button>
+    <button data-page="activity"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M8 20h8M12 16v4M7 10h2l1.5-3 2 6 1.5-3h3"/></svg>Endpoint Activity</button>
     <button data-page="caselib"><svg viewBox="0 0 24 24"><path d="M4 4h11l5 5v11H4z"/><path d="M15 4v5h5M8 13h8M8 17h5"/></svg>Case Library</button>
     <button data-page="library"><svg viewBox="0 0 24 24"><path d="M4 19V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2 2 2 0 0 0 2 2h13"/><path d="M8 7h7M8 11h5"/></svg>Knowledge Library</button>
     <button data-page="builder"><svg viewBox="0 0 24 24"><path d="M3 21h18M6 21V9l6-5 6 5v12"/><path d="M10 21v-6h4v6M9 11h6"/></svg>Case Builder</button>
@@ -1153,6 +1154,39 @@
   </section>
 
   <!-- ================= USERS & ACCESS (admin) ================= -->
+  <section class="page" id="page-activity">
+    <div class="row" style="align-items:center;margin-bottom:12px">
+      <div class="seg" id="acMode"><button class="active" data-am="col">🧰 Collected systems</button><button data-am="logs">📜 From imported logs</button></div>
+      <div class="spacer"></div><span class="muted small">What was installed, downloaded, uninstalled, used and connected to — in plain words</span></div>
+    <div id="acCol">
+      <div class="grid2" style="grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)">
+        <div class="card"><h2>Import a collection <span class="count">the .zip made by the TG forensic collector</span></h2>
+          <label class="drop" id="acDrop" style="display:block"><b>Drop the collection .zip here</b> or click to choose<br>
+            <span class="muted small">Event logs become an EVTX forensic case and are indexed for hunting; browser history, downloads,
+            installs, programs run, network, traffic route and domain status are summarised below.</span></label>
+          <input type="file" id="acFile" accept=".zip" class="hidden"><div class="prog hidden" id="acProg"><i></i></div>
+          <div id="acList" style="margin-top:10px"></div></div>
+        <div class="card" data-adminonly><h2>🧰 Forensic collector <span class="count">administrators</span></h2>
+          <p class="small" style="margin-top:0">Run on the suspected compromised Windows computer (as administrator). Read-only: it collects the
+            domain status, routing table and traffic route, connections, browser history, downloads, installed / uninstalled software,
+            programs run, USB devices, persistence, event logs and registry hives into <code>C:\TG-Forensics\&lt;PC&gt;_&lt;time&gt;</code> and a .zip with SHA-256.</p>
+          <div id="acGet" class="row" style="gap:6px;flex-wrap:wrap"></div>
+          <pre class="small" style="white-space:pre-wrap">TG-Collect.exe -CaseRef INC-42 -Destination \\soc-server\collections
+msiexec /i TG-Collect.msi /qn COLLECT=1 CASEREF="INC-42" DEST="\\soc-server\collections"</pre>
+          <p class="small muted">Copy the .zip with a clean USB stick or the evidence share, then import it here.</p></div>
+      </div>
+      <div id="acView"></div>
+    </div>
+    <div id="acLogs" class="hidden">
+      <div class="card"><div class="row" style="align-items:center;gap:8px"><h2 style="margin:0">Activity in the imported logs</h2><div class="spacer"></div>
+        <select id="alHost"><option value="">all computers</option></select>
+        <select id="alDays"><option value="0">all time</option><option value="1">last 24 h</option><option value="7">last 7 days</option><option value="30">last 30 days</option></select>
+        <button class="btn sm" id="alGo">↻</button></div>
+        <p class="small muted" style="margin:6px 0 0">From Security, System, Application, Sysmon, PowerShell, Defender, BITS, DNS, firewall and proxy events already imported (Log Analysis / Threat Hunting / collections).</p></div>
+      <div id="alBody"></div>
+    </div>
+  </section>
+
   <section class="page" id="page-library">
     <div class="note">The AI Analyst answers from everything here: your <b>department policy</b>, <b>CERT-In recommendations</b>, playbooks and
       frameworks you upload, plus every Case Library report, Case Builder report, Report Digest and stored log analysis, and the imported log events.
@@ -1165,7 +1199,7 @@
         <div class="seg" id="lSrc" style="margin:10px 0">
           <button class="active" data-src="">All</button><button data-src="upload">Uploaded</button><button data-src="pack">Knowledge packs</button>
           <button data-src="builtin">Built-in playbooks</button><button data-src="case">Case Library</button><button data-src="build" data-evonly>Case Builder</button>
-          <button data-src="digest">Report digests</button><button data-src="analysis">Log analyses</button></div>
+          <button data-src="digest">Report digests</button><button data-src="analysis">Log analyses</button><button data-src="collection">Endpoint collections</button></div>
         <div id="lList" class="tablewrap"></div>
       </div>
       <div>
@@ -1317,7 +1351,7 @@ document.addEventListener("click", async (e) => {
     body: JSON.stringify({everywhere})});
   location.reload();
 });
-const UI_BUILD = "2026.12.23a";   // must match UI_BUILD in agent.py
+const UI_BUILD = "2026.12.23b";   // must match UI_BUILD in agent.py
 const STALE_MSG = "the portal server is running older code than this page - restart the portal (stop agent.py and start it again, or: sudo systemctl restart <your portal service>) after every update";
 function apiError(path, status, msg) {
   if (status === 404 && msg === "not found" && path.startsWith("/api/")) return new Error("This feature is missing on the server: " + STALE_MSG);
@@ -1347,6 +1381,7 @@ const PAGES = { dashboard: ["SOC Dashboard", "Imported-log security operations a
   report: ["Reports", "Report Digest (any PDF / Word / Excel / image report → conclusion, short and handy report in .docx) and the branded PDF report of the current analysis"], settings: ["Settings", "AI engine and performance"],
   trust: ["Trusted Networks & Assets", "Your networks, ISP addresses and assets - context for the engine and the AI"],
   branding: ["Branding", "Application name, logo, colours and report labels (administrators only)"],
+  activity: ["Endpoint Activity", "Collected systems and imported logs, simplified: installed, downloaded, uninstalled, used, network, browser, USB"],
   library: ["Knowledge Library", "Policy, CERT-In guidance, playbooks, frameworks, reports and logs that the AI Analyst answers from"],
   users: ["Users & access", "Create users, set their role and privileges, and control file downloads (administrators only)"],
   forensics: ["Forensics", "The analysis by attack type: what happened, what each device did, what to do and how to investigate"],
@@ -3216,10 +3251,137 @@ async function openCase(id) {
   $$("#sdB [data-alert]").forEach((r) => r.onclick = () => openAlert(r.dataset.alert));
 }
 
+/* ================= ENDPOINT ACTIVITY ================= */
+const AC = {mode: "col", sel: null, tab: "timeline", data: null, poll: null};
+const ACSEV = {high: "var(--critical)", medium: "var(--high)", info: "var(--info)"};
+const fname = (p) => String(p || "").split(/[\\/]/).pop();
+const tgl = (t) => t ? ` <span class="pill" style="--c:var(--critical)">${esc(t)}</span>` : "";
+const ipPill = (c) => `<span class="pill" style="--c:${({suspicious: "var(--critical)", external: "var(--high)", private: "var(--info)", trusted: "var(--green)"})[c] || "var(--info)"}">${esc(c)}</span>`;
+const tbl = (head, rows, fn, empty = "Nothing found.") => rows && rows.length ? `<div class="tablewrap"><table class="stbl"><tr>${head.map((h) => `<th>${h}</th>`).join("")}</tr>${rows.map((r) => `<tr>${fn(r).map((c) => `<td>${c ?? ""}</td>`).join("")}</tr>`).join("")}</table></div>` : `<div class="empty-s">${empty}</div>`;
+const when = (t) => `<span class="nw small mono">${esc(String(t || "").replace("T", " ").replace("Z", ""))}</span>`;
+$$("#acMode [data-am]").forEach((b) => b.onclick = () => { $$("#acMode button").forEach((x) => x.classList.toggle("active", x === b)); AC.mode = b.dataset.am; loadActivity(); });
+const acZone = $("#acDrop");
+acZone.onclick = (e) => { e.preventDefault(); $("#acFile").click(); };
+acZone.ondragover = (e) => { e.preventDefault(); acZone.classList.add("over"); };
+acZone.ondragleave = () => acZone.classList.remove("over");
+acZone.ondrop = (e) => { e.preventDefault(); acZone.classList.remove("over"); if (e.dataTransfer.files.length) acUpload(e.dataTransfer.files[0]); };
+$("#acFile").onchange = (e) => { const f = e.target.files[0]; e.target.value = ""; if (f) acUpload(f); };
+function acUpload(f) {
+  if (!/\.zip$/i.test(f.name)) return toast("Choose the .zip made by the collector");
+  const x = new XMLHttpRequest(), bar = $("#acProg"); bar.classList.remove("hidden");
+  x.open("POST", "/api/upload/collection?name=" + encodeURIComponent(f.name)); x.setRequestHeader("Content-Type", "application/octet-stream");
+  x.upload.onprogress = (e) => { if (e.lengthComputable) $("i", bar).style.width = (100 * e.loaded / e.total).toFixed(1) + "%"; };
+  x.onload = () => { bar.classList.add("hidden"); let j = {}; try { j = JSON.parse(x.responseText); } catch (e) { }
+    if (x.status !== 200) return toast(j.error || "Upload failed", 7000); toast("Uploaded — reading the collection…"); AC.sel = j.id; AC.data = null; loadActivity(); };
+  x.onerror = () => { bar.classList.add("hidden"); toast("Upload failed"); };
+  x.send(f);
+}
+async function loadActivity() {
+  $("#acCol").classList.toggle("hidden", AC.mode !== "col"); $("#acLogs").classList.toggle("hidden", AC.mode !== "logs");
+  $$("#page-activity [data-adminonly]").forEach((x) => x.classList.toggle("hidden", !can("admin")));
+  if (AC.mode === "logs") return loadActLogs();
+  try {
+    const r = await api("/api/activity/collections"), ci = r.collector || {};
+    $("#acGet").innerHTML = ["exe", "msi", "ps1"].map((k) => ci[k] ? `<a class="btn sm ${k === "exe" ? "primary" : ""} dl-ok" href="/api/activity/collector?file=${k}">⬇ ${esc(ci[k].name)} <span class="muted">${bSize(ci[k].bytes)}</span></a>` : "").join("")
+      || '<span class="muted small">Not built yet: run collector/build.sh</span>';
+    $("#acList").innerHTML = tbl(["Computer", "Collected (UTC)", "Case", "Status", "Flags", ""], r.collections, (c) => [
+      `<b>${esc(c.host || c.name)}</b><br><span class="muted small">${esc(c.name)} · ${bSize(c.bytes)}</span>`, when(c.collected || c.uploaded), esc(c.case_ref || ""),
+      c.status === "running" ? `<span class="spin"></span> ${esc(c.stage || "reading")}` : c.status === "error" ? `<span style="color:var(--critical)">${esc(c.error)}</span>` : "✔",
+      c.flags ? `<span class="pill" style="--c:var(--critical)">${c.flags}</span>` : "", `<button class="btn sm primary" data-acopen="${c.id}" ${c.status !== "done" ? "disabled" : ""}>Open</button> <button class="btn sm ghost" data-acdel="${c.id}">✕</button>`],
+      "No collections yet. Run the collector on the suspected computer, then drop its .zip above.");
+    $$("#acList [data-acopen]").forEach((b) => b.onclick = () => { AC.sel = b.dataset.acopen; AC.tab = "timeline"; openCollection(AC.sel); });
+    $$("#acList [data-acdel]").forEach((b) => b.onclick = async () => { if (!confirm("Delete this collection from the portal?")) return; await api("/api/activity/delete", {id: b.dataset.acdel}); if (AC.sel === b.dataset.acdel) { AC.sel = null; $("#acView").innerHTML = ""; } loadActivity(); });
+    clearTimeout(AC.poll);
+    if (r.collections.some((c) => c.status === "running")) AC.poll = setTimeout(() => active === "activity" && loadActivity(), 2500);
+    else if (AC.sel && r.collections.some((c) => c.id === AC.sel && c.status === "done") && !AC.data) openCollection(AC.sel);
+  } catch (e) { $("#acList").innerHTML = `<span class="muted">${esc(e.message)}</span>`; }
+}
+async function openCollection(id) {
+  try { AC.data = await api("/api/activity/collection?id=" + encodeURIComponent(id)); } catch (e) { return toast(e.message); }
+  renderCollection();
+}
+function renderCollection() {
+  const c = AC.data, s = c.summary; if (!s) return;
+  const o = s.overview, n = s.counts, net = s.network;
+  const dom = o.domain_state || "unknown", inDom = /domain|hybrid|azure/i.test(dom) && !/workgroup/i.test(dom);
+  const tabs = [["timeline", "🕒 Timeline", s.timeline.length], ["installed", "📦 Installed", n.installed], ["uninstalled", "🗑 Install / uninstall history", n.install_events],
+    ["downloads", "⬇ Downloaded", n.downloads], ["used", "▶ Used / run", n.used], ["network", "🌐 Network & route", n.connections], ["browser", "🧭 Browser history", n.browser_visits],
+    ["usb", "🔌 USB", n.usb], ["persist", "📌 Persistence", n.autoruns], ["security", "🛡 Security & accounts", ""], ["files", "📄 Files & PowerShell", ""]];
+  const body = {
+    timeline: () => tbl(["When (UTC)", "What", "Detail"], s.timeline, (t) => [when(t.time), `<span class="tag">${esc(t.kind)}</span>`, esc(t.text) + tgl(t.tag)]),
+    installed: () => tbl(["Program", "Version", "Publisher", "Installed", "Scope"], s.installed, (r) => [`<b>${esc(r.name)}</b>${tgl(r.tag)}`, esc(r.version), esc(r.publisher), when(r.installed), esc(r.scope)]),
+    uninstalled: () => tbl(["When", "Action", "Program", "User", "Detail"], s.install_history, (r) => [when(r.time), `<span class="tag">${esc(r.action)}</span>`, `<b>${esc(r.name)}</b>`, esc(r.user), `<span class="small muted">${esc(r.detail)}</span>`]),
+    downloads: () => tbl(["When", "File", "From", "Via", "Size"], s.downloads, (d) => [when(d.time), `<b>${esc(fname(d.file))}</b>${tgl(d.tag === "tool" ? "tool" : "")}<br><span class="muted small mono">${esc(d.file)}</span>${d.sha256 ? `<br><span class="mono small muted">SHA-256 ${esc(d.sha256)}</span>` : ""}`,
+      `<span class="mono small" style="word-break:break-all">${esc(d.url || "")}</span>${d.zone ? `<br><span class="muted small">zone: ${esc(d.zone)}</span>` : ""}`, esc(`${d.via || ""} ${d.user ? "· " + d.user : ""}`), d.bytes ? bSize(d.bytes) : ""]),
+    used: () => tbl(["Last run", "Program", "Evidence", "Runs", "First run"], s.used, (u) => [when(u.time), `<b>${esc(fname(u.program))}</b>${tgl(u.tag)}<br><span class="muted small mono">${esc(u.program)}</span>`, esc(u.evidence), u.count ?? "", when(u.first)])
+      + `<h3>Running at collection time (${s.processes.length})</h3>` + tbl(["PID", "Program", "User", "Started", "Command line"], s.processes.slice(0, 400), (p) => [p.pid, `<b>${esc(p.name)}</b><br><span class="muted small mono">${esc(p.path || "")}</span>`, esc(p.user || ""), when(p.started), `<span class="small mono" style="word-break:break-all">${esc((p.command || "").slice(0, 300))}</span>`]),
+    network: () => `<div class="grid2"><div><h3>Default route (how traffic leaves)</h3>${tbl(["Next hop", "Interface", "Metric"], net.default_routes, (r) => [`<b class="mono">${esc(r.next_hop)}</b>`, esc(r.interface), r.metric ?? ""])}
+        <h3>Interfaces</h3>${tbl(["Interface", "IPv4", "Gateway", "DNS"], net.interfaces, (i) => [esc(i.interface), esc((i.ipv4 || []).join(", ")), esc((i.gateway || []).join(", ")), esc((i.dns || []).join(", "))])}
+        <h3>Proxy · VPN · hosts file</h3><div class="small">${net.proxy && net.proxy.proxy_server ? `Proxy: <b>${esc(net.proxy.proxy_server)}</b> (enabled: ${esc(net.proxy.proxy_enable)})` : "No user proxy"}<br>
+          ${net.vpn.length ? "VPN: " + net.vpn.map((v) => esc(`${v.name} → ${v.server} (${v.status})`)).join(", ") : "No VPN profiles"}<br>${net.hosts.length ? `<b>hosts file:</b><br><span class="mono">${net.hosts.map(esc).join("<br>")}</span>` : "hosts file: default"}</div></div>
+      <div><h3>Traffic route (tracert)</h3>${net.traceroute.map((t) => `<div style="margin:6px 0"><b>→ ${esc(t.target)}</b><div class="chips" style="margin-top:4px">${t.hops.map((h) => `<span class="ent">${h.n}. ${esc(h.ip)}${h.ms != null ? ` · ${h.ms} ms` : ""}</span>`).join(" → ")}</div></div>`).join("") || '<span class="muted">No trace</span>'}</div></div>
+      <h3>Connections at collection time</h3>${tbl(["Remote", "Class", "Program", "State", "Local"], net.connections.filter((x) => x.remote && !/^(0\.0\.0\.0|\[?::\]?):?0?$/.test(x.remote)).slice(0, 800), (x) => [`<span class="mono">${esc(x.remote)}</span>`, ipPill(x.class), `<b>${esc(x.process || "")}</b><br><span class="muted small mono">${esc(x.path || "")}</span>`, esc(x.state), `<span class="mono small">${esc(x.local)}</span>`])}
+      <h3>DNS cache</h3>${tbl(["Name", "Type", "Answer"], net.dns_cache.slice(0, 500), (d) => [esc(d.name), esc(d.type), `<span class="mono small">${esc(d.data)}</span>`])}`,
+    browser: () => `<div class="grid2" style="grid-template-columns:minmax(0,1fr) minmax(0,2fr)"><div><h3>Most visited sites</h3>${tbl(["Site", "Visits", "Last"], s.browser.sites.slice(0, 80), (x) => [`<b>${esc(x.site)}</b>`, fmtN(x.visits), when(x.last)])}</div>
+      <div><h3>Visits</h3>${tbl(["When", "Page", "Browser"], s.browser.visits.slice(0, 1500), (v) => [when(v.time), `${esc(v.title || "")}<br><span class="mono small muted" style="word-break:break-all">${esc(v.url)}</span>`, esc(`${v.browser} · ${v.user}`)])}</div></div>`,
+    usb: () => `<h3>Devices ever connected</h3>${tbl(["Device", "Class", "ID", "First install"], s.usb.devices, (u) => [`<b>${esc(u.device || "")}</b>`, esc(u.class || ""), `<span class="mono small">${esc(u.id || "")}</span>`, esc(u.first_install || "")])}
+      <h3>Plug-in events</h3>${tbl(["When", "Event", "Detail"], s.usb.events, (u) => [when(u.time), u.event_id, `<span class="small">${esc(u.message)}</span>`])}`,
+    persist: () => `<h3>Autoruns</h3>${tbl(["Where", "Name", "Command"], s.persistence.autoruns, (a) => [esc(a.key), `<b>${esc(a.name)}</b>${tgl(a.tag)}`, `<span class="mono small" style="word-break:break-all">${esc(a.command)}</span>`])}
+      <h3>Scheduled tasks (not Microsoft)</h3>${tbl(["Task", "Runs", "As", "Last run", "Author"], s.persistence.tasks, (t) => [`<b>${esc(t.name)}</b><br><span class="muted small">${esc(t.path)}</span>`, `<span class="mono small">${esc((t.actions || []).join(" ; "))}</span>`, esc(t.run_as || ""), when(t.last_run), esc(t.author || "")])}`,
+    security: () => `<div class="grid2"><div><h3>Microsoft Defender</h3><div class="kv small">${Object.entries(s.security.defender || {}).map(([k, v]) => `<div>${esc(k)}</div><div>${esc(v)}</div>`).join("") || "<div>no data</div><div></div>"}</div>
+        <h3>Detections</h3>${tbl(["When", "Threat", "Action", "Resources"], s.security.detections, (d) => [when(d.time), esc(d.threat_id), esc(d.action), `<span class="small mono">${esc((d.resources || []).join(", "))}</span>`])}</div>
+      <div><h3>Privileged groups</h3>${tbl(["Group", "Member", "Type"], s.security.privileged, (g) => [esc(g.group), `<b>${esc(g.member)}</b>`, esc(g.type)])}
+        <h3>Local accounts</h3>${tbl(["Account", "Enabled", "Last logon", "Password set"], s.security.users, (u) => [`<b>${esc(u.name)}</b>`, esc(u.enabled), when(u.last_logon), when(u.password_set)])}</div></div>`,
+    files: () => `<h3>Recently opened files</h3>${tbl(["Opened", "File", "User"], s.recent_files.slice(0, 600), (r) => [when(r.opened), `<b>${esc(r.name)}</b><br><span class="mono small muted">${esc(r.target || "")}</span>`, esc(r.user)])}
+      <h3>Recycle bin</h3>${tbl(["Deleted", "Original path", "Size"], s.recycle_bin, (r) => [when(r.deleted), `<span class="mono small">${esc(r.original)}</span>`, r.bytes ? bSize(r.bytes) : ""])}
+      <h3>PowerShell history</h3>${Object.entries(s.powershell_history || {}).map(([u, l]) => `<details><summary><b>${esc(u)}</b> (${l.length} lines)</summary><pre class="small" style="white-space:pre-wrap">${esc(l.join("\n"))}</pre></details>`).join("") || '<span class="muted">none</span>'}`,
+  };
+  $("#acView").innerHTML = `
+    <div class="card"><div class="row" style="align-items:center;gap:10px;flex-wrap:wrap"><h2 style="margin:0">🖥 ${esc(o.hostname || "?")}</h2>
+        <span class="pill" style="--c:${inDom ? "var(--accent)" : "var(--high)"};font-size:13px">${esc(dom)}${o.domain ? " · " + esc(o.domain) : o.workgroup ? " · " + esc(o.workgroup) : ""}</span>
+        <div class="spacer"></div>${c.evtx_case ? `<button class="btn sm" id="acEvtx">🔬 EVTX forensic case</button>` : ""}<button class="btn sm" id="acHunt">🔎 Hunt this computer</button></div>
+      <div class="kv small" style="margin-top:10px">
+        <div>Operating system</div><div>${esc(o.os || "")} ${esc(o.os_version || "")} (build ${esc(o.build || "")})</div>
+        <div>Domain role</div><div>${esc(o.domain_role || "")}${o.logon_server ? " · logon server " + esc(o.logon_server) : ""}${o.azure_ad ? " · Azure AD joined" : ""}</div>
+        <div>Time zone</div><div>${esc(o.timezone || "")} (${esc(o.utc_offset || "")}) · last boot ${esc(o.last_boot || "")}</div>
+        <div>Signed-in user</div><div>${esc(o.logged_on_user || "")}</div>
+        <div>Collected</div><div>${esc(o.collected_utc || "")} UTC by ${esc(o.examiner || "")} · case ${esc(o.case_ref || "-")} · collector ${esc(o.collector || "")}${o.admin === false ? ' · <b style="color:var(--high)">not as administrator</b>' : ""} · ${fmtN(o.files)} files, SHA-256 in manifest</div>
+        <div>Collection zip</div><div class="mono">${esc(c.sha256)}</div></div>
+      ${s.flags.length ? `<h3>What needs attention (${s.flags.length})</h3>${s.flags.map((f) => `<div class="act-l" style="border-left:4px solid ${ACSEV[f.severity] || "var(--info)"}"><b>${esc(f.area)}</b> · ${esc(f.text)}</div>`).join("")}` : '<p class="muted">Nothing stood out automatically.</p>'}
+      ${c.evtx_error ? `<p class="small muted">EVTX case: ${esc(c.evtx_error)}</p>` : ""}</div>
+    <div class="card"><div class="seg" id="acTabs" style="flex-wrap:wrap">${tabs.map(([k, l, cnt]) => `<button data-at="${k}" class="${AC.tab === k ? "active" : ""}">${l}${cnt !== "" ? ` <span class="muted">${fmtN(cnt)}</span>` : ""}</button>`).join("")}</div>
+      <div id="acTab" style="margin-top:10px">${(body[AC.tab] || body.timeline)()}</div></div>`;
+  $$("#acTabs [data-at]").forEach((b) => b.onclick = () => { AC.tab = b.dataset.at; renderCollection(); });
+  if ($("#acEvtx")) $("#acEvtx").onclick = () => { showPage("hunt"); setTimeout(() => { const t = $('[data-p="evtx"]'); if (t) t.click(); window.openEvtxCase && window.openEvtxCase(c.evtx_case); }, 250); };
+  $("#acHunt").onclick = () => { showPage("hunt"); setTimeout(() => { const q = $("#hunter #q") || $("#q"); if (q) { q.value = `host="${o.hostname}"`; toast("Query ready — press Run"); } }, 300); };
+}
+$("#alGo").onclick = () => loadActLogs(); $("#alHost").onchange = () => loadActLogs(); $("#alDays").onchange = () => loadActLogs();
+async function loadActLogs() {
+  const b = $("#alBody"); b.innerHTML = '<div class="card"><span class="spin"></span></div>';
+  try {
+    const r = await api(`/api/activity/logs?host=${encodeURIComponent($("#alHost").value)}&days=${$("#alDays").value}`);
+    if (r.empty) { b.innerHTML = '<div class="card empty-s">No logs imported yet.</div>'; return; }
+    const cur = $("#alHost").value;
+    $("#alHost").innerHTML = `<option value="">all computers</option>` + r.hosts.map((h) => `<option ${h.host === cur ? "selected" : ""}>${esc(h.host)}</option>`).join("");
+    const x = r.sections, card = (t, html) => `<div class="card"><h2>${t}</h2>${html}</div>`;
+    b.innerHTML = `<div class="grid2">` +
+      card(`📦 Installed <span class="count">MSI, services, scheduled tasks</span>`, tbl(["When", "Computer", "What", "Program"], x.installed, (e) => [when(e.ts), esc(e.host), `<span class="tag">${esc(e.action)}</span>`, `<b>${esc(e.name)}</b>${tgl(e.tag)}`])) +
+      card("🗑 Uninstalled", tbl(["When", "Computer", "Program", "User"], x.uninstalled, (e) => [when(e.ts), esc(e.host), `<b>${esc(e.name)}</b>`, esc(e.user || "")])) + `</div>` +
+      card(`⬇ Downloaded <span class="count">browser / BITS / Sysmon file events, proxy downloads of executables</span>`, tbl(["When", "Computer", "File / address", "Program"], x.downloaded, (e) => [when(e.ts), esc(e.host), `<span class="mono small" style="word-break:break-all">${esc(e.url || e.file_path || e.message || "")}</span>`, esc(fname(e.process))])) +
+      card(`▶ Used / run <span class="count">process creation (4688, Sysmon 1)</span>`, tbl(["Program", "Computer", "Runs", "First", "Last", "User", "Example"], x.used, (e) => [`<b>${esc(fname(e.process))}</b>${tgl(e.tag)}<br><span class="muted small mono">${esc(e.process)}</span>`, esc(e.host), fmtN(e.runs), when(e.first), when(e.last), esc(e.user || ""), `<span class="mono small" style="word-break:break-all">${esc((e.example || "").slice(0, 200))}</span>`])) +
+      `<div class="grid2">` + card("🌐 Network destinations", tbl(["Destination", "Class", "Program", "Computer", "Events", "Last"], x.network, (e) => [`<span class="mono">${esc(e.dst_ip)}:${esc(e.dst_port ?? "")}</span>`, ipPill(e.class), esc(fname(e.process)), esc(e.host), fmtN(e.events), when(e.last)])) +
+      card("🔤 DNS look-ups", tbl(["Domain", "Computer", "Queries", "Last"], x.dns, (e) => [`<b>${esc(e.domain)}</b>`, esc(e.host), fmtN(e.queries), when(e.last)])) + `</div>` +
+      `<div class="grid2">` + card("🔑 Logons", tbl(["User", "Computer", "From", "Type", "OK", "Failed", "Last"], x.logons, (e) => [`<b>${esc(e.user)}</b>`, esc(e.host), `<span class="mono small">${esc(e.src_ip || "")}</span>`, esc(e.logon_type ?? ""), fmtN(e.success), e.failed ? `<b style="color:var(--critical)">${fmtN(e.failed)}</b>` : "0", when(e.last)])) +
+      card("🛡 Security changes", tbl(["When", "Computer", "Event", "Detail"], x.security, (e) => [when(e.ts), esc(e.host), e.event_id, `<span class="small">${esc((e.message || "").slice(0, 220))}</span>`])) + `</div>` +
+      `<div class="grid2">` + card("⌨ PowerShell script blocks", tbl(["When", "Computer", "User", "Script"], x.powershell, (e) => [when(e.ts), esc(e.host), esc(e.user || ""), `<span class="mono small" style="word-break:break-all">${esc((e.command || "").slice(0, 300))}</span>`])) +
+      card("🔌 USB", tbl(["When", "Computer", "Event", "Detail"], x.usb, (e) => [when(e.ts), esc(e.host), e.event_id, `<span class="small">${esc((e.message || "").slice(0, 200))}</span>`])) + `</div>`;
+  } catch (e) { b.innerHTML = `<div class="card muted">${esc(e.message)}</div>`; }
+}
+
 /* ================= KNOWLEDGE LIBRARY ================= */
 const L = {src: "", q: ""};
 const LCAT = {policy: "Policy / SOP", certin: "CERT-In", playbook: "Playbook", framework: "Framework", report: "Report", log: "Log", other: "Other"};
-const LSRC = {upload: "Uploaded", pack: "Knowledge pack", builtin: "Built-in", case: "Case Library", build: "Case Builder", digest: "Report digest", analysis: "Log analysis"};
+const LSRC = {upload: "Uploaded", pack: "Knowledge pack", builtin: "Built-in", case: "Case Library", build: "Case Builder", digest: "Report digest", analysis: "Log analysis", collection: "Endpoint collection"};
 $$("#lSrc [data-src]").forEach((b) => b.onclick = () => { $$("#lSrc button").forEach((x) => x.classList.toggle("active", x === b)); L.src = b.dataset.src; loadLibDocs(); });
 let lqT; $("#lQ").oninput = (e) => { clearTimeout(lqT); lqT = setTimeout(() => { L.q = e.target.value.trim(); loadLibDocs(); }, 250); };
 const lZone = $("#lDrop"), lUpload = async (files) => {
@@ -3849,6 +4011,7 @@ window.socPage = (p) => {
   if (p === "systems") { loadSystems(); mTimer = setInterval(loadSystems, 5000); }
   if (p === "caselib") loadCaseLib();
   if (p === "library") loadLibrary();
+  if (p === "activity") loadActivity();
   if (p === "builder") { loadBuilder(); builderPoll(); }
 };
 badges(); setInterval(badges, 30000);

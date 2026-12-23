@@ -1,0 +1,2 @@
+6e91aefde21772bd99dcb176ef6384e20c0b6edfb49746e96faea7f904a868a2  TG-Collect.exe
+1f1930e4dd078c90615e2bfa2648e25fdc020eeb5efe4c21d2819fc53b57ee61  TG-Collect.msi

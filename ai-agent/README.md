@@ -596,6 +596,66 @@ Each view is written to the audit log.
 The Forensics tab always lists the stored forensic data: log analyses (**Open forensics** loads one), EVTX forensic
 cases, and Case Builder forensic and e-mail reports (read inside the portal).
 
+## 🧰 Forensic collector (EXE / MSI) and Endpoint Activity
+
+### Collect from the suspected computer
+
+`collector/` holds a read-only triage collector for Windows (PowerShell 5.1, Windows 10 / 11 / Server 2016+):
+
+| File | Use |
+|---|---|
+| `collector/dist/TG-Collect.exe` | Double-click (asks for administrator rights) or run from a prompt. The script is embedded. |
+| `collector/dist/TG-Collect.msi` | Installs to *Program Files\TG Forensic Collector* with a Start-menu entry. Silent collection at install: `msiexec /i TG-Collect.msi /qn COLLECT=1 CASEREF="INC-42" DEST="\\soc-server\collections"` (runs as SYSTEM; for GPO / SCCM / Intune / psexec). |
+| `collector/TG-Collect.ps1` | The same collector without the EXE: `powershell -ExecutionPolicy Bypass -File TG-Collect.ps1` |
+
+Administrators can also take the files from the portal: **Endpoint Activity → Forensic collector**.
+
+```
+TG-Collect.exe -CaseRef INC-42 -Examiner "A. Analyst" -Destination \\soc-server\collections
+   -OutRoot D:\Evidence   -Days 30 (event logs of the last 30 days only)   -TraceTarget 10.1.1.1
+   -NoHives (skip registry hives)   -NoZip   -Quiet
+```
+
+It writes `C:\TG-Forensics\<PC>_<UTC time>\` and a `.zip` with its SHA-256, and changes nothing else on the computer:
+
+* **system and domain**: OS, time zone, boot time, users, sessions, whether the PC is **in a domain or a workgroup**
+  (domain, role, domain controller, Azure AD / hybrid join, GPO result, trusts), local administrators
+* **network and traffic route**: IP configuration, **routing table and default routes**, **tracert** to the gateway,
+  DNS servers, logon server and `-TraceTarget`, connections with the owning program, DNS cache, ARP, proxy, VPN,
+  firewall, Wi-Fi profiles, shares, hosts file
+* **software**: installed programs with install date (machine and every user), Store apps, hotfixes,
+  **install / uninstall history** (MsiInstaller events), new services, drivers, scheduled tasks, autoruns, WMI
+* **activity**: **downloads with the web address they came from** (Zone.Identifier), programs run (Prefetch,
+  UserAssist, BAM), recent files, PowerShell history, USB devices and plug-in events, processes with SHA-256, recycle bin
+* **browsers**: Chrome, Edge, Brave, Opera, Vivaldi and Firefox history and download databases of every user
+* **event logs** (.evtx): Security, System, Application, PowerShell, Sysmon, RDP, Defender, Task Scheduler, WMI,
+  BITS, firewall, DNS client, SMB, WinRM, NTLM, AppLocker …
+* **registry**: SYSTEM, SOFTWARE, SAM, SECURITY, Amcache, NTUSER.DAT / UsrClass.dat, SRUM (locked files are copied
+  with `esentutl` / a shadow copy)
+* `manifest.json` (SHA-256 of every file, steps, errors) and `chain-of-custody.txt`
+
+Rebuild: `collector/build.sh` on Linux (`apt install gcc-mingw-w64-x86-64 wixl`) or `collector/build.ps1` on Windows
+(MinGW-w64 + WiX v3). The binaries are not code-signed: sign them with your certificate, or antivirus may warn. Firewall
+rule R28 is needed only for `-Destination` to a share.
+
+### Endpoint Activity tab
+
+* **Collected systems.** Drop the collection `.zip`. The portal extracts it safely (no paths outside the folder, no
+  links, zip-bomb limits), and shows in plain words:
+  * the computer, **domain or workgroup**, OS, time zone, who collected it and when, the zip's SHA-256
+  * **What needs attention**: remote-access tools installed, downloaded, run or connected out; hacking tools; suspicious
+    PowerShell; suspicious autoruns; Defender off or excluded paths; more than one default route; hosts-file entries
+  * tabs: **Timeline**, **Installed**, **Install / uninstall history**, **Downloaded**, **Used / run**,
+    **Network & route** (default routes, tracert hops, connections by program with external / private / trusted class,
+    DNS, proxy, VPN, hosts), **Browser history**, **USB**, **Persistence**, **Security & accounts**,
+    **Files & PowerShell**
+  * its event logs become an **EVTX forensic case** and are indexed for Threat Hunting, so alerts and hunts work on them
+  * the summary is added to the **Knowledge Library**, so the AI Analyst can answer questions about the computer
+* **From imported logs.** The same plain view for logs already imported, per computer and period: installed
+  (MSI, services, scheduled tasks), uninstalled, downloaded (Sysmon, BITS, proxy downloads of executables), programs run
+  (4688 / Sysmon 1), PowerShell script blocks, network destinations, DNS look-ups, logons, security changes and USB.
+* Addresses in your Trusted Networks are shown as *trusted* and are never flagged.
+
 ## 🛡️ SOC dashboard, alert queue and systems monitor
 
 The portal opens on the **SOC Dashboard** (Tech Guardians theme: navy, orange and green; 🌓 switches to night mode).
@@ -794,6 +854,9 @@ ai-agent/
 ├── live.py                # live analysis of SIEM-forwarded logs (HTTP ingest, syslog, rolling window, alerts)
 ├── users.py               # user accounts, roles, privileges, per-request access rules
 ├── library.py             # Knowledge Library: FTS5 index of policy, CERT-In, packs, cases, digests, analyses, logs
+├── activity.py            # Endpoint Activity: collector zip import, browser DBs, route, simplified imported-log view
+├── activity_api.py        # Endpoint Activity routes
+├── collector/             # TG-Collect.ps1, EXE launcher + MSI sources, build.sh / build.ps1, dist/
 ├── library_api.py         # Knowledge Library routes and "Ask this case"
 ├── knowledge/             # built-in expert playbooks (SOC triage, IR plan, hunting, forensics, CERT-In)
 ├── history.py             # stored analyses + original logs (open, re-analyse, download, delete, retention)

@@ -311,6 +311,16 @@ def _sources():
                         "report", sig, load))
     except Exception:  # noqa: BLE001
         pass
+    try:
+        import activity
+        for m in activity.list_collections():
+            sp = activity._dir(m["id"]) / "summary.json"
+            if m.get("status") == "done" and sp.exists():
+                out.append((f"collection:{m['id']}", "collection", m["id"], f"Endpoint collection {m.get('host') or m['id']} "
+                            f"{(m.get('collected') or '')[:10]}", "log", str(sp.stat().st_mtime_ns),
+                            lambda sp=sp: collection_text(json.loads(sp.read_text(encoding="utf-8")))))
+    except Exception:  # noqa: BLE001
+        pass
     pdir = _dir() / "packs"
     if pdir.is_dir():
         for p in sorted(pdir.glob("*.txt")):
@@ -318,6 +328,28 @@ def _sources():
             out.append(("pack:" + p.stem, "pack", p.stem, meta.get("title") or p.stem, "framework",
                         str(p.stat().st_mtime_ns), lambda p=p: p.read_text(encoding="utf-8", errors="replace")))
     return out
+
+
+def collection_text(s):
+    """Plain-text version of an Endpoint Activity summary, for the AI."""
+    o, n = s.get("overview") or {}, s.get("network") or {}
+    lines = [f"# Endpoint collection of {o.get('hostname')} (collected {o.get('collected_utc')} UTC, case {o.get('case_ref') or '-'})",
+             f"Operating system: {o.get('os')} {o.get('os_version')}. Domain status: {o.get('domain_state')} {o.get('domain') or o.get('workgroup') or ''}, "
+             f"role {o.get('domain_role')}, logon server {o.get('logon_server')}. Time zone {o.get('timezone')}. Signed-in user {o.get('logged_on_user')}.",
+             "", "## What needs attention"] + [f"- [{f['severity']}] {f['area']}: {f['text']}" for f in s.get("flags") or []]
+    lines += ["", "## Default routes (traffic path)"] + [f"- via {r.get('next_hop')} on {r.get('interface')}" for r in n.get("default_routes") or []]
+    lines += [f"- tracert {t['target']}: " + " -> ".join(h["ip"] for h in t["hops"]) for t in n.get("traceroute") or []]
+    lines += ["", "## External connections"] + [f"- {c.get('process')} -> {c.get('remote')} ({c.get('class')}, {c.get('state')})"
+                                                  for c in n.get("connections") or [] if c.get("class") in ("external", "suspicious")][:200]
+    lines += ["", "## Installed programs"] + [f"- {r['name']} {r.get('version') or ''} installed {r.get('installed') or '?'} {r.get('tag') or ''}"
+                                               for r in s.get("installed") or []][:600]
+    lines += ["", "## Install / uninstall history"] + [f"- {h.get('time')} {h.get('action')}: {h.get('name')}" for h in s.get("install_history") or []][:400]
+    lines += ["", "## Downloads"] + [f"- {d.get('time')} {d.get('file')} from {d.get('url') or d.get('via')} {d.get('tag') or ''}" for d in s.get("downloads") or []][:400]
+    lines += ["", "## Programs run"] + [f"- {u.get('time')} {u.get('program')} ({u.get('evidence')}) {u.get('tag') or ''}" for u in s.get("used") or []][:600]
+    lines += ["", "## Browser: most visited sites"] + [f"- {x['site']}: {x['visits']} visits, last {x['last']}" for x in (s.get("browser") or {}).get("sites") or []][:150]
+    lines += ["", "## Autoruns"] + [f"- {a.get('key')} {a.get('name')}: {a.get('command')} {a.get('tag') or ''}" for a in (s.get("persistence") or {}).get("autoruns") or []][:200]
+    lines += ["", "## USB devices"] + [f"- {u.get('device')} ({u.get('id')})" for u in (s.get("usb") or {}).get("devices") or []][:100]
+    return "\n".join(str(x) for x in lines)
 
 
 def sync(force=False):

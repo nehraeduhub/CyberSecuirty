@@ -45,6 +45,7 @@ import hunt_api
 import investigator
 import library
 import library_api
+import activity_api
 import monitor
 import soc
 import soc_api
@@ -58,7 +59,7 @@ import trust
 import users
 
 VERSION = "3.2.0"
-UI_BUILD = "2026.12.23a"   # must match UI_BUILD in static/index.html: a mismatch means the server was not restarted
+UI_BUILD = "2026.12.23b"   # must match UI_BUILD in static/index.html: a mismatch means the server was not restarted
 ROOT = Path(__file__).resolve().parent
 STATIC = ROOT / "static"
 SAMPLES = ROOT / "samples"
@@ -1016,6 +1017,8 @@ class Handler(BaseHTTPRequestHandler):
     def _download_ok(self, disp=""):
         if 'filename="RDP-Launcher-Install.cmd"' in disp:      # the one-time mstsc helper, not case data
             return self.can("remote")
+        if 'filename="TG-Collect.' in disp:                     # the forensic collector itself, not case data
+            return self.can("admin")
         return self.downloads_ok()
 
     def _security_headers(self, ctype="application/json", nonce=None):
@@ -1192,6 +1195,8 @@ class Handler(BaseHTTPRequestHandler):
             return case_api.digest_get(self, path)
         if path.startswith("/api/library/"):
             return library_api.get(self, path)
+        if path.startswith("/api/activity/"):
+            return activity_api.get(self, path)
         if path == "/api/ssh/ws":
             return soc_api.websocket(self)
         if path == "/ssh":
@@ -1403,6 +1408,8 @@ class Handler(BaseHTTPRequestHandler):
             return case_api.digest_upload(self)
         if path == "/api/upload/library":
             return library_api.upload(self)
+        if path == "/api/upload/collection":
+            return activity_api.upload(self)
         try:
             body = self._json_body(64 * 1024 if public else MAX_BODY)
         except ValueError as e:
@@ -1420,6 +1427,8 @@ class Handler(BaseHTTPRequestHandler):
             return library_api.ask_case(self, body)
         if path.startswith("/api/cases/"):
             return case_api.post(self, path, body)
+        if path.startswith("/api/activity/"):
+            return activity_api.post(self, path, body)
         if path.startswith("/api/library/"):
             return library_api.post(self, path, body)
         if path.startswith("/api/builder/"):
