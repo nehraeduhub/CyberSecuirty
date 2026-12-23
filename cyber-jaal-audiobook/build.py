@@ -6,7 +6,9 @@ Voices, by each line's "who" (free voices the author chose from samples/voices):
   nar (default) - Piper hi_IN pratham, male: the storyteller (sample 02)
   f             - Piper hi_IN priyamvada, female (sample 03)
   x             - Meta MMS-TTS Hindi, male: the criminals and other men (sample 08)
-  me            - the author's own voice, cloned (XTTS-v2) from his recording (XTTS_REF: wav files, comma-separated)
+  me            - the author's own voice, cloned with Chatterbox (MIT) from his recording (CBX_REF: folder with ref.wav, real_all.wav)
+  mx            - the same cloned voice, sterner, lower and on a phone line (the caller in the story)
+  xme           - older XTTS-v2 clone (non-commercial; XTTS_REF: wav files, comma-separated)
 Voice directions (tag) are small changes of speed, pitch and level; music is generated here (no outside music).
 
 Usage: python3 build.py 01
@@ -18,7 +20,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 GAME = os.path.join(HERE, "..", "cyber-jaal-game")
 STORY = os.path.join(GAME, "tools", "story"); VDIR = os.path.join(GAME, "tools", "voice", ".voices")
 REF = os.environ.get("XTTS_REF") or ",".join(os.path.join(STORY, ".voice", "rj3", f"ref_{k}.wav") for k in "ab")   # kept out of git (public repo)
-XTTS_PY = os.environ.get("XTTS_PY", "python3"); MMS_PY = os.environ.get("MMS_PY", "python3")
+CBX_REF = os.environ.get("CBX_REF") or os.path.join(STORY, ".voice", "rjA")   # kept out of git (public repo)
+CBX_PY = os.environ.get("CBX_PY", "python3"); XTTS_PY = os.environ.get("XTTS_PY", "python3"); MMS_PY = os.environ.get("MMS_PY", "python3")
 CH = sys.argv[1]; D = os.path.join(HERE, f"ch{CH}"); S = json.load(open(os.path.join(D, "script.json"), encoding="utf-8"))
 if S.get("plain"):   # plain mode: the voice over one light music bed, no sound effects or phone-line voice
     for ln in S["lines"]:
@@ -29,8 +32,8 @@ SR = 24000
 TEMPO = S.get("tempo", 1.0)
 # who: (engine, model, own tempo, own pitch)
 VOICES = {"nar": ("piper", "pratham", 1.0, 1.0), "f": ("piper", "priyamvada", 1.0, 1.0), "x": ("mms", "hin", 1.1, 1.0),
-          "me": ("xtts", "rj3", 1.1, 1.0)}
-WHO_NAME = {"nar": "कथावाचक", "f": "महिला आवाज़", "x": "पुरुष पात्र", "me": "आर जे नेहरा"}
+          "me": ("cbx", "rjA", 1.4, 1.0), "mx": ("cbx", "rjAx", 1.3, 0.94), "xme": ("xtts", "rj3", 1.1, 1.0)}
+WHO_NAME = {"nar": "कथावाचक", "f": "महिला आवाज़", "x": "पुरुष पात्र", "me": "आर जे नेहरा", "mx": "आर जे नेहरा (पात्र)", "xme": "आर जे नेहरा"}
 # loud and clear: cut the boom and mud, lift presence and air, even out the level (no reverb, it blurs words)
 CLEAR = ("highpass=f=90,equalizer=f=250:t=o:w=1.2:g=-3,equalizer=f=3500:t=o:w=1.4:g=3,highshelf=f=8000:g=2,"
          "acompressor=threshold=-22dB:ratio=3:attack=4:release=100:makeup=2")
@@ -75,12 +78,13 @@ if need.get("piper"):
         if m not in pv: pv[m] = PiperVoice.load(os.path.join(VDIR, f"hi_IN-{m}-medium.onnx"))
         with wave.open(out, "wb") as w: pv[m].synthesize_wav(txt, w, syn_config=SynthesisConfig(length_scale=1.0))
     print(f"piper: {len(need['piper'])} lines", flush=True)
-for eng, script in (("mms", "mms.py"), ("xtts", None)):
+for eng, script in (("mms", "mms.py"), ("xtts", None), ("cbx", None)):
     if not need.get(eng): continue
-    jobs = [{"text": txt, "out": out} for out, (ln, txt) in need[eng].items()]
+    jobs = [{"text": txt, "out": out, "ex": 0.6 if ln.get("who") == "mx" else 0.4} for out, (ln, txt) in need[eng].items()]
     jf = os.path.join(CACHE, "jobs.json"); json.dump(jobs, open(jf, "w", encoding="utf-8"), ensure_ascii=False)
     print(f"{eng}: {len(jobs)} lines", flush=True)
     if eng == "mms": subprocess.run([MMS_PY, os.path.join(HERE, "mms.py"), jf], check=True)
+    elif eng == "cbx": subprocess.run([CBX_PY, os.path.join(HERE, "cbx.py"), jf, CBX_REF], check=True)
     else: subprocess.run([XTTS_PY, os.path.join(STORY, "clone.py"), jf, REF], check=True)
 
 def load(path):
@@ -89,11 +93,12 @@ def voice(ln):
     _, tf, pf, gain, extra = TAGS[ln.get("tag", "n")]
     eng, _, vt, vp = VOICES[ln.get("who", "nar")]
     with wave.open(raw(ln)) as w: rate = w.getframerate()
-    if eng == "xtts": pf = 1.0   # the author's own pitch stays as it is; tags change only pace and level
+    who = ln.get("who", "nar")
+    if eng in ("xtts", "cbx") and who != "mx": pf = 1.0   # the author's own pitch stays as it is; tags change only pace and level
     p = vp * pf; tempo = TEMPO * vt * tf
-    f = [f"asetrate={int(rate * p)}", f"aresample={SR}", f"atempo={tempo / p:.4f}", WARM if eng == "xtts" else CLEAR]
+    f = [f"asetrate={int(rate * p)}", f"aresample={SR}", f"atempo={tempo / p:.4f}", WARM if eng in ("xtts", "cbx") else CLEAR]
     if extra: f.append(extra)
-    if ln.get("phone"): f.append(PHONE)
+    if ln.get("phone") or who == "mx": f.append(PHONE)
     f += ["silenceremove=start_periods=1:start_threshold=-45dB", "areverse", "silenceremove=start_periods=1:start_threshold=-45dB", "areverse",
           "loudnorm=I=-15:TP=-1", f"volume={gain}"]
     out = os.path.join(CACHE, "line.wav")

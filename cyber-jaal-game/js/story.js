@@ -178,7 +178,7 @@ const BOOK=[
   sum:"‘हरलीन गिल’ नाम की फ़ेसबुक प्रोफ़ाइल। मुस्कान, वीडियो कॉल, और फिर सवाल: ‘आपकी नियुक्ति कहाँ है?’ एक जासूसी मिशन।"},
  {t:"सोशल मीडिया जासूसी",tag:"दुश्मन अब सीमा पर नहीं था",th:"army",src:"India Today",hero:"मेजर अंजलि राणा",
   sum:"दो हफ़्तों में 325 से ज़्यादा संपर्क। महिलाओं के नाम वाली फर्जी प्रोफ़ाइलें और सेना के अधिकारियों से जानकारी निकालने की साज़िश।"}];
-const DUR=[590,240,220,203,193,193,205,201,202,216];
+const DUR=[382,240,220,203,193,193,205,201,202,216];
 const BK=()=>LEVELS().slice(0,BOOK.length).map((n,i)=>Object.assign({n,ch:i+1,dur:DUR[i]},BOOK[i]));
 
 function mount(){if(root)return;const st=document.createElement("style");st.textContent=css+abCss;document.head.appendChild(st);
@@ -304,7 +304,7 @@ function abDraw(){if(!ab)return;pos=rd("cjAbPos",{});heard=rd("cjStoryHeard",{})
   <div><h4>अध्याय ${i+1}: ${esc(b.t)}</h4><div class="abt">“${esc(b.tag)}”</div><p>${esc(b.sum)}</p>
   <div class="mt">⏱️ ${mm(b.dur)} · सच्ची घटना · संदर्भ: ${esc(b.src)} · गेम में आप: ${esc(b.hero)}${heard[b.n]?" · <b>✔ सुना</b>":pos[b.n]>5?` · <b>${mm(pos[b.n])} तक सुना</b>`:""}</div><div class="pr"><i style="width:${p}%"></i></div></div>
   <div class="acts"><button class="pl" data-a="play" data-n="${b.n}">${pos[b.n]>5?"▶ जारी रखें":heard[b.n]?"↻ फिर सुनें":"▶ सुनें"}</button><button class="gm" data-a="game" data-n="${b.n}">🎮 गेम खेलें</button></div></div>`}).join("")}
- <p class="ft">आवाज़ें: कथावाचक Piper (Pratham), महिला पात्र Piper (Priyamvada), ठग की आवाज़ Meta MMS · सभी आवाज़ें कंप्यूटर से बनी हैं (TTS)।<br>कहानियाँ पुस्तक “साइबर जाल” (RJ Nehra) से, सच्ची घटनाओं पर आधारित; पीड़ितों की निजता के लिए कुछ नाम बदले गए हैं और कुछ दृश्य नाटकीय रूप में हैं। गेम के सभी नाम और नंबर काल्पनिक हैं।<br>ठगी हो जाए तो तुरंत 1930 पर कॉल करें और cybercrime.gov.in पर शिकायत करें।</p></div>`}
+ <p class="ft">आवाज़ें: अध्याय 1 पूरा RJ Nehra की अपनी आवाज़ में (Chatterbox, MIT लाइसेंस से क्लोन) · बाकी अध्याय: कथावाचक Piper (Pratham), महिला पात्र Piper (Priyamvada), ठग की आवाज़ Meta MMS · सभी आवाज़ें कंप्यूटर से बनी हैं (TTS)।<br>कहानियाँ पुस्तक “साइबर जाल” (RJ Nehra) से, सच्ची घटनाओं पर आधारित; पीड़ितों की निजता के लिए कुछ नाम बदले गए हैं और कुछ दृश्य नाटकीय रूप में हैं। गेम के सभी नाम और नंबर काल्पनिक हैं।<br>ठगी हो जाए तो तुरंत 1930 पर कॉल करें और cybercrime.gov.in पर शिकायत करें।</p></div>`}
 CJ.audiobook={open:abOpen};
 function wire(){const a=$("goAudio");if(a)a.onclick=abOpen}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",wire);else wire();
