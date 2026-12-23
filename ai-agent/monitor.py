@@ -668,7 +668,7 @@ def start(cfg_getter):
                     _thread["round_ms"] = int((time.monotonic() - t0) * 1000)
                 except Exception:  # noqa: BLE001 - the monitor never dies
                     pass
-                if cfg.get("monitor_services", True):
+                if cfg.get("monitor_services", False):
                     start_services_round(cfg)
             time.sleep(max(1.0, interval - (time.monotonic() - t0)))
 

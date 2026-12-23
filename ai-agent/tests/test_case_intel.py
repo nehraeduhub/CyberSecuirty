@@ -197,7 +197,7 @@ class StoreTests(Isolated):
 
 
 class CaseHttpTests(ServerCase):
-    CFG = {"host": "0.0.0.0", "access_token": "tok-case-123456"}
+    CFG = {"downloads": "on", "host": "0.0.0.0", "access_token": "tok-case-123456"}
     AUTH = {"X-Agent-Token": "tok-case-123456"}
 
     def test_routes(self):

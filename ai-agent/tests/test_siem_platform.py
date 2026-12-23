@@ -521,7 +521,7 @@ class ApiTests(Isolated):
         from http.server import ThreadingHTTPServer
         cls.agent = agent
         cfg = agent.load_config()
-        cfg.update(base_url="http://127.0.0.1:9", access_token="", host="127.0.0.1", keep_uploads=False)
+        cfg.update(downloads="on", base_url="http://127.0.0.1:9", access_token="", host="127.0.0.1", keep_uploads=False)
         agent.Handler.cfg = cfg
         cls.httpd = ThreadingHTTPServer(("127.0.0.1", 0), agent.Handler)
         threading.Thread(target=cls.httpd.serve_forever, daemon=True).start()

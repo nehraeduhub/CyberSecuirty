@@ -263,7 +263,7 @@ class BuildTests(Isolated):
 
 
 class BuilderHttpTests(ServerCase):
-    CFG = {"host": "0.0.0.0", "access_token": "tok-build-123456", "ocr_enabled": False, "case_builder_ai": False,
+    CFG = {"downloads": "on", "host": "0.0.0.0", "access_token": "tok-build-123456", "ocr_enabled": False, "case_builder_ai": False,
            "auto_hunt_on_import": False}
     AUTH = {"X-Agent-Token": "tok-build-123456"}
 

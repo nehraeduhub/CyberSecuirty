@@ -5,6 +5,8 @@ from datetime import datetime
 from urllib.parse import parse_qs, quote, urlparse
 
 import case_intel
+import config_store
+from pathlib import Path
 
 
 def _q(h):
@@ -124,6 +126,9 @@ def builder_get(h, path):
                              "stages": [{"key": k, "name": v} for k, v in case_builder.STAGES]})
     if path == "/api/builder/get":
         b = case_builder.get(_int(q.get("id")), _int(q.get("since")))
+        if b and not h.can("evidence"):          # uploaded evidence: administrators only
+            b["evidence_count"] = len(b.get("evidence") or [])
+            b["evidence"] = []
         return h._send(200, b) if b else h._send(404, {"error": "no such build"})
     kind = "email" if q.get("kind") == "email" else "system"
     if path == "/api/builder/guide":
@@ -151,6 +156,40 @@ def builder_get(h, path):
             return h._send(200, case_docs.to_html(doc).encode(), "application/octet-stream",
                            {"Content-Disposition": f"attachment; filename=case-register-{day}.html"})
         return h._send(200, reg)
+    if path == "/api/builder/evidence":            # administrators only (privilege "evidence")
+        bid = _int(q.get("id"))
+        if not case_builder.get(bid):
+            return h._send(404, {"error": "no such build"})
+        files = []
+        for p in case_builder.evidence_files(bid):
+            files.append({"name": p.name, "bytes": p.stat().st_size, "sha256": case_builder._sha256(p),
+                          "view": _evidence_kind(p.name)})
+        config_store.audit(h._actor(), "builder", "evidence_list", f"build {bid}", None, None)
+        return h._send(200, {"id": bid, "files": files})
+    if path == "/api/builder/evidence/view":
+        bid, name = _int(q.get("id")), Path(q.get("name") or "").name
+        fp = next((p for p in case_builder.evidence_files(bid) if p.name == name), None)
+        if not fp:
+            return h._send(404, {"error": "no such file"})
+        kind = _evidence_kind(name)
+        config_store.audit(h._actor(), "builder", "evidence_view", f"build {bid}: {name}", None, None)
+        if kind in ("pdf", "image") and fp.stat().st_size <= 64 * 1024 * 1024:
+            ctype = "application/pdf" if kind == "pdf" else {".png": "image/png", ".gif": "image/gif", ".webp": "image/webp",
+                                                              ".bmp": "image/bmp"}.get(fp.suffix.lower(), "image/jpeg")
+            return h._send(200, fp.read_bytes(), ctype, {"Content-Disposition": f"inline; filename*=UTF-8''{quote(name)}"})
+        with open(fp, "rb") as fh:
+            head = fh.read(400_000)
+        if kind == "text" or b"\x00" not in head[:4000]:
+            text = head.decode("utf-8", errors="replace")
+        else:
+            try:
+                import report_digest
+                text = report_digest.read(fp.read_bytes() if fp.stat().st_size < 50 * 1024 * 1024 else head, name, h.cfg)["text"][:400_000]
+            except Exception:  # noqa: BLE001 - binary evidence (EVTX, images of disks, archives): metadata only
+                text = ""
+        return h._send(200, {"name": name, "bytes": fp.stat().st_size, "text": text,
+                             "note": "" if text else "Binary evidence (for example EVTX, an archive or a disk image): "
+                                                     "it is kept on the server and was analysed by the build; there is no text preview."})
     if path == "/api/builder/file":
         bid, doc, fmt = _int(q.get("id")), q.get("doc") or "", q.get("format") or "html"
         p = case_builder.output(bid, doc, fmt)
@@ -160,10 +199,23 @@ def builder_get(h, path):
         stem = re.sub(r"[^\w.-]+", "_", (b.get("title") or f"build-{bid}"))[:80]
         ctype = {"pdf": "application/pdf", "md": "text/markdown; charset=utf-8", "json": "application/json",
                  "html": "application/octet-stream"}[fmt]
-        disp = "inline" if fmt == "pdf" and q.get("inline") == "1" else "attachment"
+        disp = "inline" if fmt in ("pdf", "md") and q.get("inline") == "1" else "attachment"
+        if disp == "inline" and fmt == "md":     # read in the browser as plain text (never rendered as HTML)
+            ctype = "text/plain; charset=utf-8"
         # generated HTML is downloaded, never rendered inside the portal's origin
         return h._send(200, p.read_bytes(), ctype, {"Content-Disposition": f"{disp}; filename*=UTF-8''{quote(f'{stem}_{doc}.{fmt}')}"})
     return h._send(404, {"error": "not found"})
+
+
+def _evidence_kind(name):
+    low = name.lower()
+    if low.endswith(".pdf"):
+        return "pdf"
+    if low.endswith((".png", ".jpg", ".jpeg", ".gif", ".webp", ".bmp")):
+        return "image"
+    if low.endswith((".txt", ".log", ".csv", ".json", ".xml", ".md", ".eml", ".ini", ".cfg", ".conf", ".tsv", ".html", ".htm")):
+        return "text"
+    return "other"
 
 
 def builder_post(h, path, body):

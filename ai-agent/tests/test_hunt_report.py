@@ -91,7 +91,7 @@ class HuntReportTests(Isolated):
 
 
 class HuntReportHttpTests(ServerCase):
-    CFG = {"host": "0.0.0.0", "access_token": "tok-rep-123456"}
+    CFG = {"downloads": "on", "host": "0.0.0.0", "access_token": "tok-rep-123456"}
     AUTH = {"X-Agent-Token": "tok-rep-123456"}
 
     def test_report_and_recommend_routes(self):

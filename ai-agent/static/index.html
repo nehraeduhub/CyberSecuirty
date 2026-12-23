@@ -43,6 +43,7 @@
   .btn.ghost { background: transparent; }
   .btn:disabled { opacity: .5; cursor: not-allowed; }
   .hidden { display: none !important; }
+  body.no-dl a[download]:not(.dl-ok), body.no-dl a.btn[href^="/api/"]:not([target]):not(.dl-ok), body.no-dl [data-dlbtn] { display: none !important; }
   body.nobrand #brandLogo, body.nobrand #brandName, body.nobrand #credit { display: none !important; }
   body.nobrand #appName { font-size: 15px; font-weight: 700; color: inherit; }
 
@@ -539,19 +540,22 @@
     <button data-page="hunt"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5l5.5 5.5M10.5 7.5v6M7.5 10.5h6"/></svg>Threat Hunting</button>
     <button data-page="forensics"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l6 6M8 10.5h5M10.5 8v5"/></svg>Forensics</button>
     <button data-page="caselib"><svg viewBox="0 0 24 24"><path d="M4 4h11l5 5v11H4z"/><path d="M15 4v5h5M8 13h8M8 17h5"/></svg>Case Library</button>
+    <button data-page="library"><svg viewBox="0 0 24 24"><path d="M4 19V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2 2 2 0 0 0 2 2h13"/><path d="M8 7h7M8 11h5"/></svg>Knowledge Library</button>
     <button data-page="builder"><svg viewBox="0 0 24 24"><path d="M3 21h18M6 21V9l6-5 6 5v12"/><path d="M10 21v-6h4v6M9 11h6"/></svg>Case Builder</button>
     <button data-page="history"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 3"/></svg>History</button>
     <div class="nav-sec">Configure</div>
-    <button data-page="trust"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8 12h8M12 8v8"/></svg>Trusted Networks</button>
-    <button data-page="branding"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r="1.5"/><circle cx="12" cy="7.5" r="1.5"/><circle cx="15.5" cy="10" r="1.5"/><path d="M12 21a3 3 0 0 1 0-6h2a2 2 0 0 0 2-2"/></svg>Branding</button>
-    <button data-page="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/></svg>Settings</button>
+    <button data-page="trust" data-admin><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8 12h8M12 8v8"/></svg>Trusted Networks</button>
+    <button data-page="users" data-admin><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/></svg>Users &amp; access</button>
+    <button data-page="branding" data-admin><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r="1.5"/><circle cx="12" cy="7.5" r="1.5"/><circle cx="15.5" cy="10" r="1.5"/><path d="M12 21a3 3 0 0 1 0-6h2a2 2 0 0 0 2-2"/></svg>Branding</button>
+    <button data-page="settings" data-admin><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/></svg>Settings</button>
   </nav>
   <div class="ai-card">
     <div class="row"><span class="dot" id="dot"></span><b id="aiState">Connecting…</b></div>
     <select id="modelSelect" title="AI model"></select>
     <div class="perf" id="perf"></div>
   </div>
-  <div class="credit hidden" id="signedIn" style="padding-bottom:4px">Signed in as <b id="signedUser"></b> ·
+  <div class="credit hidden" id="signedIn" style="padding-bottom:4px">Signed in as <b id="signedUser"></b> <span id="signedRole" class="muted"></span> ·
+    <a href="#" id="myPw" style="color:inherit" class="hidden">Password</a><span id="myPwSep" class="hidden"> ·</span>
     <a href="#" id="signOut" style="color:inherit">Sign out</a> ·
     <a href="#" id="signOutAll" style="color:inherit" title="End every session on every browser">everywhere</a></div>
   <div class="credit" id="credit"></div>
@@ -652,7 +656,7 @@
       <button class="btn" id="mAdd">+ Add device</button>
       <button class="btn" id="mImport">⬆ Import CSV / devices.json</button>
       <input type="file" id="mFile" class="hidden" accept=".csv,.json,.txt">
-      <button class="btn" id="mExport">⬇ CSV</button>
+      <button class="btn" id="mExport" data-dlbtn>⬇ CSV</button>
       <button class="btn" id="mNow">↻ Check now</button>
       <button class="btn" id="mFull">⛶ Full screen</button>
     </div>
@@ -669,7 +673,7 @@
         <div id="mScanRes"></div></div></div>
     <div class="rolebar" id="mRoles"></div>
     <div class="devgrid" id="mGrid"></div>
-    <div class="panel" style="margin-top:18px"><div class="ph"><b>Up / down &amp; service history</b><div class="spacer"></div><span style="font-size:12px;color:#b9c7db">state changes and ports that opened or closed, newest first</span></div>
+    <div class="panel" style="margin-top:18px"><div class="ph"><b>Up / down history</b><div class="spacer"></div><span style="font-size:12px;color:#b9c7db">state changes, newest first</span></div>
       <div id="mEvents"></div></div>
   </section>
   <dialog class="sdlg" id="mDlg"><div class="dh" id="mDlgT">Add device</div>
@@ -813,7 +817,7 @@
         <button class="btn" data-instant="playbook">⚡ Response plan</button>
         <button class="btn" data-instant="block">⚡ Block attackers</button>
         <button class="btn" data-instant="iocs">⚡ IOCs</button>
-        <button class="btn ghost" id="jsonBtn">{ } JSON</button>
+        <button class="btn ghost" id="jsonBtn" data-dlbtn>{ } JSON</button>
       </div>
       <div class="card hidden" id="hadvCard"></div>
       <div class="card hidden" id="incCard"><h2>Correlated incidents <span class="count" id="incCount"></span></h2><div id="incidents"></div></div>
@@ -835,7 +839,7 @@
       <div class="card hidden" id="ingestCard"><h2>Data sources &amp; parsing <span class="count" id="ingestMeta"></span></h2>
         <div style="overflow-x:auto"><table><thead><tr><th>File</th><th>Format</th><th>Probable source</th><th>Events</th><th>Time range (UTC)</th><th>Fields missing</th><th>Problems</th></tr></thead><tbody id="ingest"></tbody></table></div></div>
       <div class="card hidden" id="socCard"><h2>🧰 SOC tool recommendations <span class="count" id="socMeta"></span>
-          <span class="spacer"></span><button class="btn sm" id="socDl">⬇ Download all (Markdown)</button></h2>
+          <span class="spacer"></span><button class="btn sm" id="socDl" data-dlbtn>⬇ Download all (Markdown)</button></h2>
         <p class="muted small" style="margin-top:0">What to configure in SOAR, NDR, EDR/XDR, SIEM, firewall/WAF/DNS, identity and other SOC tools for these findings. Recommendations only: nothing is pushed to or run in another tool. Trusted networks are never in a block list.</p>
         <div id="socTools"></div>
         </div>
@@ -1026,6 +1030,11 @@
           <button class="btn hidden" id="stopBtn">■ Stop</button>
         </div>
         <div class="row muted" style="margin-top:8px;font-size:12px">
+          <label title="The AI answers as this expert">Expert: <select id="chatMode">
+            <option value="">General cyber security</option><option value="soc">SOC analyst</option><option value="hunter">Threat hunter</option>
+            <option value="ir">Incident response planner</option><option value="forensic">Forensic examiner</option><option value="malware">Malware analyst</option>
+            <option value="grc">Policy &amp; compliance (GRC)</option><option value="vapt">VAPT / red team</option></select></label>
+          <label title="Policy, CERT-In, playbooks, frameworks, case reports, digests, log analyses and imported logs"><input type="checkbox" id="useLibrary" checked> Answer from my library</label>
           <label><input type="checkbox" id="useContext" checked> Use current analysis as context</label>
           <span>⚡ = instant local answer · 🤖 = local AI</span>
           <div class="spacer"></div><button class="btn sm ghost" id="clearChat">Clear</button>
@@ -1111,7 +1120,7 @@
 
   <!-- ================= FORENSICS ================= -->
   <section class="page" id="page-forensics">
-    <div class="card" id="forEmpty"><div class="empty">🔎 Run an analysis (or open one from <b>History</b>) to see the forensic view.</div></div>
+    <div class="card" id="forEmpty"><div class="empty">🔎 No analysis is open. Pick stored forensic data below, or run a new analysis.</div></div>
     <div id="forBody" class="hidden">
       <div class="card">
         <h2><span id="forName"></span> <button class="btn sm" id="forMd" style="margin-left:auto">⬇ Forensic guide (Markdown)</button><button class="btn sm brand" id="forPdf">📄 PDF report</button></h2>
@@ -1119,6 +1128,9 @@
       </div>
       <div id="forPanel"></div>
     </div>
+    <div class="card" id="forStore"><h2>🗄️ Stored forensic data <span class="count">everything examined so far, kept on this server</span><span class="spacer"></span><button class="btn sm ghost" id="forStoreRe">↻</button></h2>
+      <div class="seg" id="fsTabs"><button class="active" data-fs="an">Log analyses</button><button data-fs="evtx">EVTX forensic cases</button><button data-fs="build">Case Builder forensic &amp; e-mail reports</button></div>
+      <div id="fsBody" class="tablewrap" style="margin-top:8px"></div></div>
   </section>
 
   <!-- ================= HISTORY ================= -->
@@ -1139,6 +1151,81 @@
       </div>
     </div>
   </section>
+
+  <!-- ================= USERS & ACCESS (admin) ================= -->
+  <section class="page" id="page-library">
+    <div class="note">The AI Analyst answers from everything here: your <b>department policy</b>, <b>CERT-In recommendations</b>, playbooks and
+      frameworks you upload, plus every Case Library report, Case Builder report, Report Digest and stored log analysis, and the imported log events.
+      Policy and CERT-In documents are always checked, so its recommendations follow them. Answers cite their source like <b>[2]</b>. Everything stays on this server.</div>
+    <div class="kgrid" id="lStats" style="margin:12px 0"></div>
+    <div class="grid2" style="grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)">
+      <div class="card">
+        <div class="row" style="align-items:center"><h2 style="margin:0">Documents</h2><div class="spacer"></div>
+          <input id="lQ" placeholder="Filter by title" style="width:180px"></div>
+        <div class="seg" id="lSrc" style="margin:10px 0">
+          <button class="active" data-src="">All</button><button data-src="upload">Uploaded</button><button data-src="pack">Knowledge packs</button>
+          <button data-src="builtin">Built-in playbooks</button><button data-src="case">Case Library</button><button data-src="build" data-evonly>Case Builder</button>
+          <button data-src="digest">Report digests</button><button data-src="analysis">Log analyses</button></div>
+        <div id="lList" class="tablewrap"></div>
+      </div>
+      <div>
+        <div class="card" data-libup>
+          <h2>Add to the library</h2>
+          <div class="row" style="gap:8px;flex-wrap:wrap">
+            <select id="lCat"><option value="policy">Department policy / SOP</option><option value="certin">CERT-In advisory / recommendation</option>
+              <option value="playbook">Playbook / runbook</option><option value="framework">Framework / standard</option><option value="report">Report</option>
+              <option value="log">Log extract</option><option value="other">Other</option></select>
+            <input id="lTitle" placeholder="Title (optional)" style="flex:1;min-width:140px"></div>
+          <label class="drop" id="lDrop" style="display:block;margin-top:10px"><b>Drop documents here</b> or click to choose<br>
+            <span class="muted small">PDF (also scanned), Word, Excel, CSV, text, HTML, images, MITRE ATT&amp;CK / CISA KEV / LOLBAS JSON</span></label>
+          <input type="file" id="lFile" multiple class="hidden">
+          <div class="small muted" id="lUpMsg" style="margin-top:6px"></div>
+        </div>
+        <div class="card">
+          <h2>Search the library</h2>
+          <div class="row"><input id="lSearch" placeholder="e.g. password policy, ransomware containment, T1110" style="flex:1"><button class="btn" id="lGo">Search</button></div>
+          <div id="lHits" style="margin-top:8px"></div>
+        </div>
+        <div class="card" data-adminonly>
+          <h2>Expert knowledge packs <span class="count">administrators · one-time download</span></h2>
+          <p class="small muted" style="margin-top:0">Downloaded once over the internet (or through your proxy), then stored and searched offline.
+            On an air-gapped server, download the file elsewhere and drop it into "Add to the library" — it is recognised automatically.</p>
+          <div id="lPacks"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="page" id="page-users">
+    <div class="note hidden" id="uFirst"></div>
+    <div class="grid2" style="grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)">
+      <div class="card"><div class="row" style="align-items:center"><h2 style="margin:0">Users</h2><div class="spacer"></div><button class="btn primary" id="uNew">+ New user</button></div>
+        <div id="uList" style="margin-top:10px;overflow-x:auto"></div></div>
+      <div class="card"><h2>File downloads</h2>
+        <p class="small muted" style="margin-top:0">Reports, evidence, exports and register files are viewed inside the portal. Choose whether anything may leave as a file.</p>
+        <div class="seg" id="uDl"><button data-dl="off">Off — nobody</button><button data-dl="admin">Administrators only</button><button data-dl="on">Users with “download”</button></div>
+        <p class="small muted">The RDP launcher for Windows is not case data: users with the <b>remote</b> privilege can always get it.</p>
+        <h2 style="margin-top:18px">Roles</h2><div id="uRoles" class="small"></div></div>
+    </div>
+  </section>
+  <dialog class="sdlg" id="uDlg"><div class="dh" id="uDlgT">New user</div>
+    <form method="dialog" id="uForm">
+      <label>User name *<input name="username" required maxlength="48" autocomplete="off" placeholder="e.g. analyst1"></label>
+      <label>Full name<input name="name" maxlength="80" placeholder="e.g. Ravi Kumar"></label>
+      <label>Role<select name="role" id="uRole"></select></label>
+      <label style="flex-direction:row;align-items:center;gap:8px;margin-top:18px"><input type="checkbox" name="disabled"> Account disabled</label>
+      <label class="full">Password <span class="muted small" id="uPwHint"></span><input name="password" type="password" minlength="10" maxlength="1024" autocomplete="new-password"></label>
+      <div class="full"><b class="small">Privileges</b> <span class="muted small">— the role gives the ticked ones; tick or untick to adjust this user</span><div id="uPrivs" class="check-l"></div></div>
+      <div class="foot"><button class="btn ghost" value="cancel" formnovalidate>Cancel</button><button class="btn primary" value="ok">Save user</button></div>
+    </form></dialog>
+
+  <dialog class="sdlg" id="pwDlg"><div class="dh">Change my password</div>
+    <form method="dialog" id="pwForm">
+      <label class="full">Current password<input name="old" type="password" autocomplete="current-password" required></label>
+      <label>New password (min 10)<input name="nw" type="password" minlength="10" autocomplete="new-password" required></label>
+      <label>Repeat new password<input name="nw2" type="password" minlength="10" autocomplete="new-password" required></label>
+      <div class="foot"><button class="btn ghost" value="cancel" formnovalidate>Cancel</button><button class="btn primary" value="ok">Change</button></div>
+    </form></dialog>
 
   <!-- ================= BRANDING ================= -->
   <section class="page" id="page-branding">
@@ -1230,7 +1317,7 @@ document.addEventListener("click", async (e) => {
     body: JSON.stringify({everywhere})});
   location.reload();
 });
-const UI_BUILD = "2026.12.21d";   // must match UI_BUILD in agent.py
+const UI_BUILD = "2026.12.23a";   // must match UI_BUILD in agent.py
 const STALE_MSG = "the portal server is running older code than this page - restart the portal (stop agent.py and start it again, or: sudo systemctl restart <your portal service>) after every update";
 function apiError(path, status, msg) {
   if (status === 404 && msg === "not found" && path.startsWith("/api/")) return new Error("This feature is missing on the server: " + STALE_MSG);
@@ -1259,7 +1346,9 @@ const PAGES = { dashboard: ["SOC Dashboard", "Imported-log security operations a
   chat: ["AI Analyst", "Local, uncensored AI — nothing leaves this machine"],
   report: ["Reports", "Report Digest (any PDF / Word / Excel / image report → conclusion, short and handy report in .docx) and the branded PDF report of the current analysis"], settings: ["Settings", "AI engine and performance"],
   trust: ["Trusted Networks & Assets", "Your networks, ISP addresses and assets - context for the engine and the AI"],
-  branding: ["Branding", "Application name, logo, colours and report labels"],
+  branding: ["Branding", "Application name, logo, colours and report labels (administrators only)"],
+  library: ["Knowledge Library", "Policy, CERT-In guidance, playbooks, frameworks, reports and logs that the AI Analyst answers from"],
+  users: ["Users & access", "Create users, set their role and privileges, and control file downloads (administrators only)"],
   forensics: ["Forensics", "The analysis by attack type: what happened, what each device did, what to do and how to investigate"],
   history: ["History & Learning", "Stored analyses and logs, and what the agent has learned from them"],
   caselib: ["Case Library", "Import case reports (PDF / HTML / DOCX / scanned PDF / images) - the type of crime, attack patterns, ATT&CK techniques and indicators are extracted automatically"],
@@ -1272,6 +1361,8 @@ function showPage(p) {
   if (p === "report") { refreshReportPage(); window.dgOpen && window.dgOpen(); }
   if (p === "trust") loadTrust();
   if (p === "branding") loadBranding();
+  if (p === "users") loadUsers();
+
   if (p === "history") loadHistory();
   if (p === "forensics") loadForensics();
   if (p === "chat") $("#chatInput").focus();
@@ -1294,6 +1385,56 @@ window.name = window.name || "cybersec-main";
 })();
 $("#menuBtn").onclick = () => $("#sidebar").classList.toggle("open");
 
+/* ---------- users & access ---------- */
+let ME = {privileges: []};
+const can = (p) => (ME.privileges || []).includes(p);
+const U = {data: null, editing: null};
+async function loadUsers() {
+  let d; try { d = await api("/api/users"); } catch (e) { $("#uList").innerHTML = `<div class="muted">${esc(e.message)}</div>`; return; }
+  U.data = d;
+  $("#uFirst").classList.toggle("hidden", d.multi_user);
+  $("#uFirst").innerHTML = "<b>No user accounts yet.</b> The portal is opened with the access token (or from this computer). Create the first account as an <b>Administrator</b>: from then on everybody signs in with their own user name and password, and the access token stops working.";
+  $("#uList").innerHTML = d.users.length ? `<table class="stbl"><tr><th>User</th><th>Role</th><th>Privileges</th><th>Last sign-in</th><th></th></tr>${d.users.map((u) => `<tr>
+      <td><b>${esc(u.name)}</b><br><span class="mono small muted">${esc(u.username)}</span>${u.disabled ? ' <span class="pill" style="--c:var(--critical)">disabled</span>' : ""}${u.username === d.me ? ' <span class="pill" style="--c:var(--green)">you</span>' : ""}</td>
+      <td>${esc(u.role_label)}</td><td class="small">${u.privileges.map(esc).join(", ")}</td><td class="small">${u.last_login ? fmtTs(u.last_login) : "never"}</td>
+      <td class="nw"><button class="btn sm" data-uedit="${esc(u.username)}">Edit</button>${u.username === d.me ? "" : ` <button class="btn sm ghost" data-udel="${esc(u.username)}" title="Delete">🗑</button>`}</td></tr>`).join("")}</table>` : '<div class="empty-s">No accounts yet — click <b>+ New user</b>.</div>';
+  $("#uRoles").innerHTML = Object.entries(d.roles).map(([r, ps]) => `<p style="margin:6px 0"><b>${esc(d.role_labels[r])}</b>: ${ps.map(esc).join(", ")}</p>`).join("")
+    + `<p class="muted" style="margin:6px 0"><b>evidence</b> and <b>admin</b> belong to administrators only.</p>`;
+  $$("#uDl [data-dl]").forEach((b) => { b.classList.toggle("active", b.dataset.dl === d.downloads); b.onclick = async () => { try { await api("/api/admin/settings", {downloads: b.dataset.dl}); toast("Download setting saved"); loadUsers(); refreshStatus(); } catch (e) { toast(e.message); } }; });
+  $$("#uList [data-uedit]").forEach((b) => b.onclick = () => editUser(d.users.find((u) => u.username === b.dataset.uedit)));
+  $$("#uList [data-udel]").forEach((b) => b.onclick = async () => { if (!confirm(`Delete the account ${b.dataset.udel}?`)) return; try { await api("/api/users/delete", {username: b.dataset.udel}); toast("User deleted"); loadUsers(); } catch (e) { toast(e.message); } });
+}
+function uPrivBoxes(role, u) {
+  const d = U.data, base = new Set(d.roles[role] || []), have = u && u.role === role ? new Set(u.privileges) : base;
+  $("#uPrivs").innerHTML = Object.entries(d.privileges).map(([k, why]) => { const locked = role === "admin" || k === "view" || (d.admin_only.includes(k) && role !== "admin");
+    return `<label><input type="checkbox" data-priv="${k}" ${have.has(k) ? "checked" : ""} ${locked ? "disabled" : ""}> <span><b>${esc(k)}</b> — ${esc(why)}${d.admin_only.includes(k) ? " <i class='muted'>(administrators only)</i>" : ""}</span></label>`; }).join("");
+}
+function editUser(u) {
+  U.editing = u || null; const f = $("#uForm"), d = U.data;
+  $("#uDlgT").textContent = u ? `Edit ${u.name}` : (d.multi_user ? "New user" : "First account (administrator)");
+  $("#uRole").innerHTML = Object.keys(d.roles).map((r) => `<option value="${r}">${esc(d.role_labels[r])}</option>`).join("");
+  f.username.value = u ? u.username : ""; f.username.readOnly = !!u; f.name.value = u ? u.name : ""; f.role.value = u ? u.role : (d.multi_user ? "analyst" : "admin");
+  f.disabled.checked = !!(u && u.disabled); f.password.value = ""; f.password.required = !u;
+  $("#uPwHint").textContent = u ? "(leave empty to keep it; a new one signs the user out)" : "(at least 10 characters)";
+  uPrivBoxes(f.role.value, u); f.role.onchange = () => uPrivBoxes(f.role.value, null);
+  $("#uDlg").showModal();
+}
+$("#uNew").onclick = () => editUser(null);
+$("#uDlg").addEventListener("close", async () => {
+  if ($("#uDlg").returnValue !== "ok") return;
+  const f = $("#uForm"), role = f.role.value, base = new Set(U.data.roles[role] || []), ticked = new Set($$("#uPrivs [data-priv]:checked").map((c) => c.dataset.priv));
+  const body = {username: f.username.value.trim(), name: f.name.value.trim(), role, disabled: f.disabled.checked, password: f.password.value,
+    extra: [...ticked].filter((p) => !base.has(p)), removed: [...base].filter((p) => !ticked.has(p))};
+  try { const r = await api("/api/users/save", body); toast(r.first ? "First administrator created — sign in with it now" : "User saved", 6000); if (r.first) setTimeout(() => location.reload(), 1500); else loadUsers(); }
+  catch (e) { toast(e.message, 6000); editUser(U.editing); }
+});
+$("#myPw").onclick = (e) => { e.preventDefault(); $("#pwForm").reset(); $("#pwDlg").showModal(); };
+$("#pwDlg").addEventListener("close", async () => {
+  if ($("#pwDlg").returnValue !== "ok") return; const f = $("#pwForm");
+  if (f.nw.value !== f.nw2.value) return toast("The new passwords don't match");
+  try { await api("/api/account/password", {old: f.old.value, new: f.nw.value}); toast("Password changed — sign in again"); setTimeout(() => location.reload(), 1500); } catch (err) { toast(err.message); }
+});
+
 /* ---------- status & settings ---------- */
 function renderStatus(s) {
   status = s;
@@ -1306,7 +1447,14 @@ function renderStatus(s) {
   $("#offBadge").classList.toggle("hidden", !s.offline_mode);
   $("#offBadge").textContent = s.reputation_online ? "🔒 Offline · 🌐 Intel" : "🔒 Offline";
   $("#offBadge").title = s.reputation_online ? "Offline mode: AI runs on this machine / LAN and nothing external is loaded. Exception: threat-intel reputation look-ups of public indicators (outbound HTTPS to the configured sources)." : "Offline mode: no internet look-ups, AI runs on this machine / LAN, nothing leaves the network";
-  $("#signedIn").classList.toggle("hidden", s.login === "none"); $("#signedUser").textContent = s.user || "access token";
+  $("#signedIn").classList.toggle("hidden", s.login === "none"); $("#signedUser").textContent = (s.me && s.me.name) || s.user || "access token";
+  ME = s.me || {privileges: []}; const isAdmin = can("admin");
+  $("#signedRole").textContent = s.me && s.me.multi_user ? `(${{admin: "administrator", analyst: "analyst", viewer: "viewer"}[s.me.role] || s.me.role})` : "";
+  $("#myPw").classList.toggle("hidden", !(s.me && s.me.multi_user)); $("#myPwSep").classList.toggle("hidden", !(s.me && s.me.multi_user));
+  $$("nav button[data-admin]").forEach((b) => b.classList.toggle("hidden", !isAdmin));
+  document.body.classList.toggle("no-dl", !(s.me && s.me.can_download));
+  document.body.classList.toggle("ro", !can("analyse"));
+  const cur = $$(".page.active")[0]; if (!isAdmin && cur && ["users", "branding", "settings", "trust"].includes(cur.id.slice(5))) showPage("dashboard");
   document.body.classList.toggle("nobrand", s.ui_show_branding === false);
   $('nav button[data-page="branding"]').classList.toggle("hidden", !!s.ui_hide_branding_page);
   $("#page-branding").classList.toggle("hidden", !!s.ui_hide_branding_page);
@@ -1788,9 +1936,53 @@ $("#repRows").onclick = async (e) => { const v = e.target.dataset.rep; if (v) { 
 let forData = null, forTab = "diagram";
 const ROLE = {attacker: ["critical", "Attacker"], external: ["high", "External destination"], trusted: ["clean", "Your trusted asset"],
               internal: ["low", "Internal system"], gateway: ["info", "Gateway / VPN"], url: ["medium", "URL / path"]};
+let fsTab = "an";
+const sideDrawer = (t, h) => { $("#sdT").textContent = t; $("#sdB").innerHTML = h; $("#sDrawer").classList.add("open"); };
+$("#fsTabs").onclick = (e) => { const b = e.target.closest("[data-fs]"); if (!b) return; fsTab = b.dataset.fs; $$("#fsTabs button").forEach((x) => x.classList.toggle("active", x === b)); loadForStore(); };
+$("#forStoreRe").onclick = () => loadForStore();
+async function loadForStore() {
+  const el = $("#fsBody"); el.innerHTML = '<span class="spin"></span>';
+  try {
+    if (fsTab === "an") {
+      const h = await api("/api/history"), items = h.items.filter((m) => m.kind !== "host");
+      el.innerHTML = items.length ? `<table class="stbl"><tr><th>When</th><th>Name</th><th class="num">Events</th><th class="num">Findings</th><th>Risk</th><th></th></tr>${items.map((m) =>
+        `<tr><td class="small nw">${esc(m.time.replace("T", " ").replace("Z", ""))}</td><td><b>${esc(m.name)}</b><br><span class="muted small">${esc(KIND[m.kind] || m.kind)}${m.incidents ? ` · ${m.incidents} incident(s)` : ""}</span></td>
+         <td class="num">${(m.events || 0).toLocaleString()}</td><td class="num">${m.findings}</td><td><span class="pill" style="--c:${sevVar(m.risk_level || "info")}">${m.risk_score}</span></td>
+         <td><button class="btn sm primary" data-fsopen="${esc(m.id)}">Open forensics</button></td></tr>`).join("")}</table>` : '<div class="empty-s">No stored analyses yet.</div>';
+      $$("#fsBody [data-fsopen]").forEach((b) => b.onclick = async () => {
+        b.disabled = true; b.innerHTML = '<span class="spin"></span>';
+        try { const t0 = performance.now(), a = await api("/api/history/open", {id: b.dataset.fsopen});
+          sourceName = a.ingestion?.map((i) => i.file).join(", ") || "stored analysis"; $("#fileName").textContent = sourceName;
+          setResult(a, performance.now() - t0); showPage("forensics"); window.scrollTo({top: 0, behavior: "smooth"}); } catch (e) { toast(e.message); b.disabled = false; b.textContent = "Open forensics"; }
+      });
+    } else if (fsTab === "evtx") {
+      const r = await api("/api/forensics/cases");
+      el.innerHTML = r.cases.length ? `<table class="stbl"><tr><th>Created</th><th>Case</th><th>Verdict</th><th class="num">Findings</th><th class="num">Events</th><th>Computers</th><th></th></tr>${r.cases.map((c) =>
+        `<tr><td class="small nw">${esc(c.created)}</td><td><b>${esc(c.name)}</b><br><span class="muted small">${c.files.map((f) => esc(f.name)).join(", ")}</span></td><td><span class="pill" style="--c:${sevVar(c.verdict)}">${esc(c.verdict)}</span></td>
+         <td class="num">${c.findings}</td><td class="num">${(c.events || 0).toLocaleString()}</td><td class="small">${c.computers.map(esc).join(", ")}</td><td><button class="btn sm primary" data-fsevtx="${esc(c.id)}">Open</button></td></tr>`).join("")}</table>`
+        : '<div class="empty-s">No EVTX forensic cases yet (Threat Hunting → EVTX forensics).</div>';
+      $$("#fsBody [data-fsevtx]").forEach((b) => b.onclick = () => { showPage("hunt"); setTimeout(() => { const t = $('[data-p="evtx"]'); if (t) t.click(); window.openEvtxCase && window.openEvtxCase(b.dataset.fsevtx); }, 250); });
+    } else {
+      const r = await api("/api/builder/list"), rows = r.builds.filter((b) => b.status === "done");
+      el.innerHTML = rows.length ? `<table class="stbl"><tr><th>Build</th><th>Title</th><th>Type</th><th></th></tr>${rows.map((b) =>
+        `<tr><td class="nw">#${b.id}</td><td><b>${esc(b.title)}</b><br><span class="muted small">${esc([b.ref, b.system].filter(Boolean).join(" · "))}</span></td>
+         <td class="small">${esc(b.kind === "email" ? "E-mail incident" : "Compromised system")}</td>
+         <td class="nw"><button class="btn sm primary" data-fsb="${b.id}" data-doc="${b.kind === "email" ? "email_report" : "forensic_report"}">👁 Read report</button></td></tr>`).join("")}</table>`
+        : '<div class="empty-s">No finished Case Builder runs yet.</div>';
+      $$("#fsBody [data-fsb]").forEach((b) => b.onclick = async () => {
+        for (const d of [b.dataset.doc, "case_study"]) {
+          const r2 = await fetch(`/api/builder/file?id=${b.dataset.fsb}&doc=${d}&format=md&inline=1`);
+          if (r2.ok) { sideDrawer(`🔬 Build #${b.dataset.fsb} · ${d.replace("_", " ")}`, `<div class="answer">${md(await r2.text())}</div>`); return; }
+        }
+        toast("No readable report for this build");
+      });
+    }
+  } catch (e) { el.innerHTML = `<span class="muted">${esc(e.message)}</span>`; }
+}
 async function loadForensics() {
   const has = analysis && analysis.analysis_id && analysis.findings && analysis.kind !== "host";
   $("#forEmpty").classList.toggle("hidden", !!has); $("#forBody").classList.toggle("hidden", !has);
+  loadForStore();
   if (!has) return;
   try { forData = await api("/api/forensics", {analysis_id: analysis.analysis_id}); } catch (e) { toast("Error: " + e.message); return; }
   $("#forName").textContent = `${forData.name || sourceName || "Current analysis"} · ${analysis.findings.length} findings`;
@@ -2020,6 +2212,7 @@ async function send(text, investigate = false) {
   try {
     const r = await fetch("/api/chat", {method: "POST", headers: {"Content-Type": "application/json"}, signal: controller.signal,
       body: JSON.stringify({messages: chat, investigate, use_context: $("#useContext").checked || investigate,
+        mode: $("#chatMode").value, use_library: $("#useLibrary").checked,
         analysis_id: analysis?.analysis_id, analysis: analysis?.analysis_id ? null : (($("#useContext").checked || investigate) ? analysis : null)})});
     if (r.status === 401) { location.reload(); return; }
     const reader = r.body.getReader(), dec = new TextDecoder();
@@ -2051,7 +2244,16 @@ $("#quick").onclick = (e) => {
 $("#clearChat").onclick = () => { chat = []; welcome(); };
 
 /* ---------- reports ---------- */
+const DL_OFF = "File downloads are turned off on this portal — view it here instead (an administrator can change this under Users & access).";
+const dlOk = () => !document.body.classList.contains("no-dl");
+document.addEventListener("click", (e) => {
+  const a = e.target.closest && e.target.closest("a[href]");
+  if (!a || dlOk() || a.classList.contains("dl-ok") || a.target === "_blank") return;
+  const h = a.getAttribute("href") || "";
+  if (a.hasAttribute("download") || (h.startsWith("/api/") && /file|export|report|register|guide/.test(h))) { e.preventDefault(); toast(DL_OFF, 6000); }
+}, true);
 function download(name, content, type) {
+  if (!dlOk()) { toast(DL_OFF, 6000); return; }
   const a = document.createElement("a");
   a.href = URL.createObjectURL(content instanceof Blob ? content : new Blob([content], {type})); a.download = name; a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
@@ -2424,6 +2626,7 @@ $("#q").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKe
 $("#helpBtn").onclick = () => $("#help").classList.toggle("hidden");
 $("#exportQ").onclick = () => {
   const p = new URLSearchParams({q: $("#q").value, from: $("#tFrom").value, to: $("#tTo").value});
+  if (!dlOk()) return toast(DL_OFF, 6000);
   location.href = "/api/hunt/export?" + p.toString();
 };
 $("#saveQ").onclick = async () => {
@@ -2630,6 +2833,7 @@ async function pollCases() {
   if (finished.length) { await loaders.evtx(); const j = caseJobs[finished[0]]; if (j.case) openCase(j.case.id); }
   if (Object.values(caseJobs).some((j) => j.status === "running")) setTimeout(pollCases, 2000);
 }
+window.openEvtxCase = (id) => openCase(id);
 loaders.evtx = async () => {
   const r = await api("/api/forensics/cases");
   $("#cases").innerHTML = r.cases.length ? r.cases.map((c) => `<tr><td class="mono small">${esc(c.created)}</td><td><b>${esc(c.name)}</b><div class="small muted">${c.files.map((f) => esc(f.name)).join(", ")}</div></td>
@@ -3012,18 +3216,100 @@ async function openCase(id) {
   $$("#sdB [data-alert]").forEach((r) => r.onclick = () => openAlert(r.dataset.alert));
 }
 
+/* ================= KNOWLEDGE LIBRARY ================= */
+const L = {src: "", q: ""};
+const LCAT = {policy: "Policy / SOP", certin: "CERT-In", playbook: "Playbook", framework: "Framework", report: "Report", log: "Log", other: "Other"};
+const LSRC = {upload: "Uploaded", pack: "Knowledge pack", builtin: "Built-in", case: "Case Library", build: "Case Builder", digest: "Report digest", analysis: "Log analysis"};
+$$("#lSrc [data-src]").forEach((b) => b.onclick = () => { $$("#lSrc button").forEach((x) => x.classList.toggle("active", x === b)); L.src = b.dataset.src; loadLibDocs(); });
+let lqT; $("#lQ").oninput = (e) => { clearTimeout(lqT); lqT = setTimeout(() => { L.q = e.target.value.trim(); loadLibDocs(); }, 250); };
+const lZone = $("#lDrop"), lUpload = async (files) => {
+  let ok = 0;
+  for (const f of files) {
+    $("#lUpMsg").innerHTML = `<span class="spin"></span> reading ${esc(f.name)}…`;
+    try {
+      const r = await fetch(`/api/upload/library?name=${encodeURIComponent(f.name)}&category=${$("#lCat").value}&title=${encodeURIComponent(files.length === 1 ? $("#lTitle").value : "")}`,
+        {method: "POST", headers: {"Content-Type": "application/octet-stream"}, body: f});
+      const j = await r.json(); if (!r.ok) throw new Error(j.error || r.statusText); ok++;
+    } catch (e) { toast(`${f.name}: ${e.message}`, 7000); }
+  }
+  $("#lUpMsg").textContent = ok ? `${ok} document(s) added and indexed.` : ""; $("#lTitle").value = "";
+  loadLibrary();
+};
+lZone.onclick = (e) => { e.preventDefault(); $("#lFile").click(); };
+$("#lFile").onchange = (e) => { const fs = [...e.target.files]; e.target.value = ""; if (fs.length) lUpload(fs); };
+lZone.ondragover = (e) => { e.preventDefault(); lZone.classList.add("over"); };
+lZone.ondragleave = () => lZone.classList.remove("over");
+lZone.ondrop = (e) => { e.preventDefault(); lZone.classList.remove("over"); if (e.dataTransfer.files.length) lUpload([...e.dataTransfer.files]); };
+$("#lGo").onclick = async () => {
+  const q = $("#lSearch").value.trim(); if (!q) return;
+  try {
+    const r = await api("/api/library/search?q=" + encodeURIComponent(q));
+    $("#lHits").innerHTML = r.hits.length ? r.hits.map((h) => `<div class="act-l click" data-lkey="${esc(h.key)}"><b>${esc(h.title)}</b> <span class="tag">${esc(LCAT[h.category] || h.category)}</span><br><span class="small">${esc(h.text.slice(0, 320))}…</span></div>`).join("") : '<span class="muted">Nothing matched.</span>';
+    $$("#lHits [data-lkey]").forEach((x) => x.onclick = () => openLibDoc(x.dataset.lkey));
+  } catch (e) { toast(e.message); }
+};
+$("#lSearch").onkeydown = (e) => { if (e.key === "Enter") $("#lGo").click(); };
+async function loadLibrary() {
+  $$("[data-libup]").forEach((x) => x.classList.toggle("hidden", !can("library")));
+  $$("[data-adminonly]").forEach((x) => x.classList.toggle("hidden", !can("admin")));
+  $$("#lSrc [data-evonly]").forEach((x) => x.classList.toggle("hidden", !can("evidence")));
+  try {
+    const st = await api("/api/library/stats"), by = st.by_source || {};
+    const n = (k) => (by[k] || {}).docs || 0;
+    $("#lStats").innerHTML = [["Policy & CERT-In", (st.by_category.policy || 0) + (st.by_category.certin || 0), "documents", "var(--critical)"],
+      ["Uploaded", n("upload"), "documents", "var(--accent)"], ["Knowledge packs", n("pack"), `of ${st.packs.length}`, "var(--orange)"],
+      ["Case reports", n("case") + n("digest") + n("build"), "searchable", "var(--high)"], ["Log analyses", n("analysis"), "searchable", "var(--green)"]]
+      .map(([k, v, s, c]) => `<div class="kpi" style="border-top:3px solid ${c}"><div class="label">${k}</div><div class="value">${fmtN(v)}</div><div class="muted small">${s}</div></div>`).join("");
+    const jobs = st.pack_jobs || {};
+    $("#lPacks").innerHTML = `<table class="stbl">${st.packs.map((p) => { const j = jobs[p.id] || {};
+      return `<tr><td><b>${esc(p.title)}</b><br><span class="muted small">${esc(p.size)} · ${p.installed ? "✔ installed" : "not installed"}${j.state === "error" ? ` · <span style="color:var(--critical)">${esc(j.error)}</span>` : ""}</span></td>
+        <td class="nw">${j.state === "running" ? '<span class="spin"></span> downloading' : `<button class="btn sm" data-pack="${esc(p.id)}">${p.installed ? "Update" : "Download"}</button>`}</td></tr>`; }).join("")}</table>
+      <p class="small muted">Sites used: ${st.pack_hosts.map(esc).join(", ")} (see the firewall sheet).</p>`;
+    $$("#lPacks [data-pack]").forEach((b) => b.onclick = async () => { try { await api("/api/library/packs/download", {id: b.dataset.pack}); toast("Downloading in the background…"); loadLibrary(); } catch (e) { toast(e.message, 7000); } });
+    if (Object.values(jobs).some((j) => j.state === "running")) setTimeout(() => active === "library" && loadLibrary(), 4000);
+  } catch (e) { $("#lStats").innerHTML = `<span class="muted">${esc(e.message)}</span>`; }
+  loadLibDocs();
+}
+async function loadLibDocs() {
+  try {
+    const r = await api(`/api/library/list?source=${L.src}&q=${encodeURIComponent(L.q)}`);
+    $("#lList").innerHTML = r.docs.length ? `<table class="stbl"><tr><th>Title</th><th>Type</th><th>Source</th><th class="num">Parts</th><th>Added</th><th></th></tr>${r.docs.slice(0, 500).map((d) =>
+      `<tr><td class="click" data-lkey="${esc(d.key)}"><b>${esc(d.title)}</b>${d.name ? `<br><span class="muted small">${esc(d.name)}</span>` : ""}</td><td><span class="tag">${esc(LCAT[d.category] || d.category)}</span></td>
+       <td class="small">${esc(LSRC[d.source] || d.source)}</td><td class="num">${fmtN(d.chunks)}</td><td class="small nw">${esc((d.added || "").slice(0, 10))}</td>
+       <td class="nw">${["upload", "pack"].includes(d.source) && can("library") ? `${d.source === "upload" ? `<select data-lcat="${esc(d.key)}" class="sm">${Object.entries(LCAT).map(([k, v]) => `<option value="${k}" ${k === d.category ? "selected" : ""}>${v}</option>`).join("")}</select>` : ""} <button class="btn sm ghost" data-ldel="${esc(d.key)}" title="Remove">✕</button>` : ""}</td></tr>`).join("")}</table>`
+      : '<div class="empty-s">Nothing here yet. Upload your department policy and CERT-In recommendations first.</div>';
+    $$("#lList [data-lkey]").forEach((x) => x.onclick = () => openLibDoc(x.dataset.lkey));
+    $$("#lList [data-lcat]").forEach((x) => x.onchange = async () => { try { await api("/api/library/update", {key: x.dataset.lcat, category: x.value}); toast("Type changed"); } catch (e) { toast(e.message); } });
+    $$("#lList [data-ldel]").forEach((x) => x.onclick = async () => { if (!confirm("Remove this document from the library?")) return; try { await api("/api/library/delete", {key: x.dataset.ldel}); toast("Removed"); loadLibrary(); } catch (e) { toast(e.message); } });
+  } catch (e) { $("#lList").innerHTML = `<span class="muted">${esc(e.message)}</span>`; }
+}
+async function openLibDoc(key) {
+  try { const d = await api("/api/library/doc?key=" + encodeURIComponent(key));
+    drawer(`📖 ${d.title}`, `<div class="row"><span class="tag">${esc(LCAT[d.category] || d.category)}</span> <span class="muted small">${esc(LSRC[d.source] || d.source)}</span></div><pre class="small" style="white-space:pre-wrap;margin-top:10px">${esc(d.text)}</pre>`);
+  } catch (e) { toast(e.message); }
+}
+async function viewEvidence(bid, name) {
+  const url = `/api/builder/evidence/view?id=${bid}&name=${encodeURIComponent(name)}`;
+  if (/\.(pdf|png|jpe?g|gif|webp|bmp)$/i.test(name)) {
+    drawer(`🔒 ${name}`, /\.pdf$/i.test(name) ? `<iframe src="${url}" style="width:100%;height:80vh;border:0;background:#fff" title="${esc(name)}"></iframe>` : `<img src="${url}" alt="${esc(name)}" style="max-width:100%">`);
+    return;
+  }
+  try { const d = await api(url);
+    drawer(`🔒 ${name}`, `<div class="muted small">${bSize(d.bytes)} · viewed inside the portal (no download) · this view is recorded in the audit log</div>
+      ${d.text ? `<pre class="small" style="white-space:pre-wrap;margin-top:10px">${esc(d.text)}</pre>` : `<p>${esc(d.note)}</p>`}`);
+  } catch (e) { toast(e.message); }
+}
+
 /* ================= SYSTEMS MONITOR ================= */
 const M = {filter: "", cat: "", q: "", data: null, editing: null};
 $$("#mFilter button").forEach((b) => b.onclick = () => { $$("#mFilter button").forEach((x) => x.classList.toggle("active", x === b)); M.filter = b.dataset.f; renderDevices(); });
 $("#mCat").onchange = (e) => { M.cat = e.target.value; renderDevices(); };
 $("#mQ").oninput = (e) => { M.q = e.target.value.trim().toLowerCase(); renderDevices(); };
-$("#mNow").onclick = async () => { $("#mNow").disabled = true; try { const r = await api("/api/monitor/check", {}); const sv = await api("/api/monitor/services", {}).catch(() => ({})); toast(`Checked ${r.checked} devices${sv.started ? " · open services are being re-scanned in the background" : ""}`); await loadSystems(); if (sv.started) setTimeout(loadSystems, 8000); } catch (e) { toast(e.message); } $("#mNow").disabled = false; };
-const RDPL = {get on() { try { return localStorage.getItem("tg_rdp_launcher") === "1"; } catch (e) { return false; } },
-  set on(v) { try { localStorage.setItem("tg_rdp_launcher", v ? "1" : "0"); } catch (e) { /* ignore */ } }};
+$("#mNow").onclick = async () => { $("#mNow").disabled = true; try { const r = await api("/api/monitor/check", {}); toast(`Checked ${r.checked} devices`); await loadSystems(); } catch (e) { toast(e.message); } $("#mNow").disabled = false; };
 const devTitle = (x) => x.label || x.name || x.ip;
-const agoS = (ts) => { if (!ts) return ""; const s = Math.max(0, Math.round(Date.now() / 1000 - ts)); return s < 60 ? "just now" : fmtDur(s).split(" ")[0] + " ago"; };
+
 $("#mFull").onclick = () => { const el = $("#page-systems"); document.fullscreenElement ? document.exitFullscreen() : el.requestFullscreen && el.requestFullscreen().catch(() => toast("Full screen is not allowed here")); };
-$("#mExport").onclick = () => { location.href = "/api/monitor/export"; };
+$("#mExport").onclick = () => { if (!dlOk()) return toast(DL_OFF, 6000); location.href = "/api/monitor/export"; };
 $("#mImport").onclick = () => $("#mFile").click();
 $("#mFile").onchange = async (e) => {
   const f = e.target.files[0]; e.target.value = ""; if (!f) return;
@@ -3113,11 +3399,9 @@ const svcChange = (dt) => { dt = dt || {}; const f = (arr, c, sign) => (arr || [
 async function loadSystems() {
   let d; try { d = await api("/api/monitor/status"); } catch (e) { return; }
   M.data = d; const s = d.summary;
-  const nSvc = d.devices.reduce((n, x) => n + (x.services || []).length, 0), nNew = d.devices.reduce((n, x) => n + (x.services || []).filter((p) => p.new).length, 0);
-  $("#mSum").innerHTML = [["Machines", s.total, "var(--brand-hi)"], ["Up", s.up, "var(--clean)"], ["Down", s.down, "var(--critical)"], ["Unknown", s.unknown, "var(--info)"], ["Open services", nSvc, nNew ? "var(--orange)" : "var(--medium)", nNew ? `${nNew} new` : ""]].map(([l, v, c, sub]) => `<div class="sb"><span class="sdot ${l === "Down" && v ? "down" : ""}" style="--c:${c}"></span><div><div class="v">${fmtN(v)}</div><div class="l">${l}${sub ? ` · <span style="color:var(--orange)">${sub}</span>` : ""}</div></div></div>`).join("")
-    + `<div class="sb" style="flex:2.4;min-width:260px"><div style="font-size:12.5px;color:var(--ink2);line-height:1.55">${d.enabled ? `Checks every <b>${d.interval || 15} s</b> by ${d.ping ? "ICMP ping, then TCP" : "TCP connect (ping not installed)"}${d.last_round ? ` · last round ${new Date(d.last_round * 1000).toLocaleTimeString()} (${d.round_ms} ms)` : ""}` : "<b>Monitoring is off</b> (monitor_enabled)"}${d.services_busy ? " · <b>scanning open services…</b>" : ""}<br>SSH: ${d.ssh.enabled ? `browser terminal · ${d.ssh.sessions.length} open session(s)` : esc(d.ssh.reason || "off")}
-      ${d.rdp && d.rdp.enabled ? `<div class="rdpbar" style="margin-top:4px"><label title="Needs the one-time RDP launcher on this Windows PC"><input type="checkbox" id="mRdpL" ${RDPL.on ? "checked" : ""}> RDP button opens mstsc directly</label><a href="/api/monitor/rdp/launcher" download title="One-time install for this Windows user, no admin rights. Registers tgrdp:// so the RDP button opens Remote Desktop with the IP filled in.">⬇ RDP launcher for Windows</a></div>` : "<br>RDP: off (rdp_enabled)"}</div></div>`;
-  const rl = $("#mRdpL"); if (rl) rl.onchange = () => { RDPL.on = rl.checked; toast(rl.checked ? "RDP opens mstsc directly. If nothing happens, run the RDP launcher once on this PC." : "RDP downloads a .rdp file", 5000); };
+  $("#mSum").innerHTML = [["Machines", s.total, "var(--brand-hi)"], ["Up", s.up, "var(--clean)"], ["Down", s.down, "var(--critical)"], ["Unknown", s.unknown, "var(--info)"]].map(([l, v, c, sub]) => `<div class="sb"><span class="sdot ${l === "Down" && v ? "down" : ""}" style="--c:${c}"></span><div><div class="v">${fmtN(v)}</div><div class="l">${l}${sub ? ` · <span style="color:var(--orange)">${sub}</span>` : ""}</div></div></div>`).join("")
+    + `<div class="sb" style="flex:2.4;min-width:260px"><div style="font-size:12.5px;color:var(--ink2);line-height:1.55">${d.enabled ? `Checks every <b>${d.interval || 15} s</b> by ${d.ping ? "ICMP ping, then TCP" : "TCP connect (ping not installed)"}${d.last_round ? ` · last round ${new Date(d.last_round * 1000).toLocaleTimeString()} (${d.round_ms} ms)` : ""}` : "<b>Monitoring is off</b> (monitor_enabled)"}<br>SSH: ${d.ssh.enabled ? `browser terminal · ${d.ssh.sessions.length} open session(s)` : esc(d.ssh.reason || "off")}
+      ${d.rdp && d.rdp.enabled ? `<div class="rdpbar" style="margin-top:4px">🖥 RDP opens Remote Desktop (mstsc) with the IP filled in · first time on a PC: <a href="/api/monitor/rdp/launcher" class="dl-ok" download title="One-time install for this Windows user, no admin rights. Registers tgrdp:// so the RDP button starts mstsc.">install the RDP launcher</a></div>` : "<br>RDP: off (rdp_enabled)"}</div></div>`;
   const cats = [...new Set(d.devices.map((x) => x.category))].sort();
   if ($("#mCat").options.length - 1 !== cats.length) $("#mCat").innerHTML = `<option value="">All categories</option>` + cats.map((c) => `<option ${c === M.cat ? "selected" : ""}>${esc(c)}</option>`).join("");
   const roles = {};
@@ -3143,9 +3427,7 @@ function renderDevices() {
       <div class="tags">${x.critical ? '<span class="crit">CRITICAL</span>' : ""}<span class="rp">${esc(x.role || x.category)}</span>${place.map((p) => `<span title="${esc(p)}">${esc(p)}</span>`).join("")}</div>
       <div class="stats"><div><small>${x.status === "down" ? "Down for" : "Up for"}</small><b ${x.status === "down" ? 'style="color:var(--critical)"' : ""}>${x.for_s != null && x.status !== "unknown" ? fmtDur(x.for_s) : "—"}</b></div><div><small>Latency</small><b>${x.status === "up" && x.rtt_ms != null ? x.rtt_ms + " ms" : "—"}</b></div><div><small>Availability</small><b>${x.availability != null ? x.availability + "%" : "—"}</b></div></div>
       <div class="spark" title="last ${x.spark.length} checks">${x.spark.map((v) => `<i class="${v ? "" : "d"}"></i>`).join("")}</div>
-      <div class="svc"><div class="sh">Open services${x.services_ts ? `<span class="when">· ${agoS(x.services_ts)}</span>` : ""}<button data-svc="${x.id}" title="Scan the common service ports on ${esc(x.ip)} now">↻ Scan</button></div>
-        <div class="chipz">${sv.length ? sv.map((p) => `<span class="svchip ${p.port === (x.rdp_port || 3389) ? "rdp" : ""} ${p.new ? "new" : ""}" title="${esc(p.name)} on TCP ${p.port}${p.new ? " — newly opened since the previous scan" : ""}">${esc(p.name)}<i>${p.port}</i></span>`).join("") : `<span class="muted small">${x.services_ts ? "No common service port open" : "Not scanned yet — click ↻ Scan"}</span>`}</div></div>
-      <div class="btns">${canRdp ? `<button class="btn sm brand" data-rdp="${x.id}" title="Remote Desktop to ${esc(x.ip)}:${x.rdp_port || 3389}${RDPL.on ? " — opens mstsc with the address filled in" : " — downloads a .rdp file (tick 'opens mstsc directly' above to launch it straight away)"}; you type the password there">🖥 RDP</button>` : ""}${canSsh ? `<button class="btn sm brand" data-ssh="${x.id}">&gt;_ SSH</button>` : ""}<span class="sp"></span><button class="btn sm" data-edit="${x.id}">✎ Edit</button><button class="btn sm ghost ib" data-del="${x.id}" title="Remove" aria-label="Remove ${esc(devTitle(x))}">🗑</button></div></div>`; }).join("")
+      <div class="btns">${canRdp ? `<button class="btn sm brand" data-rdp="${x.id}" title="Remote Desktop: opens mstsc to ${esc(x.ip)}${(x.rdp_port || 3389) != 3389 ? ":" + x.rdp_port : ""} — you type the password there">🖥 RDP</button>` : ""}${canSsh ? `<button class="btn sm brand" data-ssh="${x.id}">&gt;_ SSH</button>` : ""}<span class="sp"></span><button class="btn sm" data-edit="${x.id}">✎ Edit</button><button class="btn sm ghost ib" data-del="${x.id}" title="Remove" aria-label="Remove ${esc(devTitle(x))}">🗑</button></div></div>`; }).join("")
     : `<div class="empty-s" style="grid-column:1/-1">${d.devices.length ? "No devices match the filter." : "No devices yet. <b>+ Add device</b> or <b>Import</b> a CSV (header: ip,name,label,category,role,location,access,rdp_user,ssh_user) or the DC-kit devices.json."}</div>`;
   $$("#mGrid [data-rdp]").forEach((b) => b.onclick = async () => {
     const id = b.dataset.rdp, x = d.devices.find((y) => String(y.id) === id);
@@ -3153,19 +3435,11 @@ function renderDevices() {
     try {
       const c = await api(`/api/monitor/rdp/check?id=${encodeURIComponent(id)}`);
       if (!c.open && !confirm(`RDP port ${c.port} on ${c.ip} is ${c.state === "closed" ? "closed (the host refused it — is Remote Desktop enabled?)" : "not answering from the portal (filtered by a firewall, or the host is down)"}.\nOpen Remote Desktop anyway?`)) return;
-      if (RDPL.on && c.uri) {
-        location.href = c.uri;
-        toast(`Opening mstsc to ${devTitle(x)} (${x.ip}) — enter the password in the Remote Desktop window. Nothing opened? Run "RDP launcher for Windows" once on this PC.`, 7000);
-      } else {
-        const a = document.createElement("a"); a.href = `/api/monitor/rdp?id=${encodeURIComponent(id)}`; a.download = ""; document.body.appendChild(a); a.click(); a.remove();
-        toast(`Downloaded a .rdp file for ${devTitle(x)} — open it to start Remote Desktop`, 5000);
-      }
+      const cmd = `mstsc /v:${c.ip.includes(":") ? "[" + c.ip + "]" : c.ip}${c.port != 3389 ? ":" + c.port : ""}`;
+      try { await navigator.clipboard.writeText(cmd); } catch (e) { /* clipboard needs https or localhost */ }
+      location.href = c.uri;
+      toast(`Opening Remote Desktop to ${devTitle(x)} (${x.ip}) — click Connect / OK and type the password. Nothing opened? Install the RDP launcher once on this PC, or press Win+R and paste: ${cmd}`, 9000);
     } catch (e) { toast(e.message); } finally { b.disabled = false; }
-  });
-  $$("#mGrid [data-svc]").forEach((b) => b.onclick = async () => {
-    b.disabled = true; b.textContent = "scanning…";
-    try { const r = await api("/api/monitor/services", {id: b.dataset.svc}); toast(r.answered ? `${r.open.length} open service(s): ${r.open.map((p) => p.name + " " + p.port).join(", ") || "none"}` : "The machine did not answer on any port", 5000); await loadSystems(); }
-    catch (e) { toast(e.message); b.disabled = false; b.textContent = "↻ Scan"; }
   });
   $$("#mGrid [data-ssh]").forEach((b) => b.onclick = () => { const w = window.open("/ssh?device=" + encodeURIComponent(b.dataset.ssh), "_blank", "noopener"); if (!w) location.href = "/ssh?device=" + encodeURIComponent(b.dataset.ssh); });
   $$("#mGrid [data-edit]").forEach((b) => b.onclick = () => editDevice(d.devices.find((x) => String(x.id) === b.dataset.edit)));
@@ -3260,6 +3534,10 @@ async function openCaseReport(id) {
     <h3>ATT&amp;CK techniques (${(c.techniques || []).length})</h3>${(c.techniques || []).length ? `<table class="stbl"><tr><th>ID</th><th>Technique</th><th>Tactic</th><th>Source</th></tr>${c.techniques.map((t) => `<tr><td class="mono">${esc(t.id)}</td><td>${esc(t.name)}</td><td>${esc(t.tactic)}</td><td>${t.source === "report" ? "in report" : '<span class="muted">inferred</span>'}</td></tr>`).join("")}</table>` : '<span class="muted">None</span>'}
     <h3>Attack patterns</h3>${(c.patterns || []).length ? c.patterns.map((p) => `<div style="margin:6px 0"><b>${esc(p.name)}</b> ${p.technique ? `<span class="ent">${esc(p.technique)}</span>` : ""}<br><span class="muted" style="font-size:12px">${esc(p.evidence)}</span></div>`).join("") : '<span class="muted">None</span>'}
     <h3>Security weaknesses</h3>${(c.weaknesses || []).length ? c.weaknesses.map((p) => `<div style="margin:6px 0"><b>⚠️ ${esc(p.name)}</b><br><span class="muted" style="font-size:12px">${esc(p.evidence)}</span></div>`).join("") : '<span class="muted">None</span>'}
+    <div class="panel" style="margin:0 0 12px"><div class="ph"><b>💬 Ask this case</b><div class="spacer"></div><span class="small muted">answers from this report${(c.origin || {}).build ? " and its uploaded evidence" : ""}, plus policy / CERT-In</span></div>
+      <div class="pb"><div class="row" style="flex-wrap:nowrap"><input id="caQ" placeholder="e.g. How did the attacker get in? Which accounts were used? What does our policy say?" style="flex:1"><button class="btn primary" id="caGo">Ask</button></div>
+      <div class="chips" style="margin-top:6px">${["Summarise this case in 5 lines", "What was the entry point and timeline?", "Which indicators should we block?", "What does our policy and CERT-In require for this case?"].map((q) => `<button class="chip" data-caq="${esc(q)}">${esc(q)}</button>`).join("")}</div>
+      <div id="caOut" class="small" style="margin-top:8px"></div></div></div>
     <h3>Indicators of compromise (${ind.length})</h3><p class="small muted" style="margin:0 0 6px">Ticked IPs, domains, URLs and hashes go to the hunting IoC feed: every log import is checked against them and a match raises an alert. Private and trusted addresses are never used as indicators.</p>${etable(ind, true)}
     <h3>Affected assets and accounts (${assets.length})</h3>${etable(assets, false)}
     ${ment.length ? `<details><summary class="small">Also mentioned (${ment.length}) — not treated as indicators</summary>${etable(ment, true)}</details>` : ""}
@@ -3273,6 +3551,20 @@ async function openCaseReport(id) {
   $("#crCrime").onchange = () => upd({crime_type: $("#crCrime").value}, "Type of crime updated");
   $("#crSev").onchange = () => upd({severity: $("#crSev").value}, "Severity updated");
   $("#crSave").onclick = () => upd({notes: $("#crNotes").value}, "Notes saved");
+  const ask = async (q) => {
+    q = (q || $("#caQ").value).trim(); if (!q) return; $("#caQ").value = q;
+    const o = $("#caOut"); o.innerHTML = '<span class="spin"></span> reading the case…'; $("#caGo").disabled = true;
+    try {
+      const r = await fetch("/api/cases/ask", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({id: c.id, question: q})});
+      if (!r.ok) { const j = await r.json().catch(() => ({})); throw new Error(j.error || r.statusText); }
+      const rd = r.body.getReader(), dec = new TextDecoder(); let t = "";
+      for (;;) { const {done, value} = await rd.read(); if (done) break; t += dec.decode(value, {stream: true}); o.innerHTML = md(t); }
+    } catch (e) { o.innerHTML = `<span class="muted">${esc(e.message)}</span>`; }
+    $("#caGo").disabled = false;
+  };
+  $("#caGo").onclick = () => ask();
+  $("#caQ").onkeydown = (e) => { if (e.key === "Enter") ask(); };
+  $$("#sdB [data-caq]").forEach((b) => b.onclick = () => ask(b.dataset.caq));
   $$("#sdB [data-eh]").forEach((b) => b.onchange = () => upd({entity_hunt: {[b.dataset.eh]: b.checked}}, b.checked ? "Added to the hunting IoC feed" : "Removed from the hunting IoC feed"));
   $$("#sdB [data-case-rep]").forEach((r) => r.onclick = () => openCaseReport(r.dataset.caseRep));
   $("#crDel").onclick = async () => { if (!confirm(`Delete case #${c.id} and its stored report?`)) return; try { await api("/api/cases/delete", {id: c.id}); $("#sDrawer").classList.remove("open"); toast("Case deleted"); loadCaseLib(); } catch (e) { toast("Error: " + e.message); } };
@@ -3464,7 +3756,8 @@ function renderBuild(b) {
   const st = b.summary || {};
   const out = (doc, label) => `<div class="row" style="gap:6px;align-items:center;flex-wrap:wrap"><b style="min-width:130px">${label}</b>
       ${["pdf", "html", "md"].filter((f) => b.outputs.includes(`${doc}.${f}`)).map((f) => `<a class="btn sm ${f === "pdf" ? "primary" : ""}" href="/api/builder/file?id=${b.id}&doc=${doc}&format=${f}" download>⬇ ${f.toUpperCase()}</a>`).join("")}
-      ${b.outputs.includes(doc + ".pdf") ? `<a class="btn sm" href="/api/builder/file?id=${b.id}&doc=${doc}&format=pdf&inline=1" target="_blank" rel="noopener">👁 View</a>` : ""}</div>`;
+      ${b.outputs.includes(doc + ".pdf") ? `<a class="btn sm" href="/api/builder/file?id=${b.id}&doc=${doc}&format=pdf&inline=1" target="_blank" rel="noopener">👁 View</a>`
+        : b.outputs.includes(doc + ".md") ? `<a class="btn sm" href="/api/builder/file?id=${b.id}&doc=${doc}&format=md&inline=1" target="_blank" rel="noopener">👁 Read</a>` : ""}</div>`;
   $("#bDetail").dataset.id = b.id;
   $("#bDetail").innerHTML = `<div class="panel"><div class="ph"><b>${b.kind === "email" ? "✉️" : "🖥️"} <span class="mono">${esc(b.reg_no || "#" + b.id)}</span> · ${esc(b.title)}</b> ${bPill(b.status)}<div class="spacer"></div>
       ${live(b.status) ? '<button class="btn sm" id="bCancel">■ Cancel</button>' : ""}
@@ -3487,14 +3780,16 @@ function renderBuild(b) {
         <div id="bGaps"></div>` : ""}
       <h3 style="margin:14px 0 6px;font-size:14px">What the backend is doing</h3>
       <div class="bconsole" id="bCon" aria-live="polite"></div>
-      <details style="margin-top:10px"><summary class="small" style="cursor:pointer">Evidence files (${b.evidence.length})</summary>
-        <table class="stbl">${b.evidence.map((e) => `<tr><td>${iconFor(e.name)}</td><td class="mono" style="word-break:break-all">${esc(e.name)}</td><td class="num">${bSize(e.bytes)}</td></tr>`).join("")}</table></details>
+      ${can("evidence") ? `<details style="margin-top:10px"><summary class="small" style="cursor:pointer">🔒 Uploaded evidence (${b.evidence.length}) · kept on the server · administrators only</summary>
+        <table class="stbl">${b.evidence.map((e) => `<tr class="click" data-ev="${esc(e.name)}" title="View inside the portal"><td>${iconFor(e.name)}</td><td class="mono" style="word-break:break-all">${esc(e.name)}</td><td class="num">${bSize(e.bytes)}</td><td>👁</td></tr>`).join("")}</table></details>`
+        : `<p class="small muted" style="margin-top:10px">🔒 The uploaded evidence is kept on the server; only administrators can see it.</p>`}
     </div></div>`;
   B.last = 0;
   const bind = (id, fn) => { const el = $(id); if (el) el.onclick = fn; };
   bind("#bCancel", async () => { await api("/api/builder/cancel", {id: b.id}); toast("Cancelling…"); loadBuilder(); });
   bind("#bRerun", async () => { try { await api("/api/builder/start", {id: b.id}); B.last = 0; delete B.facts[b.id]; loadBuilder(); } catch (e) { toast("Error: " + e.message); } });
   bind("#bDel", async () => { if (!confirm("Delete this build's evidence copy and reports? The entry stays in the case register marked as deleted, and the Case Library case stays.")) return; await api("/api/builder/delete", {id: b.id}); B.sel = null; loadBuilder(); });
+  $$("#bDetail [data-ev]").forEach((r) => r.onclick = () => viewEvidence(b.id, r.dataset.ev));
   bind("#bOpenCase", () => { showPage("caselib"); setTimeout(() => openCaseReport(b.case_id), 300); });
   if (B.facts[b.id]) renderGaps(B.facts[b.id]);
 }
@@ -3553,6 +3848,7 @@ window.socPage = (p) => {
   if (p === "alerts") { $$("#qTabs button.active")[0]?.dataset.qt === "cases" ? loadCases() : loadAlerts(); }
   if (p === "systems") { loadSystems(); mTimer = setInterval(loadSystems, 5000); }
   if (p === "caselib") loadCaseLib();
+  if (p === "library") loadLibrary();
   if (p === "builder") { loadBuilder(); builderPoll(); }
 };
 badges(); setInterval(badges, 30000);

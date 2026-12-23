@@ -55,7 +55,7 @@ class AccessTests(Isolated):
 
 
 class HttpTests(ServerCase):
-    CFG = {"host": "0.0.0.0", "access_token": "tok-rdp-1234567", "monitor_enabled": False}
+    CFG = {"downloads": "on", "host": "0.0.0.0", "access_token": "tok-rdp-1234567", "monitor_enabled": False}
     AUTH = {"X-Agent-Token": "tok-rdp-1234567"}
 
     def test_routes(self):

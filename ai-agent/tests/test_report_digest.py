@@ -209,7 +209,7 @@ class AiTests(Isolated):
 
 
 class HttpTests(ServerCase):
-    CFG = {"host": "0.0.0.0", "access_token": "tok-digest-123456", "monitor_enabled": False, "digest_ai": False}
+    CFG = {"downloads": "on", "host": "0.0.0.0", "access_token": "tok-digest-123456", "monitor_enabled": False, "digest_ai": False}
     AUTH = {"X-Agent-Token": "tok-digest-123456"}
 
     def post(self, path, body):

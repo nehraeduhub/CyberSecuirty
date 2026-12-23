@@ -43,6 +43,8 @@ import history
 import host_audit
 import hunt_api
 import investigator
+import library
+import library_api
 import monitor
 import soc
 import soc_api
@@ -53,9 +55,10 @@ import pipeline
 import report_pdf
 import reputation
 import trust
+import users
 
 VERSION = "3.2.0"
-UI_BUILD = "2026.12.21d"   # must match UI_BUILD in static/index.html: a mismatch means the server was not restarted
+UI_BUILD = "2026.12.23a"   # must match UI_BUILD in static/index.html: a mismatch means the server was not restarted
 ROOT = Path(__file__).resolve().parent
 STATIC = ROOT / "static"
 SAMPLES = ROOT / "samples"
@@ -84,7 +87,8 @@ DEFAULTS = {
     "username": "",           # password login (set with: python3 agent.py set-password); replaces the token
     "password_hash": "",      # salted PBKDF2-SHA256 hash, never the password itself
     "session_secret": "",     # signs login cookies (auto-generated)
-    "session_hours": 12,      # how long a password login stays valid
+    "session_hours": 12,
+    "downloads": "off",       # file downloads: "off" (nobody), "admin" (administrators only), "on" (users with the download privilege)      # how long a password login stays valid
     "history_enabled": True,  # keep every analysis (History page) until you delete it
     "store_logs": True,       # keep the original uploaded / pasted log files with the analysis
     "history_max_days": 0,    # delete analyses older than this (0 = keep until deleted)
@@ -143,7 +147,7 @@ DEFAULTS = {
     "monitor_enabled": True,       # Systems monitor: ping / TCP up-down checks of the device list
     "monitor_interval": 15,        # seconds between checks
     "ssh_enabled": True,           # browser SSH to devices in the monitor list (needs the openssh client)
-    "monitor_services": True,      # Systems Monitor: find the open services of each device (TCP connect, common ports)
+    "monitor_services": False,      # Systems Monitor: find the open services of each device (TCP connect, common ports)
     "monitor_services_interval": 600,  # seconds between service checks per device
     "rdp_enabled": True,           # RDP button: .rdp file (mstsc / Remmina / FreeRDP) for Windows devices in the monitor
     "rdp_clipboard": True,         # allow clipboard in the .rdp file (drives / printers are never shared)
@@ -166,6 +170,32 @@ findings are false positives, the attacker's likely goal, and concrete next step
 engine and shown to the user. Do not repeat them: add correlation, reasoning, attacker \
 intent and priorities instead.
 - Be concise. Use short headings, bullet points and code blocks."""
+
+EXPERT_MODES = {
+    "soc": ("SOC analyst", "Act as a senior SOC analyst: triage, verdict (true / false positive), priority P1-P4, "
+            "scope, the next three actions and what to escalate."),
+    "hunter": ("Threat hunter", "Act as an expert threat hunter: state hypotheses mapped to MITRE ATT&CK, the exact "
+               "data sources and portal hunt queries to run, what a positive result looks like, and the detection "
+               "rule to create afterwards."),
+    "ir": ("Incident response planner", "Act as an incident response manager: give a phased plan (contain, eradicate, "
+           "recover, lessons learned) with owners, priorities, timings, evidence to preserve, communication and "
+           "CERT-In reporting (6 hours)."),
+    "forensic": ("Forensic examiner", "Act as a digital forensic examiner: artefacts to collect in order of "
+                 "volatility, commands / tools, chain of custody, timeline building and what each artefact proves."),
+    "malware": ("Malware analyst", "Act as a malware analyst: behaviour, persistence, C2, indicators, YARA / Sigma "
+                "ideas, and safe handling of samples."),
+    "grc": ("Policy & compliance (GRC)", "Act as a security governance and compliance officer: check everything "
+            "against the department policy and CERT-In directions in the library, list gaps and violations, and "
+            "give policy-aligned recommendations with the clause they come from."),
+    "vapt": ("VAPT / red team", "Act as a penetration tester: attack paths, exploitability, proof steps and "
+             "remediation, for systems the user is authorised to test."),
+}
+
+
+def expert_prompt(mode):
+    m = EXPERT_MODES.get(mode or "")
+    return f"ROLE FOR THIS ANSWER - {m[0]}: {m[1]}" if m else ""
+
 
 def _http_only_opener():
     """urllib opener for the local AI server: http/https only (no file:, ftp:, data:), no system proxy."""
@@ -303,6 +333,8 @@ def save_config(cfg, keys=SAVED_KEYS):
 
 
 LOOPBACK = ("127.0.0.1", "localhost", "::1")
+DOWNLOAD_BLOCKED = ("File downloads are turned off on this portal. View the report in the portal instead; "
+                    "an administrator can allow downloads under Users & access.")
 BRANDING_LOCKED = ('Branding settings are disabled in the web interface ("ui_hide_branding_page": true in '
                    'config.json). Edit config/branding.json on the server, or set it to false and restart.')
 
@@ -329,7 +361,7 @@ def check_password(password, stored):
 
 
 def password_mode(cfg):
-    return bool(cfg.get("password_hash"))
+    return bool(cfg.get("password_hash")) or users.enabled()
 
 
 def _session_key(cfg):
@@ -343,10 +375,18 @@ def _session_user(cfg):
     return cfg.get("username") if password_mode(cfg) else "token-user"
 
 
+def _user_key(cfg, user):
+    """Session signing key for one user: multi-user mode adds the user's own password hash / epoch / role."""
+    if users.enabled():
+        salt = users.session_salt(user)
+        return None if salt is None else _session_key(cfg) + b"|" + salt.encode()
+    return _session_key(cfg) if user == _session_user(cfg) else None
+
+
 def make_session(cfg, user):
     exp = int(time.time() + float(cfg.get("session_hours") or 12) * 3600)
     msg = f"{user}|{exp}"
-    sig = hmac.new(_session_key(cfg), msg.encode(), hashlib.sha256).hexdigest()
+    sig = hmac.new(_user_key(cfg, user) or b"", msg.encode(), hashlib.sha256).hexdigest()
     return f"{user}|{exp}|{sig}"
 
 
@@ -358,9 +398,14 @@ def check_session(cfg, value):
             return None
     except ValueError:
         return None
-    good = hmac.new(_session_key(cfg), f"{user}|{exp}".encode(), hashlib.sha256).hexdigest()
-    return user if hmac.compare_digest(sig, good) and user == _session_user(cfg) else None
+    key = _user_key(cfg, user)
+    if key is None:
+        return None
+    good = hmac.new(key, f"{user}|{exp}".encode(), hashlib.sha256).hexdigest()
+    return user if hmac.compare_digest(sig, good) else None
 
+
+DUMMY_HASH = "pbkdf2_sha256$600000$" + "00" * 16 + "$" + "00" * 32
 
 _FAILS = {}            # client ip -> [failure times]; slows down password guessing
 _FAILS_LOCK = threading.Lock()
@@ -951,6 +996,9 @@ class Handler(BaseHTTPRequestHandler):
         pass
 
     def _send(self, code, body, ctype="application/json", headers=None):
+        disp = str((headers or {}).get("Content-Disposition", ""))
+        if code == 200 and disp.startswith("attachment") and not self._download_ok(disp):
+            return self._send(403, {"error": DOWNLOAD_BLOCKED})
         if isinstance(body, (dict, list)):
             body = json.dumps(body).encode()
         elif isinstance(body, str):
@@ -964,6 +1012,11 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_header(k, v)
         self.end_headers()
         self.wfile.write(body)
+
+    def _download_ok(self, disp=""):
+        if 'filename="RDP-Launcher-Install.cmd"' in disp:      # the one-time mstsc helper, not case data
+            return self.can("remote")
+        return self.downloads_ok()
 
     def _security_headers(self, ctype="application/json", nonce=None):
         self.send_header("Cache-Control", "no-store")
@@ -1023,13 +1076,40 @@ class Handler(BaseHTTPRequestHandler):
     def _authorized(self):
         return self._user() is not None
 
+    def _privs(self):
+        return users.privileges(self._user())
+
+    def can(self, priv):
+        return priv in self._privs()
+
+    def _allowed(self, method, path):
+        """Role / privilege check for one request; sends 403 and returns False when it is not allowed."""
+        need = users.required(method, path)
+        if need in self._privs():
+            return True
+        self._send(403, {"error": f"Your account does not have the '{need}' privilege. Ask an administrator."})
+        return False
+
+    def downloads_ok(self):
+        mode = self.cfg.get("downloads", "off")
+        return mode == "on" and self.can("download") or mode == "admin" and self.can("admin")
+
     def _login(self, body):
         ip = self.client_address[0]
         key = "login:" + ip
         ticket = _begin_attempt(key)
         if ticket is None:
             return self._send(429, {"error": "Too many failed sign-ins. Wait 15 minutes and try again."})
-        if password_mode(self.cfg):
+        if users.enabled():
+            who = str(body.get("username", "")).strip()[:64]
+            rec = users.get(who)
+            with _HASH_SLOTS:   # always hash, so a wrong user name takes as long as a wrong password
+                ok = check_password(str(body.get("password", ""))[:1024],
+                                    (rec or {}).get("password_hash") or DUMMY_HASH)
+            ok = ok and bool(rec) and not rec.get("disabled")
+            if ok:
+                users.touch_login(who)
+        elif password_mode(self.cfg):
             with _HASH_SLOTS:
                 ok = (hmac.compare_digest(str(body.get("username", "")).strip().encode(),
                                           str(self.cfg.get("username")).encode())
@@ -1046,7 +1126,7 @@ class Handler(BaseHTTPRequestHandler):
         _attempt_ok(key, ticket)
         config_store.audit(f"{who}@{ip}", "login", "sign_in", "", {}, {})
         hours = float(self.cfg.get("session_hours") or 12)
-        cookie = (f"tg_session={make_session(self.cfg, _session_user(self.cfg))}; HttpOnly; SameSite=Strict; Path=/; "
+        cookie = (f"tg_session={make_session(self.cfg, who if users.enabled() else _session_user(self.cfg))}; HttpOnly; SameSite=Strict; Path=/; "
                   f"Max-Age={int(hours * 3600)}{self._secure()}")
         return self._send(200, {"ok": True}, headers={"Set-Cookie": cookie})
 
@@ -1092,6 +1172,8 @@ class Handler(BaseHTTPRequestHandler):
                 page = re.sub(r"\{(APP|LOGO|ORG|FIELDS)\}", lambda m: parts[m.group(1)], LOGIN_PAGE)
                 return self._page(page)
             return self._send(401, {"error": "login required"})
+        if not self._allowed("GET", path):
+            return None
         if path in ("/", "/index.html"):
             return self._page((STATIC / "index.html").read_bytes())
         if path == "/live":
@@ -1108,6 +1190,8 @@ class Handler(BaseHTTPRequestHandler):
             return case_api.builder_get(self, path)
         if path.startswith("/api/digest/"):
             return case_api.digest_get(self, path)
+        if path.startswith("/api/library/"):
+            return library_api.get(self, path)
         if path == "/api/ssh/ws":
             return soc_api.websocket(self)
         if path == "/ssh":
@@ -1143,6 +1227,11 @@ class Handler(BaseHTTPRequestHandler):
             if self.cfg.get("ui_hide_branding_page"):
                 return self._send(403, {"error": BRANDING_LOCKED})
             return self._send(200, branding.load())
+        if path == "/api/users":
+            return self._send(200, {"users": users.list_users() if users.enabled() else [], "multi_user": users.enabled(),
+                                    "privileges": users.PRIVILEGES, "roles": users.ROLES, "role_labels": users.ROLE_LABEL,
+                                    "admin_only": sorted(users.ADMIN_ONLY), "downloads": self.cfg.get("downloads", "off"),
+                                    "me": self._user()})
         if path == "/api/history":
             return self._send(200, {"items": history.list_all(), "usage": history.usage(),
                                     "enabled": bool(self.cfg.get("history_enabled", True)),
@@ -1153,6 +1242,8 @@ class Handler(BaseHTTPRequestHandler):
             fp = history.file_path(aid, name) if history.valid_id(aid) else None
             if not fp:
                 return self._send(404, {"error": "file not found"})
+            if not self.downloads_ok():
+                return self._send(403, {"error": DOWNLOAD_BLOCKED})
             self.send_response(200)
             self.send_header("Content-Type", "application/octet-stream")
             self.send_header("Content-Length", str(fp.stat().st_size))
@@ -1173,6 +1264,47 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(200, allowed[name].read_bytes(), "text/plain; charset=utf-8")
         self._send(404, {"error": "not found"})
 
+    def _users_post(self, path, body):
+        actor = self._actor()
+        try:
+            if path == "/api/users/save":
+                first = not users.enabled()
+                u = users.save_user(body, actor, hash_password)
+                if first:   # the token / local owner just created the first account: sign-in by user name from now on
+                    self.cfg["session_epoch"] = secrets.token_hex(8)
+                    save_config(self.cfg, ("session_epoch",))
+                return self._send(200, {"user": u, "first": first})
+            if path == "/api/users/delete":
+                if str(body.get("username")) == self._user():
+                    raise ValueError("You cannot delete your own account")
+                users.delete_user(str(body.get("username") or ""), actor)
+                return self._send(200, {"ok": True})
+            if path == "/api/account/password":
+                if not users.enabled():
+                    raise ValueError("Create user accounts first (Users & access)")
+                with _HASH_SLOTS:
+                    users.change_own_password(self._user(), body.get("old", ""), body.get("new", ""), check_password, hash_password)
+                return self._send(200, {"ok": True})
+            if path == "/api/admin/settings":
+                mode = body.get("downloads")
+                if mode not in ("off", "admin", "on"):
+                    raise ValueError("downloads must be off, admin or on")
+                before = self.cfg.get("downloads", "off")
+                self.cfg["downloads"] = mode
+                save_config(self.cfg, ("downloads",))
+                config_store.audit(actor, "settings", "downloads", "", {"downloads": before}, {"downloads": mode})
+                return self._send(200, {"downloads": mode})
+        except ValueError as e:
+            return self._send(400, {"error": str(e)})
+        return self._send(404, {"error": "not found"})
+
+    def _me(self):
+        who = self._user()
+        u = users.get(who) if users.enabled() else None
+        return {"username": who, "name": (u or {}).get("name") or who, "role": (u or {}).get("role") or "admin",
+                "privileges": sorted(self._privs()), "multi_user": users.enabled(),
+                "downloads": self.cfg.get("downloads", "off"), "can_download": self.downloads_ok()}
+
     def _status(self):
         cfg = self.cfg
         info = {"version": VERSION, "ui_build": UI_BUILD, "provider": cfg["provider"], "base_url": cfg["base_url"],
@@ -1184,6 +1316,7 @@ class Handler(BaseHTTPRequestHandler):
                 "platform": sys.platform, "branding": _public_branding(),
                 "login": "password" if password_mode(cfg) else "token" if cfg.get("access_token") else "none",
                 "user": self._user() if password_mode(cfg) else None,
+                "me": self._me(),
                 "ui_show_branding": bool(cfg.get("ui_show_branding", True)),
                 "history_enabled": bool(cfg.get("history_enabled", True)), "store_logs": bool(cfg.get("store_logs", True)),
                 "history_max_days": cfg.get("history_max_days") or 0, "learn_from_data": bool(cfg.get("learn_from_data", True)),
@@ -1258,6 +1391,8 @@ class Handler(BaseHTTPRequestHandler):
         public = path in ("/api/login", "/api/logout")
         if not public and not self._authorized():   # nothing is read from an unauthenticated client
             return self._send(401, {"error": "login required"})
+        if not public and not self._allowed("POST", path):
+            return None
         if path == "/api/upload":
             return self._upload()
         if path == "/api/upload/case":
@@ -1266,6 +1401,8 @@ class Handler(BaseHTTPRequestHandler):
             return case_api.builder_upload(self)
         if path == "/api/upload/digest":
             return case_api.digest_upload(self)
+        if path == "/api/upload/library":
+            return library_api.upload(self)
         try:
             body = self._json_body(64 * 1024 if public else MAX_BODY)
         except ValueError as e:
@@ -1279,14 +1416,20 @@ class Handler(BaseHTTPRequestHandler):
                                  chat=lambda msgs: "".join(stream_chat(self.cfg, msgs, use_cache=False)))
         if path.startswith(("/api/soc/", "/api/monitor/")):
             return soc_api.post(self, path, body)
+        if path == "/api/cases/ask":
+            return library_api.ask_case(self, body)
         if path.startswith("/api/cases/"):
             return case_api.post(self, path, body)
+        if path.startswith("/api/library/"):
+            return library_api.post(self, path, body)
         if path.startswith("/api/builder/"):
             return case_api.builder_post(self, path, body)
         if path.startswith("/api/digest/"):
             return case_api.digest_post(self, path, body)
         if path == "/api/logout":
             return self._logout(bool(body.get("everywhere")))
+        if path in ("/api/users/save", "/api/users/delete", "/api/account/password", "/api/admin/settings"):
+            return self._users_post(path, body)
         if path == "/api/analyze":
             text = body.get("text") or ""
             if not text.strip():
@@ -1662,6 +1805,8 @@ class Handler(BaseHTTPRequestHandler):
         return self._send(404, {"error": "not found"})
 
     def _pdf(self, body):
+        if not self.downloads_ok():
+            return self._send(403, {"error": DOWNLOAD_BLOCKED})
         if not report_pdf.AVAILABLE:
             return self._send(501, {"error": "PDF reports need reportlab. Install it with:  pip install reportlab"})
         analysis = recall(body)
@@ -1752,6 +1897,21 @@ class Handler(BaseHTTPRequestHandler):
             prompt = investigator.INVESTIGATE_PROMPT if new_pipeline else INVESTIGATE_PROMPT
             history = history + [{"role": "user", "content": prompt}]
         messages = build_messages(history, analysis, self.cfg.get("num_ctx", 4096))
+        sources = []
+        extra = [expert_prompt(body.get("mode"))]
+        question = next((m.get("content") for m in reversed(history) if m.get("role") == "user"
+                         and isinstance(m.get("content"), str)), "")
+        if body.get("use_library", True) and question:
+            budget = max(3000, int(self.cfg.get("num_ctx", 4096)) * 2 - 4000)
+            ctx, sources = library.context(question, k=8, budget=budget)
+            if ctx:
+                extra.append(library.LIBRARY_RULES + "\n\n" + ctx)
+        for i, text in enumerate(t for t in extra if t):
+            messages.insert(1 + i, {"role": "system", "content": text})
+        return self._stream_answer(messages, sources, body, analysis, new_pipeline, question)
+
+    def _stream_answer(self, messages, sources, body=None, analysis=None, new_pipeline=False, question="", keys=None):
+        body = body or {}
         parts = []
         # Plain streaming response; the connection closes when the reply is done.
         self.send_response(200)
@@ -1772,16 +1932,33 @@ class Handler(BaseHTTPRequestHandler):
                     analysis["ai_investigation"] = {"text": reply, "validation": v, "model": self.cfg.get("model"),
                                                     "time": datetime.now(timezone.utc).replace(tzinfo=None).strftime("%Y-%m-%d %H:%M:%S")}
                     persist(analysis)
+            if sources and reply.strip():
+                self.wfile.write(_sources_footer(sources).encode())
         except (BrokenPipeError, ConnectionResetError):
             pass  # user pressed Stop
         except (LLMError, ValueError) as e:
-            self.wfile.write(f"\n\n[error] {e}".encode())
+            try:
+                if sources and question:   # AI engine down: still answer from the library
+                    hits = library.unique_hits(library.search(question, 8, keys=keys) + library.policy_hits(question))
+                    self.wfile.write((library.extractive_answer(question, hits) + _sources_footer(
+                        [{"n": i, "title": h["title"], "category": h["category"], "source": h["source"]}
+                         for i, h in enumerate(hits, 1)])).encode())
+                else:
+                    self.wfile.write(f"\n\n[error] {e}".encode())
+            except (BrokenPipeError, ConnectionResetError):
+                pass
+
+
+def _sources_footer(sources):
+    lines = [f"[{s['n']}] {s['title']} — {library.CATEGORIES.get(s['category'], s['category'])}" for s in sources]
+    return "\n\n---\n**Sources from your library**\n" + "\n".join(lines) + "\n"
 
 
 def serve(cfg, open_browser=True):
     Handler.cfg = cfg
     pipeline.ANALYSIS_MAX_MB = max(256, int(cfg.get("analysis_max_mb") or 8192))
     on_network = not is_local_only(cfg)
+    users.migrate(cfg)
     if password_mode(cfg) and not cfg.get("session_secret"):
         cfg["session_secret"] = secrets.token_hex(32)
         save_config(cfg, ("session_secret",))
@@ -1961,6 +2138,11 @@ def cli_set_password(cfg, args):
         sys.exit("That password is too easy to guess - choose another.")
     if getpass.getpass("Repeat the password: ") != pw:
         sys.exit("The passwords don't match - nothing changed.")
+    if users.enabled():   # multi-user portal: (re)set this account as an administrator - the recovery path
+        old = users.get(user) or {}
+        users.save_user({"username": user, "name": old.get("name") or user, "role": "admin", "password": pw},
+                        f"cli@{socket.gethostname()}", hash_password)
+        return print(f"Administrator '{user}' saved in the user store. Old sessions of '{user}' are signed out.")
     cfg.update(username=user, password_hash=hash_password(pw), session_secret=secrets.token_hex(32))
     save_config(cfg, ("username", "password_hash", "session_secret"))
     config_store.audit(f"cli@{socket.gethostname()}", "login", "set_password", CONFIG_FILE.name, {}, {"username": user})

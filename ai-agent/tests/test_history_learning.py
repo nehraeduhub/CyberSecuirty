@@ -225,7 +225,7 @@ class ApiHistoryTests(Isolated):
         threading.Thread(target=cls.intel.serve_forever, daemon=True).start()
         base = f"http://127.0.0.1:{cls.intel.server_address[1]}"
         cfg = agent.load_config()
-        cfg.update(base_url="http://127.0.0.1:9", access_token="", password_hash="", host="127.0.0.1",
+        cfg.update(downloads="on", base_url="http://127.0.0.1:9", access_token="", password_hash="", host="127.0.0.1",
                    keep_uploads=False, history_enabled=True, store_logs=True, learn_from_data=True,
                    abuseipdb_key="A" * 32, virustotal_key="V" * 64, abuseipdb_url=base + "/abuse",
                    virustotal_url=base + "/vt", virustotal_per_min=6000, reputation_allow_documentation=True,

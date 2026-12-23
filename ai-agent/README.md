@@ -532,6 +532,70 @@ API routes:
 * `GET /api/digest/list|get|text|file?part=brief|conclusion|short|handy`
 * `POST /api/digest/update|rerun|cancel|delete`
 
+## 👥 Users, roles and privileges (administrators)
+
+* **First administrator.** Open **Users & access** and create the first account. It must be an administrator. From
+  then on everyone signs in with their own user name and password (at least 10 characters); the access token and the
+  old single login stop working. An existing single login (`username` / `password_hash` in the config) is moved into
+  the user store automatically as an administrator.
+* **Roles.** **Administrator** (everything), **Analyst** (view, analyse, library, monitor, RDP / SSH) and **Viewer**
+  (read only). Tick extra privileges or remove some per user: `view`, `analyse`, `library`, `monitor`, `remote`,
+  `download`. `evidence` and `admin` belong to administrators only.
+* **Only administrators** manage users, branding, settings and trusted networks, download knowledge packs and see the
+  evidence uploaded to Case Builder. The server checks every request; hiding the buttons is only for convenience.
+* Disabling a user, changing their role or password signs them out at once. The last active administrator cannot be
+  removed. Everyone can change their own password (**Password** next to the user name). Every change is in the audit
+  log. Users are kept in `data/users/users.json` (salted PBKDF2 hashes only).
+* Locked out? `python agent.py set-password` on the server resets (or creates) an administrator.
+
+### 🚫 No file downloads
+
+* By default **nothing can be downloaded** from the portal: case files, Case Builder outputs, report digests, history
+  logs, exports, `.rdp` files. Reports are read **inside the portal** (PDF viewer, "👁 Read"). The server refuses
+  every download (HTTP 403), whatever the browser sends.
+* **Users & access → File downloads**: *Off* (default), *Administrators only*, or *Users with the download privilege*.
+* The only exception is the RDP launcher for users with the `remote` privilege.
+
+## 📖 Knowledge Library — the AI answers from your own documents
+
+* **Upload** your department policy, the **CERT-In recommendations for compromised systems**, SOPs, playbooks,
+  standards, reports and log extracts (PDF, scanned PDF, Word, Excel, CSV, text, HTML, images). Pick the type:
+  *Department policy / SOP*, *CERT-In advisory*, *Playbook*, *Framework*, *Report*, *Log extract*.
+* The AI Analyst also searches, automatically:
+  * every Case Library report, Case Builder report and text evidence, Report Digest and stored log analysis
+  * the imported log events, for any IP, hash, domain or host named in the question
+  * **built-in expert playbooks**: SOC triage, incident response plan, threat hunting by ATT&CK tactic, Windows
+    forensic artefacts, CERT-In reporting (`knowledge/*.md`; add your own `.md` files there)
+* **Policy first.** Department policy and CERT-In documents are always given to the AI. It is told to check every
+  recommendation against them, name the clause it comes from, and flag what in the case breaks the policy.
+* **Cited answers.** Every answer ends with *Sources from your library* and cites excerpts like `[2]`. If the AI
+  engine is not running, the portal still answers with the best-matching passages from the library.
+* **Expert modes** (AI Analyst → Expert): SOC analyst, threat hunter, incident response planner, forensic
+  examiner, malware analyst, policy & compliance (GRC), VAPT / red team. Untick *Answer from my library* for a
+  general answer.
+* **Expert knowledge packs** (administrators, one-time download, firewall rule R27): MITRE ATT&CK Enterprise and ICS,
+  CISA Known Exploited Vulnerabilities, LOLBAS, NIST SP 800-61r3 and 800-86, CERT-In Directions 2022. They are stored
+  and searched offline. On an air-gapped server, download the JSON / PDF elsewhere and drop it into *Add to the
+  library*; ATT&CK, KEV and LOLBAS JSON files are recognised automatically.
+* Search is a local full-text index (SQLite FTS5, BM25) in `data/library/`. Nothing leaves the server.
+
+### 💬 Ask this case (Case Library)
+
+Open a case in the Case Library and type a question in **Ask this case** ("How did the attacker get in?", "Which
+accounts were used?", "What does our policy require?"). The answer comes only from that case's report, its Case
+Builder reports and uploaded evidence, plus the policy and CERT-In guidance, with citations.
+
+### 🔒 Case Builder evidence stays on the server
+
+Uploaded evidence is kept in `data/cases/builds/<id>/evidence/` until the build is deleted. Only administrators see
+the file list and can view a file **inside the portal** (text, PDF, images; binary evidence shows its SHA-256 only).
+Each view is written to the audit log.
+
+### 🔬 Forensics tab: stored forensic data
+
+The Forensics tab always lists the stored forensic data: log analyses (**Open forensics** loads one), EVTX forensic
+cases, and Case Builder forensic and e-mail reports (read inside the portal).
+
 ## 🛡️ SOC dashboard, alert queue and systems monitor
 
 The portal opens on the **SOC Dashboard** (Tech Guardians theme: navy, orange and green; 🌓 switches to night mode).
@@ -565,14 +629,10 @@ Everything on it comes from **imported logs**. The portal does not watch live lo
     Add / Edit dialog or in the scan results. The card, search, history and SOC dashboard show it; the host name and
     IP stay underneath.
   * Each device card shows a status stripe, its category icon, role and site tags, how long it has been up or down,
-    latency, availability, a sparkline and its **open services**. The page also has an up / down history and a
-    **⛶ full-screen** mode for the SOC wall screen.
-  * **Open services under each machine.** Every 10 minutes (`monitor_services_interval`) the portal does a TCP
-    connect to about 40 common service ports (SSH, RDP, SMB, HTTP/S, SQL, LDAP, WinRM, …) plus the device's own
-    ports, and shows them as chips (`RDP 3389`, `SMB 445`). A port that was not open at the previous scan is
-    marked **NEW** and written to the history ("opened" / "closed"). **↻ Scan** on a card re-scans that machine
-    now, and **↻ Check now** re-scans all. A machine that does not answer keeps its last known list. Kept in
-    `data/monitor/services.json`. Only connects, never logs in.
+    latency, availability and a sparkline. The page also has an up / down history and a **⛶ full-screen** mode for
+    the SOC wall screen.
+  * Open services are **not** shown on the dashboard. The optional port scan (`monitor_services: true`, default off)
+    only records opened / closed ports in the history; firewall rule R26 is needed only then.
   * The list is kept in `data/monitor/devices.json`, and state changes in `data/monitor/events.jsonl`.
 * **Remote access per device: RDP or SSH.** Each device has a **Remote access** setting:
   * **Auto** (default): Windows machines get **RDP only**, and SSH is skipped. A machine counts as Windows when its
@@ -581,28 +641,19 @@ Everything on it comes from **imported logs**. The portal does not watch live lo
   * **RDP only**, **SSH only**, **RDP + SSH** or **None** (monitor only).
   * The trusted-network scan sets it from the open ports: 3389 → RDP, 22 → SSH.
   * Devices show only the buttons that apply. The server also refuses SSH to an RDP-only device.
-* **🖥 RDP button.**
-  * The portal first checks whether the RDP port answers, then downloads a `.rdp` file. It opens in Windows Remote
-    Desktop (mstsc), Remmina or FreeRDP on the analyst PC. The connection goes straight from the analyst PC to the
-    device (firewall rule R25).
-  * The file holds the address, port and optional `rdp_user` (`DOMAIN\user`), **never a password**. You type the
-    password in the RDP window.
-  * Drives, printers, smart cards and COM ports are **not shared** with the remote host, so nothing is copied to or
-    from a possibly compromised machine. The clipboard is on (`rdp_clipboard`).
-  * Each download is written to the audit log.
-* **🖥 RDP opens mstsc directly (Windows).** Browsers cannot start programs on their own, so a small one-time helper
-  does it:
-  1. On the Systems page, click **⬇ RDP launcher for Windows** and run `RDP-Launcher-Install.cmd` once on the
-     analyst PC. It installs for the current Windows user only (no admin rights): a script in
-     `%LOCALAPPDATA%\TechGuardians\tg-rdp.ps1` and the `tgrdp://` link type under `HKCU\Software\Classes`.
-  2. Tick **RDP button opens mstsc directly** (remembered per browser).
-  3. Click **🖥 RDP**: the browser asks once to open the launcher (tick *Always allow*), then Remote Desktop opens
-     with the IP, port and user filled in. You type the password in mstsc.
-  * The launcher accepts only `tgrdp://host[:port]/[?user=…]` with a strict pattern check. Anything else is ignored,
-    and the link is never run as a command. Drives, printers and smart cards are not shared.
-  * Remove it with `RDP-Launcher-Install.cmd /uninstall`.
-  * Without the launcher the button keeps downloading the `.rdp` file. In Chrome / Edge you can also choose
-    *Always open files of this type* for `.rdp` downloads.
+* **🖥 RDP button: opens mstsc with the IP filled in.** Nothing is downloaded.
+  * The portal checks that the RDP port answers, copies `mstsc /v:IP[:port]` to the clipboard and opens the
+    `tgrdp://` link. With the one-time launcher installed, Remote Desktop opens at once with the IP, port and user
+    filled in; you type the password and click OK.
+  * Without the launcher: press **Win + R**, paste (`Ctrl + V`) and press Enter. The same command works in `cmd`.
+  * Install the launcher once per analyst PC: **RDP opens Remote Desktop … install the RDP launcher** on the Systems
+    page (allowed for users with the `remote` privilege even when downloads are off). Run `RDP-Launcher-Install.cmd`
+    for the current Windows user (no admin rights): it puts `tg-rdp.ps1` in `%LOCALAPPDATA%\TechGuardians` and
+    registers `tgrdp://` under `HKCU\Software\Classes`. Remove it with `RDP-Launcher-Install.cmd /uninstall`.
+  * The launcher accepts only `tgrdp://host[:port]/[?user=…]` (strict pattern check) and never runs the link as a
+    command. Drives, printers, smart cards and COM ports are **not shared** with the remote host; the clipboard is on
+    (`rdp_clipboard`). The connection goes straight from the analyst PC to the device (firewall rule R25). Every RDP
+    use is written to the audit log.
 * **Browser SSH.** The **>_ SSH** button opens a terminal in a new tab, using xterm.js 5.5 from `static/vendor`, MIT
   licensed.
   * The agent runs the system `ssh` client in a pseudo-terminal: `sudo apt install -y openssh-client`. Linux and macOS
@@ -741,6 +792,10 @@ ai-agent/
 ├── rules.py               # detection rule catalogue (IDs, severity, confidence, ATT&CK, FP guidance)
 ├── forensics.py           # forensic view per attack type (steps, read-only commands, suggestions)
 ├── live.py                # live analysis of SIEM-forwarded logs (HTTP ingest, syslog, rolling window, alerts)
+├── users.py               # user accounts, roles, privileges, per-request access rules
+├── library.py             # Knowledge Library: FTS5 index of policy, CERT-In, packs, cases, digests, analyses, logs
+├── library_api.py         # Knowledge Library routes and "Ask this case"
+├── knowledge/             # built-in expert playbooks (SOC triage, IR plan, hunting, forensics, CERT-In)
 ├── history.py             # stored analyses + original logs (open, re-analyse, download, delete, retention)
 ├── reputation.py          # AbuseIPDB / VirusTotal look-ups (opt-in, public indicators only, cached)
 ├── memory.py              # learning: analyst verdicts, learned IoC feed, sightings across analyses
