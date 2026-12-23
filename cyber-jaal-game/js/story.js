@@ -178,7 +178,7 @@ const BOOK=[
   sum:"‘हरलीन गिल’ नाम की फ़ेसबुक प्रोफ़ाइल। मुस्कान, वीडियो कॉल, और फिर सवाल: ‘आपकी नियुक्ति कहाँ है?’ एक जासूसी मिशन।"},
  {t:"सोशल मीडिया जासूसी",tag:"दुश्मन अब सीमा पर नहीं था",th:"army",src:"India Today",hero:"मेजर अंजलि राणा",
   sum:"दो हफ़्तों में 325 से ज़्यादा संपर्क। महिलाओं के नाम वाली फर्जी प्रोफ़ाइलें और सेना के अधिकारियों से जानकारी निकालने की साज़िश।"}];
-const DUR=[402,240,220,203,193,193,205,201,202,216];
+const DUR=[541,240,220,203,193,193,205,201,202,216];
 const BK=()=>LEVELS().slice(0,BOOK.length).map((n,i)=>Object.assign({n,ch:i+1,dur:DUR[i]},BOOK[i]));
 
 function mount(){if(root)return;const st=document.createElement("style");st.textContent=css+abCss;document.head.appendChild(st);

@@ -6,7 +6,7 @@ Voices, by each line's "who" (free voices the author chose from samples/voices):
   nar (default) - Piper hi_IN pratham, male: the storyteller (sample 02)
   f             - Piper hi_IN priyamvada, female (sample 03)
   x             - Meta MMS-TTS Hindi, male: the criminals and other men (sample 08)
-  me            - the author's cloned voice (XTTS-v2), no longer used
+  me            - the author's own voice, cloned (XTTS-v2) from his recording (XTTS_REF: wav files, comma-separated)
 Voice directions (tag) are small changes of speed, pitch and level; music is generated here (no outside music).
 
 Usage: python3 build.py 01
@@ -17,7 +17,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 GAME = os.path.join(HERE, "..", "cyber-jaal-game")
 STORY = os.path.join(GAME, "tools", "story"); VDIR = os.path.join(GAME, "tools", "voice", ".voices")
-REF = os.path.join(STORY, ".voice", "ref.wav")
+REF = os.environ.get("XTTS_REF") or ",".join(os.path.join(STORY, ".voice", "rj", f"ref_{k}.wav") for k in "abc")
 XTTS_PY = os.environ.get("XTTS_PY", "python3"); MMS_PY = os.environ.get("MMS_PY", "python3")
 CH = sys.argv[1]; D = os.path.join(HERE, f"ch{CH}"); S = json.load(open(os.path.join(D, "script.json"), encoding="utf-8"))
 if S.get("plain"):   # plain mode: the voice over one light music bed, no sound effects or phone-line voice
@@ -29,11 +29,14 @@ SR = 24000
 TEMPO = S.get("tempo", 1.0)
 # who: (engine, model, own tempo, own pitch)
 VOICES = {"nar": ("piper", "pratham", 1.0, 1.0), "f": ("piper", "priyamvada", 1.0, 1.0), "x": ("mms", "hin", 1.1, 1.0),
-          "me": ("xtts", "ref", 1.3, 1.04)}
-WHO_NAME = {"nar": "कथावाचक", "f": "महिला आवाज़", "x": "पुरुष पात्र", "me": "लेखक"}
+          "me": ("xtts", "rj2", 1.1, 1.0)}
+WHO_NAME = {"nar": "कथावाचक", "f": "महिला आवाज़", "x": "पुरुष पात्र", "me": "आर जे नेहरा"}
 # loud and clear: cut the boom and mud, lift presence and air, even out the level (no reverb, it blurs words)
 CLEAR = ("highpass=f=90,equalizer=f=250:t=o:w=1.2:g=-3,equalizer=f=3500:t=o:w=1.4:g=3,highshelf=f=8000:g=2,"
          "acompressor=threshold=-22dB:ratio=3:attack=4:release=100:makeup=2")
+# the author's voice: warm and soft on the ear (a little body, less boxiness, gentle presence, softer "s"), no harsh treble
+WARM = ("highpass=f=80,afftdn=nr=8:nf=-50,equalizer=f=170:t=o:w=1:g=1.5,equalizer=f=420:t=o:w=1.2:g=-2.5,equalizer=f=2700:t=o:w=1.4:g=2,"
+        "deesser=i=0.45:m=0.5:f=0.5,highshelf=f=9500:g=-1.5,acompressor=threshold=-22dB:ratio=2.5:attack=6:release=120:makeup=2")
 PHONE = "highpass=f=320,lowpass=f=3300,acompressor=threshold=-20dB:ratio=4"
 # voice direction: (name, tempo factor, pitch factor, gain, extra filter)
 TAGS = {
@@ -86,8 +89,9 @@ def voice(ln):
     _, tf, pf, gain, extra = TAGS[ln.get("tag", "n")]
     eng, _, vt, vp = VOICES[ln.get("who", "nar")]
     with wave.open(raw(ln)) as w: rate = w.getframerate()
+    if eng == "xtts": pf = 1.0   # the author's own pitch stays as it is; tags change only pace and level
     p = vp * pf; tempo = TEMPO * vt * tf
-    f = [f"asetrate={int(rate * p)}", f"aresample={SR}", f"atempo={tempo / p:.4f}", CLEAR]
+    f = [f"asetrate={int(rate * p)}", f"aresample={SR}", f"atempo={tempo / p:.4f}", WARM if eng == "xtts" else CLEAR]
     if extra: f.append(extra)
     if ln.get("phone"): f.append(PHONE)
     f += ["silenceremove=start_periods=1:start_threshold=-45dB", "areverse", "silenceremove=start_periods=1:start_threshold=-45dB", "areverse",
@@ -195,7 +199,7 @@ tmp = os.path.join(CACHE, "mix.wav")
 with wave.open(tmp, "wb") as w:
     w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((mix * 32767).astype(np.int16).tobytes())
 mp3 = os.path.join(D, "audio.mp3")
-subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", tmp, "-af", "acompressor=threshold=-18dB:ratio=2.5:attack=10:release=200:makeup=3,loudnorm=I=-11:TP=-0.8:LRA=5,volume=2dB,alimiter=limit=0.93:attack=2:release=60", "-ac", "1", "-ar", "44100", "-b:a", "128k",
+subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", tmp, "-af", "acompressor=threshold=-18dB:ratio=2.5:attack=10:release=200:makeup=3,loudnorm=I=-11:TP=-0.8:LRA=5,volume=2dB,alimiter=limit=0.88:attack=2:release=60", "-ac", "1", "-ar", "44100", "-b:a", "128k",
                 "-metadata", f"title={S['title']}", "-metadata", "artist=RJ Nehra | Tech Guardians", "-metadata", "album=साइबर जाल", mp3], check=True)
 
 # 5. the recording script with timestamps

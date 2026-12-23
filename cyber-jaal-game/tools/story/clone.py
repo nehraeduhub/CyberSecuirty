@@ -1,6 +1,6 @@
 """Speaks story lines in a cloned voice (XTTS-v2, free and offline once downloaded; Coqui Public Model License: non-commercial use).
 Run by build.py with the Python that has coqui-tts and faster-whisper installed (set XTTS_PY).
-Input: a JSON file of [{"text", "out"}] and the reference voice wav.
+Input: a JSON file of [{"text", "out"}] and the reference voice wav (or several, comma-separated). XTTS_SPEED sets the speaking speed.
 XTTS sometimes adds babble, above all on short Hindi sentences, so each sentence is spoken on its own, heard back with
 Whisper, and re-spoken (up to TRIES times) until what was heard matches the text; the best take is kept."""
 import json, os, sys, re, difflib
@@ -9,8 +9,10 @@ import numpy as np, torch, torchaudio
 from TTS.api import TTS
 from faster_whisper import WhisperModel
 TRIES = 6
-jobs = json.load(open(sys.argv[1], encoding="utf-8")); ref = sys.argv[2]
+jobs = json.load(open(sys.argv[1], encoding="utf-8")); refs = sys.argv[2].split(","); SPEED = float(os.environ.get("XTTS_SPEED", "1.0"))
 tts = TTS("tts_models/multilingual/multi-dataset/xtts_v2"); SR = tts.synthesizer.output_sample_rate
+XM = tts.synthesizer.tts_model
+LAT, EMB = XM.get_conditioning_latents(audio_path=refs)   # the voice, worked out once from every reference clip
 asr = WhisperModel("small", compute_type="int8")
 
 def pieces(text):   # sentences, with very short ones joined to the next
@@ -35,7 +37,7 @@ for i, j in enumerate(jobs):
         best = None
         for k in range(TRIES):
             torch.manual_seed(1000 * i + k)
-            w = np.array(tts.tts(text=p, speaker_wav=ref, language="hi", temperature=0.4 + 0.05 * k, split_sentences=False), dtype=np.float32)
+            w = np.array(XM.inference(p, "hi", LAT, EMB, temperature=0.4 + 0.05 * k, speed=SPEED, enable_text_splitting=False)["wav"], dtype=np.float32)
             sc, heard = score(w, p)
             if not best or sc > best[0]: best = (sc, w, heard)
             if sc >= 0.8: break
