@@ -3,7 +3,7 @@
 const canvas = document.querySelector(".sky canvas"), T = window.THREE;
 let renderer;
 try { renderer = new T.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: "high-performance" }); }
-catch { canvas.hidden = true; const i = document.querySelector(".sky img"); i.src = "drone.png"; i.hidden = false; document.querySelector(".tags").hidden = true; }
+catch { /* no WebGL: the still picture stays */ }
 if (renderer) {
 const still = matchMedia("(prefers-reduced-motion:reduce)").matches;
 const mix = T.MathUtils.lerp, ease = (a, b, x) => T.MathUtils.smoothstep(x, a, b), V = (x, y, z) => new T.Vector3(x, y, z);
@@ -25,11 +25,11 @@ Object.assign(sun.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4, near:
 
 /* Materials. Each part gets its own copies so it can be highlighted alone. */
 const M = {
-  body: { color: 0xd3d7d8, roughness: .42, metalness: .08 }, dark: { color: 0x2b2f33, roughness: .5, metalness: .2 },
+  body: { color: 0x626a73, roughness: .42, metalness: .08 }, dark: { color: 0x2b2f33, roughness: .5, metalness: .2 },
   black: { color: 0x0d0f11, roughness: .32, metalness: .1 }, metal: { color: 0xa9aeb3, roughness: .25, metalness: .9 },
   glass: { color: 0x07090f, roughness: .03, metalness: .3, clearcoat: 1 }, pcb: { color: 0x0f4d3f, roughness: .5, metalness: .1 },
   gold: { color: 0xd8a640, roughness: .3, metalness: .9 }, prop: { color: 0x34393d, roughness: .45, metalness: .05, side: 2 },
-  tip: { color: 0xf4f5f5, roughness: .4, side: 2 }, shell: { color: 0xd3d7d8, roughness: .42, metalness: .08, side: 2 }
+  tip: { color: 0xf4f5f5, roughness: .4, side: 2 }, shell: { color: 0x626a73, roughness: .42, metalness: .08, side: 2 }
 };
 const parts = {}, drone = new T.Group(); scene.add(drone);
 const piece = (id, off) => {
@@ -129,7 +129,7 @@ for (const [x, y, z, ax, ay, az] of [[1.5, .2, 1.18, .34, .1, .72], [-1.5, .2, 1
 
 /* Landing pad and shadow */
 const pc = document.createElement("canvas"); pc.width = pc.height = 1024; const q = pc.getContext("2d");
-q.fillStyle = "#1238c9"; q.beginPath(); q.arc(512, 512, 508, 0, 7); q.fill();
+q.fillStyle = "#2563c9"; q.beginPath(); q.arc(512, 512, 508, 0, 7); q.fill();
 q.strokeStyle = "#fff"; q.lineWidth = 26; q.beginPath(); q.arc(512, 512, 440, 0, 7); q.stroke();
 q.fillStyle = "#fff"; q.fillRect(330, 290, 86, 444); q.fillRect(608, 290, 86, 444); q.fillRect(330, 470, 364, 84);
 const pt = new T.CanvasTexture(pc); pt.colorSpace = T.SRGBColorSpace; pt.anisotropy = renderer.capabilities.getMaxAnisotropy();
@@ -142,7 +142,7 @@ const VIEW = {
   board: [-.8, .5, [.3, -.05, .2]], battery: [-2.3, .4, [0, .28, -.9]], sensor: [-.3, .28, [.2, .2, 1.2]], shell: [-.75, .4, [0, .36, -.2]]
 };
 const ANCHOR = { arm: 2, shell: 0, motor: 3 };
-let chosen = "gimbal", yaw = -.62, pitch = .4, drag = 0, dragTo = 0, mx = 0, my = 0, boom = 0, seen = true, W = 1, H = 1;
+let chosen = window.part || "gimbal", yaw = -.62, pitch = .4, drag = 0, dragTo = 0, mx = 0, my = 0, boom = 0, seen = true, W = 1, H = 1;
 addEventListener("part", e => { chosen = e.detail; dragTo = 0; kick(); });
 const stage = document.querySelector(".stage"), hero = document.querySelector(".hero");
 let hold = null;
@@ -150,9 +150,9 @@ stage.addEventListener("pointerdown", e => { if (!e.target.closest("a,button,p,h
 addEventListener("pointermove", e => { if (hold) dragTo = hold[1] + (e.clientX - hold[0]) / 170; else if (e.pointerType === "mouse") { mx = e.clientX / innerWidth - .5; my = e.clientY / innerHeight - .5; } if (still) kick(); }, { passive: true });
 for (const n of ["pointerup", "pointercancel"]) addEventListener(n, () => hold = null);
 
-const size = () => { W = canvas.clientWidth; H = canvas.clientHeight; renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setSize(W, H, false); camera.aspect = W / H; kick(); };
-const hot = new T.Color(0xff5b1a), v = V(0, 0, 0), tagEls = [...document.querySelectorAll(".tags button")];
-let last = 0, raf = 0;
+const size = () => { W = canvas.clientWidth; H = canvas.clientHeight; if (!W || !H) return; renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setSize(W, H, false); camera.aspect = W / H; kick(); };
+const hot = new T.Color(0x1b6bff), v = V(0, 0, 0), tagEls = [...document.querySelectorAll(".tags button")];
+let last = 0, raf = 0, shown = false;
 const frame = now => {
   raf = 0; const dt = Math.min(.05, (now - last) / 1000 || .016); last = now; const t = now / 1000, k = still ? 1 : 1 - Math.exp(-dt * 5);
   const p = T.MathUtils.clamp(scrollY / hero.offsetHeight, 0, 1.3), e = ease(.2, .95, p), narrow = W <= 860;
@@ -174,8 +174,8 @@ const frame = now => {
 
   const ang = yaw + drag + mx * .25, dist = narrow ? mix(12.5, 17.5, e) * Math.max(1, .52 / (W / H)) : mix(10, 12, e) * Math.max(1, 1.45 / (W / H));
   camera.position.set(Math.sin(-ang) * Math.cos(pitch) * dist, Math.sin(pitch) * dist, Math.cos(ang) * Math.cos(pitch) * dist); camera.lookAt(0, mix(-.35, .3, e), 0);
-  narrow ? camera.setViewOffset(W, H, 0, mix(-H * .28, H * .13, e), W, H) : camera.setViewOffset(W, H, -W * .235, 0, W, H);
-  camera.updateProjectionMatrix(); renderer.render(scene, camera);
+  narrow ? camera.setViewOffset(W, H, 0, mix(-H * .28, H * .215, e), W, H) : camera.setViewOffset(W, H, -W * .235, 0, W, H);
+  camera.updateProjectionMatrix(); renderer.render(scene, camera); if (!shown) { shown = true; stage.classList.add("live"); }
 
   for (const b of tagEls) {
     const id = b.dataset.p, g = parts[id].groups[ANCHOR[id] || 0].g; v.set(...VIEW[id][2]).applyMatrix4(g.matrixWorld).project(camera);

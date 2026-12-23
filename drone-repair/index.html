@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <title>SkyMend drone repair</title>
-<meta name="claude:search" content="Website for SkyMend, a DJI drone repair and support service. Visitors turn a 3D drone that comes apart as they scroll, tap a damaged part to see its faults and fixes, pick their model, and build a WhatsApp message asking for a quote. Bold landing-pad orange and blue. Also: drone repair shop landing page, DJI service centre site, 3D product page.">
+<meta name="claude:search" content="Website for SkyMend, a DJI drone repair and support service, in calm white and blue. Visitors explore a 3D drone that comes apart as they scroll, use tabs to see faults and fixes for each part, pick a model, build a WhatsApp quote message, and read support tips and policies. Also: drone repair shop landing page, DJI service site.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Independent repair and support for DJI drones. Send your model and the damage on WhatsApp and get a repair quote.">
-<meta name="theme-color" content="#ff5b1a">
+<meta name="theme-color" content="#ffffff">
 <meta property="og:title" content="SkyMend drone repair">
 <meta property="og:description" content="Independent DJI drone repair and support. Get your quote on WhatsApp.">
 <meta property="og:image" content="drone.jpg">
@@ -23,34 +23,36 @@
 
 <header>
   <a class="logo" href="#top"><svg><use href="#mark"/></svg>SkyMend</a>
-  <nav aria-label="Main"><a href="#repairs">Repairs</a><a href="#models">Models</a><a href="#support">Support</a></nav>
-  <a class="btn" href="#quote"><svg><use href="#wa"/></svg>Get a quote</a>
+  <button class="menu" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+  <nav id="nav" aria-label="Main"><a href="#repairs">Repairs</a><a href="#how">How it works</a><a href="#models">Models</a><a href="#support">Support</a></nav>
+  <a class="btn" href="#quote">Get a quote</a>
 </header>
 
 <main id="main">
 <div class="stage" id="top">
-  <div class="sky" aria-hidden="true"><img alt="" hidden><canvas></canvas><div class="tags"></div></div>
+  <div class="sky" aria-hidden="true"><img src="drone.webp" alt="" width="843" height="733"><canvas></canvas><div class="tags"></div></div>
 
   <section class="hero"><div class="in">
-    <h1>Crashed your DJI? Let’s get it flying again.</h1>
-    <p>Repair and support for DJI drones, from a chipped propeller to a drone that won’t switch on. Send us the damage on WhatsApp and we’ll reply with a quote.</p>
+    <h1>DJI drone repair, made simple</h1>
+    <p>Crashed, wet or not switching on? Tell us what happened on WhatsApp and we’ll reply with a repair quote.</p>
     <div class="row">
-      <a class="btn" href="#quote"><svg><use href="#wa"/></svg>Get a quote on WhatsApp</a>
+      <a class="btn" href="#quote">Get a repair quote</a>
       <a class="btn line" href="#repairs">Find the fault</a>
     </div>
+    <ul class="facts"><li>You approve the price first</li><li>Flight tested before return</li><li>All main DJI series</li></ul>
   </div></section>
 
   <section class="parts" id="repairs"><div class="in">
     <h2>Which part is damaged?</h2>
     <div class="sheet">
-      <div class="chips" role="group" aria-label="Drone parts"></div>
-      <div class="detail" aria-live="polite"></div>
+      <div class="tabs grid" id="parttabs" role="tablist" aria-label="Drone parts"></div>
+      <div class="detail" id="partpanel" role="tabpanel" tabindex="0"></div>
     </div>
   </div></section>
 </div>
 
-<section class="band how">
-  <h2>From crash to test flight</h2>
+<section class="band how" id="how">
+  <h2>How it works</h2>
   <ol>
     <li><h3>Message</h3><p>Tell us the model and what happened. Photos or a short video of the damage help most.</p></li>
     <li><h3>Quote</h3><p>We reply with a likely price range. After inspection you get the final price to approve.</p></li>
@@ -59,15 +61,16 @@
   </ol>
 </section>
 
-<section class="band models" id="models">
+<section class="band tint" id="models">
   <h2>Choose your drone</h2>
-  <p>Pick a series to start your quote. Not sure which you have? The model name is printed on an arm or inside the battery bay.</p>
+  <p class="lead">Pick a series to start your quote.</p>
   <div class="series"></div>
 </section>
 
 <section class="band quote" id="quote">
-  <div>
-    <h2>Build your quote request</h2>
+  <h2>Get your repair quote</h2>
+  <p class="lead">Choose what applies. Your WhatsApp message is written for you.</p>
+  <div class="cols">
     <form>
       <label for="model">Drone model</label>
       <select id="model"><option value="">Choose a model</option></select>
@@ -81,38 +84,43 @@
       <label for="notes">Anything else? <span>Optional</span></label>
       <textarea id="notes" rows="3" placeholder="Error message on screen, earlier repairs, when you need it back"></textarea>
     </form>
-  </div>
-  <aside aria-label="Your WhatsApp message">
-    <div class="top"><span><svg><use href="#mark"/></svg></span><b>SkyMend</b></div>
-    <div class="chat"><div class="msg" id="msg"></div></div>
-    <div class="send">
+    <aside aria-label="Your WhatsApp message">
+      <h3>Your message</h3>
+      <div class="chat"><div class="msg" id="msg"></div></div>
       <a class="btn wa" id="send" target="_blank" rel="noopener" href="https://wa.me/"><svg><use href="#wa"/></svg>Send on WhatsApp</a>
-      <button class="btn line" type="button" id="copy">Copy message</button>
-      <p>WhatsApp opens with this message ready. Add your photos there before you send.</p>
-    </div>
-  </aside>
+      <div class="two"><button class="btn line" type="button" id="copy">Copy</button><button class="btn line" type="button" id="clear">Clear form</button></div>
+      <p>Add your photos in WhatsApp before you send. See our <a href="#privacy">privacy policy</a>.</p>
+    </aside>
+  </div>
 </section>
 
-<section class="band support" id="support">
-  <h2>Do this first</h2>
-  <div class="urgent">
-    <article><h3>It landed in water</h3><p>Switch it off and take the battery out. Don’t turn it on to test it and don’t charge it: power is what kills a wet circuit board. Rice doesn’t help. Salt water keeps corroding, so message us the same day.</p></article>
-    <article><h3>The battery is swollen</h3><p>Stop using it. Don’t charge, press or pierce it. Keep it somewhere cool, away from anything that burns, and take it to a battery recycling point. A swollen battery can’t be repaired.</p></article>
-  </div>
-  <div class="tips"></div>
-  <p class="care">Still under warranty or DJI Care Refresh? Check with DJI first. A repair by anyone else can affect that cover.</p>
+<section class="band tint" id="support">
+  <h2>Help and support</h2>
+  <div class="tabs bar" id="helptabs" role="tablist" aria-label="Support topics"></div>
+  <div class="tips" id="helppanel" role="tabpanel" tabindex="0"></div>
 </section>
 </main>
 
-<footer class="band">
-  <div class="big"><h2>Send a photo of the damage. We’ll take it from there.</h2><a class="btn" data-wa target="_blank" rel="noopener" href="https://wa.me/"><svg><use href="#wa"/></svg>Chat on WhatsApp</a></div>
-  <div class="foot"><a class="logo" href="#top"><svg><use href="#mark"/></svg>SkyMend</a><div id="contact"></div>
-  <p>SkyMend is an independent repair service. It is not affiliated with, authorised by or endorsed by DJI. DJI and its product names are trademarks of their owner.</p></div>
+<main id="policies" class="band" hidden>
+  <h1>Policies</h1>
+  <div class="tabs bar" id="poltabs" role="tablist" aria-label="Policies"></div>
+  <article id="polpanel" role="tabpanel" tabindex="0"></article>
+</main>
+
+<footer>
+  <div class="fin">
+    <div class="brand"><a class="logo" href="#top"><svg><use href="#mark"/></svg>SkyMend</a><p>Independent repair and support for DJI drones.</p>
+      <a class="btn wa" data-wa target="_blank" rel="noopener" href="https://wa.me/"><svg><use href="#wa"/></svg>Chat on WhatsApp</a><p id="contact"></p></div>
+    <nav aria-label="Services"><h3>Services</h3><a href="#repairs">Repairs</a><a href="#models">Drone models</a><a href="#how">How it works</a><a href="#quote">Get a quote</a></nav>
+    <nav aria-label="Help"><h3>Help</h3><a href="#support" data-help="0">Emergencies</a><a href="#support" data-help="1">Common problems</a><a href="#support" data-help="2">Sending your drone</a></nav>
+    <nav aria-label="Policies"><h3>Policies</h3><a href="#privacy">Privacy</a><a href="#terms">Repair terms</a><a href="#warranty">Repair warranty</a><a href="#refunds">Cancellations and refunds</a><a href="#shipping">Shipping and batteries</a></nav>
+  </div>
+  <p class="legal">© <span id="year">2026</span> SkyMend. We are not affiliated with, authorised by or endorsed by DJI. DJI and its product names are trademarks of their owner.</p>
 </footer>
+<a class="float" data-wa target="_blank" rel="noopener" href="https://wa.me/" aria-label="Chat on WhatsApp"><svg><use href="#wa"/></svg></a>
 
 <script src="config.js"></script>
+<script src="policies.js"></script>
 <script src="site.js"></script>
-<script src="vendor/three.min.js"></script>
-<script src="scene.js"></script>
 </body>
 </html>
