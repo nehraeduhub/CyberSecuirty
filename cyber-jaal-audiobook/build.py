@@ -17,7 +17,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 GAME = os.path.join(HERE, "..", "cyber-jaal-game")
 STORY = os.path.join(GAME, "tools", "story"); VDIR = os.path.join(GAME, "tools", "voice", ".voices")
-REF = os.environ.get("XTTS_REF") or ",".join(os.path.join(STORY, ".voice", "rj", f"ref_{k}.wav") for k in "abc")
+REF = os.environ.get("XTTS_REF") or ",".join(os.path.join(STORY, ".voice", "rj3", f"ref_{k}.wav") for k in "ab")   # kept out of git (public repo)
 XTTS_PY = os.environ.get("XTTS_PY", "python3"); MMS_PY = os.environ.get("MMS_PY", "python3")
 CH = sys.argv[1]; D = os.path.join(HERE, f"ch{CH}"); S = json.load(open(os.path.join(D, "script.json"), encoding="utf-8"))
 if S.get("plain"):   # plain mode: the voice over one light music bed, no sound effects or phone-line voice
@@ -29,7 +29,7 @@ SR = 24000
 TEMPO = S.get("tempo", 1.0)
 # who: (engine, model, own tempo, own pitch)
 VOICES = {"nar": ("piper", "pratham", 1.0, 1.0), "f": ("piper", "priyamvada", 1.0, 1.0), "x": ("mms", "hin", 1.1, 1.0),
-          "me": ("xtts", "rj2", 1.1, 1.0)}
+          "me": ("xtts", "rj3", 1.1, 1.0)}
 WHO_NAME = {"nar": "कथावाचक", "f": "महिला आवाज़", "x": "पुरुष पात्र", "me": "आर जे नेहरा"}
 # loud and clear: cut the boom and mud, lift presence and air, even out the level (no reverb, it blurs words)
 CLEAR = ("highpass=f=90,equalizer=f=250:t=o:w=1.2:g=-3,equalizer=f=3500:t=o:w=1.4:g=3,highshelf=f=8000:g=2,"
