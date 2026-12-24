@@ -59,7 +59,7 @@ import trust
 import users
 
 VERSION = "3.2.0"
-UI_BUILD = "2026.12.24b"   # must match UI_BUILD in static/index.html: a mismatch means the server was not restarted
+UI_BUILD = "2026.12.24c"   # must match UI_BUILD in static/index.html: a mismatch means the server was not restarted
 ROOT = Path(__file__).resolve().parent
 STATIC = ROOT / "static"
 SAMPLES = ROOT / "samples"
@@ -1020,6 +1020,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.can("remote")
         if 'filename="TG-Collect.' in disp:                     # the forensic collector itself, not case data
             return self.can("admin")
+        if 'filename="Evidence_Report_' in disp and self.cfg.get("evidence_report_download", "admin") == "admin":
+            return self.can("admin") or self.downloads_ok()      # Collected Evidence Report: administrators always
         return self.downloads_ok()
 
     def _security_headers(self, ctype="application/json", nonce=None):

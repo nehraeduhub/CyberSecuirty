@@ -654,6 +654,12 @@ rule R28 is needed only for `-Destination` to a share.
 * **From imported logs.** The same plain view for logs already imported, per computer and period: installed
   (MSI, services, scheduled tasks), uninstalled, downloaded (Sysmon, BITS, proxy downloads of executables), programs run
   (4688 / Sysmon 1), PowerShell script blocks, network destinations, DNS look-ups, logons, security changes and USB.
+* **📄 Collected Evidence Report** for every collection (**👁 View report**, **⬇ PDF / HTML / Markdown**, also in the
+  Reports hub): findings in priority order — **P1 act now** (attacker or remote-access tools, hidden persistence,
+  protection off), **P2 investigate**, **P3 record** — each with what to do, the key questions, the evidence behind each
+  priority, the chain of custody (zip SHA-256 and every file's SHA-256 from the collector manifest) and next steps.
+  Administrators can always download it; other users when downloads are allowed (`"evidence_report_download": "policy"`
+  makes it follow the download setting for everyone). The "What needs attention" list is grouped the same way.
 * **Domain contact** tab (new collections): the `nltest /sc_verify` secure-channel result, NETLOGON 5719 events by
   month (boots where no domain controller answered), every network the PC has joined with its type (wired, Wi-Fi, mobile
   broadband, VPN), category and first / last connection, and the profile-folder ↔ account SID map. A domain PC that joined
@@ -907,6 +913,7 @@ ai-agent/
 ├── activity.py            # Endpoint Activity: collector zip import, browser DBs, route, simplified imported-log view
 ├── activity_api.py        # Endpoint Activity routes
 ├── reports_hub.py         # Reports hub: all reports, compromised systems inventory, one-click key questions
+├── collection_report.py   # Collected Evidence Report of an endpoint collection, findings in priority order
 ├── attack_map.py          # ATT&CK kill-chain attack map of any investigation (Forensics tab)
 ├── collector/             # TG-Collect.ps1, EXE launcher + MSI sources, build.sh / build.ps1, dist/
 ├── library_api.py         # Knowledge Library routes and "Ask this case"

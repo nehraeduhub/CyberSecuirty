@@ -22,6 +22,27 @@ def get(h, path):
         if path == "/api/activity/collection":
             c = activity.get(q.get("id") or "")
             return h._send(200, c) if c else h._send(404, {"error": "no such collection"})
+        if path == "/api/activity/report":    # Collected Evidence Report, findings in priority order
+            import collection_report
+            if q.get("format") == "view":     # structured, for reading inside the portal
+                doc = collection_report.build(q.get("id") or "")
+                if not doc:
+                    return h._send(404, {"error": "no finished collection with this id"})
+                return h._send(200, {k: v for k, v in doc.items() if k != "theme"})
+            fmt = q.get("format") if q.get("format") in ("html", "md", "pdf") else "html"
+            try:
+                r = collection_report.render(q.get("id") or "", fmt)
+            except RuntimeError as e:          # PDF without reportlab
+                return h._send(400, {"error": str(e)})
+            if not r:
+                return h._send(404, {"error": "no finished collection with this id"})
+            body, ctype, fname = r
+            inline = q.get("inline") == "1" and fmt in ("md", "pdf")
+            if inline and fmt == "md":         # read inside the portal as plain text, never rendered as HTML
+                ctype = "text/plain; charset=utf-8"
+            import config_store
+            config_store.audit(h._actor(), "activity", "report_view" if inline else "report_download", q.get("id") or "", None, {"format": fmt})
+            return h._send(200, body, ctype, {"Content-Disposition": f'{"inline" if inline else "attachment"}; filename="{fname}"'})
         if path == "/api/activity/logs":
             days = int(q.get("days") or 0) if str(q.get("days") or "0").isdigit() else 0
             return h._send(200, activity.from_store(q.get("host") or "", days))

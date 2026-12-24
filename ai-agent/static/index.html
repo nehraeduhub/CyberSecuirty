@@ -524,6 +524,7 @@
 .qjin{width:min(520px,92vw);background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:0 20px 60px rgba(0,0,0,.4);overflow:hidden}
 .qjin input{width:100%;border:0;border-bottom:1px solid var(--border);padding:14px 16px;font-size:16px;background:transparent;color:var(--ink);outline:none}
 .qji{padding:9px 14px;cursor:pointer;font-size:14px}.qji.on,.qji:hover{background:color-mix(in srgb,var(--accent) 18%,var(--surface))}
+.erbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0 4px;padding:10px 12px;border:1px solid var(--border);border-left:4px solid var(--accent);border-radius:10px;background:var(--surface2)}
 .rhq td:first-child{width:34%;font-weight:600}
 .rhsys{cursor:pointer}.rhsys:hover td{background:var(--surface2)}
 .amap{display:flex;gap:0;overflow-x:auto;padding:6px 2px 10px;align-items:stretch}
@@ -1388,7 +1389,7 @@ document.addEventListener("click", async (e) => {
     body: JSON.stringify({everywhere})});
   location.reload();
 });
-const UI_BUILD = "2026.12.24b";   // must match UI_BUILD in agent.py
+const UI_BUILD = "2026.12.24c";   // must match UI_BUILD in agent.py
 const STALE_MSG = "the portal server is running older code than this page - restart the portal (stop agent.py and start it again, or: sudo systemctl restart <your portal service>) after every update";
 function apiError(path, status, msg) {
   if (status === 404 && msg === "not found" && path.startsWith("/api/")) return new Error("This feature is missing on the server: " + STALE_MSG);
@@ -3369,6 +3370,24 @@ function acUpload(files) {
   if (bad) toast(`${bad} file(s) skipped: only the non-empty .zip made by the collector can be imported`, 6000);
   acQueue.push(...zips); if (!acBusy) acNext();
 }
+// Collected Evidence Report: administrators can always download it; others when downloads are allowed in Settings
+const erLinks = (id) => (dlOk() || can("admin")) ? ["pdf", "html", "md"].map((f) => `<a class="btn sm ${f === "pdf" ? "brand" : ""} dl-ok" href="/api/activity/report?id=${encodeURIComponent(id)}&format=${f}" download title="Download the Collected Evidence Report">⬇ ${f === "md" ? "Markdown" : f.toUpperCase()}</a>`).join("") : "";
+async function viewEvidenceReport(id, host) {
+  try { const d = await api(`/api/activity/report?id=${encodeURIComponent(id)}&format=view`);
+    const PC = {P1: "var(--critical)", P2: "var(--high)", P3: "var(--info)", Direct: "var(--green)", "Not established": "var(--critical)"};
+    const cell = (v) => { v = String(v ?? ""); const k = v.split(" ")[0]; return PC[v] || PC[k] ? `<span class="pill" style="--c:${PC[v] || PC[k]}">${esc(v)}</span>` : esc(v); };
+    const blk = (b) => b.t === "h3" ? `<h3>${esc(b.text)}</h3>` : b.t === "p" || b.t === "note" ? `<p class="${b.t === "note" ? "muted small" : ""}">${esc(b.text)}</p>`
+      : b.t === "callout" ? `<div class="note" style="border-left:4px solid ${({red: "var(--critical)", amber: "var(--high)", green: "var(--green)"})[b.tone] || "var(--info)"}"><b>${esc(b.title)}.</b> ${esc(b.text)}</div>`
+      : b.t === "stats" ? `<div class="row" style="gap:8px;flex-wrap:wrap">${b.items.map(([l, v, x]) => `<div class="panel" style="padding:8px 12px;min-width:120px"><b style="font-size:22px">${esc(v)}</b><br><span class="small muted">${esc(l)} ${esc(x || "")}</span></div>`).join("")}</div>`
+      : b.t === "list" ? `<ul>${b.items.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`
+      : b.t === "kv" ? `<table class="stbl">${b.rows.map(([k, v]) => `<tr><td><b>${esc(k)}</b></td><td class="mono small" style="word-break:break-all">${esc(v)}</td></tr>`).join("")}</table>`
+      : b.t === "qa" || b.t === "table" ? `<div class="tablewrap"><table class="stbl"><tr>${(b.head || ["Question", "Answer", "Evidence"]).map((h) => `<th>${esc(h)}</th>`).join("")}</tr>${b.rows.map((r) => `<tr>${r.map((c, i) => `<td class="${(b.mono || []).includes(i) ? "mono small" : ""}" style="${(b.mono || []).includes(i) ? "word-break:break-all" : ""}">${cell(c)}</td>`).join("")}</tr>`).join("")}</table></div>` : "";
+    sideDrawer(`📄 Evidence report · ${host || id}`, `<div class="row" style="gap:6px;margin-bottom:8px;flex-wrap:wrap">${erLinks(id)}</div>
+      <div class="muted small">${esc(d.org)} · ${esc(d.classification)} · ${esc(d.ref || "")} · generated ${esc(d.generated)}</div><h2 style="margin:6px 0">${esc(d.title)}</h2><p class="muted">${esc(d.subtitle)}</p>` +
+      d.chapters.map((c, i) => `<h2 style="margin-top:18px">${i + 1}. ${esc(c.title)}</h2>` + c.blocks.map(blk).join("")).join(""));
+  } catch (e) { toast(e.message); }
+}
+window.viewEvidenceReport = viewEvidenceReport; window.erLinks = erLinks;
 function acNext() {
   const f = acQueue.shift(); if (!f) { acBusy = false; $("#acProg").classList.add("hidden"); return; }
   acBusy = true;
@@ -3458,11 +3477,14 @@ function renderCollection() {
         <div>Signed-in user</div><div>${esc(o.logged_on_user || "")}</div>
         <div>Collected</div><div>${esc(o.collected_utc || "")} UTC by ${esc(o.examiner || "")} · case ${esc(o.case_ref || "-")} · collector ${esc(o.collector || "")}${o.admin === false ? ' · <b style="color:var(--high)">not as administrator</b>' : ""} · ${fmtN(o.files)} files, SHA-256 in manifest</div>
         <div>Collection zip</div><div class="mono">${esc(c.sha256)}</div></div>
-      ${s.flags.length ? `<h3>What needs attention (${s.flags.length})</h3>${s.flags.map((f) => `<div class="act-l" style="border-left:4px solid ${ACSEV[f.severity] || "var(--info)"}"><b>${esc(f.area)}</b> · ${esc(f.text)}</div>`).join("")}` : '<p class="muted">Nothing stood out automatically.</p>'}
+      <div class="erbar"><div><b>📄 Collected Evidence Report</b><br><span class="muted small">findings in priority order (P1 act now · P2 investigate · P3 record), key questions, evidence and chain of custody</span></div>
+        <div class="spacer"></div><button class="btn sm primary" id="acRep">👁 View report</button>${erLinks(c.id)}</div>
+      ${s.flags.length ? `<h3>What needs attention (${s.flags.length}) — most urgent first</h3>${["high", "medium", "info"].map((sv) => { const fl = s.flags.filter((f) => f.severity === sv); return fl.length ? `<div class="small" style="margin:8px 0 4px"><span class="pill" style="--c:${ACSEV[sv]}">${({high: "P1 · act now", medium: "P2 · investigate", info: "P3 · record"})[sv]}</span> <span class="muted">${fl.length}</span></div>` + fl.map((f) => `<div class="act-l" style="border-left:4px solid ${ACSEV[f.severity] || "var(--info)"}"><b>${esc(f.area)}</b> · ${esc(f.text)}</div>`).join("") : ""; }).join("")}` : '<p class="muted">Nothing stood out automatically.</p>'}
       ${c.evtx_error ? `<p class="small muted">EVTX case: ${esc(c.evtx_error)}</p>` : ""}</div>
     <div class="card"><div class="seg" id="acTabs" style="flex-wrap:wrap">${tabs.map(([k, l, cnt]) => `<button data-at="${k}" class="${AC.tab === k ? "active" : ""}">${l}${cnt !== "" ? ` <span class="muted">${fmtN(cnt)}</span>` : ""}</button>`).join("")}</div>
       <div id="acTab" style="margin-top:10px">${(body[AC.tab] || body.timeline)()}</div></div>`;
   $$("#acTabs [data-at]").forEach((b) => b.onclick = () => { AC.tab = b.dataset.at; renderCollection(); });
+  $("#acRep").onclick = () => viewEvidenceReport(c.id, o.hostname);
   if ($("#acEvtx")) $("#acEvtx").onclick = () => { showPage("hunt"); setTimeout(() => { const t = $('[data-p="evtx"]'); if (t) t.click(); window.openEvtxCase && window.openEvtxCase(c.evtx_case); }, 250); };
   $("#acHunt").onclick = () => { showPage("hunt"); setTimeout(() => { const q = $("#hunter #q") || $("#q"); if (q) { q.value = `host="${o.hostname}"`; toast("Query ready — press Run"); } }, 300); };
 }
@@ -4227,7 +4249,7 @@ function renderReportsHub() {
      <td class="small">${esc(String(r.verdict || "").slice(0, 140))}</td>
      <td class="nw"><button class="btn sm primary" data-rkq="${esc(r.key)}" title="Answer the standard questions of a compromise case from this report">❓ Key questions</button>
        <button class="btn sm" data-rask="${esc(r.key)}" title="Ask the AI about this report">💬 Ask</button>
-       <button class="btn sm ghost" data-ropen="${esc(r.key)}" title="Read the report">👁</button>${["build", "evtx", "collection", "analysis"].includes(r.kind) ? `<button class="btn sm ghost" data-rmap="${esc(r.key)}" title="Attack map">🗺</button>` : ""}</td></tr>`).join("")}</table>`
+       <button class="btn sm ghost" data-ropen="${esc(r.key)}" title="Read the report">👁</button>${r.kind === "collection" ? erLinks(r.id).replace(/>⬇ (PDF)<\/a>.*$/s, ">⬇ $1</a>") : ""}${["build", "evtx", "collection", "analysis"].includes(r.kind) ? `<button class="btn sm ghost" data-rmap="${esc(r.key)}" title="Attack map">🗺</button>` : ""}</td></tr>`).join("")}</table>`
     : '<div class="empty-s">No report matches.</div>';
   $$("#rhList [data-rkq]").forEach((b) => b.onclick = () => openReportQA(b.dataset.rkq, true));
   $$("#rhList [data-rask]").forEach((b) => b.onclick = () => openReportQA(b.dataset.rask, false));
@@ -4244,7 +4266,7 @@ async function openReport(key) {
     return toast("No readable report for this build");
   }
   if (kind === "case") return openCaseReport(id);
-  if (kind === "collection") { showPage("activity"); return setTimeout(() => openCollection(id), 200); }
+  if (kind === "collection") return viewEvidenceReport(id, r.system);
   if (kind === "evtx") { showPage("hunt"); return setTimeout(() => { const t = $('[data-p="evtx"]'); if (t) t.click(); window.openEvtxCase && window.openEvtxCase(id); }, 250); }
   if (kind === "digest") return window.dgOpenId(id);
   if (kind === "analysis") return window.openStoredAnalysis(id, "analyze");

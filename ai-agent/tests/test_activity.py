@@ -112,13 +112,14 @@ class ActivityTests(ServerCase):
             evtx_writer.ev("4688", "Security", "TESTPC01", "2026-12-19T12:00:00Z", NewProcessName="C:\\Tools\\mimikatz.exe",
                            CommandLine="mimikatz.exe privilege::debug", SubjectUserName="ravi"),
         ])
-        code, data, _ = self.raw("POST", "/api/upload/collection?name=TESTPC01.zip", make_collection(p.read_bytes()),
+        zbytes = make_collection(p.read_bytes())
+        code, data, _ = self.raw("POST", "/api/upload/collection?name=TESTPC01.zip", zbytes,
                                  {"Content-Type": "application/octet-stream"})
         self.assertEqual(code, 200, data)
         # the same .zip again overwrites the earlier import (and its EVTX case)
         first = json.loads(data)["id"]
         self.wait(first)
-        code2, data2, _ = self.raw("POST", "/api/upload/collection?name=TESTPC01.zip", make_collection(p.read_bytes()),
+        code2, data2, _ = self.raw("POST", "/api/upload/collection?name=TESTPC01.zip", zbytes,   # identical bytes
                                    {"Content-Type": "application/octet-stream"})
         self.assertEqual(code2, 200, data2)
         self.assertEqual(json.loads(data2)["replaced"], 1)
@@ -128,6 +129,23 @@ class ActivityTests(ServerCase):
         self.assertEqual(c["status"], "done", c.get("error"))
         s = c["summary"]
         o = s["overview"]
+        # Collected Evidence Report: findings P1 first, viewable in the portal, downloadable by an administrator
+        import collection_report
+        pri = collection_report.prioritised(s)
+        self.assertEqual([x["priority"] for x in pri], sorted(x["priority"] for x in pri))
+        self.assertEqual(pri[0]["priority"], "P1")
+        self.assertTrue(all(x["action"] for x in pri))
+        code_v, data_v, _ = self.raw("GET", f"/api/activity/report?id={c['id']}&format=view")
+        self.assertEqual(code_v, 200, data_v)
+        view = json.loads(data_v)
+        self.assertEqual(view["chapters"][0]["title"], "Priorities at a glance")
+        self.assertIn("Chain of custody", [ch["title"] for ch in view["chapters"]])
+        for fmt, magic in (("md", b"**"), ("html", b"<!doctype html")):
+            code_r, body_r, resp = self.raw("GET", f"/api/activity/report?id={c['id']}&format={fmt}")
+            self.assertEqual(code_r, 200, body_r[:200])
+            self.assertTrue(body_r.lstrip().lower().startswith(magic.lower()), body_r[:40])
+            self.assertIn('attachment; filename="Evidence_Report_TESTPC01', resp.getheader("Content-Disposition"))
+        self.assertEqual(self.raw("GET", "/api/activity/report?id=nope&format=md")[0], 404)
         self.assertEqual((o["hostname"], o["domain_state"], o["domain"], o["case_ref"]), ("TESTPC01", "Domain joined", "corp.example", "INC-7"))
         self.assertEqual(o["last_boot"], "2025-12-20T10:00:00Z")                       # /Date(ms)/ from PowerShell 5.1
         self.assertEqual(s["installed"][0]["tag"], "remote access tool")
