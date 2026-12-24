@@ -117,6 +117,20 @@ or `pip install reportlab`. Everything else works without it.
 
 ---
 
+
+### Log Analysis: live progress, background run, AI only on request
+
+* **⚡ Analyze** uses the portal's own offline rules engine (detections, UEBA, correlation, ATT&CK). It **never needs the AI**.
+* **🤖 Analyze + AI review** runs the same analysis, then hands the result to the local AI (Ollama / LM Studio). On a
+  finished analysis, **🤖 AI review** does the same at any time. If the AI is offline the button says so; the analysis is
+  complete without it.
+* Uploaded files are analysed **in the background on the server**. A progress card shows the stage (read events →
+  evidence → correlate → score & ATT&CK → save & hunt), the file being read, events read, MB done / total, elapsed time
+  and time left. You can open other pages or close the tab: the analysis keeps going and is saved in **History**;
+  reopening Log Analysis picks the progress up again (or offers the finished result). One analysis runs at a time;
+  more uploads wait in the queue. API: `POST /api/analyze-batch {"batch", "background": true}`, then
+  `GET /api/analyze/job?id=` (add `&result=1` once finished) and `GET /api/analyze/jobs`.
+
 ## 🧰 Tools for reports, PDFs and images (OCR)
 
 The portal runs without these tools, but it then **cannot read scanned PDFs or images**. The Case Library and Case
@@ -913,6 +927,7 @@ ai-agent/
 ├── activity.py            # Endpoint Activity: collector zip import, browser DBs, route, simplified imported-log view
 ├── activity_api.py        # Endpoint Activity routes
 ├── reports_hub.py         # Reports hub: all reports, compromised systems inventory, one-click key questions
+├── analysis_jobs.py       # background log analysis with live progress
 ├── collection_report.py   # Collected Evidence Report of an endpoint collection, findings in priority order
 ├── attack_map.py          # ATT&CK kill-chain attack map of any investigation (Forensics tab)
 ├── collector/             # TG-Collect.ps1, EXE launcher + MSI sources, build.sh / build.ps1, dist/

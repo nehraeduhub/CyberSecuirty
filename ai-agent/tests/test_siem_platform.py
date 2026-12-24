@@ -562,6 +562,34 @@ class ApiTests(Isolated):
             code, pdf, h = self.call("/api/report/pdf", {"analysis_id": r["analysis_id"], "meta": {"client": "T"}})
             self.assertEqual((code, pdf[:4]), (200, b"%PDF"))
 
+    def test_background_analysis_with_progress(self):
+        import time
+        batch = "fedcba9876543210"
+        for p, name in SAMPLE_FILES:
+            self.assertEqual(self.call(f"/api/upload?batch={batch}", raw=p.read_bytes(), headers={"X-Filename": name})[0], 200)
+        code, body, _ = self.call("/api/analyze-batch", {"batch": batch, "background": True})
+        job = json.loads(body)
+        self.assertEqual(code, 200, body)
+        self.assertIn(job["state"], ("queued", "running", "done"))
+        self.assertNotIn("result", job)
+        for _ in range(600):
+            code, body, _ = self.call(f"/api/analyze/job?id={job['id']}")
+            j = json.loads(body)
+            if j["state"] in ("done", "error"):
+                break
+            time.sleep(0.1)
+        self.assertEqual(j["state"], "done", j.get("error"))
+        self.assertEqual((j["percent"], j["files_done"], j["files_total"]), (100, len(SAMPLE_FILES), len(SAMPLE_FILES)))
+        self.assertGreater(j["events"], 0)
+        self.assertTrue(j["analysis_id"])
+        r = json.loads(self.call(f"/api/analyze/job?id={job['id']}&result=1")[1])["result"]
+        self.assertEqual(r["analysis_id"], j["analysis_id"])
+        self.assertEqual(len(r["ingestion"]), len(SAMPLE_FILES))
+        jobs = json.loads(self.call("/api/analyze/jobs")[1])["jobs"]
+        self.assertIn(job["id"], [x["id"] for x in jobs])
+        self.assertNotIn("result", jobs[0])
+        self.assertEqual(self.call("/api/analyze/job?id=nope")[0], 404)
+
     def test_trust_and_branding_endpoints(self):
         code, body, _ = self.call("/api/trust/entry", {"section": "trusted_networks",
                                                        "entry": {"name": "Lab", "cidr": "10.20.0.0/16"}})

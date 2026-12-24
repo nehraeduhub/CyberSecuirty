@@ -806,7 +806,8 @@
         <details id="pasteBox"><summary class="muted" style="cursor:pointer">…or paste log lines</summary>
           <textarea id="logText" rows="8" placeholder="Paste log lines here" style="margin-top:8px"></textarea></details>
         <div class="row" style="margin-top:12px">
-          <button class="btn primary" id="analyzeBtn">⚡ Analyze</button>
+          <button class="btn primary" id="analyzeBtn" title="Offline rules engine: detections, UEBA, correlation, ATT&amp;CK. Does not use the AI.">⚡ Analyze</button>
+          <button class="btn" id="analyzeAiBtn" title="Same analysis, then the local AI (Ollama / LM Studio) reviews the result. Needs the AI to be online.">🤖 Analyze + AI review</button>
           <span class="muted">Try a sample:</span><button class="btn sm brand" id="siemSample" title="7 SIEM exports: Windows CSV/XML, firewall JSONL, DNS JSON, IDS CEF, VPN syslog, web access log">SIEM dataset (7 sources)</button><span id="samples" class="row"></span>
         </div>
       </div>
@@ -828,6 +829,8 @@
       </div>
     </div>
 
+    <div id="anaProg" class="card hidden"></div>
+
     <div id="emptyState" class="card empty">
       <svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>
       <div><b>No analysis yet</b></div><div>Load a log file or run a host audit to see threats, attackers and a response plan.</div>
@@ -836,7 +839,7 @@
     <div id="results" class="hidden">
       <div class="kpis" id="kpis"></div>
       <div class="actions">
-        <button class="btn primary" id="investigateBtn">🤖 AI Investigate</button>
+        <button class="btn primary" id="investigateBtn" title="Optional: the local AI investigates this analysis. The analysis itself never needs the AI.">🤖 AI review <span class="muted small" id="aiBtnState"></span></button>
         <button class="btn brand" id="pdfBtn">📄 PDF Report</button>
         <button class="btn" data-instant="investigation">⚡ Investigation (no AI)</button>
         <button class="btn" data-instant="playbook">⚡ Response plan</button>
@@ -1389,7 +1392,7 @@ document.addEventListener("click", async (e) => {
     body: JSON.stringify({everywhere})});
   location.reload();
 });
-const UI_BUILD = "2026.12.24c";   // must match UI_BUILD in agent.py
+const UI_BUILD = "2026.12.24d";   // must match UI_BUILD in agent.py
 const STALE_MSG = "the portal server is running older code than this page - restart the portal (stop agent.py and start it again, or: sudo systemctl restart <your portal service>) after every update";
 function apiError(path, status, msg) {
   if (status === 404 && msg === "not found" && path.startsWith("/api/")) return new Error("This feature is missing on the server: " + STALE_MSG);
@@ -1562,6 +1565,7 @@ function renderStatus(s) {
   if (s.ui_hide_branding_page && $("#page-branding").classList.contains("active")) showPage("analyze");
   $("#dot").classList.toggle("on", s.online);
   $("#aiState").textContent = s.online ? `AI online · ${s.provider}` : "AI offline";
+  if ($("#aiBtnState")) $("#aiBtnState").textContent = s.online ? "" : "(AI offline)";
   $("#aiState").title = s.error || s.base_url;
   $("#modelSelect").innerHTML = s.models.length ? s.models.map((m) => `<option ${m === s.model ? "selected" : ""}>${esc(m)}</option>`).join("")
     : `<option>${s.online ? "no models — ollama pull …" : "start Ollama / LM Studio"}</option>`;
@@ -1659,11 +1663,74 @@ async function loadFiles(files) {
       done += f.size;
     }
     btn.innerHTML = '<span class="spin"></span> Analyzing';
-    setResult(await api("/api/analyze-batch", {batch}), performance.now() - t0);
-  } catch (e) { toast("Error: " + e.message); }
-  bar.classList.add("hidden"); $("i", bar).style.width = "0";
-  btn.disabled = false; btn.textContent = "⚡ Analyze";
+    const job = await api("/api/analyze-batch", {batch, background: true});
+    bar.classList.add("hidden"); $("i", bar).style.width = "0";
+    trackJob(job.id, wantAI);
+  } catch (e) { toast("Error: " + e.message); bar.classList.add("hidden"); $("i", bar).style.width = "0"; }
+  wantAI = false; btn.disabled = false; btn.textContent = "⚡ Analyze";
 }
+/* ---------- background analysis with live progress ---------- */
+let wantAI = false;
+const JOBS_SEEN = "tg.jobs.seen";
+const fmtDur = (s) => s == null ? "estimating…" : s < 60 ? `${Math.round(s)} s` : s < 3600 ? `${Math.floor(s / 60)} min ${Math.round(s % 60)} s` : `${Math.floor(s / 3600)} h ${Math.round(s % 3600 / 60)} min`;
+const fmtMB = (b) => b >= 1073741824 ? (b / 1073741824).toFixed(2) + " GB" : (b / 1048576).toFixed(1) + " MB";
+function seenJob(id) { const l = JSON.parse(localStorage.getItem(JOBS_SEEN) || "[]"); if (!l.includes(id)) { l.push(id); localStorage.setItem(JOBS_SEEN, JSON.stringify(l.slice(-50))); } }
+function renderJob(j, ai) {
+  const box = $("#anaProg"); box.classList.remove("hidden");
+  const col = j.state === "error" ? "var(--critical)" : j.state === "done" ? "var(--green)" : "var(--accent)";
+  const steps = ["read", "evidence", "correlate", "score", "store"], cur = steps.indexOf(j.stage);
+  box.style.borderLeft = `5px solid ${col}`;
+  box.innerHTML = `<div class="row" style="align-items:center;gap:10px;flex-wrap:wrap">
+      <h2 style="margin:0">${j.state === "done" ? "✔" : j.state === "error" ? "✖" : '<span class="spin"></span>'} Analysis ${j.state === "queued" ? "queued" : j.state === "done" ? "finished" : j.state === "error" ? "failed" : "running"}</h2>
+      <span class="muted">${esc(j.name)}</span><div class="spacer"></div>
+      <span class="pill" style="--c:${ai ? "var(--purple, var(--accent))" : "var(--green)"}">${ai ? "🤖 AI review after the analysis" : "⚡ Rules engine · offline, no AI"}</span></div>
+    <div class="progress" style="margin:12px 0 6px;height:12px"><i style="width:${j.percent}%;background:${col};transition:width .6s"></i></div>
+    <div class="row small" style="gap:18px;flex-wrap:wrap">
+      <span><b>${j.percent}%</b></span><span>Stage: <b>${esc(j.stage_text)}</b></span>
+      ${j.files_total ? `<span>Files: <b>${j.files_done}/${j.files_total}</b>${j.file && j.state === "running" && j.stage === "read" ? ` · now <span class="mono">${esc(j.file)}</span>` : ""}</span>` : ""}
+      <span>Events read: <b>${(j.events || 0).toLocaleString()}</b></span>
+      ${j.bytes_total ? `<span>Data: <b>${fmtMB(Math.min(j.bytes_done, j.bytes_total))} / ${fmtMB(j.bytes_total)}</b></span>` : ""}
+      <span>Elapsed: <b>${fmtDur(j.elapsed_s)}</b></span>
+      ${j.state === "running" ? `<span>Time left: <b>${fmtDur(j.eta_s)}</b></span>` : ""}</div>
+    <div class="small muted" style="margin-top:8px">${steps.map((s, i) => `<span style="${i < cur || j.state === "done" ? "color:var(--green)" : i === cur ? "font-weight:700;color:var(--text)" : ""}">${i < cur || j.state === "done" ? "✔" : i === cur ? "▶" : "○"} ${esc({read: "Read events", evidence: "Evidence", correlate: "Correlate", score: "Score & ATT&CK", store: "Save & hunt"}[s])}</span>`).join(" &nbsp; ")}</div>
+    ${j.state === "error" ? `<p style="color:var(--critical)"><b>Error:</b> ${esc(j.error)}</p>` : ""}
+    ${j.state === "running" || j.state === "queued" ? `<p class="small muted" style="margin:8px 0 0">The analysis runs on the server: you can use other pages or close this tab. It keeps going, and the result is saved in <b>History</b>. Open this page again to see the progress.</p>` : ""}`;
+}
+async function trackJob(id, ai) {
+  const tick = async () => {
+    let j; try { j = await api(`/api/analyze/job?id=${encodeURIComponent(id)}`); } catch (e) { $("#anaProg").classList.add("hidden"); return toast(e.message); }
+    renderJob(j, ai);
+    if (j.state === "queued" || j.state === "running") return setTimeout(tick, 1000);
+    seenJob(id);
+    if (j.state === "error") return toast("Analysis failed: " + j.error, 8000);
+    const r = await api(`/api/analyze/job?id=${encodeURIComponent(id)}&result=1`);
+    setResult(r.result, r.elapsed_s * 1000);
+    setTimeout(() => $("#anaProg").classList.add("hidden"), 4000);
+    toast(`Analysis finished: ${r.findings} findings, ${r.incidents} incidents`);
+    if (ai) aiReview();
+  };
+  tick();
+}
+async function resumeJobs() {
+  try { const {jobs} = await api("/api/analyze/jobs"), seen = JSON.parse(localStorage.getItem(JOBS_SEEN) || "[]");
+    const run = jobs.find((j) => j.state === "running" || j.state === "queued");
+    if (run) return trackJob(run.id, false);
+    const fin = jobs.find((j) => j.state === "done" && !seen.includes(j.id));
+    if (fin) { renderJob(fin, false); $("#anaProg").insertAdjacentHTML("beforeend", `<button class="btn sm primary" id="jobOpen" style="margin-top:8px">Open the result</button>`);
+      $("#jobOpen").onclick = () => trackJob(fin.id, false); }
+  } catch (e) { /* not signed in yet */ }
+}
+function aiReview() {
+  if (!status.online) { toast("The AI is offline: start Ollama or LM Studio (left panel, bottom), then press 🤖 AI review. The analysis above is complete without it.", 9000); return; }
+  showPage("chat"); send(null, true);
+}
+$("#analyzeAiBtn").onclick = () => {
+  wantAI = true;
+  if (!status.online) toast("Note: the AI is offline. The analysis runs now; start Ollama / LM Studio to get the AI review.", 7000);
+  const f = $("#fileInput"); if ($("#logText").value.trim()) { analyze(); return; }
+  f.click();
+};
+setTimeout(resumeJobs, 800);
 $("#siemSample").onclick = async () => {
   const btn = $("#siemSample"), t0 = performance.now();
   btn.disabled = true; btn.innerHTML = '<span class="spin"></span> Analyzing';
@@ -1685,7 +1752,8 @@ $("#analyzeBtn").onclick = () => { if (!$("#logText").value.trim()) { $("#pasteB
 async function analyze() {
   const btn = $("#analyzeBtn"), t0 = performance.now();
   btn.disabled = true; btn.innerHTML = '<span class="spin"></span> Analyzing';
-  try { setResult(await api("/api/analyze", {text: $("#logText").value, name: sourceName || "pasted log"}), performance.now() - t0); }
+  const ai = wantAI; wantAI = false;
+  try { setResult(await api("/api/analyze", {text: $("#logText").value, name: sourceName || "pasted log"}), performance.now() - t0); if (ai) aiReview(); }
   catch (e) { toast("Error: " + e.message); }
   btn.disabled = false; btn.textContent = "⚡ Analyze";
 }
@@ -1979,7 +2047,7 @@ function renderHost(a) {
     ["Checks", (a.checks_run || []).join(" · ")]].map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join("");
 }
 $("#jsonBtn").onclick = () => download("analysis.json", JSON.stringify(analysis, null, 2), "application/json");
-$("#investigateBtn").onclick = () => { showPage("chat"); send(null, true); };
+$("#investigateBtn").onclick = () => aiReview();
 $$("[data-instant]").forEach((b) => b.onclick = () => instant(b.dataset.instant, b.textContent.replace(/[⚡\s]+/, "")));
 
 /* ---------- reputation (AbuseIPDB / VirusTotal) ---------- */

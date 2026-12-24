@@ -59,7 +59,7 @@ import trust
 import users
 
 VERSION = "3.2.0"
-UI_BUILD = "2026.12.24c"   # must match UI_BUILD in static/index.html: a mismatch means the server was not restarted
+UI_BUILD = "2026.12.24d"   # must match UI_BUILD in static/index.html: a mismatch means the server was not restarted
 ROOT = Path(__file__).resolve().parent
 STATIC = ROOT / "static"
 SAMPLES = ROOT / "samples"
@@ -1255,6 +1255,15 @@ class Handler(BaseHTTPRequestHandler):
                                     "privileges": users.PRIVILEGES, "roles": users.ROLES, "role_labels": users.ROLE_LABEL,
                                     "admin_only": sorted(users.ADMIN_ONLY), "downloads": self.cfg.get("downloads", "off"),
                                     "me": self._user()})
+        if path in ("/api/analyze/job", "/api/analyze/jobs"):   # background analysis progress
+            import analysis_jobs
+            q = {k: v[0] for k, v in parse_qs(urlparse(self.path).query).items()}
+            if path == "/api/analyze/jobs":
+                return self._send(200, {"jobs": analysis_jobs.mine(self._actor())})
+            j = analysis_jobs.get(q.get("id"))
+            if not j or (j["actor"] != self._actor() and not self.can("admin")):
+                return self._send(404, {"error": "no such analysis job (finished jobs are kept for an hour; see History)"})
+            return self._send(200, analysis_jobs.public(j, with_result=q.get("result") == "1"))
         if path == "/api/history":
             return self._send(200, {"items": history.list_all(), "usage": history.usage(),
                                     "enabled": bool(self.cfg.get("history_enabled", True)),
@@ -1610,25 +1619,33 @@ class Handler(BaseHTTPRequestHandler):
         files = sorted(p for p in d.glob("*") if p.is_file()) if d.exists() else []
         if not files:
             return self._send(400, {"error": "no uploaded files in this batch"})
-        stored = None
-        try:
-            res = pipeline.analyze_files([(p, p.name) for p in files],
-                                         tz_hours=float(body.get("tz_hours", self.cfg.get("tz_hours") or 0)),
-                                         learn_baseline=bool(body.get("learn_baseline", self.cfg.get("learn_baseline", True))),
-                                         extra_ioc_paths=learned_feeds(self.cfg))
-            name = str(body.get("name") or "") or (files[0].name if len(files) == 1 else f"{len(files)} files: " +
-                                                   ", ".join(p.name for p in files[:3]) + (" ..." if len(files) > 3 else ""))
-            stored = finish(self.cfg, pipeline.to_json(res), "upload", name[:160], [(p, p.name) for p in files],
-                            move=True, actor=self._actor())
-        finally:
-            if not self.cfg.get("keep_uploads"):
-                for p in files:
-                    p.unlink(missing_ok=True)
-                try:
-                    d.rmdir()
-                except OSError:
-                    pass
-        return self._send(200, stored)
+        cfg, actor = self.cfg, self._actor()
+        name = str(body.get("name") or "") or (files[0].name if len(files) == 1 else f"{len(files)} files: " +
+                                               ", ".join(p.name for p in files[:3]) + (" ..." if len(files) > 3 else ""))
+
+        def work(progress=None):
+            try:
+                res = pipeline.analyze_files([(p, p.name) for p in files],
+                                             tz_hours=float(body.get("tz_hours", cfg.get("tz_hours") or 0)),
+                                             learn_baseline=bool(body.get("learn_baseline", cfg.get("learn_baseline", True))),
+                                             extra_ioc_paths=learned_feeds(cfg), progress=progress)
+                if progress:
+                    progress("store")
+                return finish(cfg, pipeline.to_json(res), "upload", name[:160], [(p, p.name) for p in files],
+                              move=True, actor=actor)
+            finally:
+                if not cfg.get("keep_uploads"):
+                    for p in files:
+                        p.unlink(missing_ok=True)
+                    try:
+                        d.rmdir()
+                    except OSError:
+                        pass
+        if body.get("background"):   # keeps running if the tab is closed; the page polls /api/analyze/job
+            import analysis_jobs
+            j = analysis_jobs.start([(p, p.name) for p in files], actor, name[:160], work)
+            return self._send(200, analysis_jobs.public(j))
+        return self._send(200, work())
 
     # ------------------------------------------------------------ live analysis
     def _live_ingest(self):

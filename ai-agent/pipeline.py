@@ -83,15 +83,17 @@ def analyze_text(text, name="pasted log", **kw):
         tmp.unlink(missing_ok=True)
 
 
-def analyze_files(files, tz_hours=0, learn_baseline=True, inventory=None, iocs=None, extra_ioc_paths=None):
+def analyze_files(files, tz_hours=0, learn_baseline=True, inventory=None, iocs=None, extra_ioc_paths=None, progress=None):
     """files: [(path, display_name)]. Returns the full, JSON-serialisable analysis.
     .zip archives are expanded (safely, to a temporary folder) and their members analysed."""
     import archives
     import secrets
     work = config_store.UPLOAD_DIR / f"unzip-{secrets.token_hex(8)}"
     try:
+        if progress:
+            progress("expand")
         files, archive_errors, _ = archives.expand_all(list(files), work)
-        out = _analyze_files(files, tz_hours, learn_baseline, inventory, iocs, extra_ioc_paths)
+        out = _analyze_files(files, tz_hours, learn_baseline, inventory, iocs, extra_ioc_paths, progress)
     finally:
         archives.cleanup(work)
     for name, errs in archive_errors.items():
@@ -100,8 +102,20 @@ def analyze_files(files, tz_hours=0, learn_baseline=True, inventory=None, iocs=N
     return out
 
 
-def _analyze_files(files, tz_hours=0, learn_baseline=True, inventory=None, iocs=None, extra_ioc_paths=None):
+def _size(p):
+    try:
+        return os.path.getsize(p)
+    except OSError:
+        return 0
+
+
+def _analyze_files(files, tz_hours=0, learn_baseline=True, inventory=None, iocs=None, extra_ioc_paths=None, progress=None):
+    """progress(stage, **counters), if given, is called as the analysis moves on (for the live progress bar)."""
     t0 = time.time()
+    sizes = [_size(p) for p, _ in files]
+    total_b, done_b = sum(sizes), 0
+    if progress:
+        progress("read", files_total=len(files), files_done=0, bytes_total=total_b, bytes_done=0, events=0)
     inv = inventory or trust.Inventory.load()
     rules, rule_errors = rulebook.load()
     if iocs is None:
@@ -120,11 +134,18 @@ def _analyze_files(files, tz_hours=0, learn_baseline=True, inventory=None, iocs=
     ingestion, n, stopped = [], 0, None
     base_mb = _rss_mb()
     prev_keys, dup_total, dedupe_on = set(), 0, len(files) > 1
-    for path, name in files:
+    for fi, (path, name) in enumerate(files):
         st = {}
         file_keys, occ, dups = set(), {}, 0
+        seen_b, fsize = 0, sizes[fi] or 1
+        if progress:
+            progress("read", file=str(name), files_done=fi, bytes_done=done_b)
         if not stopped:
             for ev in parsers.iter_events(path, name, tz_hours, aliases, st):
+                if progress:   # bytes read are estimated from the event text, capped at the file size
+                    seen_b += len(ev.get("raw") or ev.get("text") or "") + 2
+                    if (n + dups) % 2000 == 0:
+                        progress("read", events=n, bytes_done=done_b + min(seen_b, fsize * 0.99))
                 if dedupe_on:   # the same events in two uploaded files (overlapping exports) are counted once
                     h = hash((ev.get("raw") or ev.get("text") or "").strip())
                     k = (h, occ.get(h, 0))
@@ -144,6 +165,9 @@ def _analyze_files(files, tz_hours=0, learn_baseline=True, inventory=None, iocs=
             if len(prev_keys) > 3_000_000:   # memory guard for very large uploads
                 dedupe_on = False
         dup_total += dups
+        done_b += sizes[fi]
+        if progress:
+            progress("read", events=n, files_done=fi + 1, bytes_done=done_b)
         ingestion.append(parsers.summarise(st or {"file": name, "failures": [(0, "not analysed (memory limit)")]}))
         if dups:
             ingestion[-1]["duplicates_skipped"] = dups
@@ -151,6 +175,8 @@ def _analyze_files(files, tz_hours=0, learn_baseline=True, inventory=None, iocs=
     e = eng.finish(baselines if isinstance(baselines, dict) else {})
 
     findings = [_from_detector(f) for f in d["findings"]] + e["findings"]
+    if progress:
+        progress("evidence", events=n)
     evidence = _evidence_pass(files, findings, e, aliases, tz_hours)
     for f in findings:
         _entities(f, evidence)
@@ -160,7 +186,11 @@ def _analyze_files(files, tz_hours=0, learn_baseline=True, inventory=None, iocs=
     findings = _dedupe(findings)
     _trust_context(findings, inv)
     aliases_map = _alias_map(e, inv, evidence)
+    if progress:
+        progress("correlate")
     incidents = _correlate(findings, aliases_map)
+    if progress:
+        progress("score")
     ueba_by_user = {u["entity"]: u for u in e["ueba"]["entities"]}
     ti_values = {m["value"].lower() for m in e["ti_matches"]}
     for f in findings:
