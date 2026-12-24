@@ -44,6 +44,9 @@
   .btn:disabled { opacity: .5; cursor: not-allowed; }
   .hidden { display: none !important; }
   body.no-dl a[download]:not(.dl-ok), body.no-dl a.btn[href^="/api/"]:not([target]):not(.dl-ok), body.no-dl [data-dlbtn] { display: none !important; }
+  body.no-dl:not(.rep-ok) [data-repbtn] { display: none !important; }
+  /* generated reports: administrators may download them even when file downloads are off */
+  body.no-dl.rep-ok a[href^="/api/report/pdf"], body.no-dl.rep-ok a[href^="/api/activity/report"], body.no-dl.rep-ok a[href^="/api/builder/file"], body.no-dl.rep-ok a[href^="/api/builder/register"], body.no-dl.rep-ok a[href^="/api/digest/file"], body.no-dl.rep-ok a[href^="/api/forensics/report"], body.no-dl.rep-ok a[href^="/api/soc/hunt-report"], body.no-dl.rep-ok a[href^="/api/cases/export"] { display: inline-flex !important; }
   body.nobrand #brandLogo, body.nobrand #brandName, body.nobrand #credit { display: none !important; }
   body.nobrand #appName { font-size: 15px; font-weight: 700; color: inherit; }
 
@@ -867,7 +870,7 @@
       <div class="card hidden" id="ingestCard"><h2>Data sources &amp; parsing <span class="count" id="ingestMeta"></span></h2>
         <div style="overflow-x:auto"><table><thead><tr><th>File</th><th>Format</th><th>Probable source</th><th>Events</th><th>Time range (UTC)</th><th>Fields missing</th><th>Problems</th></tr></thead><tbody id="ingest"></tbody></table></div></div>
       <div class="card hidden" id="socCard"><h2>🧰 SOC tool recommendations <span class="count" id="socMeta"></span>
-          <span class="spacer"></span><button class="btn sm" id="socDl" data-dlbtn>⬇ Download all (Markdown)</button></h2>
+          <span class="spacer"></span><button class="btn sm" id="socDl" data-repbtn>⬇ Download all (Markdown)</button></h2>
         <p class="muted small" style="margin-top:0">What to configure in SOAR, NDR, EDR/XDR, SIEM, firewall/WAF/DNS, identity and other SOC tools for these findings. Recommendations only: nothing is pushed to or run in another tool. Trusted networks are never in a block list.</p>
         <div id="socTools"></div>
         </div>
@@ -1392,7 +1395,7 @@ document.addEventListener("click", async (e) => {
     body: JSON.stringify({everywhere})});
   location.reload();
 });
-const UI_BUILD = "2026.12.24d";   // must match UI_BUILD in agent.py
+const UI_BUILD = "2026.12.24e";   // must match UI_BUILD in agent.py
 const STALE_MSG = "the portal server is running older code than this page - restart the portal (stop agent.py and start it again, or: sudo systemctl restart <your portal service>) after every update";
 function apiError(path, status, msg) {
   if (status === 404 && msg === "not found" && path.startsWith("/api/")) return new Error("This feature is missing on the server: " + STALE_MSG);
@@ -1557,6 +1560,7 @@ function renderStatus(s) {
   $("#myPw").classList.toggle("hidden", !(s.me && s.me.multi_user)); $("#myPwSep").classList.toggle("hidden", !(s.me && s.me.multi_user));
   $$("nav button[data-admin]").forEach((b) => b.classList.toggle("hidden", !isAdmin));
   document.body.classList.toggle("no-dl", !(s.me && s.me.can_download));
+  document.body.classList.toggle("rep-ok", !!(s.me && (s.me.can_download || s.me.can_download_reports)));
   document.body.classList.toggle("ro", !can("analyse"));
   const cur = $$(".page.active")[0]; if (!isAdmin && cur && ["users", "branding", "settings", "trust"].includes(cur.id.slice(5))) showPage("dashboard");
   document.body.classList.toggle("nobrand", s.ui_show_branding === false);
@@ -2022,7 +2026,7 @@ function renderSoc(a) {
   $("#socMeta").textContent = soc?.summary || "";
   $("#socTools").innerHTML = html;
 }
-$("#socDl").onclick = () => analysis && download("soc-tool-recommendations.md", socMarkdown(analysis.soc), "text/markdown");
+$("#socDl").onclick = () => analysis && download("soc-tool-recommendations.md", socMarkdown(analysis.soc), "text/markdown", true);
 function renderLimits(a) {
   const l = a.limitations || [];
   $("#limitsCard").classList.toggle("hidden", !l.length);
@@ -2275,7 +2279,7 @@ function renderForPanel() {
       ${Object.entries(t.commands).map(([os, cmds]) => `<h3>${esc(os)} — read-only collection commands</h3>${cmds.map((c) => `<div class="cmd">${esc(c)}</div>`).join("")}`).join("")}</div>`;
 }
 $("#forMd").onclick = async () => {
-  try { const r = await api("/api/instant", {kind: "forensics", analysis_id: analysis.analysis_id}); download("forensic-guide.md", r.markdown, "text/markdown"); }
+  try { const r = await api("/api/instant", {kind: "forensics", analysis_id: analysis.analysis_id}); download("forensic-guide.md", r.markdown, "text/markdown", true); }
   catch (e) { toast("Error: " + e.message); }
 };
 $("#forPdf").onclick = () => $("#pdfBtn").click();
@@ -2446,14 +2450,18 @@ $("#clearChat").onclick = () => { chat = []; welcome(); };
 /* ---------- reports ---------- */
 const DL_OFF = "File downloads are turned off on this portal — view it here instead (an administrator can change this under Users & access).";
 const dlOk = () => !document.body.classList.contains("no-dl");
+const REPORT_PATHS = ["/api/report/pdf", "/api/activity/report", "/api/builder/file", "/api/builder/register", "/api/digest/file", "/api/forensics/report", "/api/soc/hunt-report", "/api/cases/export"];
+const repOk = () => dlOk() || document.body.classList.contains("rep-ok");   // generated reports (admins always)
+const isReportHref = (h) => REPORT_PATHS.some((p) => h.startsWith(p));
 document.addEventListener("click", (e) => {
   const a = e.target.closest && e.target.closest("a[href]");
   if (!a || dlOk() || a.classList.contains("dl-ok") || a.target === "_blank") return;
   const h = a.getAttribute("href") || "";
+  if (repOk() && isReportHref(h)) return;
   if (a.hasAttribute("download") || (h.startsWith("/api/") && /file|export|report|register|guide/.test(h))) { e.preventDefault(); toast(DL_OFF, 6000); }
 }, true);
-function download(name, content, type) {
-  if (!dlOk()) { toast(DL_OFF, 6000); return; }
+function download(name, content, type, report = false) {
+  if (!(report ? repOk() : dlOk())) { toast(DL_OFF, 6000); return; }
   const a = document.createElement("a");
   a.href = URL.createObjectURL(content instanceof Blob ? content : new Blob([content], {type})); a.download = name; a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
@@ -2475,7 +2483,7 @@ async function pdf() {
     const r = await api("/api/report/pdf", {analysis_id: analysis.analysis_id, analysis: analysis.analysis_id ? null : analysis,
       meta, ai_text: $("#rAi").checked ? aiReport : ""});
     const name = (r.headers.get("Content-Disposition") || "").match(/filename="([^"]+)"/);
-    download(name ? name[1] : `security-report-${new Date().toISOString().slice(0, 10)}.pdf`, await r.blob());
+    download(name ? name[1] : `security-report-${new Date().toISOString().slice(0, 10)}.pdf`, await r.blob(), "application/pdf", true);
   } catch (e) { toast("PDF error: " + e.message); }
 }
 $("#pdfBtn").onclick = pdf; $("#pdfBtn2").onclick = pdf;
@@ -2499,7 +2507,7 @@ $("#mdBtn").onclick = () => {
   });
   m += socMarkdown(a.soc);
   if (a.ip_profiles?.length) m += "## Attacker profiles\n\n| IP | Verdict | Events | Activity |\n|---|---|---|---|\n" + a.ip_profiles.map((p) => `| ${p.ip} | ${p.verdict} | ${p.events} | ${p.activity.join("; ")} |`).join("\n") + "\n";
-  download(`security-report-${d.slice(0, 10)}.md`, m, "text/markdown");
+  download(`security-report-${d.slice(0, 10)}.md`, m, "text/markdown", true);
 };
 
 /* ---------- branding ---------- */
@@ -3270,7 +3278,7 @@ async function recBlock(query, prefix, target) {
     const r = await api("/api/soc/recommend?" + query);
     const html = socHtml(r, prefix);
     el.innerHTML = html ? `<p class="small muted" style="margin:0 0 6px">${esc(r.summary)}</p>${html}<div class="row" style="margin-top:8px"><button class="btn sm" data-recdl="${prefix}">⬇ Playbook (Markdown)</button></div>` : '<span class="muted">No SOC-tool changes needed for this.</span>';
-    const b = el.querySelector("[data-recdl]"); if (b) b.onclick = () => download(`playbook-${prefix}.md`, r.markdown, "text/markdown");
+    const b = el.querySelector("[data-recdl]"); if (b) b.onclick = () => download(`playbook-${prefix}.md`, r.markdown, "text/markdown", true);
   } catch (e) { el.innerHTML = `<span class="muted">${esc(e.message)}</span>`; }
 }
 function playbookDrawer(query, title) { drawer(title, '<div id="pbBody"></div>'); recBlock(query, "pb", "#pbBody"); }
@@ -3439,7 +3447,7 @@ function acUpload(files) {
   acQueue.push(...zips); if (!acBusy) acNext();
 }
 // Collected Evidence Report: administrators can always download it; others when downloads are allowed in Settings
-const erLinks = (id) => (dlOk() || can("admin")) ? ["pdf", "html", "md"].map((f) => `<a class="btn sm ${f === "pdf" ? "brand" : ""} dl-ok" href="/api/activity/report?id=${encodeURIComponent(id)}&format=${f}" download title="Download the Collected Evidence Report">⬇ ${f === "md" ? "Markdown" : f.toUpperCase()}</a>`).join("") : "";
+const erLinks = (id) => repOk() ? ["pdf", "html", "md"].map((f) => `<a class="btn sm ${f === "pdf" ? "brand" : ""} dl-ok" href="/api/activity/report?id=${encodeURIComponent(id)}&format=${f}" download title="Download the Collected Evidence Report">⬇ ${f === "md" ? "Markdown" : f.toUpperCase()}</a>`).join("") : "";
 async function viewEvidenceReport(id, host) {
   try { const d = await api(`/api/activity/report?id=${encodeURIComponent(id)}&format=view`);
     const PC = {P1: "var(--critical)", P2: "var(--high)", P3: "var(--info)", Direct: "var(--green)", "Not established": "var(--critical)"};

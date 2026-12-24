@@ -118,6 +118,14 @@ or `pip install reportlab`. Everything else works without it.
 ---
 
 
+### Report downloads for administrators
+
+With file downloads **off** (the default), administrators can still download the **reports the portal generates**:
+the Log Analysis PDF / Markdown report, Collected Evidence Report, case study and case register, hunting and forensic
+reports, Report Digest, SOC recommendations and playbooks. Raw evidence, uploaded files and data exports (CSV / JSON)
+still follow **Users & access → Downloads**. Set `"report_download": "policy"` in the config to make reports follow that
+setting for everyone too.
+
 ### Log Analysis: live progress, background run, AI only on request
 
 * **⚡ Analyze** uses the portal's own offline rules engine (detections, UEBA, correlation, ATT&CK). It **never needs the AI**.
@@ -672,8 +680,7 @@ rule R28 is needed only for `-Destination` to a share.
   Reports hub): findings in priority order — **P1 act now** (attacker or remote-access tools, hidden persistence,
   protection off), **P2 investigate**, **P3 record** — each with what to do, the key questions, the evidence behind each
   priority, the chain of custody (zip SHA-256 and every file's SHA-256 from the collector manifest) and next steps.
-  Administrators can always download it; other users when downloads are allowed (`"evidence_report_download": "policy"`
-  makes it follow the download setting for everyone). The "What needs attention" list is grouped the same way.
+  Administrators can always download it, like every report the portal generates (see below). The "What needs attention" list is grouped the same way.
 * **Domain contact** tab (new collections): the `nltest /sc_verify` secure-channel result, NETLOGON 5719 events by
   month (boots where no domain controller answered), every network the PC has joined with its type (wired, Wi-Fi, mobile
   broadband, VPN), category and first / last connection, and the profile-folder ↔ account SID map. A domain PC that joined

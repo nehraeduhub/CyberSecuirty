@@ -72,6 +72,13 @@ class UsersAndAccess(ServerCase):
         code, body, _ = self.get("/api/trust/export?format=csv", admin)
         self.assertEqual(code, 403)
         self.assertIn(b"download", body.lower())
+        # generated reports are the exception: administrators may download them, analysts may not
+        self.assertTrue(json.loads(self.get("/api/status", admin)[1])["me"]["can_download_reports"])
+        self.assertFalse(me["can_download_reports"])
+        code, body, _ = self.post("/api/report/pdf", {"analysis": {"findings": []}}, an)
+        self.assertEqual(code, 403)
+        code, body, _ = self.post("/api/report/pdf", {"analysis": {"findings": []}}, admin)
+        self.assertNotEqual(code, 403, body)
         self.assertEqual(self.post("/api/admin/settings", {"downloads": "admin"}, admin)[0], 200)
         self.assertEqual(self.get("/api/trust/export?format=csv", admin)[0], 200)
         self.assertEqual(self.get("/api/trust/export?format=csv", an)[0], 403)

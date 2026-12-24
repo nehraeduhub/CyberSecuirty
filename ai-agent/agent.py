@@ -59,7 +59,7 @@ import trust
 import users
 
 VERSION = "3.2.0"
-UI_BUILD = "2026.12.24d"   # must match UI_BUILD in static/index.html: a mismatch means the server was not restarted
+UI_BUILD = "2026.12.24e"   # must match UI_BUILD in static/index.html: a mismatch means the server was not restarted
 ROOT = Path(__file__).resolve().parent
 STATIC = ROOT / "static"
 SAMPLES = ROOT / "samples"
@@ -335,6 +335,9 @@ def save_config(cfg, keys=SAVED_KEYS):
 
 
 LOOPBACK = ("127.0.0.1", "localhost", "::1")
+# generated reports, not raw evidence (see Handler.reports_ok)
+REPORT_PATHS = {"/api/report/pdf", "/api/activity/report", "/api/builder/file", "/api/builder/register", "/api/digest/file",
+                "/api/forensics/report", "/api/soc/hunt-report", "/api/cases/export"}
 DOWNLOAD_BLOCKED = ("File downloads are turned off on this portal. View the report in the portal instead; "
                     "an administrator can allow downloads under Users & access.")
 BRANDING_LOCKED = ('Branding settings are disabled in the web interface ("ui_hide_branding_page": true in '
@@ -1020,9 +1023,18 @@ class Handler(BaseHTTPRequestHandler):
             return self.can("remote")
         if 'filename="TG-Collect.' in disp:                     # the forensic collector itself, not case data
             return self.can("admin")
-        if 'filename="Evidence_Report_' in disp and self.cfg.get("evidence_report_download", "admin") == "admin":
-            return self.can("admin") or self.downloads_ok()      # Collected Evidence Report: administrators always
+        if self.path.split("?", 1)[0] in REPORT_PATHS:
+            return self.reports_ok()
         return self.downloads_ok()
+
+    def reports_ok(self):
+        """Reports the portal generates (PDF / HTML / Markdown / Word): administrators may always download them, unless
+        "report_download" is "policy" (then the download setting decides for everyone). Raw evidence, uploaded files
+        and data exports always follow the download setting."""
+        if self.downloads_ok():
+            return True
+        mode = self.cfg.get("report_download", self.cfg.get("evidence_report_download", "admin"))
+        return mode == "admin" and self.can("admin")
 
     def _security_headers(self, ctype="application/json", nonce=None):
         self.send_header("Cache-Control", "no-store")
@@ -1335,7 +1347,7 @@ class Handler(BaseHTTPRequestHandler):
         u = users.get(who) if users.enabled() else None
         return {"username": who, "name": (u or {}).get("name") or who, "role": (u or {}).get("role") or "admin",
                 "privileges": sorted(self._privs()), "multi_user": users.enabled(),
-                "downloads": self.cfg.get("downloads", "off"), "can_download": self.downloads_ok()}
+                "downloads": self.cfg.get("downloads", "off"), "can_download": self.downloads_ok(), "can_download_reports": self.reports_ok()}
 
     def _status(self):
         cfg = self.cfg
@@ -1857,7 +1869,7 @@ class Handler(BaseHTTPRequestHandler):
         return self._send(404, {"error": "not found"})
 
     def _pdf(self, body):
-        if not self.downloads_ok():
+        if not self.reports_ok():
             return self._send(403, {"error": DOWNLOAD_BLOCKED})
         if not report_pdf.AVAILABLE:
             return self._send(501, {"error": "PDF reports need reportlab. Install it with:  pip install reportlab"})
