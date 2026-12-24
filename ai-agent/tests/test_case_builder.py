@@ -189,6 +189,19 @@ class BuildTests(Isolated):
             (ev / name).write_bytes(data)
             _add(bid, ev / name)
 
+    def test_same_name_overwrites_and_failed_upload_keeps_old(self):
+        bid = case_builder.create("dup test")["id"]
+        r1 = case_builder.add_evidence(bid, "a.log", io.BytesIO(b"first"), 5, 1 << 20)
+        r2 = case_builder.add_evidence(bid, "a.log", io.BytesIO(b"second!"), 7, 1 << 20)
+        self.assertEqual((r1["replaced"], r2["replaced"], r2["file"]), (False, True, "a.log"))
+        ev = case_builder.build_dir(bid) / "evidence"
+        self.assertEqual([p.name for p in ev.iterdir()], ["a.log"])
+        self.assertEqual((ev / "a.log").read_bytes(), b"second!")
+        with self.assertRaises(ValueError):    # cut off: the earlier copy stays, no partial file is left
+            case_builder.add_evidence(bid, "a.log", io.BytesIO(b"xx"), 10, 1 << 20)
+        self.assertEqual((ev / "a.log").read_bytes(), b"second!")
+        self.assertEqual([p.name for p in ev.iterdir()], ["a.log"])
+
     def _build(self, use_ai, cfg):
         b = case_builder.create("FIN-PC07 compromise", "REF-1", "FIN-PC07", "test", use_ai, "t")
         bid = b["id"]

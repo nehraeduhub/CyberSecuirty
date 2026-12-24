@@ -1201,7 +1201,7 @@
           <label class="drop" id="acDrop" style="display:block"><b>Drop the collection .zip here</b> or click to choose<br>
             <span class="muted small">Event logs become an EVTX forensic case and are indexed for hunting; browser history, downloads,
             installs, programs run, network, traffic route and domain status are summarised below.</span></label>
-          <input type="file" id="acFile" accept=".zip" class="hidden"><div class="prog hidden" id="acProg"><i></i></div>
+          <input type="file" id="acFile" accept=".zip" multiple class="hidden"><div class="prog hidden" id="acProg"><i></i></div>
           <div id="acList" style="margin-top:10px"></div></div>
         <div class="card" data-adminonly><h2>🧰 Forensic collector <span class="count">administrators</span></h2>
           <p class="small" style="margin-top:0">Run on the suspected compromised Windows computer (as administrator). Read-only: it collects the
@@ -1388,7 +1388,7 @@ document.addEventListener("click", async (e) => {
     body: JSON.stringify({everywhere})});
   location.reload();
 });
-const UI_BUILD = "2026.12.24a";   // must match UI_BUILD in agent.py
+const UI_BUILD = "2026.12.24b";   // must match UI_BUILD in agent.py
 const STALE_MSG = "the portal server is running older code than this page - restart the portal (stop agent.py and start it again, or: sudo systemctl restart <your portal service>) after every update";
 function apiError(path, status, msg) {
   if (status === 404 && msg === "not found" && path.startsWith("/api/")) return new Error("This feature is missing on the server: " + STALE_MSG);
@@ -3360,17 +3360,24 @@ const acZone = $("#acDrop");
 acZone.onclick = (e) => { e.preventDefault(); $("#acFile").click(); };
 acZone.ondragover = (e) => { e.preventDefault(); acZone.classList.add("over"); };
 acZone.ondragleave = () => acZone.classList.remove("over");
-acZone.ondrop = (e) => { e.preventDefault(); acZone.classList.remove("over"); if (e.dataTransfer.files.length) acUpload(e.dataTransfer.files[0]); };
-$("#acFile").onchange = (e) => { const f = e.target.files[0]; e.target.value = ""; if (f) acUpload(f); };
-function acUpload(f) {
-  if (!/\.zip$/i.test(f.name)) return toast("Choose the .zip made by the collector");
-  const x = new XMLHttpRequest(), bar = $("#acProg"); bar.classList.remove("hidden");
-  x.open("POST", "/api/upload/collection?name=" + encodeURIComponent(f.name)); x.setRequestHeader("Content-Type", "application/octet-stream");
-  x.upload.onprogress = (e) => { if (e.lengthComputable) $("i", bar).style.width = (100 * e.loaded / e.total).toFixed(1) + "%"; };
-  x.onload = () => { bar.classList.add("hidden"); let j = {}; try { j = JSON.parse(x.responseText); } catch (e) { }
-    if (x.status !== 200) return toast(j.error || "Upload failed", 7000); toast("Uploaded — reading the collection…"); AC.sel = j.id; AC.data = null; loadActivity(); };
-  x.onerror = () => { bar.classList.add("hidden"); toast("Upload failed"); };
-  x.send(f);
+acZone.ondrop = (e) => { e.preventDefault(); acZone.classList.remove("over"); if (e.dataTransfer.files.length) acUpload([...e.dataTransfer.files]); };
+$("#acFile").onchange = (e) => { const fs = [...e.target.files]; e.target.value = ""; if (fs.length) acUpload(fs); };
+// every dropped .zip is uploaded, one after the other; the same .zip again replaces its earlier import (server side)
+const acQueue = []; let acBusy = false;
+function acUpload(files) {
+  const zips = files.filter((f) => /\.zip$/i.test(f.name) && f.size), bad = files.length - zips.length;
+  if (bad) toast(`${bad} file(s) skipped: only the non-empty .zip made by the collector can be imported`, 6000);
+  acQueue.push(...zips); if (!acBusy) acNext();
+}
+function acNext() {
+  const f = acQueue.shift(); if (!f) { acBusy = false; $("#acProg").classList.add("hidden"); return; }
+  acBusy = true;
+  const bar = $("#acProg"); bar.classList.remove("hidden"); $("i", bar).style.width = "0%";
+  $("#acDrop b").textContent = `Uploading ${f.name}${acQueue.length ? ` (${acQueue.length} more waiting)` : ""}…`;
+  xhrUpload("/api/upload/collection?name=" + encodeURIComponent(f.name), f, (p) => { $("i", bar).style.width = (100 * p).toFixed(1) + "%"; })
+    .then((j) => { toast(j.replaced ? `${f.name}: same collection imported before — replaced` : `${f.name} uploaded — reading the collection…`, 5000); AC.sel = j.id; AC.data = null; loadActivity(); })
+    .catch((err) => toast(`${f.name}: ${err.message}`, 8000))
+    .finally(() => { $("#acDrop b").textContent = "Drop the collection .zip here"; acNext(); });
 }
 async function loadActivity() {
   $("#acCol").classList.toggle("hidden", AC.mode !== "col"); $("#acLogs").classList.toggle("hidden", AC.mode !== "logs");
@@ -3765,7 +3772,7 @@ async function uploadCases(files) {
       if (r.status === 401) { location.reload(); return; }
       if (!r.ok) throw new Error(d.error || r.statusText);
       last = d.id;
-      out.push(d.duplicate ? `⏭ <b>${esc(f.name)}</b> is already in the library (case #${d.id}) — skipped`
+      out.push(d.duplicate ? `♻ <b>${esc(f.name)}</b> was already in the library — case #${d.id} re-read and overwritten`
         : `✅ <b>${esc(f.name)}</b> → case #${d.id}: <b>${esc(d.case.crime_type)}</b>, ${d.case.techniques.length} ATT&amp;CK techniques, ${d.case.stats.indicators} indicators, ${d.case.actors.length ? "actor " + esc(d.case.actors.map((a) => a.name).join(", ")) : "no named actor"}`);
     } catch (e) { out.push(`⚠️ <b>${esc(f.name)}</b>: ${esc(e.message)}`); }
   }
@@ -3917,20 +3924,66 @@ function iconFor(n) {
   if (/\.zip$/.test(n)) return "🗜️"; if (/\.(eml|msg|mbox|emlx)$/.test(n)) return "✉️";
   return "📄";
 }
-function addPending(files) { for (const f of files) { f._icon = iconFor(f.name); B.pending.push(f); } renderPending(); }
+function addPending(files) {
+  let replaced = 0, empty = 0;
+  for (const f of files) {
+    if (!f || !f.size) { empty++; continue; }               // empty files and folder placeholders cannot be evidence
+    f._icon = iconFor(f.name);
+    const i = B.pending.findIndex((x) => x.name.toLowerCase() === f.name.toLowerCase());
+    if (i >= 0) { B.pending[i] = f; replaced++; } else B.pending.push(f);   // same name again: the new file replaces it
+  }
+  renderPending();
+  const n = [replaced && `${replaced} file(s) with the same name replaced`, empty && `${empty} empty file(s) / folder entries skipped`].filter(Boolean);
+  if (n.length) toast(n.join(" · "), 6000);
+}
+// Read a drop, opening dropped folders (the collector's output folder) and their sub-folders.
+async function droppedFiles(dt) {
+  const items = [...(dt.items || [])].filter((it) => it.kind === "file");
+  const entries = items.map((it) => it.webkitGetAsEntry && it.webkitGetAsEntry()).filter(Boolean);
+  if (!entries.length) return [...(dt.files || [])];
+  const out = [], seen = {};
+  const fileOf = (en) => new Promise((res) => en.file(res, () => res(null)));
+  const readAll = (dir) => new Promise((res) => { const r = dir.createReader(), all = [];
+    const next = () => r.readEntries((batch) => { if (!batch.length) return res(all); all.push(...batch); next(); }, () => res(all)); next(); });
+  async function walk(en, path) {
+    if (out.length > 20000) return;
+    if (en.isFile) {
+      const f = await fileOf(en); if (!f) return;
+      const key = f.name.toLowerCase();
+      // two different files with one name in different sub-folders: keep both, prefixed by their folder
+      if (seen[key] && path) out.push(new File([f], (path.replace(/[\\/]+/g, "_") + "_" + f.name).replace(/^_+/, ""), {lastModified: f.lastModified}));
+      else { seen[key] = 1; out.push(f); }
+    } else if (en.isDirectory) {
+      for (const c of await readAll(en)) await walk(c, path ? path + "/" + en.name : en.name);
+    }
+  }
+  for (const en of entries) await walk(en, "");
+  return out;
+}
 $("#bFile").onchange = (e) => { if (e.target.files.length) addPending(e.target.files); e.target.value = ""; };
 { const dz = $("#bDrop");
   ["dragenter", "dragover"].forEach((ev) => dz.addEventListener(ev, (e) => { e.preventDefault(); dz.classList.add("over"); }));
   ["dragleave", "drop"].forEach((ev) => dz.addEventListener(ev, (e) => { e.preventDefault(); dz.classList.remove("over"); }));
-  dz.addEventListener("drop", (e) => { if (e.dataTransfer.files.length) addPending(e.dataTransfer.files); }); }
+  dz.addEventListener("drop", async (e) => {
+    const dt = e.dataTransfer; if (!dt) return;
+    $("#bUpMsg").textContent = "Reading the dropped files…";
+    try { addPending(await droppedFiles(dt)); } catch (err) { addPending(dt.files || []); }
+    $("#bUpMsg").textContent = "";
+  }); }
 
-function xhrUpload(url, file, onp) {
+function xhrUpload(url, file, onp, stallSec = 120) {
   return new Promise((res, rej) => {
-    const x = new XMLHttpRequest(); x.open("POST", url); x.setRequestHeader("Content-Type", "application/octet-stream");
-    x.upload.onprogress = (e) => { if (e.lengthComputable) onp(e.loaded / e.total); };
+    const x = new XMLHttpRequest(); let last = Date.now(), done = false;
+    const end = (fn, v) => { if (done) return; done = true; clearInterval(dog); fn(v); };
+    const dog = setInterval(() => { if (Date.now() - last > stallSec * 1000) { x.abort(); end(rej, Object.assign(new Error(`no progress for ${stallSec} s`), {retry: true})); } }, 5000);
+    x.open("POST", url); x.setRequestHeader("Content-Type", "application/octet-stream");
+    x.upload.onprogress = (e) => { last = Date.now(); if (e.lengthComputable) onp(e.loaded / e.total); };
     x.onload = () => { let d = {}; try { d = JSON.parse(x.responseText); } catch (e) { /* */ }
-      if (x.status === 401) { location.reload(); return; } x.status < 300 ? res(d) : rej(apiError(url, x.status, d.error || x.statusText)); };
-    x.onerror = () => rej(new Error("network error")); x.send(file);
+      if (x.status === 401) { location.reload(); return; }
+      x.status < 300 ? end(res, d) : end(rej, Object.assign(apiError(url, x.status, d.error || x.statusText), {retry: x.status >= 500 || x.status === 0})); };
+    x.onerror = () => end(rej, Object.assign(new Error("the file could not be sent (is it open in another program, or a folder?)"), {retry: true}));
+    x.onabort = () => end(rej, Object.assign(new Error("upload stopped"), {retry: true}));
+    x.send(file);
   });
 }
 $("#bGo").onclick = async () => {
@@ -3941,17 +3994,39 @@ $("#bGo").onclick = async () => {
   B.busy = true; $("#bGo").disabled = true;
   const msg = $("#bUpMsg");
   try {
-    const b = await api("/api/builder/create", {title, ref: $("#bRef").value.trim(), system: $("#bSystem").value.trim(), notes: $("#bNotes").value.trim(), use_ai: $("#bAi").checked, kind: B.kind});
+    // a draft left by a failed upload is reused, so only the missing files are sent again
+    let b = null;
+    if (B.draft) { try { const d = await api(`/api/builder/get?id=${B.draft}`); if (d.status === "draft") b = d; } catch (e) { /* gone */ } }
+    if (!b) b = await api("/api/builder/create", {title, ref: $("#bRef").value.trim(), system: $("#bSystem").value.trim(), notes: $("#bNotes").value.trim(), use_ai: $("#bAi").checked, kind: B.kind});
+    B.draft = b.id;
     const total = B.pending.reduce((a, f) => a + f.size, 0); let done = 0; const t0 = Date.now();
+    const failed = [], sent = [];
     for (const [i, f] of B.pending.entries()) {
-      msg.textContent = `Uploading ${i + 1}/${B.pending.length}: ${f.name}…`;
-      await xhrUpload(`/api/upload/builder?id=${b.id}&name=${encodeURIComponent(f.name)}`, f, (p) => {
-        const bar = $("#bp" + i); if (bar) bar.style.width = (p * 100).toFixed(1) + "%";
-        const sent = done + p * f.size, sp = sent / Math.max(0.5, (Date.now() - t0) / 1000);
-        msg.textContent = `Uploading ${i + 1}/${B.pending.length}: ${f.name} — ${bSize(sent)} of ${bSize(total)}${sp > 0 ? `, ≈ ${bDur((total - sent) / sp)} left` : ""}`; });
+      for (let attempt = 1; attempt <= 3; attempt++) {
+        msg.textContent = `Uploading ${i + 1}/${B.pending.length}: ${f.name}${attempt > 1 ? ` (try ${attempt})` : ""}…`;
+        try {
+          const r = await xhrUpload(`/api/upload/builder?id=${b.id}&name=${encodeURIComponent(f.name)}`, f, (p) => {
+            const bar = $("#bp" + i); if (bar) bar.style.width = (p * 100).toFixed(1) + "%";
+            const s2 = done + p * f.size, sp = s2 / Math.max(0.5, (Date.now() - t0) / 1000);
+            msg.textContent = `Uploading ${i + 1}/${B.pending.length}: ${f.name} — ${bSize(s2)} of ${bSize(total)}${sp > 0 ? `, ≈ ${bDur((total - s2) / sp)} left` : ""}`; });
+          sent.push(f); if (r.replaced) toast(`${f.name}: replaced the earlier copy`, 3000);
+          const bar = $("#bp" + i); if (bar) { bar.style.width = "100%"; bar.style.background = "var(--green)"; }
+          break;
+        } catch (err) {
+          if (!err.retry || attempt === 3) { failed.push({f, err}); const bar = $("#bp" + i); if (bar) { bar.style.width = "100%"; bar.style.background = "var(--critical)"; } break; }
+          await new Promise((r) => setTimeout(r, 1500 * attempt));
+        }
+      }
       done += f.size;
     }
+    if (failed.length) {   // keep the draft and the failed files: press Build again to send just those
+      B.pending = failed.map((x) => x.f); renderPending();
+      msg.innerHTML = `<span style="color:var(--critical)">${failed.length} file(s) did not upload</span> (${sent.length} uploaded and kept): ` +
+        failed.map((x) => `<b>${esc(x.f.name)}</b> — ${esc(x.err.message)}`).join("; ") + ". Fix or remove them, then press <b>Build</b> again — only these are sent.";
+      return;
+    }
     await api("/api/builder/start", {id: b.id});
+    B.draft = null;
     msg.textContent = ""; B.pending = []; renderPending();
     ["#bTitle", "#bRef", "#bSystem", "#bNotes"].forEach((s) => $(s).value = "");
     B.sel = b.id; B.last = 0; toast("Build started — it runs in the background");
@@ -4077,7 +4152,7 @@ function updateBuild(b) {
   if ($("#bSteps")) $("#bSteps").innerHTML = stepsHtml(b);
 }
 async function loadFacts(id) {
-  try { const r = await fetch(`/api/builder/file?id=${id}&doc=facts&format=json`); if (!r.ok) return; B.facts[id] = await r.json(); if (B.sel === id) renderGaps(B.facts[id]); } catch (e) { /* */ }
+  try { const r = await fetch(`/api/builder/file?id=${id}&doc=facts&format=json&inline=1`); if (!r.ok) return; B.facts[id] = await r.json(); if (B.sel === id) renderGaps(B.facts[id]); } catch (e) { /* */ }
 }
 function renderGaps(f) {
   const el = $("#bGaps"); if (!el || !f.gaps) return;

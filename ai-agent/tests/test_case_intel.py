@@ -143,8 +143,11 @@ class StoreTests(Isolated):
         r = case_intel.import_report(APT_HTML.encode(), "apt.html", "t")
         self.assertFalse(r["duplicate"])
         cid = r["id"]
+        case_intel.update(cid, "t", notes="analyst note")
         again = case_intel.import_report(APT_HTML.encode(), "copy.html", "t")
-        self.assertEqual((again["duplicate"], again["id"]), (True, cid))
+        self.assertEqual((again["duplicate"], again["replaced"], again["id"]), (True, True, cid))   # overwritten in place
+        self.assertEqual((case_intel.get(cid)["file_name"], case_intel.get(cid)["notes"]), ("copy.html", "analyst note"))
+        self.assertEqual(len(case_intel.list_cases()), 1)
         r2 = case_intel.import_report(FRAUD_TXT.encode(), "fraud.txt", "t")
         self.assertEqual(len(case_intel.list_cases()), 2)
         self.assertEqual(len(case_intel.list_cases(q="203.0.113.66")), 1)

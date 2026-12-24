@@ -883,8 +883,6 @@ def import_report(data, name, actor="", cfg=None, progress=None, origin=None):
             row = conn.execute("SELECT id, title FROM cases WHERE sha256=?", (sha,)).fetchone()
         finally:
             conn.close()
-    if row:
-        return {"id": row["id"], "duplicate": True, "title": row["title"]}
     text, title, kind, method = to_text(data, name, cfg, progress)
     info = extract(text, title, name)
     info["extraction"] = {"method": method, "kind": kind}
@@ -901,6 +899,28 @@ def import_report(data, name, actor="", cfg=None, progress=None, origin=None):
     except OSError:
         pass
     (store / (sha + ".txt.extracted")).write_text(text[:MAX_TEXT], encoding="utf-8")
+    if row:      # the same report again: overwrite the stored case, keep its number and the analyst's notes
+        with _lock:
+            conn = connect()
+            try:
+                old = conn.execute("SELECT data FROM cases WHERE id=?", (row["id"],)).fetchone()
+                if not origin:
+                    prev = json.loads((old["data"] if old else None) or "{}").get("origin")
+                    if prev:
+                        info["origin"] = prev
+                conn.execute(
+                    "UPDATE cases SET title=?, file_name=?, kind=?, bytes=?, imported=?, actor=?, crime_type=?, severity=?, "
+                    "ref=?, report_date=?, first_date=?, last_date=?, summary=?, data=? WHERE id=?",
+                    (info["title"], name[:200], kind, len(data), _now(), actor, info["crime_type"], info["severity"],
+                     ", ".join(info["refs"][:3]), info["report_date"], info["first_date"], info["last_date"], info["summary"],
+                     json.dumps({k: v for k, v in info.items() if k != "entities"}), row["id"]))
+                _write_entities(conn, row["id"], info)
+                conn.commit()
+            finally:
+                conn.close()
+        sync_feed(cfg)
+        config_store.audit(actor, "cases", "reimport", name, detail=f"case {row['id']} overwritten")
+        return {"id": row["id"], "duplicate": True, "replaced": True, "title": info["title"], "case": get(row["id"])}
     with _lock:
         conn = connect()
         try:

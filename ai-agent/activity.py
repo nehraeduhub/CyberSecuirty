@@ -126,13 +126,31 @@ def receive(stream, length, name, actor, cfg):
             shutil.rmtree(d, ignore_errors=True)
             raise ValueError("this is not a .zip collection (made by TG-Collect)")
     zp.chmod(0o400)
+    replaced = _drop_duplicates(sha.hexdigest(), cid, actor)
     m = {"id": cid, "name": name, "bytes": length, "sha256": sha.hexdigest(), "uploaded": config_store.now_iso(),
          "actor": actor, "status": "running", "host": "", "error": ""}
     _save_meta(cid, m)
     _jobs[cid] = {"status": "running", "stage": "extracting"}
     threading.Thread(target=_import, args=(cid, actor, cfg), daemon=True, name=f"collection-{cid}").start()
     config_store.audit(actor, "activity", "import", name, None, {"bytes": length, "sha256": m["sha256"]})
-    return m
+    return dict(m, replaced=replaced)
+
+
+def _drop_duplicates(sha, keep, actor):
+    """Remove earlier imports of the same .zip (same SHA-256) and their EVTX cases: the new upload overwrites them."""
+    n = 0
+    for old in list_collections():
+        if old["id"] != keep and old.get("sha256") == sha and old.get("status") != "running":
+            if old.get("evtx_case"):
+                try:
+                    import hunt_api
+                    hunt_api.delete_case(old["evtx_case"], actor)
+                except Exception:  # noqa: BLE001
+                    pass
+            shutil.rmtree(_dir(old["id"]), ignore_errors=True)
+            config_store.audit(actor, "activity", "replace", old.get("host") or old["id"], None, {"sha256": sha})
+            n += 1
+    return n
 
 
 def safe_extract(zpath, dest, max_total=64 * 1024 ** 3, max_members=200_000, max_ratio=400):

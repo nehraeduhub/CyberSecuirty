@@ -26,6 +26,7 @@ evidence register records whether each hash is unchanged.
 import email
 import email.policy
 import hashlib
+import os
 import io as io_mod
 import json
 import queue
@@ -185,29 +186,30 @@ def add_evidence(bid, name, stream, length, max_bytes):
         raise ValueError(f"file is larger than {max_bytes // 1048576} MB")
     d = build_dir(bid) / "evidence"
     d.mkdir(parents=True, exist_ok=True)
-    dest = d / name
-    n = 1
-    while dest.exists():
-        dest = d / f"{Path(name).stem}-{n}{Path(name).suffix}"
-        n += 1
+    dest = d / Path(name).name
+    part = d / f".{dest.name}.{os.getpid()}-{threading.get_ident()}.part"   # hidden while it is being written
     h = hashlib.sha256()
     left = length
-    with open(dest, "wb") as fh:
-        while left > 0:
-            chunk = stream.read(min(1 << 20, left))
-            if not chunk:
-                break
-            fh.write(chunk)
-            h.update(chunk)
-            left -= len(chunk)
     try:
-        dest.chmod(0o600)
-    except OSError:
-        pass
-    if left:
-        dest.unlink(missing_ok=True)
-        raise ValueError("the upload was interrupted")
-    return {"file": dest.name, "bytes": length, "sha256": h.hexdigest()}
+        with open(part, "wb") as fh:
+            while left > 0:
+                chunk = stream.read(min(1 << 20, left))
+                if not chunk:
+                    break
+                fh.write(chunk)
+                h.update(chunk)
+                left -= len(chunk)
+        if left:
+            raise ValueError("the upload was interrupted")
+        try:
+            part.chmod(0o600)
+        except OSError:
+            pass
+        replaced = dest.exists()
+        os.replace(part, dest)          # a file with the same name is overwritten
+    finally:
+        part.unlink(missing_ok=True)
+    return {"file": dest.name, "bytes": length, "sha256": h.hexdigest(), "replaced": replaced}
 
 
 def remove_evidence(bid, name):

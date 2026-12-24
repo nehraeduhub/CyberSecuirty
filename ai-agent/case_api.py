@@ -199,7 +199,7 @@ def builder_get(h, path):
         stem = re.sub(r"[^\w.-]+", "_", (b.get("title") or f"build-{bid}"))[:80]
         ctype = {"pdf": "application/pdf", "md": "text/markdown; charset=utf-8", "json": "application/json",
                  "html": "application/octet-stream"}[fmt]
-        disp = "inline" if fmt in ("pdf", "md") and q.get("inline") == "1" else "attachment"
+        disp = "inline" if fmt in ("pdf", "md", "json") and q.get("inline") == "1" else "attachment"
         if disp == "inline" and fmt == "md":     # read in the browser as plain text (never rendered as HTML)
             ctype = "text/plain; charset=utf-8"
         # generated HTML is downloaded, never rendered inside the portal's origin

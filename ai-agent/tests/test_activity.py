@@ -96,7 +96,7 @@ class ActivityTests(ServerCase):
     CFG = {"monitor_enabled": False, "auto_hunt_on_import": False}
 
     def wait(self, cid):
-        for _ in range(150):
+        for _ in range(300):
             c = json.loads(self.raw("GET", f"/api/activity/collection?id={cid}")[1])
             if c["status"] != "running":
                 return c
@@ -115,6 +115,15 @@ class ActivityTests(ServerCase):
         code, data, _ = self.raw("POST", "/api/upload/collection?name=TESTPC01.zip", make_collection(p.read_bytes()),
                                  {"Content-Type": "application/octet-stream"})
         self.assertEqual(code, 200, data)
+        # the same .zip again overwrites the earlier import (and its EVTX case)
+        first = json.loads(data)["id"]
+        self.wait(first)
+        code2, data2, _ = self.raw("POST", "/api/upload/collection?name=TESTPC01.zip", make_collection(p.read_bytes()),
+                                   {"Content-Type": "application/octet-stream"})
+        self.assertEqual(code2, 200, data2)
+        self.assertEqual(json.loads(data2)["replaced"], 1)
+        self.assertEqual(self.raw("GET", f"/api/activity/collection?id={first}")[0], 404)
+        data = data2
         c = self.wait(json.loads(data)["id"])
         self.assertEqual(c["status"], "done", c.get("error"))
         s = c["summary"]
