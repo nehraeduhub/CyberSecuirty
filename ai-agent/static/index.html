@@ -1163,7 +1163,9 @@
   <section class="page" id="page-forensics">
     <div class="card" id="amCard"><h2>🗺️ Attack map <span class="count">ATT&amp;CK kill chain of one investigation: what the attacker did, step by step, and what is not established</span></h2>
       <div class="row" style="gap:8px;align-items:center;flex-wrap:wrap"><select id="amSrc" style="min-width:320px;max-width:100%"><option value="">Choose an investigation…</option></select>
-        <button class="btn sm ghost" id="amRe" title="Refresh the list">↻</button><span class="muted small" id="amInfo"></span></div>
+        <button class="btn sm ghost" id="amRe" title="Refresh the list">↻</button><span class="muted small" id="amInfo"></span>
+        <div class="spacer"></div><div class="seg" id="amView"><button data-amv="pic" class="active">🖼 Diagram</button><button data-amv="grid">▦ Kill-chain grid</button></div>
+        <button class="btn sm brand" id="amPng" data-repbtn title="Save the diagram as a PNG picture (with your logo)">⬇ PNG picture</button></div>
       <div id="amBody" style="margin-top:10px"></div></div>
     <div class="card" id="forEmpty"><div class="empty">🔎 No analysis is open. Pick stored forensic data below, or run a new analysis.</div></div>
     <div id="forBody" class="hidden">
@@ -1279,7 +1281,10 @@ msiexec /i TG-Collect.msi /qn COLLECT=1 CASEREF="INC-42" DEST="\\soc-server\coll
     <div class="grid2" style="grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)">
       <div class="card"><div class="row" style="align-items:center"><h2 style="margin:0">Users</h2><div class="spacer"></div><button class="btn primary" id="uNew">+ New user</button></div>
         <div id="uList" style="margin-top:10px;overflow-x:auto"></div></div>
-      <div class="card"><h2>File downloads</h2>
+      <div class="card"><div id="uBrand" style="margin-bottom:16px"><h2>🎨 Branding</h2>
+        <p class="small muted" style="margin-top:0">Organisation and application name, logo, colours, report header / footer and classification, used on every page and report.</p>
+        <button class="btn primary" id="uBrandBtn">Open Branding</button></div>
+        <h2>File downloads</h2>
         <p class="small muted" style="margin-top:0">Reports, evidence, exports and register files are viewed inside the portal. Choose whether anything may leave as a file.</p>
         <div class="seg" id="uDl"><button data-dl="off">Off — nobody</button><button data-dl="admin">Administrators only</button><button data-dl="on">Users with “download”</button></div>
         <p class="small muted">The RDP launcher for Windows is not case data: users with the <b>remote</b> privilege can always get it.</p>
@@ -1395,7 +1400,7 @@ document.addEventListener("click", async (e) => {
     body: JSON.stringify({everywhere})});
   location.reload();
 });
-const UI_BUILD = "2026.12.24e";   // must match UI_BUILD in agent.py
+const UI_BUILD = "2026.12.24f";   // must match UI_BUILD in agent.py
 const STALE_MSG = "the portal server is running older code than this page - restart the portal (stop agent.py and start it again, or: sudo systemctl restart <your portal service>) after every update";
 function apiError(path, status, msg) {
   if (status === 404 && msg === "not found" && path.startsWith("/api/")) return new Error("This feature is missing on the server: " + STALE_MSG);
@@ -1507,6 +1512,7 @@ async function loadUsers() {
       <td class="nw"><button class="btn sm" data-uedit="${esc(u.username)}">Edit</button>${u.username === d.me ? "" : ` <button class="btn sm ghost" data-udel="${esc(u.username)}" title="Delete">🗑</button>`}</td></tr>`).join("")}</table>` : '<div class="empty-s">No accounts yet — click <b>+ New user</b>.</div>';
   $("#uRoles").innerHTML = Object.entries(d.roles).map(([r, ps]) => `<p style="margin:6px 0"><b>${esc(d.role_labels[r])}</b>: ${ps.map(esc).join(", ")}</p>`).join("")
     + `<p class="muted" style="margin:6px 0"><b>evidence</b> and <b>admin</b> belong to administrators only.</p>`;
+  $("#uBrandBtn").onclick = () => showPage("branding");
   $$("#uDl [data-dl]").forEach((b) => { b.classList.toggle("active", b.dataset.dl === d.downloads); b.onclick = async () => { try { await api("/api/admin/settings", {downloads: b.dataset.dl}); toast("Download setting saved"); loadUsers(); refreshStatus(); } catch (e) { toast(e.message); } }; });
   $$("#uList [data-uedit]").forEach((b) => b.onclick = () => editUser(d.users.find((u) => u.username === b.dataset.uedit)));
   $$("#uList [data-udel]").forEach((b) => b.onclick = async () => { if (!confirm(`Delete the account ${b.dataset.udel}?`)) return; try { await api("/api/users/delete", {username: b.dataset.udel}); toast("User deleted"); loadUsers(); } catch (e) { toast(e.message); } });
@@ -1564,9 +1570,11 @@ function renderStatus(s) {
   document.body.classList.toggle("ro", !can("analyse"));
   const cur = $$(".page.active")[0]; if (!isAdmin && cur && ["users", "branding", "settings", "trust"].includes(cur.id.slice(5))) showPage("dashboard");
   document.body.classList.toggle("nobrand", s.ui_show_branding === false);
-  $('nav button[data-page="branding"]').classList.toggle("hidden", !!s.ui_hide_branding_page);
-  $("#page-branding").classList.toggle("hidden", !!s.ui_hide_branding_page);
-  if (s.ui_hide_branding_page && $("#page-branding").classList.contains("active")) showPage("analyze");
+  const brandOff = !isAdmin || !!s.ui_hide_branding_page;      // administrators always have Branding
+  $('nav button[data-page="branding"]').classList.toggle("hidden", brandOff);
+  $("#page-branding").classList.toggle("hidden", brandOff);
+  if ($("#uBrand")) $("#uBrand").classList.toggle("hidden", brandOff);
+  if (brandOff && $("#page-branding").classList.contains("active")) showPage("analyze");
   $("#dot").classList.toggle("on", s.online);
   $("#aiState").textContent = s.online ? `AI online · ${s.provider}` : "AI offline";
   if ($("#aiBtnState")) $("#aiBtnState").textContent = s.online ? "" : "(AI offline)";
@@ -2173,13 +2181,103 @@ function attackMapHtml(m) {
     ${(m.questions || []).length ? `<details style="margin-top:6px"><summary class="small"><b>Key questions answered by the case</b></summary><div class="tablewrap"><table class="stbl"><tr><th>Question</th><th>Answer</th><th>Evidence</th></tr>${m.questions.map((q) => `<tr><td><b>${esc(q[0])}</b></td><td>${esc(q[1])}</td><td><span class="pill" style="--c:${({Direct: "var(--green)", Supporting: "var(--info)", Inference: "var(--high)"})[q[2]] || "var(--critical)"}">${esc(q[2])}</span></td></tr>`).join("")}</table></div></details>` : ""}`;
 }
 const fmtNum = (n) => Number(n || 0).toLocaleString();
+/* attack map as a branded diagram picture: logo + organisation header, numbered attack steps joined by arrows,
+   the techniques of each step under it, and the tactics with no record listed at the bottom */
+let amCur = null, amView = "pic", amLogo = null;
+async function amLogoData() {
+  if (amLogo !== null) return amLogo;
+  try { const b = await (await fetch("/branding/logo", {cache: "no-store"})).blob();
+    amLogo = await new Promise((ok) => { const r = new FileReader(); r.onload = () => ok(String(r.result)); r.onerror = () => ok(""); r.readAsDataURL(b); });
+  } catch (e) { amLogo = ""; }
+  return amLogo;
+}
+const amWrap = (t, n) => { const w = String(t || "").split(/\s+/), out = []; let l = "";
+  w.forEach((x) => { if ((l + " " + x).trim().length > n && l) { out.push(l); l = x; } else l = (l + " " + x).trim(); }); if (l) out.push(l); return out; };
+function attackMapSvg(m, logo) {
+  const ink = "#0f172a", mute = "#64748b", line = "#cbd5e1", red = "#dc2626", navy = "#123E6B";
+  const org = ($("#brandName") || {}).textContent || "Tech Guardians", app = ($("#appName") || {}).textContent || "";
+  const steps = m.tactics.filter((t) => t.seen).sort((a, b) => a.step - b.step), missing = m.not_established || [];
+  const PER = Math.min(5, Math.max(1, steps.length)), BW = 220, GX = 46, PX = 36, HEAD = 92, TOP = HEAD + 70;
+  const techH = (t) => Math.min(6, t.techniques.length) * 46 + (t.techniques.length > 6 ? 20 : 0);
+  const rows = []; for (let i = 0; i < steps.length; i += PER) rows.push(steps.slice(i, i + PER));
+  const rowH = rows.map((r) => 64 + 18 + Math.max(46, ...r.map(techH)) + 40);
+  const W = Math.max(760, PX * 2 + PER * BW + (PER - 1) * GX);
+  const mLines = amWrap(missing.join(" · "), Math.floor((W - 2 * PX) / 6.6));
+  const missH = missing.length ? 30 + mLines.length * 16 + 16 : 0;
+  const H = TOP + rowH.reduce((a, b) => a + b, 0) + (steps.length ? 0 : 40) + missH + 44;
+  const e = (x) => esc(String(x ?? ""));
+  let g = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="Segoe UI, Arial, sans-serif" role="img" aria-label="Attack diagram: ${e(m.path.join(", "))}">
+  <defs><marker id="amArr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="${red}"/></marker></defs>
+  <rect width="${W}" height="${H}" fill="#ffffff"/>
+  <rect width="${W}" height="${HEAD}" fill="${navy}"/><rect y="${HEAD}" width="${W}" height="4" fill="#F59E1E"/>
+  ${logo ? `<image href="${logo}" x="${PX}" y="16" width="60" height="60" preserveAspectRatio="xMidYMid meet"/>` : ""}
+  <text x="${PX + (logo ? 76 : 0)}" y="42" font-size="24" font-weight="700" fill="#ffffff">${e(org)}</text>
+  <text x="${PX + (logo ? 76 : 0)}" y="66" font-size="13" fill="#dbe4ef">${e(app)}${app ? " · " : ""}Attack map (MITRE ATT&amp;CK)</text>
+  <text x="${W - PX}" y="42" font-size="12" font-weight="700" fill="#ffffff" text-anchor="end">CONFIDENTIAL</text>
+  <text x="${W - PX}" y="64" font-size="11.5" fill="#dbe4ef" text-anchor="end">${e(new Date().toISOString().slice(0, 16).replace("T", " "))} UTC</text>
+  <text x="${PX}" y="${HEAD + 34}" font-size="17" font-weight="700" fill="${ink}">${e(String(m.title || "Investigation").slice(0, 90))}</text>
+  <text x="${PX}" y="${HEAD + 56}" font-size="12.5" fill="${mute}">${steps.length} attack step(s) · ${m.techniques} technique(s)${missing.length ? ` · ${missing.length} tactic(s) not established` : ""}</text>`;
+  let y = TOP;
+  rows.forEach((r, ri) => {
+    const rw = r.length * BW + (r.length - 1) * GX, x0 = PX + (W - 2 * PX - rw) / 2;
+    r.forEach((t, i) => {
+      const x = x0 + i * (BW + GX);
+      g += `<g><rect x="${x}" y="${y}" width="${BW}" height="64" rx="12" fill="${red}"/>
+        <circle cx="${x + 26}" cy="${y + 32}" r="15" fill="#ffffff"/><text x="${x + 26}" y="${y + 37}" font-size="14" font-weight="800" fill="${red}" text-anchor="middle">${t.step}</text>
+        ${amWrap(t.tactic, 18).slice(0, 2).map((l, k, a) => `<text x="${x + 50}" y="${y + 32 + (k - (a.length - 1) / 2) * 17 + 5}" font-size="14.5" font-weight="700" fill="#ffffff">${e(l)}</text>`).join("")}</g>`;
+      if (i < r.length - 1) g += `<line x1="${x + BW + 4}" y1="${y + 32}" x2="${x + BW + GX - 6}" y2="${y + 32}" stroke="${red}" stroke-width="3" marker-end="url(#amArr)"/>`;
+      t.techniques.slice(0, 6).forEach((tq, k) => {
+        const ty = y + 82 + k * 46, nm = String(tq.name || "");
+        g += `<g><title>${e((tq.evidence || []).join("\n"))}</title><rect x="${x}" y="${ty}" width="${BW}" height="40" rx="7" fill="#fff5f5" stroke="#fecaca"/>
+          <rect x="${x}" y="${ty}" width="4" height="40" rx="2" fill="${red}"/>
+          <text x="${x + 12}" y="${ty + 16}" font-size="11.5" font-weight="700" fill="${red}" font-family="Consolas, monospace">${e(tq.id)}${tq.count > 1 ? `  ×${Number(tq.count).toLocaleString()}` : ""}</text>
+          <text x="${x + 12}" y="${ty + 32}" font-size="12" fill="${ink}">${e(nm.length > 32 ? nm.slice(0, 31) + "…" : nm)}</text></g>`;
+      });
+      if (t.techniques.length > 6) g += `<text x="${x + 12}" y="${y + 82 + 6 * 46 + 12}" font-size="11.5" fill="${mute}">+${t.techniques.length - 6} more</text>`;
+    });
+    if (ri < rows.length - 1) {   // continue on the next row: from the last step down, then back to the first
+      const ex = x0 + rw + 8, yb = y + rowH[ri] - 22, nr = rows[ri + 1];
+      const nx = PX + (W - 2 * PX - (nr.length * BW + (nr.length - 1) * GX)) / 2 + BW / 2;
+      g += `<path d="M${ex - 4},${y + 32} H${Math.min(W - 10, ex + 14)} V${yb} H${nx} V${yb + 18}" fill="none" stroke="${red}" stroke-width="3" stroke-dasharray="7 5" marker-end="url(#amArr)"/>`;
+    }
+    y += rowH[ri];
+  });
+  if (!steps.length) { g += `<text x="${W / 2}" y="${y + 20}" font-size="14" fill="${mute}" text-anchor="middle">No ATT&amp;CK technique could be mapped from this investigation.</text>`; y += 40; }
+  if (missing.length) {
+    g += `<rect x="${PX}" y="${y}" width="${W - 2 * PX}" height="${missH - 10}" rx="10" fill="#f8fafc" stroke="${line}" stroke-dasharray="5 4"/>
+      <text x="${PX + 14}" y="${y + 22}" font-size="12.5" font-weight="700" fill="#b45309">Not established (no record in this evidence; absence of a record is not proof it did not happen)</text>` +
+      mLines.map((l, k) => `<text x="${PX + 14}" y="${y + 42 + k * 16}" font-size="12" fill="${mute}">${e(l)}</text>`).join("");
+  }
+  g += `<line x1="${PX}" y1="${H - 30}" x2="${W - PX}" y2="${H - 30}" stroke="${line}"/>
+    <text x="${PX}" y="${H - 12}" font-size="11" fill="${mute}">${e(org)} · attack path: ${e(m.path.join(" → ").slice(0, 150))}</text>
+    <text x="${W - PX}" y="${H - 12}" font-size="11" fill="${mute}" text-anchor="end">Generated offline from imported evidence</text></svg>`;
+  return g;
+}
+async function renderAttackMap() {
+  const m = amCur; if (!m) return;
+  $$("#amView [data-amv]").forEach((b) => b.classList.toggle("active", b.dataset.amv === amView));
+  if (amView === "grid") { $("#amBody").innerHTML = attackMapHtml(m); return; }
+  const svg = attackMapSvg(m, await amLogoData()), qa = attackMapHtml(m), i = qa.indexOf("<details");
+  $("#amBody").innerHTML = `<div style="overflow:auto;border:1px solid var(--border);border-radius:12px;background:#fff">${svg}</div>` + (i >= 0 ? qa.slice(i) : "");
+}
+async function attackMapPng() {
+  if (!amCur) return toast("Choose an investigation first");
+  const svg = attackMapSvg(amCur, await amLogoData()), w = +svg.match(/width="([\d.]+)"/)[1], h = +svg.match(/height="([\d.]+)"/)[1];
+  const img = new Image(), url = URL.createObjectURL(new Blob([svg], {type: "image/svg+xml"}));
+  img.onload = () => { const c = document.createElement("canvas"); c.width = w * 2; c.height = h * 2; const x = c.getContext("2d"); x.scale(2, 2); x.drawImage(img, 0, 0); URL.revokeObjectURL(url);
+    c.toBlob((b) => download(`Attack-map-${String(amCur.title || "case").replace(/[^\w.-]+/g, "_").slice(0, 60)}.png`, b, "image/png", true), "image/png"); };
+  img.onerror = () => { URL.revokeObjectURL(url); toast("Could not draw the picture"); };
+  img.src = url;
+}
 async function showAttackMap(v) {
-  const [kind, id] = String(v || "").split(":"); if (!kind) { $("#amBody").innerHTML = ""; return; }
+  const [kind, id] = String(v || "").split(":"); if (!kind) { amCur = null; $("#amBody").innerHTML = ""; return; }
   $("#amBody").innerHTML = '<span class="spin"></span>';
-  try { const m = await api(`/api/attackmap?kind=${encodeURIComponent(kind)}&id=${encodeURIComponent(id)}`);
-    $("#amInfo").textContent = `${m.techniques} technique(s) across ${m.path.length} tactic(s)`; $("#amBody").innerHTML = attackMapHtml(m); }
+  try { amCur = await api(`/api/attackmap?kind=${encodeURIComponent(kind)}&id=${encodeURIComponent(id)}`);
+    $("#amInfo").textContent = `${amCur.techniques} technique(s) across ${amCur.path.length} tactic(s)`; await renderAttackMap(); }
   catch (e) { $("#amBody").innerHTML = `<span class="muted">${esc(e.message)}</span>`; }
 }
+$("#amView").onclick = (e) => { const b = e.target.closest("[data-amv]"); if (!b) return; amView = b.dataset.amv; renderAttackMap(); };
+$("#amPng").onclick = () => attackMapPng();
 $("#amSrc").onchange = () => showAttackMap($("#amSrc").value);
 $("#amRe").onclick = () => loadAttackSources();
 window.showAttackMapFor = (kind, id) => { showPage("forensics"); setTimeout(() => loadAttackSources(kind + ":" + id), 150); };

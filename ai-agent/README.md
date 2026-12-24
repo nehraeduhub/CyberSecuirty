@@ -118,6 +118,22 @@ or `pip install reportlab`. Everything else works without it.
 ---
 
 
+### Fresh install on a new machine
+
+Step-by-step for Windows (and Ubuntu) with Ollama or LM Studio, first-time setup, branding, moving data and LAN
+access: **[docs/INSTALL-NEW-MACHINE.md](docs/INSTALL-NEW-MACHINE.md)**.
+
+### Attack map picture
+
+Forensics → **Attack map** shows the investigation as a **diagram**: your logo and organisation name in the header, the
+numbered attack steps (ATT&CK tactics) joined by arrows, each step's techniques under it, and what is not established.
+**⬇ PNG picture** saves it as an image for reports and presentations; **▦ Kill-chain grid** shows the full ATT&CK grid.
+
+### Branding for administrators
+
+Administrators always have **Branding** (sidebar, and **Users & access → Open Branding**). `"ui_hide_branding_page": true`
+hides it from other accounts only; `"branding_locked": true` makes branding server-only (`config/branding.json`).
+
 ### Report downloads for administrators
 
 With file downloads **off** (the default), administrators can still download the **reports the portal generates**:

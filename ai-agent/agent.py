@@ -59,7 +59,7 @@ import trust
 import users
 
 VERSION = "3.2.0"
-UI_BUILD = "2026.12.24e"   # must match UI_BUILD in static/index.html: a mismatch means the server was not restarted
+UI_BUILD = "2026.12.24f"   # must match UI_BUILD in static/index.html: a mismatch means the server was not restarted
 ROOT = Path(__file__).resolve().parent
 STATIC = ROOT / "static"
 SAMPLES = ROOT / "samples"
@@ -122,7 +122,8 @@ DEFAULTS = {
     "live_max_mb": 256,       # memory budget for the live window
     "live_spool_max_mb": 1024,  # disk budget for data/live (oldest days deleted first)
     "ui_show_branding": True,       # false = hide logo, organisation name and credit line in the web UI
-    "ui_hide_branding_page": False,  # true = remove the Branding page and lock branding changes from the web UI
+    "ui_hide_branding_page": False,  # true = hide the Branding page from non-administrators (admins always have it)
+    "branding_locked": False,        # true = branding can only be changed on the server (config/branding.json)
     "port": 8787,
     "tls_cert": "",           # HTTPS: certificate file (PEM, full chain). Create one with: python3 agent.py make-cert
     "tls_key": "",            # HTTPS: private key file (PEM)
@@ -278,14 +279,14 @@ def load_config():
     env = {"provider": "AGENT_PROVIDER", "base_url": "AGENT_BASE_URL", "model": "AGENT_MODEL",
            "api_key": "AGENT_API_KEY", "host": "AGENT_HOST", "port": "AGENT_PORT",
            "access_token": "AGENT_TOKEN"}
-    env.update(ui_show_branding="AGENT_SHOW_BRANDING", ui_hide_branding_page="AGENT_HIDE_BRANDING_PAGE",
+    env.update(ui_show_branding="AGENT_SHOW_BRANDING", ui_hide_branding_page="AGENT_HIDE_BRANDING_PAGE", branding_locked="AGENT_BRANDING_LOCKED",
                abuseipdb_key="AGENT_ABUSEIPDB_KEY", virustotal_key="AGENT_VIRUSTOTAL_KEY", otx_key="AGENT_OTX_KEY",
                abusech_key="AGENT_ABUSECH_KEY", phishtank_key="AGENT_PHISHTANK_KEY")
     for key, var in env.items():
         if os.environ.get(var):
             cfg[key] = os.environ[var]
     cfg["port"] = int(cfg["port"])
-    for key in ("live_enabled", "ui_show_branding", "ui_hide_branding_page", "history_enabled", "store_logs", "learn_from_data",
+    for key in ("live_enabled", "ui_show_branding", "ui_hide_branding_page", "branding_locked", "history_enabled", "store_logs", "learn_from_data",
                 "reputation_auto", "phishtank_enabled", "circl_enabled"):
         cfg[key] = _flag(cfg[key])
     return cfg
@@ -340,8 +341,8 @@ REPORT_PATHS = {"/api/report/pdf", "/api/activity/report", "/api/builder/file", 
                 "/api/forensics/report", "/api/soc/hunt-report", "/api/cases/export"}
 DOWNLOAD_BLOCKED = ("File downloads are turned off on this portal. View the report in the portal instead; "
                     "an administrator can allow downloads under Users & access.")
-BRANDING_LOCKED = ('Branding settings are disabled in the web interface ("ui_hide_branding_page": true in '
-                   'config.json). Edit config/branding.json on the server, or set it to false and restart.')
+BRANDING_LOCKED = ('Branding is locked on this server ("branding_locked": true in config.json, or the Branding page is '
+                   'hidden for your account). Edit config/branding.json on the server, or ask an administrator.')
 
 # ---------------------------------------------------------------- password login
 PBKDF2_ROUNDS = 600_000
@@ -1027,6 +1028,12 @@ class Handler(BaseHTTPRequestHandler):
             return self.reports_ok()
         return self.downloads_ok()
 
+    def _branding_locked(self, write=False):
+        """Administrators always have the Branding page, unless "branding_locked" says only the server may change it."""
+        if write and self.cfg.get("branding_locked"):
+            return True
+        return bool(self.cfg.get("ui_hide_branding_page")) and not self.can("admin")
+
     def reports_ok(self):
         """Reports the portal generates (PDF / HTML / Markdown / Word): administrators may always download them, unless
         "report_download" is "policy" (then the download setting decides for everyone). Raw evidence, uploaded files
@@ -1259,7 +1266,7 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(200, json.dumps(inv.data, indent=2), "application/json",
                               {"Content-Disposition": 'attachment; filename="trusted_assets.json"'})
         if path == "/api/branding":
-            if self.cfg.get("ui_hide_branding_page"):
+            if self._branding_locked():
                 return self._send(403, {"error": BRANDING_LOCKED})
             return self._send(200, branding.load())
         if path == "/api/users":
@@ -1370,7 +1377,8 @@ class Handler(BaseHTTPRequestHandler):
                 "has_phishtank_key": bool(cfg.get("phishtank_key")), "phishtank_enabled": bool(cfg.get("phishtank_enabled")),
                 "circl_enabled": bool(cfg.get("circl_enabled")),
                 "reputation_quota": reputation.quota_used(),
-                "ui_hide_branding_page": bool(cfg.get("ui_hide_branding_page")),
+                "ui_hide_branding_page": bool(cfg.get("ui_hide_branding_page")) and not self.can("admin"),
+                "branding_locked": bool(cfg.get("branding_locked")),
                 "trust_entries": trust.Inventory.load().enabled_count,
                 "learn_baseline": bool(cfg.get("learn_baseline", True)), "tz_hours": cfg.get("tz_hours", 0),
                 "max_upload_mb": cfg.get("max_upload_mb", 512),
@@ -1555,7 +1563,7 @@ class Handler(BaseHTTPRequestHandler):
             ok = memory.forget(str(body.get("key")), self._actor()) if body.get("key") else \
                 memory.forget_reputation(str(body.get("value")), self._actor())
             return self._send(200 if ok else 404, memory.summary())
-        if path in ("/api/branding", "/api/branding/logo") and self.cfg.get("ui_hide_branding_page"):
+        if path in ("/api/branding", "/api/branding/logo") and self._branding_locked(write=True):
             return self._send(403, {"error": BRANDING_LOCKED})
         if path == "/api/branding":
             try:
@@ -1931,7 +1939,7 @@ class Handler(BaseHTTPRequestHandler):
                 if body[key].strip() and not re.fullmatch(r"[A-Za-z0-9_\-]{16,128}", body[key].strip()):
                     return self._send(400, {"error": f"{key} does not look like an API key"})
                 cfg[key] = body[key].strip()
-        if "ui_show_branding" in body and not cfg.get("ui_hide_branding_page"):  # locked with the page
+        if "ui_show_branding" in body and not cfg.get("branding_locked"):  # locked with the page
             cfg["ui_show_branding"] = bool(body["ui_show_branding"])
         if "learn_baseline" in body:
             cfg["learn_baseline"] = bool(body["learn_baseline"])

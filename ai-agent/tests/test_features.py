@@ -298,12 +298,16 @@ class BrandingVisibilityTests(NetworkAccessTests):
     def test_hidden_branding_page_is_locked(self):
         cfg = agent.Handler.cfg
         cfg.update(ui_hide_branding_page=True, ui_show_branding=False)
-        self.assertEqual(self.req("/api/branding", cookie=self.TOKEN)[0], 403)
+        st = self.json.loads(self.req("/api/status", cookie=self.TOKEN)[1])
+        self.assertFalse(st["ui_hide_branding_page"])                 # administrators always keep the Branding page
+        self.assertEqual(self.req("/api/branding", cookie=self.TOKEN)[0], 200)
+        cfg.update(branding_locked=True)                               # server-only branding: no changes from the browser
+        self.assertEqual(self.req("/api/branding", cookie=self.TOKEN)[0], 200)
         self.assertEqual(self.req("/api/branding", {"branding": {"organisation_name": "X"}}, cookie=self.TOKEN)[0], 403)
         self.assertEqual(self.req("/api/branding/logo", {"data_b64": ""}, cookie=self.TOKEN)[0], 403)
         st = self.json.loads(self.req("/api/config", {"ui_show_branding": True}, cookie=self.TOKEN)[1])
         self.assertFalse(st["ui_show_branding"])                     # the switch is locked too
-        self.assertTrue(st["ui_hide_branding_page"])
+        self.assertTrue(st["branding_locked"])
 
     def test_config_values_accept_words(self):
         self.tmp.write_text(self.json.dumps({"ui_show_branding": "no", "ui_hide_branding_page": "yes"}))
