@@ -228,6 +228,21 @@ class BuildTests(Isolated):
         # incremental log fetch
         last = b["log"][-1]["id"]
         self.assertEqual(case_builder.get(b["id"], since=last)["log"], [])
+        # key questions, answered from the evidence with a strength tag, are in the facts and in the case study
+        qs = {q[0]: (q[1], q[2]) for q in facts["questions"]}
+        self.assertIn("Was FIN-PC07 a domain member during the attack?", qs)
+        self.assertTrue(all(st in ("Direct", "Supporting", "Inference", "Not established") for _, st in qs.values()))
+        for part in ("Case study completed by", "<th>Question</th>", "class=\"tl\"", "class=\"page back\"", "class=\"cls\""):
+            self.assertIn(part, html, part)
+        import attack_map
+        import reports_hub
+        m = attack_map.load("build", str(b["id"]))
+        self.assertTrue(m["techniques"] > 0 and m["path"])
+        self.assertEqual([t["tactic"] for t in m["tactics"]][:2], ["Reconnaissance", "Resource Development"])
+        kq = reports_hub.key_questions(f"build:{b['id']}")
+        self.assertEqual(kq["method"], "facts")
+        inv = reports_hub.inventory()
+        self.assertIn("FIN-PC07", [e["system"] for e in inv])
         self.assertTrue(case_builder.delete(b["id"], "t"))
         self.assertIsNone(case_builder.get(b["id"]))
 

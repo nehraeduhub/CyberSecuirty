@@ -242,6 +242,19 @@ def post(h, path, body):
                                  body.get("checklist"), str(body.get("closure") or "")[:4000] or None,
                                  body.get("close_alerts"))
             return h._send(200, {"ok": True}) if ok else h._send(404, {"error": "no such case"})
+        if path == "/api/monitor/rdp/open":
+            if not h.cfg.get("rdp_enabled", True):
+                return h._send(403, {"error": "RDP is turned off (rdp_enabled)"})
+            dev = monitor.get_device(body.get("id"))
+            if not dev:
+                return h._send(404, {"error": "only devices in the Systems monitor list can be opened"})
+            if monitor.access_of(dev) not in ("rdp", "both"):
+                return h._send(403, {"error": "RDP is not enabled for this device (Remote access: SSH / none)"})
+            ok, why = monitor.launch_mstsc(dev, h.client_address[0], h.cfg)
+            port = int(dev.get("rdp_port") or 3389)
+            cmd = "mstsc /v:" + (f"[{dev['ip']}]" if ":" in dev["ip"] else dev["ip"]) + (f":{port}" if port != 3389 else "")
+            config_store.audit(actor, "rdp", "open" if ok else "command", dev["ip"], detail=why)
+            return h._send(200, {"launched": ok, "reason": why, "command": cmd, "ip": dev["ip"], "port": port})
         if path == "/api/monitor/device":
             if body.get("id"):
                 d = monitor.update(body["id"], body, actor)

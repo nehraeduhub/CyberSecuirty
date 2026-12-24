@@ -66,7 +66,10 @@ def _common(f, brand, kind):
     return {"kind": kind, "org": t["org"], "author": t["analyst"] or m.get("actor") or "",
             "author_role": t["subtitle"], "classification": t["classification"],
             "ref": m.get("ref") or "", "system": f.get("system") or "", "generated": m["generated"], "build": m["build"],
-            "footer": t["footer"], "reg_no": m.get("reg_no") or "", "theme": t}
+            "footer": t["footer"], "reg_no": m.get("reg_no") or "", "theme": t,
+            "author_role_title": t.get("analyst_title") or "", "period": f.get("period") or {},
+            "domain": (f.get("audit") or {}).get("domain") or "",
+            "sources": [e["name"] for e in f.get("evidence") or [] if not e.get("parent")][:12]}
 
 
 # ====================================================================== case study
@@ -78,10 +81,18 @@ def case_study(f, brand):
     span = f"{_month(first)} to {_month(last)}" if first and last and _month(first) != _month(last) else _month(first or last)
     d = _common(f, brand, "case_study")
     d.update({"series": "Cyber Security Case Study Series", "title": f["meta"]["title"],
-              "subtitle": f"{f['crime_type']}" + (f" ({', '.join(f['actors'][:2])})" if f["actors"] else "") + f" — {sysn}",
+              "subtitle": (f"{f['actors'][0]} compromise of {sysn}" if f["actors"] else f"{f['crime_type']} — {sysn}"),
               "blurb": n["cover"], "doc_label": "Case Study", "chapters": []})
     ch = d["chapters"]
     hunt_n = sum(1 for i in f["indicators"] if i["hunt"])
+    c2 = any(t["tactic"] == "Command and Control" for t in f["techniques"])
+    d.update({"cover_threat": "C2 over the web" if c2 else ("Phishing mail" if f.get("kind") == "email" else "Attacker"),
+              "cover_server": "DC" if f.get("domain_case") else "SRV", "cover_badge": "@" if f.get("kind") == "email" else ".exe"})
+    days = None
+    try:
+        days = (datetime.strptime(last[:10], "%Y-%m-%d") - datetime.strptime(first[:10], "%Y-%m-%d")).days if first and last else None
+    except ValueError:
+        pass
     # 1
     kv = [["Case", f["meta"]["title"]], ["Reference", f["meta"]["ref"] or "—"], ["System", sysn],
           ["Type of crime", f["crime_type"]], ["Severity", f["severity"].upper()],
@@ -89,27 +100,41 @@ def case_study(f, brand):
           ["Malware / tools", ", ".join(f["malware"]) or "—"], ["Period", f"{first or '?'} → {last or '?'}"],
           ["Evidence analysed", f"{len(f['evidence'])} items: " + ", ".join(sorted({e['kind'] for e in f['evidence']}))],
           ["Verdict", f["verdict"]]]
-    ch.append({"id": "c1", "title": "Case at a glance", "short": "Case at a glance", "blocks": [
-        {"t": "lead", "text": n["glance"]},
-        {"t": "stats", "items": [["Findings", len(f["findings"]), "in the evidence"],
-                                 ["ATT&CK", len(f["techniques"]), "techniques"], ["Indicators", hunt_n, "for hunting"],
-                                 ["Evidence", len(f["evidence"]), "items"]]},
-        {"t": "kv", "rows": kv},
-        {"t": "callout", "tone": "red" if f["severity"] in ("critical", "high") else "amber", "title": "Verdict",
-         "text": f["verdict"] + "."}]})
+    first_ev = next((t for t in f["timeline"] if t["date"][:10] == (first or "")[:10]), None)
+    stats = [["First activity" + (f": {first_ev['event'][:70]}" if first_ev else ""), _dmy(first) or "unknown", ""],
+             ["From first to last recorded activity", f"{days} days" if days is not None else "—", ""],
+             ["ATT&CK techniques mapped" + (f" across {len(f['tactics'])} tactics" if f["tactics"] else ""), len(f["techniques"]), ""],
+             [f"Indicators for hunting; {len(f['evidence'])} evidence items analysed", hunt_n, ""]]
+    blocks = [{"t": "lead", "text": n["glance"]}, {"t": "stats", "items": stats}]
+    if f.get("questions"):
+        blocks.append({"t": "qa", "rows": f["questions"]})
+    blocks += [{"t": "kv", "rows": kv},
+               {"t": "callout", "tone": "red" if f["severity"] in ("critical", "high") else "amber", "title": "Verdict",
+                "text": f["verdict"] + "."}]
+    if f.get("domain_case"):
+        blocks.append({"t": "callout", "tone": "amber", "title": "Key point for the report",
+                       "text": "Domain membership and domain contact are different questions. Membership is shown in chapter 6; "
+                               "whether the system was on the domain network on each attack date needs logs that cover those dates "
+                               "(chapter 7)."})
+    ch.append({"id": "c1", "title": "Case at a glance", "short": "Case at a glance", "blocks": blocks})
     # 2
-    tl = [[t["date"], t["event"], t["source"]] for t in f["timeline"]]
+    tl = _key_timeline([{"date": t["date"], "text": t["event"], "source": t["source"], "c": _tl_class(t)} for t in f["timeline"]])
     ch.append({"id": "c2", "title": "Attack timeline" + (f", {span}" if span else ""), "short": "Timeline", "blocks": [
         {"t": "lead", "text": n["timeline"]},
-        {"t": "table", "head": ["Date", "What happened", "Source"], "rows": tl, "widths": [0.2, 0.6, 0.2]} if tl else
-        {"t": "p", "text": "No dated events were found in the evidence."}]})
+        {"t": "timeline", "items": tl} if tl else {"t": "p", "text": "No dated events were found in the evidence."}]})
     # 3
     blocks = [{"t": "lead", "text": n["flow"]}]
     if f["tactics"]:
-        blocks.append({"t": "flow", "steps": f["tactics"]})
-        blocks.append({"t": "table", "head": ["ID", "Technique", "Tactic", "Seen in"],
-                       "rows": [[t["id"], t["name"], t["tactic"], ", ".join(t["sources"])] for t in f["techniques"]],
-                       "widths": [0.14, 0.42, 0.24, 0.2]})
+        names = {t["id"]: t["name"] for t in f["techniques"]}
+        blocks.append({"t": "flow", "steps": [dict(s, text="; ".join(f"{x} {names.get(x) or ''}".strip() for x in s["techniques"][:3]))
+                                              for s in f["tactics"][:8]]})
+        rows = [[t["tactic"], f"{t['id']} {t['name']}".strip(), ", ".join(t["sources"]),
+                 "Direct" if any(x != "report" for x in t["sources"]) else "Supporting"] for t in f["techniques"]]
+        for tac in ("Command and Control", "Exfiltration"):
+            if tac not in [t["tactic"] for t in f["techniques"]]:
+                rows.append([tac, "—", "no record in the evidence", "Not established"])
+        blocks.append({"t": "table", "head": ["Tactic", "Technique", "Seen in", "Evidence"], "rows": rows,
+                       "widths": [0.22, 0.42, 0.2, 0.16]})
     else:
         blocks.append({"t": "p", "text": "No ATT&CK technique could be mapped from the evidence."})
     if f["patterns"]:
@@ -161,14 +186,19 @@ def case_study(f, brand):
     # 6
     if f["domain_case"]:
         dom = f["audit"].get("domain") or next((x["value"] for x in f["assets"] if x["type"] == "internal_domain"), "the domain")
-        blocks = [{"t": "callout", "tone": "blue", "title": "Domain member",
-                   "text": f"{sysn} was a member of {dom}, as the evidence below shows."}]
+        blocks = [{"t": "dverdict", "label": "Domain PC", "text": f"{sysn} was a member of {dom}, as the evidence below shows."}]
         title, short = "Proof that the system was a domain member", "Domain proof"
     else:
         blocks, title, short = [], "Evidence and proof", "Proof"
     blocks.append({"t": "table", "head": ["Evidence", "Source", "Strength"],
                    "rows": [[p["evidence"], p["source"], p["strength"]] for p in f["proof"]], "widths": [0.58, 0.27, 0.15]}
                   if f["proof"] else {"t": "p", "text": "The evidence holds no direct proof items."})
+    if f["domain_case"]:
+        blocks.append({"t": "callout", "tone": "amber", "title": "Limit",
+                       "text": "A domain user can log on with cached credentials while the computer is off the network, so "
+                               "membership alone does not show that the computer reached a domain controller on a given date. "
+                               "To tie a user profile to the exact account, confirm in the disk image that ProfileList maps the "
+                               "account SID to its C:\\Users folder."})
     ch.append({"id": "c6", "title": title, "short": short, "blocks": blocks})
     # 7
     blocks = []
@@ -185,7 +215,14 @@ def case_study(f, brand):
                     "widths": [0.2] + [0.8 / max(1, len(srcs))] * len(srcs)}]
     if f["evtx_summary"]["coverage_gaps"]:
         blocks += [{"t": "h3", "text": "Gaps in the event logs"}, {"t": "list", "items": f["evtx_summary"]["coverage_gaps"]}]
-    ch.append({"id": "c7", "title": "Log coverage and contact", "short": "Log coverage", "blocks": blocks})
+    n5719 = [x for x in ((f.get("evtx_summary") or {}).get("event_ids") or []) if str(x.get("eid")) == "5719"]
+    if f["domain_case"]:
+        blocks.append({"t": "callout", "tone": "blue", "title": "Why NETLOGON 5719 matters, and its limit",
+                       "text": "Only a domain member logs 5719, so each one proves membership on that date and that no domain "
+                               "controller answered at that boot. It can also appear briefly at start-up before the network link "
+                               "is ready, so it supports, but does not prove, an off-network session."})
+    ch.append({"id": "c7", "title": "Log coverage and domain contact" if f["domain_case"] else "Log coverage and contact",
+               "short": "Log coverage", "blocks": blocks})
     # 8
     inds = [i for i in f["indicators"] if i["hunt"]] + [i for i in f["indicators"] if not i["hunt"]]
     blocks = [{"t": "table", "head": ["Type", "Indicator", "Context", "Seen in"],
@@ -198,7 +235,7 @@ def case_study(f, brand):
     # 9
     blocks = [{"t": "lead", "text": n["lessons"]}]
     if f["lessons"]:
-        blocks.append({"t": "list", "items": f["lessons"]})
+        blocks.append({"t": "cards", "items": [_card(x) for x in f["lessons"][:10]]})
     if f["actions"]:
         blocks += [{"t": "h3", "text": "Open actions"},
                    {"t": "table", "head": ["Priority", "Action", "Why"], "rows": [[x["priority"], x["action"], x["why"]] for x in f["actions"]],
@@ -210,6 +247,42 @@ def case_study(f, brand):
                                ("Suggested (verify with legal): " + ", ".join(lg["suggested"]) + "." if lg["suggested"] else "")})
     ch.append({"id": "c9", "title": "Lessons and open actions", "short": "Lessons", "blocks": blocks})
     return d
+
+
+def _tl_class(t):
+    ev = str(t.get("event") or "")
+    if re.search(r"\b(report(ed)?|notif|cert-?in|collect(ed|ion)|winaudit|audit (ran|run)|triage|imag(ed|ing))\b", ev, re.I) \
+            and t.get("source") != "report" or re.search(r"\breports? the compromise|\bcase (opened|reported)", ev, re.I):
+        return "r"
+    if t.get("source") == "report" or (t.get("severity") or "").lower() in ("critical", "high"):
+        return "a"
+    return "e"
+
+
+def _key_timeline(items, limit=40):
+    """The case study shows the key events (the forensic report keeps every one): all report and collection events,
+    and the first event of each kind per day from the logs."""
+    if len(items) <= limit:
+        return items
+    out, seen = [], set()
+    for x in items:
+        k = (x["date"][:10], x["c"], x["text"].split(" on ")[0][:40])
+        if x["c"] == "r" or x["source"] == "report" or k not in seen:
+            seen.add(k)
+            out.append(x)
+    if len(out) > limit:
+        firsts, seen_d = [], set()
+        for x in out:
+            if x["c"] != "e" or (x["date"][:10], x["c"]) not in seen_d:
+                seen_d.add((x["date"][:10], x["c"]))
+                firsts.append(x)
+        out = firsts[:limit]
+    return out
+
+
+def _card(x):
+    a, _, b = str(x).partition(": ")
+    return [a, b] if b and len(a) < 70 else ["Lesson", str(x)]
 
 
 # ====================================================================== forensic report
@@ -344,73 +417,123 @@ def forensic_report(f, brand):
 # ====================================================================== HTML
 
 CSS = """
-:root{color-scheme:light dark;--stage:#eef2f7;--bar:#fff;--barline:#dde3ea;--barink:#0f172a;--ink:#0f172a;--muted:#475569;
---line:#e2e8f0;--soft:#f1f5f9;--navy:#0b2350;--blue:#0b57d0;--blue2:#0842a0;--sky:#e8f0fe;--green:#15803d;--gsoft:#ecfdf3;
---red:#c62828;--rsoft:#fdecec;--amber:#b45309;--asoft:#fff7e6;--gold:#d4a017;--gold2:#f3c74d;
+:root{color-scheme:light dark;
+--stage:light-dark(#eef2f7,#0e141b);--bar:light-dark(#ffffff,#141c25);--barline:light-dark(#dde3ea,#253140);--barink:light-dark(#0f172a,#e6edf5);
+--ink:#0f172a;--muted:#475569;--line:#e2e8f0;--soft:#f1f5f9;--navy:#0b2350;--navy2:#06275e;
+--blue:#0b57d0;--blue2:#0842a0;--sky:#e8f0fe;--green:#15803d;--gsoft:#ecfdf3;--red:#c62828;--rsoft:#fdecec;--amber:#b45309;--asoft:#fff7e6;--gold:#d4a017;--gold2:#f3c74d;
 --bf:"Noto Sans","Segoe UI",system-ui,-apple-system,Arial,sans-serif;--tf:"Noto Serif",Georgia,Cambria,"Times New Roman",serif}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--stage:#0e141b;--bar:#141c25;--barline:#253140;--barink:#e6edf5}}
-:root[data-theme=dark]{--stage:#0e141b;--bar:#141c25;--barline:#253140;--barink:#e6edf5}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;margin:0;padding:0;min-width:0}
-html{scroll-padding-top:110px}
-body{background:var(--stage);color:var(--barink);font:16px/1.55 var(--bf);overflow-x:clip;-webkit-font-smoothing:antialiased}
+html{scroll-padding-top:72px}
+body{background:var(--stage);color:var(--barink);font:16px/1.55 var(--bf);overflow-x:clip;-webkit-font-smoothing:antialiased;
+background-image:radial-gradient(light-dark(#d6dde6,#1c2632) 1px,transparent 1px);background-size:22px 22px}
 .top{position:sticky;top:0;z-index:20;background:var(--bar);border-bottom:1px solid var(--barline);padding:10px max(5vw,16px);display:flex;align-items:center;gap:12px}
-.top .mark{width:34px;height:34px;border-radius:8px;background:var(--navy);color:var(--gold2);display:grid;place-items:center;font:700 13px var(--tf);flex:none}
-.top b{font:700 15px var(--tf);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.top small{display:block;font-size:13px;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.scroll{position:sticky;top:55px;z-index:19;display:flex;gap:6px;overflow-x:auto;padding:8px max(5vw,16px);background:var(--bar);border-bottom:1px solid var(--barline)}
-.scroll a{flex:none;font:600 13px var(--bf);color:var(--blue2);text-decoration:none;border:1px solid var(--barline);border-radius:16px;padding:6px 12px}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .scroll a{color:#8ab4f8}}
+.top b{font:700 15px var(--tf);white-space:nowrap}
+.top small{display:block;font-size:13px;color:light-dark(#475569,#9fb0c3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top img{height:38px;width:auto;flex:none}
+.scroll{display:flex;gap:6px;overflow-x:auto;padding:8px max(5vw,16px);background:var(--bar);border-bottom:1px solid var(--barline);scrollbar-width:thin}
+.scroll a{flex:none;font:600 13px var(--bf);color:light-dark(var(--blue2),#8ab4f8);text-decoration:none;border:1px solid var(--barline);border-radius:16px;padding:6px 12px;min-height:34px;display:inline-flex;align-items:center}
+.scroll a:hover,.scroll a:focus-visible{border-color:var(--blue);outline:none}
 main{padding:24px max(5vw,16px) 48px;display:flex;flex-direction:column;align-items:center;gap:28px}
-.page{width:100%;max-width:820px;background:#fff;color:var(--ink);border-radius:6px;box-shadow:0 1px 2px rgba(15,23,42,.08),0 8px 24px rgba(15,23,42,.08);position:relative;overflow:hidden}
-.cls{background:var(--red);color:#fff;font:700 11px var(--bf);letter-spacing:.18em;text-align:center;padding:4px}
-.inner{padding:34px 44px 30px}
-.runhead{display:flex;justify-content:space-between;gap:12px;font-size:12px;color:var(--muted);border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:22px}
-.runhead span:last-child{text-align:right}
-.pageno{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);border-top:1px solid var(--line);padding-top:8px;margin-top:26px}
-h2{font:700 24px/1.25 var(--tf);color:var(--navy);display:flex;gap:12px;align-items:baseline;margin-bottom:14px}
-h2 .n{flex:none;background:var(--navy);color:var(--gold2);font:700 15px var(--bf);border-radius:6px;padding:3px 9px}
-h3{font:700 16px var(--bf);color:var(--blue2);margin:22px 0 8px}
-p{margin:8px 0}.lead{font-size:16px;color:#1e293b;margin-bottom:14px}
-.note{font-size:13px;color:var(--muted);margin-top:8px}
-ul.list{margin:8px 0 8px 20px}ul.list li{margin:4px 0}
-.tw{overflow-x:auto;margin:10px 0;border:1px solid var(--line);border-radius:6px}
-table{border-collapse:collapse;width:100%;font-size:13.5px}
-th{background:var(--blue);color:#fff;text-align:left;font-weight:600;padding:8px 10px;white-space:nowrap}
-td{padding:7px 10px;border-top:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}
-tr:nth-child(even) td{background:#f8fafc}
-td.mono{font:12px ui-monospace,Consolas,monospace}
-table.kv th{width:30%;background:var(--sky);color:var(--navy);white-space:normal;border-top:1px solid #fff}
-.chip{display:inline-block;font:700 11.5px var(--bf);border-radius:10px;padding:2px 9px;white-space:nowrap}
-.chip.red{background:var(--rsoft);color:var(--red)}.chip.amber{background:var(--asoft);color:var(--amber)}
-.chip.green{background:var(--gsoft);color:var(--green)}.chip.blue{background:var(--sky);color:var(--blue2)}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}
-.stat{border:1px solid var(--line);border-top:3px solid var(--gold);border-radius:6px;padding:10px 12px}
-.stat b{display:block;font:700 26px var(--tf);color:var(--navy)}.stat span{font-size:12px;color:var(--muted)}
-.stat i{display:block;font-style:normal;font:600 12px var(--bf);text-transform:uppercase;letter-spacing:.06em;color:var(--blue2)}
-.callout{border-left:4px solid var(--blue);background:var(--sky);border-radius:6px;padding:12px 14px;margin:14px 0}
-.callout.red{border-color:var(--red);background:var(--rsoft)}.callout.amber{border-color:var(--amber);background:var(--asoft)}
-.callout.green{border-color:var(--green);background:var(--gsoft)}
-.callout b{display:block;margin-bottom:2px}
-.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;margin:12px 0}
-.step{flex:1 1 130px;border:1px solid var(--line);border-radius:6px;padding:8px 10px;background:var(--soft);position:relative}
-.step b{display:block;font:700 12.5px var(--bf);color:var(--navy)}.step span{font:12px ui-monospace,Consolas,monospace;color:var(--blue2)}
-pre{background:#0f172a;color:#e2e8f0;border-radius:6px;padding:10px 12px;font:12px/1.5 ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0}
-.cover{background:linear-gradient(160deg,#0b2350,#13377a);color:#fff}
-.cover .cv{padding:56px 48px 48px;min-height:520px;display:flex;flex-direction:column;justify-content:center}
-.cover .org{font:600 13px var(--bf);letter-spacing:.16em;text-transform:uppercase;color:var(--gold2)}
-.cover h1{font:700 40px/1.15 var(--tf);margin:14px 0 8px}
-.cover .sub{font:600 18px var(--bf);color:#cfe0ff}
-.cover p{max-width:560px;color:#e2e8f0;margin:16px 0}
-.cover .case{display:inline-block;align-self:flex-start;border:1px solid var(--gold2);color:var(--gold2);border-radius:16px;padding:4px 12px;font:600 13px var(--bf);margin-top:6px}
-.cover .auth{margin-top:34px;font-size:13px;color:#cbd5e1}.cover .auth b{display:block;color:#fff;font:700 18px var(--tf)}
-.cover .rule{align-self:flex-start;height:4px;width:90px;background:var(--gold);border-radius:2px;margin-top:18px}
-.vbox{border:1px solid var(--line);border-left:6px solid var(--green);border-radius:8px;padding:14px 16px;margin:12px 0;background:var(--gsoft)}
-.vbox.red{border-left-color:var(--red);background:var(--rsoft)}.vbox.amber{border-left-color:var(--amber);background:var(--asoft)}
-.vtop{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px}.vtop b{font:700 22px var(--tf);color:var(--ink)}
-.vlabel{font:700 11px var(--bf);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}.vkind{font-size:14px;color:var(--muted)}
-.meter{height:8px;border-radius:4px;background:#e2e8f0;margin:10px 0 6px;overflow:hidden}
-.meter i{display:block;height:100%;background:linear-gradient(90deg,#16a34a,#f59e0b 55%,#dc2626)}
-.vfoot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;font-size:13px;color:var(--muted)}
+.page{width:100%;max-width:820px;background:#fff;color:var(--ink);color-scheme:light;border-radius:4px;box-shadow:0 10px 30px rgba(15,23,42,.18),0 1px 3px rgba(15,23,42,.12);position:relative;overflow:hidden}
+.cls{text-align:center;font:700 12px/24px var(--bf);letter-spacing:2px;color:var(--red)}
+.ph{margin:0 clamp(18px,5vw,48px);display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);font:500 13px/30px var(--bf);color:var(--muted)}
+.ph span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ph b{color:var(--blue2);font-weight:600}
+.pb{padding:18px clamp(18px,5vw,48px) 22px}
+.pf{margin:0 clamp(18px,5vw,48px);border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px;font:500 13px/34px var(--bf);color:var(--muted)}
+.pf .c{color:var(--red);font-weight:700;letter-spacing:1.5px}
+.pf .n{font:600 13px var(--bf);color:var(--ink);background:var(--soft);border-radius:10px;padding:1px 10px;line-height:20px}
+.pf .o{flex:1;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px}
+h2{font:700 clamp(22px,3.4vw,28px)/1.2 var(--tf);color:var(--navy);padding-bottom:8px;margin-bottom:10px;border-bottom:2px solid var(--navy);display:flex;gap:12px;align-items:baseline}
+h2 i{font-style:normal;color:var(--blue)}
+h3{font:700 17px/1.3 var(--tf);color:var(--navy);margin:20px 0 8px;position:relative;padding-left:12px}
+h3::before{content:"";position:absolute;left:0;top:3px;bottom:3px;width:4px;border-radius:2px;background:linear-gradient(180deg,var(--blue),#5b8fe6)}
+p{margin-bottom:10px;text-align:justify;hyphens:auto}
+.lead{font-size:17px;color:#1e293b}
+.mut{color:var(--muted)}
+ul.b{list-style:none;margin:0 0 10px}
+ul.b li{position:relative;padding-left:18px;margin-bottom:6px}
+ul.b li::before{content:"";position:absolute;left:3px;top:10px;width:6px;height:6px;border-radius:50%;background:var(--blue)}
+code{font:14px/1.4 ui-monospace,Consolas,monospace;background:var(--soft);border-radius:4px;padding:1px 5px;overflow-wrap:anywhere}
+pre{background:#0f172a;color:#e2e8f0;border-radius:8px;padding:10px 12px;font:12.5px/1.5 ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0 12px}
+.note{border-radius:10px;padding:12px 14px;margin:12px 0;background:var(--sky);color:#102a5c;border-left:4px solid var(--blue)}
+.note.red{background:var(--rsoft);color:#5f1313;border-left-color:#dc3b3b}.note.green{background:var(--gsoft);color:#0f3d22;border-left-color:#22a35a}.note.amber{background:var(--asoft);color:#5a3306;border-left-color:#e08a17}
+.note b{color:inherit}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}
+.stat{background:var(--sky);border-radius:10px;padding:12px}
+.stat b{display:block;font:700 24px/1.15 var(--bf);color:var(--blue2);overflow-wrap:anywhere}
+.stat span{font-size:13px;line-height:1.35;display:block;color:#334155;margin-top:3px}
+.tw{overflow-x:auto;border-radius:10px;border:1px solid #dbe5f3;box-shadow:0 1px 2px rgba(15,42,92,.06),0 4px 14px rgba(15,42,92,.07);margin:10px 0 14px}
+table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.42}
+th{background:linear-gradient(180deg,var(--blue),var(--blue2));color:#fff;font-weight:600;text-align:left;padding:8px 10px}
+td{padding:7px 10px;border-bottom:1px solid #e6edf7;vertical-align:top;overflow-wrap:anywhere}
+tr:nth-child(even) td{background:#f5f8fe}
+tr:last-child td{border-bottom:0}
+td.k{font-weight:600;color:var(--navy);background:#eef3fc!important;width:30%}
+td.mono{font:12.5px ui-monospace,Consolas,monospace}
+.tag{display:inline-block;font:700 12px/20px var(--bf);padding:0 8px;border-radius:10px;white-space:nowrap}
+.t-d{background:#dcfce7;color:#166534}.t-s{background:#dbeafe;color:#1d4ed8}.t-i{background:#fef3c7;color:#92400e}.t-n{background:#fee2e2;color:#991b1b}
+.t-h{background:#fee2e2;color:#991b1b}.t-m{background:#ffedd5;color:#9a3412}.t-l{background:#e0f2fe;color:#075985}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:10px 0}
+.card{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:#fff}
+.card b.t{display:block;font:600 15px var(--bf);color:var(--navy);margin-bottom:3px}
+.card .d{font-size:14px;color:var(--muted);line-height:1.45}
+.cover,.back{background:linear-gradient(165deg,var(--navy) 0%,var(--blue2) 58%,var(--navy2) 100%);color:#fff}
+.cover .cls,.back .cls{color:#ffb4b4}
+.cv{padding:clamp(28px,6vw,64px) clamp(22px,6vw,64px) 28px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:24px;align-items:center}
+.cv .org{font:600 13px var(--bf);letter-spacing:.6px;color:var(--gold2)}
+.cv .brand{display:flex;align-items:center;gap:10px;margin-bottom:14px}.cv .brand img{height:48px;width:auto}.cv .brand b{font:700 15px var(--tf)}
+.cv h1{font:700 clamp(32px,5.6vw,48px)/1.08 var(--tf);margin:14px 0 6px;text-shadow:0 2px 10px rgba(0,0,0,.25);overflow-wrap:anywhere}
+.cv .sub{font:600 clamp(18px,3vw,22px)/1.3 var(--tf);color:var(--gold2)}
+.cv .sub::after{content:"";display:block;width:70px;height:3px;border-radius:2px;background:var(--gold);margin-top:14px}
+.cv p{color:#c7d6f2;margin-top:14px;text-align:left}
+.cv .case{display:inline-block;margin:16px 6px 0 0;border:1px solid rgba(255,255,255,.3);border-radius:18px;padding:6px 14px;font:600 14px var(--bf);background:rgba(255,255,255,.08)}
+.cv svg{width:100%;height:auto;display:block}
+.cv .auth{margin-top:22px;padding-left:12px;border-left:3px solid var(--gold);font:500 13px/1.4 var(--bf);color:#c7d6f2}
+.cv .auth b{display:block;font:700 19px var(--tf);color:#fff;margin-top:2px}.cv .auth span{color:var(--gold2);font-weight:600}
+.cvf{margin:0 clamp(22px,6vw,64px);border-top:1px solid rgba(255,255,255,.22);display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:space-between;font:500 13px/1.5 var(--bf);color:#b8c8e8;padding:12px 0 18px}
+.cvf b{color:#fff}
+.back .bq{padding:clamp(36px,7vw,72px) clamp(22px,6vw,64px);text-align:center}
+.back .bq b{display:block;font:700 clamp(24px,4vw,30px) var(--tf)}
+.back .bq i{display:block;font:italic 500 16px var(--tf);color:var(--gold2);margin-top:6px}
+.back .bh{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:26px;text-align:left}
+.back .bh div{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:12px}
+.back .bh b{font:700 15px var(--bf)}.back .bh span{display:block;font-size:13px;color:#dbe7ff;margin-top:3px}
+.back .bn{font-size:12.5px;color:#c7d6f2;margin-top:22px}
+.toc{columns:2;column-gap:28px}
+.toc a{display:flex;align-items:baseline;gap:8px;padding:9px 2px;border-bottom:1px solid var(--line);text-decoration:none;color:#1e293b;break-inside:avoid;min-height:44px}
+.toc a em{font-style:normal;font-weight:700;color:var(--blue);min-width:26px}
+.toc a span{flex:1}
+.toc a:hover span,.toc a:focus-visible span{color:var(--blue2);text-decoration:underline}
+.strip{position:relative;height:74px;margin:8px 0 4px}
+.strip .ax{position:absolute;left:0;right:0;top:34px;height:4px;border-radius:2px;background:#dbe5f3}
+.strip .m{position:absolute;top:44px;font:600 12px var(--bf);color:var(--muted);transform:translateX(-50%);white-space:nowrap}
+.strip .tk{position:absolute;top:30px;width:1px;height:12px;background:#b6c6de}
+.strip .dt{position:absolute;width:14px;height:14px;border-radius:50%;transform:translate(-50%,0);border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.strip .a{top:12px;background:var(--red)}.strip .e{top:29px;background:var(--blue)}.strip .r{top:12px;background:var(--gold)}
+.key{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--muted);margin-bottom:8px}
+.key i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.tl{list-style:none;border-left:3px solid #dbe5f3;margin:6px 0 6px 8px}
+.tl li{position:relative;padding:4px 0 10px 20px}
+.tl li::before{content:"";position:absolute;left:-9px;top:9px;width:15px;height:15px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px #c9d8f2;background:var(--blue)}
+.tl li.a::before{background:var(--red)}.tl li.r::before{background:var(--gold)}
+.tl b{color:var(--navy)}.tl .w{font:700 13px var(--bf);color:var(--muted);display:block}
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:12px 0}
+.fs{border:1px solid #dbe5f3;border-top:4px solid var(--blue);border-radius:10px;padding:10px;background:#fff;box-shadow:0 2px 6px rgba(15,42,92,.08)}
+.fs .n{font:700 12px var(--bf);color:var(--blue)}
+.fs b{display:block;font:600 14px/1.3 var(--bf);color:var(--navy);margin:2px 0 4px}
+.fs span{display:block;font-size:13px;color:var(--muted);line-height:1.4}
+.fs.x{border-top-color:var(--red)}.fs.x .n{color:var(--red)}.fs.g{border-top-color:#94a3b8;opacity:.75}
+.verdict{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;background:linear-gradient(90deg,var(--navy),var(--blue));color:#fff;border-radius:12px;padding:16px 18px;margin:12px 0}
+.verdict .v{font:700 22px var(--tf);color:var(--gold2);white-space:nowrap}
+.verdict p{margin:0;text-align:left;color:#e6eefc}
+.verdict.red{background:linear-gradient(90deg,#5f1313,#c62828)}.verdict.amber{background:linear-gradient(90deg,#5a3306,#b45309)}
+.meter{height:8px;border-radius:4px;background:rgba(255,255,255,.25);margin-top:8px;overflow:hidden}.meter i{display:block;height:100%;background:var(--gold2)}
+.bars{margin:8px 0 12px}
+.bar{display:grid;grid-template-columns:90px minmax(0,1fr) 44px;gap:8px;align-items:center;font-size:14px;margin-bottom:5px}
+.bar div{height:14px;border-radius:3px;background:var(--soft)}
+.bar div i{display:block;height:100%;border-radius:3px;background:var(--navy)}
+.bar b{text-align:right;color:var(--navy)}
 ol.path{list-style:none;margin:10px 0;padding:0;counter-reset:hop}
 ol.path li{position:relative;padding:8px 10px 8px 40px;border-left:3px solid var(--blue);margin-left:12px;counter-increment:hop}
 ol.path li:before{content:counter(hop);position:absolute;left:-14px;top:8px;width:24px;height:24px;border-radius:50%;background:var(--blue);color:#fff;font:700 12px/24px var(--bf);text-align:center}
@@ -419,26 +542,104 @@ ol.path li.amber{border-left-color:var(--amber)}ol.path li.amber:before{backgrou
 ol.path li.green{border-left-color:var(--green)}ol.path li.green:before{background:var(--green)}
 ol.path b{display:block;font:600 14px var(--bf);color:var(--ink);overflow-wrap:anywhere}ol.path span{display:block;font:12.5px ui-monospace,Consolas,monospace;color:var(--muted);overflow-wrap:anywhere}
 ol.path em{display:block;font-style:normal;font-size:12.5px;color:var(--amber)}
-.brandrow{display:flex;align-items:center;gap:14px;margin-bottom:26px}.brandrow img{height:64px;width:auto}
-.brandrow .bn{font:700 18px var(--tf);color:#fff}.brandrow .ba{font:600 12px var(--bf);letter-spacing:.14em;text-transform:uppercase;color:var(--gold2)}
-.cover .contact{margin-top:18px;font-size:12.5px;color:#cbd5e1}
-.about{border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-top:22px;background:var(--soft);font-size:13.5px}
-.about h3{margin-top:0}.notice{font-size:12.5px;color:var(--muted);margin-top:8px}
-.top img{height:34px;width:auto;flex:none}.runhead img{height:16px;width:auto;vertical-align:-3px;margin-right:6px}
-.toc ol{margin:6px 0 0 22px}.toc li{margin:6px 0}.toc a{color:var(--blue2);text-decoration:none;font-weight:600}
-@media (max-width:640px){.inner{padding:24px 18px}.cover .cv{padding:36px 22px;min-height:420px}.cover h1{font-size:30px}
-.stats{grid-template-columns:repeat(2,1fr)}h2{font-size:20px}.runhead{flex-direction:column}}
+@media (max-width:700px){
+.cv{grid-template-columns:minmax(0,1fr)}.cv svg{max-width:300px;margin:0 auto}
+.stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g2,.back .bh{grid-template-columns:minmax(0,1fr)}
+.toc{columns:1}.flow{grid-template-columns:minmax(0,1fr)}
+.strip .m{font-size:11px}table{font-size:13px}
+.stack thead{display:none}.stack tr{display:grid;padding-block:8px}.stack td{display:flow-root;border:0;padding:3px 10px;padding-inline-start:8.5em;text-align:start;background:transparent!important}
+.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:600;color:var(--navy)}
+.stack td:empty{display:none}.stack tr:nth-child(even){background:#f5f8fe}.stack td.k{width:auto}
+p{text-align:left}}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
 @media print{body{background:#fff}.top,.scroll{display:none}main{padding:0;gap:0}.page{box-shadow:none;border-radius:0;max-width:none;break-after:page}
-th{-webkit-print-color-adjust:exact;print-color-adjust:exact}.cls,.cover,.chip,.callout,.stat,h2 .n{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+th,.cls,.cover,.back,.tag,.note,.stat,.verdict,.fs,.strip .dt{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 """
+
+STRENGTH_TAG = {"direct": "t-d", "proven": "t-d", "supporting": "t-s", "supporting (stated)": "t-s", "inference": "t-i",
+                "not established": "t-n", "not shown": "t-n", "critical": "t-h", "high": "t-h", "p1": "t-h", "medium": "t-m",
+                "p2": "t-m", "low": "t-l", "p3": "t-l", "info": "t-s"}
+TONE_TAG = {"red": "t-h", "amber": "t-m", "green": "t-d", "blue": "t-s"}
+TAG_COLS = CHIP_COLS + ("evidence", "strength", "risk", "priority")
+COVER_SVG = """<svg viewBox="0 0 300 300" role="img" aria-label="{label}">
+<defs><linearGradient id="scr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b3f86"/><stop offset="1" stop-color="#0b2350"/></linearGradient>
+<linearGradient id="srv" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e8eefb"/><stop offset="1" stop-color="#b9c9ea"/></linearGradient></defs>
+<circle cx="150" cy="150" r="140" fill="rgba(255,255,255,.06)" stroke="rgba(243,199,77,.5)" stroke-width="2"/>
+<ellipse cx="150" cy="252" rx="112" ry="12" fill="rgba(0,0,0,.25)"/>
+<rect x="182" y="96" width="70" height="150" rx="8" fill="url(#srv)"/><rect x="182" y="96" width="12" height="150" rx="6" fill="#9fb3dd"/>
+<g fill="#0b2350"><rect x="200" y="112" width="42" height="12" rx="3"/><rect x="200" y="132" width="42" height="12" rx="3"/><rect x="200" y="152" width="42" height="12" rx="3"/></g>
+<g fill="#22c55e"><circle cx="236" cy="118" r="2.5"/><circle cx="236" cy="138" r="2.5"/></g><circle cx="236" cy="158" r="2.5" fill="#f3c74d"/>
+<text x="217" y="226" text-anchor="middle" font-family="Arial,sans-serif" font-size="13" font-weight="700" fill="#0b2350">{server}</text>
+<rect x="40" y="110" width="120" height="84" rx="8" fill="#dbe5f7"/><rect x="47" y="117" width="106" height="68" rx="4" fill="url(#scr)"/>
+<rect x="88" y="194" width="24" height="30" fill="#b9c9ea"/><rect x="66" y="222" width="68" height="10" rx="5" fill="#dbe5f7"/>
+<rect x="58" y="130" width="54" height="6" rx="3" fill="#5b8fe6"/><rect x="58" y="142" width="74" height="6" rx="3" fill="#3a63b0"/><rect x="58" y="154" width="40" height="6" rx="3" fill="#3a63b0"/>
+<rect x="108" y="158" width="38" height="20" rx="3" fill="#c62828"/><text x="127" y="172" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" font-weight="700" fill="#fff">{badge}</text>
+<path d="M160 150 C172 150 172 140 182 140" stroke="#f3c74d" stroke-width="3" fill="none" stroke-dasharray="6 5"/>
+<path d="M100 110 C100 70 70 54 46 40" stroke="#ff6b6b" stroke-width="3" fill="none"/>
+<circle cx="40" cy="36" r="16" fill="#c62828"/><path d="M33 36h14M40 29v14" stroke="#fff" stroke-width="3" transform="rotate(45 40 36)"/>
+<text x="64" y="30" font-family="Arial,sans-serif" font-size="12" font-weight="600" fill="#ffd2d2">{threat}</text></svg>"""
+STACK_JS = ("<script>for(const t of document.querySelectorAll('table.stack')){const h=[...t.querySelectorAll('thead th')].map(x=>x.textContent);"
+            "for(const r of t.querySelectorAll('tbody tr')){let i=0;for(const c of r.cells){c.dataset.l=h[i]||'';i+=c.colSpan||1}}}</script>")
+
+
+def _tag(v, col=""):
+    s = str(v if v is not None else "")
+    key = s.strip().lower()
+    cls = STRENGTH_TAG.get(key)
+    if not cls and col.lower() in TAG_COLS and key in RISK_WORDS:
+        cls = TONE_TAG.get(RISK_WORDS[key])
+    return f'<span class="tag {cls}">{_e(s)}</span>' if cls and (col.lower() in TAG_COLS or key in STRENGTH_TAG and len(s) < 20) else None
 
 
 def _cell_html(v, col, mono=False):
-    s = str(v if v is not None else "")
-    key = s.strip().lower()
-    if col and col.lower() in CHIP_COLS and key in RISK_WORDS:
-        return f'<td><span class="chip {RISK_WORDS[key]}">{_e(s)}</span></td>'
-    return f'<td class="mono">{_e(s)}</td>' if mono else f"<td>{_e(s)}</td>"
+    t = _tag(v, col or "")
+    if t:
+        return f"<td>{t}</td>"
+    return f'<td class="mono">{_e(v)}</td>' if mono else f"<td>{_e(v if v is not None else '')}</td>"
+
+
+def _ts(d):
+    try:
+        return datetime.strptime(str(d)[:10], "%Y-%m-%d")
+    except ValueError:
+        return None
+
+
+def _strip_html(items):
+    pts = [(c, _ts(d)) for c, d in items if _ts(d)]
+    if len(pts) < 2:
+        return ""
+    lo, hi = min(p[1] for p in pts), max(p[1] for p in pts)
+    start = datetime(lo.year, lo.month, 1)
+    end = datetime(hi.year + (hi.month == 12), hi.month % 12 + 1, 1)
+    span = (end - start).total_seconds() or 1
+    pct = lambda d: f"{max(0, min(100, (d - start).total_seconds() / span * 100)):.2f}%"
+    h, m = [], start
+    months = 0
+    while m < end and months < 36:
+        nxt = datetime(m.year + (m.month == 12), m.month % 12 + 1, 1)
+        h.append(f'<span class="tk" style="left:{pct(m)}"></span>')
+        mid = m + (nxt - m) / 2
+        months += 1
+        m = nxt
+        if months <= 12 or months % 3 == 1:
+            h.append(f'<span class="m" style="left:{pct(mid)}">{mid.strftime("%b" if lo.year == hi.year else "%b %y")}</span>')
+    seen = set()
+    for c, d in pts:
+        k = (c, d.date())
+        if k not in seen:
+            seen.add(k)
+            h.append(f'<span class="dt {c}" style="left:{pct(d)}"></span>')
+    return f'<div class="strip" aria-hidden="true"><div class="ax"></div>{"".join(h)}</div>'
+
+
+def _table_html(head, rows, mono=(), stack=True):
+    th = "".join(f"<th>{_e(x)}</th>" for x in head)
+    body = "".join("<tr>" + "".join(_cell_html(c, head[i] if i < len(head) else "", i in mono) for i, c in enumerate(r)) + "</tr>"
+                   for r in rows)
+    cl = ' class="stack"' if stack else ""
+    return f'<div class="tw"><table{cl}><thead><tr>{th}</tr></thead><tbody>{body}</tbody></table></div>'
 
 
 def _block_html(b):
@@ -448,37 +649,52 @@ def _block_html(b):
     if t == "lead":
         return f'<p class="lead">{_e(b["text"])}</p>'
     if t == "note":
-        return f'<p class="note">{_e(b["text"])}</p>'
+        return f'<p class="mut">{_e(b["text"])}</p>'
     if t == "h3":
         return f"<h3>{_e(b['text'])}</h3>"
     if t == "list":
-        return '<ul class="list">' + "".join(f"<li>{_e(x)}</li>" for x in b["items"]) + "</ul>"
+        return '<ul class="b">' + "".join(f"<li>{_e(x)}</li>" for x in b["items"]) + "</ul>"
     if t == "kv":
-        return '<div class="tw"><table class="kv">' + "".join(
-            f"<tr><th>{_e(k)}</th><td>{_e(v)}</td></tr>" for k, v in b["rows"]) + "</table></div>"
+        return '<div class="tw"><table><tbody>' + "".join(
+            f'<tr><td class="k">{_e(k)}</td>{_cell_html(v, "")}</tr>' for k, v in b["rows"]) + "</tbody></table></div>"
     if t == "table":
-        mono = set(b.get("mono") or [])
-        head = "".join(f"<th>{_e(h)}</th>" for h in b["head"])
-        rows = "".join("<tr>" + "".join(_cell_html(c, b["head"][i] if i < len(b["head"]) else "", i in mono)
-                                        for i, c in enumerate(r)) + "</tr>" for r in b["rows"])
-        return f'<div class="tw"><table><thead><tr>{head}</tr></thead><tbody>{rows}</tbody></table></div>'
+        return _table_html(b["head"], b["rows"], set(b.get("mono") or []))
+    if t == "qa":
+        return _table_html(["Question", "Answer", "Evidence"], b["rows"]).replace("<tr><td>", '<tr><td class="k">')
     if t == "stats":
-        return '<div class="stats">' + "".join(f'<div class="stat"><i>{_e(a)}</i><b>{_e(v)}</b><span>{_e(s)}</span></div>'
+        return '<div class="stats">' + "".join(f'<div class="stat"><b>{_e(v)}</b><span>{_e(a)}{(" " + _e(s)) if s else ""}</span></div>'
                                                for a, v, s in b["items"]) + "</div>"
     if t == "callout":
-        return f'<div class="callout {b.get("tone", "blue")}"><b>{_e(b["title"])}</b>{_e(b["text"])}</div>'
+        tone = b.get("tone", "blue")
+        return f'<div class="note {tone if tone in ("red", "amber", "green") else ""}"><b>{_e(b["title"])}.</b> {_e(b["text"])}</div>'
     if t == "flow":
-        return '<div class="flow">' + "".join(f'<div class="step"><b>{_e(s["tactic"])}</b><span>{_e(", ".join(s["techniques"][:6]))}</span></div>'
-                                              for s in b["steps"]) + "</div>"
+        steps = b["steps"]
+        return '<div class="flow">' + "".join(
+            f'<div class="fs {"g" if s.get("absent") else "x"}"><span class="n">Step {i}</span><b>{_e(s["tactic"])}</b>'
+            f'<span>{_e(s.get("text") or ", ".join(s["techniques"][:6]))}</span></div>' for i, s in enumerate(steps, 1)) + "</div>"
+    if t == "timeline":
+        key = ('<div class="key"><span><i style="background:var(--red)"></i>Attack activity</span><span><i style="background:var(--blue)"></i>'
+               'Evidence (logs, system)</span><span><i style="background:var(--gold)"></i>Report and collection</span></div>')
+        items = "".join(f'<li class="{x["c"]}"><span class="w">{_e(x["date"])}</span>{_e(x["text"])}'
+                        + (f' <span class="mut">({_e(x["source"])})</span>' if x.get("source") else "") + "</li>" for x in b["items"])
+        return key + _strip_html([(x["c"], x["date"]) for x in b["items"]]) + f'<ol class="tl">{items}</ol>'
+    if t == "cards":
+        return '<div class="g2">' + "".join(f'<div class="card"><b class="t">{_e(c[0])}</b><div class="d">{_e(c[1])}</div></div>'
+                                            for c in b["items"]) + "</div>"
+    if t == "bars":
+        mx = max([v for _, v in b["items"]] + [1])
+        return '<div class="bars">' + "".join(f'<div class="bar"><span>{_e(k)}</span><div><i style="width:{v / mx * 100:.0f}%"></i></div><b>{v:,}</b></div>'
+                                              for k, v in b["items"]) + "</div>"
+    if t == "dverdict":
+        return (f'<div class="verdict {b.get("tone", "")}"><span class="v">{_e(b["label"])}</span><p>{_e(b["text"])}</p></div>')
     if t == "code":
         return "<pre>" + _e("\n".join(b["lines"])) + "</pre>"
     if t == "verdict":
-        tone = {"Malicious": "red", "Suspicious": "amber"}.get(b["verdict"], "green")
+        tone = {"Malicious": "red", "Suspicious": "amber"}.get(b["verdict"], "")
         sc = max(0, min(100, int(b.get("score") or 0)))
-        return (f'<div class="vbox {tone}"><div class="vtop"><span class="vlabel">{_e(b.get("label") or "Verdict")}</span>'
-                f'<b>{_e(b["verdict"])}</b><span class="vkind">{_e(b.get("kind") or "")}</span></div>'
-                f'<div class="meter" role="img" aria-label="Risk score {sc} of 100"><i style="width:{sc}%"></i></div>'
-                f'<div class="vfoot"><span>Risk score <b>{sc}</b> / 100</span><span>{_e(b.get("text") or "")}</span></div></div>')
+        return (f'<div class="verdict {tone}"><span class="v">{_e(b["verdict"])}</span><p>{_e(b.get("label") or "Verdict")}: '
+                f'{_e(b.get("kind") or "")}. {_e(b.get("text") or "")} Risk score <b>{sc}</b> / 100.'
+                f'<span class="meter" style="display:block"><i style="width:{sc}%"></i></span></p></div>')
     if t == "path":
         items = "".join(f'<li class="{_e(x.get("tone") or "")}"><b>{_e(x["title"])}</b><span>{_e(x.get("sub") or "")}</span>'
                         + (f'<em>{_e(x["note"])}</em>' if x.get("note") else "") + "</li>" for x in b["steps"])
@@ -486,54 +702,106 @@ def _block_html(b):
     return ""
 
 
+def lower_block(b):
+    """New handbook blocks -> the plain blocks the Markdown and PDF renderers know."""
+    t = b["t"]
+    if t == "qa":
+        return {"t": "table", "head": ["Question", "Answer", "Evidence"], "rows": b["rows"], "widths": [0.32, 0.53, 0.15]}
+    if t == "timeline":
+        return {"t": "table", "head": ["Date", "What happened", "Source"], "rows": [[x["date"], x["text"], x.get("source", "")] for x in b["items"]],
+                "widths": [0.18, 0.62, 0.2]}
+    if t == "cards":
+        return {"t": "list", "items": [f"{a}: {d}" for a, d in b["items"]]}
+    if t == "bars":
+        return {"t": "table", "head": ["", "Count"], "rows": [[k, f"{v:,}"] for k, v in b["items"]], "widths": [0.6, 0.4]}
+    if t == "dverdict":
+        return {"t": "callout", "tone": b.get("tone") or "blue", "title": b["label"], "text": b["text"]}
+    return b
+
+
+def _initials(s):
+    w = [x for x in re.findall(r"[A-Za-z]+", s or "") if x.lower() not in ("the", "of", "and", "a", "an", "on", "in", "case", "study")]
+    return ("".join(x[0] for x in w[:2]) or "CS").upper()
+
+
 def to_html(doc, brand=None):
     t = doc.get("theme") or _theme(brand)
     cls = doc["classification"]
-    short_title = doc["title"]
+    label = doc["doc_label"]
+    title = doc["title"]
+    prim = t.get("primary") or "#0b2350"
+    gold = t.get("highlight") or "#d4a017"
+    theme_css = (f":root{{--navy:{_mix(prim, '#000000', 0.25)};--navy2:{_mix(prim, '#000000', 0.4)};--blue:{_mix(prim, '#ffffff', 0.18)};"
+                 f"--blue2:{prim};--sky:{_mix(prim, '#ffffff', 0.9)};--gold:{gold};--gold2:{_mix(gold, '#ffffff', 0.3)}}}")
+    author = doc.get("author") or ""
+    role = doc.get("author_role_title") or ""
+    by = "Case study completed by" if doc["kind"] == "case_study" else "Prepared by"
+    edition = t.get("version") or "1.0"
+    when = _month(doc["generated"]) or doc["generated"][:7]
+    period = doc.get("period") or {}
+    per = " to ".join(x for x in (_dmy(period.get("first")), _dmy(period.get("last"))) if x)
     meta = " · ".join(x for x in (doc.get("reg_no"), doc["ref"], doc["system"], cls.title()) if x)
-    nav = "".join(f'<a href="#{c["id"]}">{i} {_e(c["short"])}</a>' for i, c in enumerate(doc["chapters"], 1))
-    total = len(doc["chapters"]) + 2
-    prim = t["primary"] or "#123E6B"
-    theme_css = (f":root{{--navy:{prim};--navy2:{_mix(prim, '#000000', 0.35)};--blue:{_mix(prim, '#ffffff', 0.12)};"
-                 f"--blue2:{prim};--sky:{_mix(prim, '#ffffff', 0.9)};--gold:{t['highlight']};--gold2:{_mix(t['highlight'], '#ffffff', 0.25)}}}")
+    chapters = doc["chapters"]
+    nav = "".join(f'<a href="#{c["id"]}">{_num(c, i)} {_e(c["short"])}</a>' for i, c in enumerate(chapters, 1))
+    org = t.get("org") or ""
+    foot = _e(" · ".join(x for x in (org, t.get("footer")) if x))
     logo = f'<img src="{t["logo"]}" alt="">' if t.get("logo") else ""
-    small_logo = f'<img src="{t["logo"]}" alt="">' if t.get("logo") else ""
-    foot_left = " · ".join(x for x in (t["org"], doc["footer"]) if x)
-    contact = " · ".join(x for x in (t.get("contact"), t.get("address")) if x)
-    about_rows = [("Organisation", t["org"]), ("Prepared by", doc["author"]), ("Role", doc["author_role"]),
-                  ("Register No.", doc.get("reg_no")), ("Reference", doc["ref"]), ("Generated", doc["generated"]),
-                  ("Classification", cls), ("Contact", t.get("contact")), ("Address", t.get("address")),
-                  ("Produced with", f"{t['app']} (offline)" + (f", report version {t['version']}" if t.get("version") else ""))]
-    about = ('<div class="about"><h3>About this document</h3><div class="tw"><table class="kv">'
-             + "".join(f"<tr><th>{_e(k)}</th><td>{_e(v)}</td></tr>" for k, v in about_rows if v) + "</table></div>"
-             + (f'<p class="notice">{_e(t["notice"])}</p>' if t.get("notice") else "") + "</div>")
-    parts = [f"""<section class="page cover" aria-label="Cover"><div class="cls">{_e(cls)}</div><div class="cv">
-<div class="brandrow">{logo}<div><div class="bn">{_e(t['org'])}</div><div class="ba">{_e(t['subtitle'])}</div></div></div>
-<div class="org">{_e(doc['series'])}</div>
-<h1>{_e(doc['title'])}</h1><div class="sub">{_e(doc['subtitle'])}</div><p>{_e(doc['blurb'])}</p>
-{''.join(f'<span class="case">{_e(x)}</span> ' for x in (doc.get('reg_no'), doc['ref']) if x)}<div class="rule"></div>
-<div class="auth">{'Prepared by' if doc['author'] else ''}<b>{_e(doc['author'])}</b><span>{_e(doc['author_role'])}</span><br>
-Generated {_e(doc['generated'])}{(' · Case Builder #' + _e(doc['build'])) if doc.get('build') else ''}</div>
-{f'<div class="contact">{_e(contact)}</div>' if contact else ''}</div><div class="cls">{_e(cls)}</div></section>""",
-             f"""<section class="page toc" aria-label="Contents"><div class="cls">{_e(cls)}</div><div class="inner">
-<div class="runhead"><span>{small_logo}{_e(t['org'])}</span><span>{_e(doc['doc_label'])}</span></div>
-<h2>Contents</h2><ol>{''.join(f'<li><a href="#{c["id"]}">{_e(c["title"])}</a></li>' for c in doc['chapters'])}</ol>{about}
-<div class="pageno"><span>{_e(foot_left)}</span><span>2 / {total}</span></div></div><div class="cls">{_e(cls)}</div></section>"""]
-    for i, c in enumerate(doc["chapters"], 1):
+    shield = (f'<svg width="34" height="38" viewBox="0 0 34 38" aria-hidden="true"><path d="M17 1 32 6v11c0 10-6.5 16.5-15 20C8.5 33.5 2 27 2 17V6Z" '
+              f'fill="{_e(_mix(prim, "#000000", 0.25))}" stroke="{_e(gold)}" stroke-width="2"/><text x="17" y="24" text-anchor="middle" '
+              f'font-family="Georgia,serif" font-weight="700" font-size="13" fill="{_e(_mix(gold, "#ffffff", 0.3))}">{_e(_initials(title))}</text></svg>')
+    svg = COVER_SVG.format(label=_e(doc.get("cover_label") or "Drawing of a compromised workstation, a server and a hostile link from outside"),
+                           server=_e(doc.get("cover_server") or "DC"), badge=_e(doc.get("cover_badge") or ".exe"),
+                           threat=_e(doc.get("cover_threat") or "Attacker"))
+    chips = "".join(f'<span class="case">{_e(x)}</span>' for x in (doc.get("reg_no"), (("Ref. " + doc["ref"]) if doc["ref"] else "")) if x)
+    cvf_mid = " · ".join(x for x in ((f"System: <b>{_e(doc['system'])}</b>" if doc["system"] else ""),
+                                     (f"Domain <b>{_e(doc['domain'])}</b>" if doc.get("domain") else "")) if x)
+    head = lambda right: (f'<div class="cls">{_e(cls)}</div><div class="ph"><span><b>{_e(title)}</b> · {_e(label)}</span>'
+                          f'<span>{_e(right)}</span></div>')
+    page_foot = lambda n: f'<div class="pf"><span class="c">{_e(cls)}</span><span class="o">{foot}</span><span class="n">{n}</span></div>'
+    parts = [f"""<section class="page cover" aria-label="Cover"><div class="cls">{_e(cls)}</div><div class="cv"><div>
+{f'<div class="brand">{logo}<b>{_e(org)}</b></div>' if logo else ''}<div class="org">{_e(doc['series'])}</div>
+<h1>{_e(title)}</h1><div class="sub">{_e(doc['subtitle'])}</div><p>{_e(doc['blurb'])}</p>{chips}
+{f'<div class="auth">{by}<b>{_e(author)}</b><span>{_e(role)}</span></div>' if author else ''}</div>{svg}</div>
+<div class="cvf"><span><b>Edition {_e(edition)}</b> · {_e(when)}{f' · by <b>{_e(author)}</b>' if author else ''}</span>{f'<span>{cvf_mid}</span>' if cvf_mid else ''}
+{f'<span>Period studied: <b>{_e(per)}</b></span>' if per else ''}</div><div class="cls">{_e(cls)}</div></section>"""]
+    sources = doc.get("sources") or []
+    toc = "".join(f'<a href="#{c["id"]}"><em>{_num(c, i)}</em><span>{_e(c["title"])}</span></a>' for i, c in enumerate(chapters, 1))
+    parts.append(f"""<section class="page" aria-label="Contents">{head('Contents')}<div class="pb"><h2>Contents</h2><div class="toc">{toc}</div>
+<div class="note"><b>How to read the evidence tags.</b> <span class="tag t-d">Direct</span> the record itself proves it. <span class="tag t-s">Supporting</span>
+consistent with it, needs corroboration. <span class="tag t-i">Inference</span> reasoned from other facts. <span class="tag t-n">Not established</span>
+no record covers it. Absence of a log entry is never reported as proof that something did not happen.</div>
+{f'<p class="mut">Sources: {_e("; ".join(sources))}.</p>' if sources else ''}
+<p class="mut">{_e(label)}{f' {_e(doc["reg_no"])}' if doc.get('reg_no') else ''} generated {_e(doc['generated'])} with {_e(t.get('app') or 'the portal')} (offline){f', Case Builder #{_e(doc["build"])}' if doc.get('build') else ''}.</p>
+{f'<p class="mut">{by} <b style="color:var(--navy)">{_e(author)}</b>{(", " + _e(role)) if role else ""}.</p>' if author else ''}
+{f'<p class="mut" style="font-size:13px">{_e(t["notice"])}</p>' if t.get('notice') else ''}</div>{page_foot(2)}</section>""")
+    for i, c in enumerate(chapters, 1):
         body = "".join(_block_html(b) for b in c["blocks"])
-        num = "A" if c["id"] == "fa" else str(i)
-        title = c["title"].split(": ", 1)[-1] if c["id"] == "fa" else c["title"]
-        parts.append(f"""<section class="page" id="{c['id']}"><div class="cls">{_e(cls)}</div><div class="inner">
-<div class="runhead"><span>{small_logo}{_e(short_title)}</span><span>{_e(doc['doc_label'])} {i} · {_e(c['short'])}</span></div>
-<h2><span class="n">{_e(num)}</span><span>{_e(title)}</span></h2>
-{body}<div class="pageno"><span>{_e(foot_left)}</span><span>{i + 2} / {total}</span></div></div><div class="cls">{_e(cls)}</div></section>""")
-    mark = logo or f'<div class="mark">{_e("".join(w[0] for w in re.findall(r"[A-Za-z]+", t["org"])[:2]).upper() or "TG")}</div>'
+        n = _num(c, i)
+        ctitle = c["title"].split(": ", 1)[-1] if c["id"] == "fa" else c["title"]
+        parts.append(f"""<section class="page" id="{_e(c['id'])}" aria-label="Chapter {n}">{head(f'{n} · {c["short"]}')}<div class="pb">
+<h2><i>{n}</i>{_e(ctitle)}</h2>{body}</div>{page_foot(i + 2)}</section>""")
+    principles = doc.get("principles") or [("Collect first", "Image disk and memory before any change to the system."),
+                                           ("Prove coverage", "No log entry means nothing until the log is shown to cover that day."),
+                                           ("Report honestly", "Mark every finding Direct, Supporting, Inference or Not established.")]
+    parts.append(f"""<section class="page back" aria-label="Back cover"><div class="cls">{_e(cls)}</div><div class="bq"><b>{_e(title)}</b>
+<i>Edition {_e(edition)}{f' · {by} {_e(author)}' if author else ''}{(', ' + _e(role)) if role and author else ''}</i>
+<div class="bh">{''.join(f'<div><b>{_e(a)}</b><span>{_e(s)}</span></div>' for a, s in principles)}</div>
+{f'<div class="bn">{_e(org)}{(" · " + _e(t.get("contact"))) if t.get("contact") else ""}{(" · " + _e(t.get("address"))) if t.get("address") else ""}</div>' if org else ''}</div>
+<div class="cvf"><span>{('Ref. <b>' + _e(doc['ref']) + '</b>') if doc['ref'] else _e(label)}</span><span>{_e(label)}{f' by <b>{_e(author)}</b>' if author else ''}{(', ' + _e(role)) if role and author else ''} · {_e(when)}</span></div>
+<div class="cls">{_e(cls)}</div></section>""")
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{_e(doc['title'])}</title><style>{CSS}{theme_css}
-.cover{{background:linear-gradient(160deg,var(--navy2),var(--navy))}}</style></head><body>
-<header class="top">{mark}
-<div style="min-width:0"><b>{_e(doc['title'])}</b><small>{_e(t['org'])} · {_e(meta)}</small></div></header>
-<nav class="scroll" aria-label="Chapters">{nav}</nav><main>{''.join(parts)}</main></body></html>"""
+<title>{_e(title)}</title><style>{CSS}{theme_css}</style></head><body>
+<header class="top">{logo or shield}<div style="min-width:0"><b>{_e(title)}</b><small>{_e(meta)}</small></div></header>
+<nav class="scroll" aria-label="Chapters">{nav}</nav><main>{''.join(parts)}</main>{STACK_JS}</body></html>"""
+
+
+def _num(c, i):
+    return "A" if c["id"] == "fa" else str(i)
+
+
+def _dmy(d):
+    x = _ts(d)
+    return x.strftime("%d %b %Y").lstrip("0") if x else ""
 
 
 # ====================================================================== Markdown
@@ -548,7 +816,7 @@ def to_markdown(doc):
     out += [f"- **{k}:** {v}" for k, v in meta if v] + [""]
     for i, c in enumerate(doc["chapters"], 1):
         out += [f"## {i}. {c['title']}", ""]
-        for b in c["blocks"]:
+        for b in map(lower_block, c["blocks"]):
             t = b["t"]
             if t in ("p", "lead", "note"):
                 out += [("*" + b["text"] + "*") if t == "note" else b["text"], ""]
@@ -610,6 +878,7 @@ def to_pdf(doc, brand=None):
             self.title = doc["doc_label"]
 
         def block(self, blk):
+            blk = lower_block(blk)
             t = blk["t"]
             if t in ("p", "lead"):
                 return [self._p(blk["text"])]

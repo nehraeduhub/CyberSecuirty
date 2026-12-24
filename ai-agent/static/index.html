@@ -519,6 +519,29 @@
   dialog.sdlg .full { grid-column: 1 / -1; }
   dialog.sdlg .foot { grid-column: 1 / -1; display: flex; gap: 8px; justify-content: flex-end; margin-top: 6px; }
   @media (max-width: 1000px) { .g2, .g2e { grid-template-columns: 1fr; } dialog.sdlg form { grid-template-columns: 1fr; } }
+#qjump{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9999;display:flex;justify-content:center;align-items:flex-start;padding-top:12vh}
+#qjump.hidden{display:none}
+.qjin{width:min(520px,92vw);background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:0 20px 60px rgba(0,0,0,.4);overflow:hidden}
+.qjin input{width:100%;border:0;border-bottom:1px solid var(--border);padding:14px 16px;font-size:16px;background:transparent;color:var(--ink);outline:none}
+.qji{padding:9px 14px;cursor:pointer;font-size:14px}.qji.on,.qji:hover{background:color-mix(in srgb,var(--accent) 18%,var(--surface))}
+.rhq td:first-child{width:34%;font-weight:600}
+.rhsys{cursor:pointer}.rhsys:hover td{background:var(--surface2)}
+.amap{display:flex;gap:0;overflow-x:auto;padding:6px 2px 10px;align-items:stretch}
+.amcol{flex:0 0 150px;display:flex;flex-direction:column;gap:6px;position:relative;padding-right:18px}
+.amcol:not(:last-child)::after{content:"";position:absolute;right:4px;top:22px;width:10px;height:10px;border-top:2px solid var(--border);border-right:2px solid var(--border);transform:rotate(45deg)}
+.amcol.seen:not(:last-child)::after{border-color:var(--critical)}
+.amhd{border-radius:10px;padding:8px 10px;background:var(--surface2);border:1px solid var(--border);font-weight:700;font-size:12.5px;line-height:1.25;min-height:52px}
+.amhd small{display:block;font-weight:600;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.amcol.seen .amhd{background:color-mix(in srgb,var(--critical) 12%,var(--surface));border-color:var(--critical)}
+.amcol.seen .amhd small{color:var(--critical)}
+.amt{border:1px solid var(--border);border-left:3px solid var(--critical);border-radius:8px;padding:6px 8px;font-size:12px;background:var(--surface);line-height:1.3}
+.amt b{display:block;font-family:ui-monospace,Consolas,monospace;font-size:11.5px;color:var(--critical)}
+.amt span{color:var(--muted);font-size:11px}
+.amcol:not(.seen) .amhd{opacity:.6}
+.amempty{font-size:11.5px;color:var(--muted);text-align:center;padding:6px;border:1px dashed var(--border);border-radius:8px}
+.ampath{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0 8px}
+.ampath span{background:color-mix(in srgb,var(--critical) 12%,var(--surface));border:1px solid var(--critical);border-radius:14px;padding:3px 10px;font-size:12.5px;font-weight:600}
+.ampath i{color:var(--muted);font-style:normal}
 </style>
 </head>
 <body>
@@ -1046,6 +1069,16 @@
 
   <!-- ================= REPORT ================= -->
   <section class="page" id="page-report">
+    <div class="card" id="rhInvCard">
+      <h2>🖥️ Compromised systems inventory <span class="count" id="rhInvCount"></span><span class="spacer"></span><button class="btn sm ghost" id="rhRe" title="Refresh">↻</button></h2>
+      <p class="muted small" style="margin-top:0">Every system named in a case report, Case Builder case study, EVTX case or endpoint collection — worst severity first. Click a system to see its reports; use <b>❓ Key questions</b> for the standard answers in one click, or ask your own.</p>
+      <div class="tablewrap" id="rhInv"></div>
+    </div>
+    <div class="card" id="rhCard">
+      <h2>🗂 All reports <span class="count" id="rhCount"></span></h2>
+      <div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:8px"><div class="seg" id="rhKinds"></div><input id="rhQ" placeholder="Filter by title, system, reference…" style="flex:1;min-width:200px"></div>
+      <div class="tablewrap" id="rhList" style="max-height:560px;overflow:auto"></div>
+    </div>
     <div class="card" id="dgCard">
       <h2>📑 Report Digest — conclusion, short report and handy report <span class="count" id="dgCount"></span></h2>
       <p class="muted small" style="margin-top:0">Upload any report: one made by this agent or by someone else, typed or handwritten. It can be PDF, Word, Excel, PowerPoint, CSV, text or an image. The portal reads it on this machine (with OCR for scans and photos) and writes three things: a <b>conclusion</b>, a <b>short report</b> and a one-page <b>handy report</b>. You can check and edit them, finalise, and download them as branded Word (.docx) files.</p>
@@ -1121,6 +1154,10 @@
 
   <!-- ================= FORENSICS ================= -->
   <section class="page" id="page-forensics">
+    <div class="card" id="amCard"><h2>🗺️ Attack map <span class="count">ATT&amp;CK kill chain of one investigation: what the attacker did, step by step, and what is not established</span></h2>
+      <div class="row" style="gap:8px;align-items:center;flex-wrap:wrap"><select id="amSrc" style="min-width:320px;max-width:100%"><option value="">Choose an investigation…</option></select>
+        <button class="btn sm ghost" id="amRe" title="Refresh the list">↻</button><span class="muted small" id="amInfo"></span></div>
+      <div id="amBody" style="margin-top:10px"></div></div>
     <div class="card" id="forEmpty"><div class="empty">🔎 No analysis is open. Pick stored forensic data below, or run a new analysis.</div></div>
     <div id="forBody" class="hidden">
       <div class="card">
@@ -1351,7 +1388,7 @@ document.addEventListener("click", async (e) => {
     body: JSON.stringify({everywhere})});
   location.reload();
 });
-const UI_BUILD = "2026.12.23b";   // must match UI_BUILD in agent.py
+const UI_BUILD = "2026.12.24a";   // must match UI_BUILD in agent.py
 const STALE_MSG = "the portal server is running older code than this page - restart the portal (stop agent.py and start it again, or: sudo systemctl restart <your portal service>) after every update";
 function apiError(path, status, msg) {
   if (status === 404 && msg === "not found" && path.startsWith("/api/")) return new Error("This feature is missing on the server: " + STALE_MSG);
@@ -1378,7 +1415,7 @@ const PAGES = { dashboard: ["SOC Dashboard", "Imported-log security operations a
   analyze: ["Log Analysis", "Analyse every type of log (SIEM exports, .evtx, cloud, network, endpoint, .zip) or audit this machine — fully offline"],
   hunt: ["Threat Hunting", "Hunt across your whole log history, ATT&CK packs, Sigma, IoC retro-hunting, AI hunter and offline EVTX forensics"],
   chat: ["AI Analyst", "Local, uncensored AI — nothing leaves this machine"],
-  report: ["Reports", "Report Digest (any PDF / Word / Excel / image report → conclusion, short and handy report in .docx) and the branded PDF report of the current analysis"], settings: ["Settings", "AI engine and performance"],
+  report: ["Reports", "Every report in one place: compromised systems inventory, case studies, case reports, collections, one-click key questions and AI Q&A, Report Digest and the PDF report"], settings: ["Settings", "AI engine and performance"],
   trust: ["Trusted Networks & Assets", "Your networks, ISP addresses and assets - context for the engine and the AI"],
   branding: ["Branding", "Application name, logo, colours and report labels (administrators only)"],
   activity: ["Endpoint Activity", "Collected systems and imported logs, simplified: installed, downloaded, uninstalled, used, network, browser, USB"],
@@ -1406,6 +1443,34 @@ function showPage(p) {
   try { history.replaceState(null, "", p === "dashboard" ? location.pathname : "#" + p); } catch (e) { /* file:// */ }
 }
 $$("nav button[data-page]").forEach((b) => b.onclick = () => showPage(b.dataset.page));
+/* Ctrl+K (or /): jump to any page by typing its name */
+(() => {
+  const box = document.createElement("div");
+  box.id = "qjump"; box.className = "hidden";
+  box.innerHTML = '<div class="qjin"><input id="qjQ" placeholder="Go to page… (type, Enter)" autocomplete="off"><div id="qjL"></div><div class="muted small" style="padding:6px 10px">↑ ↓ to choose · Enter to open · Esc to close</div></div>';
+  document.body.appendChild(box);
+  let sel = 0, items = [];
+  const pages = () => $$("nav button[data-page]").filter((b) => !b.classList.contains("hidden") && b.offsetParent !== null).map((b) => ({p: b.dataset.page, t: b.textContent.trim()}));
+  const draw = () => { const q = $("#qjQ").value.trim().toLowerCase(); items = pages().filter((x) => !q || x.t.toLowerCase().includes(q) || x.p.includes(q)); sel = Math.min(sel, Math.max(0, items.length - 1));
+    $("#qjL").innerHTML = items.map((x, i) => `<div class="qji ${i === sel ? "on" : ""}" data-qj="${esc(x.p)}">${esc(x.t)}</div>`).join("") || '<div class="muted small" style="padding:8px 10px">No page matches</div>';
+    $$("#qjL [data-qj]").forEach((d) => d.onclick = () => go(d.dataset.qj)); };
+  const open = () => { box.classList.remove("hidden"); $("#qjQ").value = ""; sel = 0; draw(); $("#qjQ").focus(); };
+  const close = () => box.classList.add("hidden");
+  const go = (p) => { close(); showPage(p); };
+  box.onclick = (e) => { if (e.target === box) close(); };
+  $("#qjQ").oninput = () => { sel = 0; draw(); };
+  $("#qjQ").onkeydown = (e) => { if (e.key === "ArrowDown") { sel = Math.min(sel + 1, items.length - 1); draw(); e.preventDefault(); }
+    else if (e.key === "ArrowUp") { sel = Math.max(sel - 1, 0); draw(); e.preventDefault(); }
+    else if (e.key === "Enter" && items[sel]) go(items[sel].p); else if (e.key === "Escape") close(); };
+  addEventListener("keydown", (e) => { const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || "") || document.activeElement?.isContentEditable;
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); box.classList.contains("hidden") ? open() : close(); }
+    else if (e.key === "/" && !typing && box.classList.contains("hidden")) { e.preventDefault(); open(); } });
+})();
+window.openStoredAnalysis = async (id, page) => {
+  try { const t0 = performance.now(), a = await api("/api/history/open", {id});
+    sourceName = "stored analysis"; $("#fileName").textContent = sourceName; setResult(a, performance.now() - t0); showPage(page || "analyze");
+  } catch (e) { toast("Could not open the analysis: " + e.message); }
+};
 $("#liveBtn").onclick = () => { const w = window.open("/live", "cybersec-live", "width=1440,height=920"); if (w) w.focus(); else location.href = "/live"; };
 window.name = window.name || "cybersec-main";
 (async () => {  // opened from the Live window or a link: /?analysis=<id>[&page=forensics]
@@ -2014,10 +2079,41 @@ async function loadForStore() {
     }
   } catch (e) { el.innerHTML = `<span class="muted">${esc(e.message)}</span>`; }
 }
+/* ----- Attack map (kill chain) ----- */
+const AMK = {analysis: "Log analysis", evtx: "EVTX case", build: "Case Builder", collection: "Endpoint collection"};
+let amList = [];
+async function loadAttackSources(pick) {
+  try { amList = (await api("/api/attackmap/sources")).sources; } catch (e) { $("#amInfo").textContent = e.message; return; }
+  const cur = pick || $("#amSrc").value;
+  $("#amSrc").innerHTML = `<option value="">Choose an investigation… (${amList.length})</option>` + amList.map((x) => `<option value="${esc(x.kind + ":" + x.id)}">${esc(AMK[x.kind] || x.kind)} · ${esc(x.title)} · ${esc(String(x.when || "").slice(0, 10))}</option>`).join("");
+  if (cur && amList.some((x) => x.kind + ":" + x.id === cur)) { $("#amSrc").value = cur; showAttackMap(cur); }
+  else if (!cur && amList.length && !$("#amBody").innerHTML) { $("#amSrc").value = amList[0].kind + ":" + amList[0].id; showAttackMap($("#amSrc").value); }
+}
+function attackMapHtml(m) {
+  if (!m.techniques) return '<div class="empty-s">No ATT&CK technique could be mapped from this investigation.</div>';
+  const cols = m.tactics.map((t) => `<div class="amcol ${t.seen ? "seen" : ""}"><div class="amhd"><small>${t.seen ? "Step " + t.step : "not seen"}</small>${esc(t.tactic)}</div>${t.techniques.length
+    ? t.techniques.slice(0, 6).map((x) => `<div class="amt" title="${esc((x.evidence || []).join("\n"))}"><b>${esc(x.id)}</b>${esc(x.name)}${x.count > 1 ? ` <span>×${fmtNum(x.count)}</span>` : ""}${x.source ? `<br><span>${esc(x.source)}</span>` : ""}</div>`).join("") + (t.techniques.length > 6 ? `<div class="amempty">+${t.techniques.length - 6} more</div>` : "")
+    : '<div class="amempty">—</div>'}</div>`).join("");
+  return `<div class="ampath"><b class="small">Attack path:</b> ${m.path.map((p) => `<span>${esc(p)}</span>`).join("<i>→</i>")}</div>
+    ${m.not_established.length ? `<div class="small muted" style="margin-bottom:6px"><span class="pill" style="--c:var(--high)">Not established</span> no record of ${m.not_established.map(esc).join(", ")} in this evidence: absence of a record is not proof it did not happen.</div>` : ""}
+    <div class="amap" role="img" aria-label="Attack map: ${esc(m.path.join(", "))}">${cols}</div>
+    ${(m.questions || []).length ? `<details style="margin-top:6px"><summary class="small"><b>Key questions answered by the case</b></summary><div class="tablewrap"><table class="stbl"><tr><th>Question</th><th>Answer</th><th>Evidence</th></tr>${m.questions.map((q) => `<tr><td><b>${esc(q[0])}</b></td><td>${esc(q[1])}</td><td><span class="pill" style="--c:${({Direct: "var(--green)", Supporting: "var(--info)", Inference: "var(--high)"})[q[2]] || "var(--critical)"}">${esc(q[2])}</span></td></tr>`).join("")}</table></div></details>` : ""}`;
+}
+const fmtNum = (n) => Number(n || 0).toLocaleString();
+async function showAttackMap(v) {
+  const [kind, id] = String(v || "").split(":"); if (!kind) { $("#amBody").innerHTML = ""; return; }
+  $("#amBody").innerHTML = '<span class="spin"></span>';
+  try { const m = await api(`/api/attackmap?kind=${encodeURIComponent(kind)}&id=${encodeURIComponent(id)}`);
+    $("#amInfo").textContent = `${m.techniques} technique(s) across ${m.path.length} tactic(s)`; $("#amBody").innerHTML = attackMapHtml(m); }
+  catch (e) { $("#amBody").innerHTML = `<span class="muted">${esc(e.message)}</span>`; }
+}
+$("#amSrc").onchange = () => showAttackMap($("#amSrc").value);
+$("#amRe").onclick = () => loadAttackSources();
+window.showAttackMapFor = (kind, id) => { showPage("forensics"); setTimeout(() => loadAttackSources(kind + ":" + id), 150); };
 async function loadForensics() {
   const has = analysis && analysis.analysis_id && analysis.findings && analysis.kind !== "host";
   $("#forEmpty").classList.toggle("hidden", !!has); $("#forBody").classList.toggle("hidden", !has);
-  loadForStore();
+  loadForStore(); loadAttackSources(has ? "analysis:" + analysis.analysis_id : undefined);
   if (!has) return;
   try { forData = await api("/api/forensics", {analysis_id: analysis.analysis_id}); } catch (e) { toast("Error: " + e.message); return; }
   $("#forName").textContent = `${forData.name || sourceName || "Current analysis"} · ${analysis.findings.length} findings`;
@@ -2346,7 +2442,7 @@ function applyBranding(b) {
   r.setProperty("--brand", b.primary_colour); r.setProperty("--green", b.accent_colour); r.setProperty("--orange", b.highlight_colour);
 }
 const BRAND_FIELDS = [["application_name", "Application name"], ["organisation_name", "Organisation / institute"], ["report_title", "Report title"],
-  ["report_subtitle", "Report subtitle"], ["analyst_name", "Report author / analyst"], ["classification", "Classification label"],
+  ["report_subtitle", "Report subtitle"], ["analyst_name", "Report author / analyst"], ["analyst_title", "Author title (e.g. Master in Cyber Security)"], ["classification", "Classification label"],
   ["organisation_address", "Address or department"], ["contact", "Contact information"], ["header_text", "Report header text"],
   ["footer_text", "Footer text"], ["report_version", "Report version"], ["filename_prefix", "Report filename prefix"],
   ["primary_colour", "Primary colour", "color"], ["accent_colour", "Accent colour", "color"], ["highlight_colour", "Highlight colour", "color"],
@@ -3306,7 +3402,7 @@ function renderCollection() {
   const dom = o.domain_state || "unknown", inDom = /domain|hybrid|azure/i.test(dom) && !/workgroup/i.test(dom);
   const tabs = [["timeline", "🕒 Timeline", s.timeline.length], ["installed", "📦 Installed", n.installed], ["uninstalled", "🗑 Install / uninstall history", n.install_events],
     ["downloads", "⬇ Downloaded", n.downloads], ["used", "▶ Used / run", n.used], ["network", "🌐 Network & route", n.connections], ["browser", "🧭 Browser history", n.browser_visits],
-    ["usb", "🔌 USB", n.usb], ["persist", "📌 Persistence", n.autoruns], ["security", "🛡 Security & accounts", ""], ["files", "📄 Files & PowerShell", ""]];
+    ["domain", "🏢 Domain contact", (s.domain_contact || {}).n5719 ?? ""], ["usb", "🔌 USB", n.usb], ["persist", "📌 Persistence", n.autoruns], ["security", "🛡 Security & accounts", ""], ["files", "📄 Files & PowerShell", ""]];
   const body = {
     timeline: () => tbl(["When (UTC)", "What", "Detail"], s.timeline, (t) => [when(t.time), `<span class="tag">${esc(t.kind)}</span>`, esc(t.text) + tgl(t.tag)]),
     installed: () => tbl(["Program", "Version", "Publisher", "Installed", "Scope"], s.installed, (r) => [`<b>${esc(r.name)}</b>${tgl(r.tag)}`, esc(r.version), esc(r.publisher), when(r.installed), esc(r.scope)]),
@@ -3324,6 +3420,14 @@ function renderCollection() {
       <h3>DNS cache</h3>${tbl(["Name", "Type", "Answer"], net.dns_cache.slice(0, 500), (d) => [esc(d.name), esc(d.type), `<span class="mono small">${esc(d.data)}</span>`])}`,
     browser: () => `<div class="grid2" style="grid-template-columns:minmax(0,1fr) minmax(0,2fr)"><div><h3>Most visited sites</h3>${tbl(["Site", "Visits", "Last"], s.browser.sites.slice(0, 80), (x) => [`<b>${esc(x.site)}</b>`, fmtN(x.visits), when(x.last)])}</div>
       <div><h3>Visits</h3>${tbl(["When", "Page", "Browser"], s.browser.visits.slice(0, 1500), (v) => [when(v.time), `${esc(v.title || "")}<br><span class="mono small muted" style="word-break:break-all">${esc(v.url)}</span>`, esc(`${v.browser} · ${v.user}`)])}</div></div>`,
+    domain: () => { const dc = s.domain_contact || {}; const bm = Object.entries(dc.by_month || {}), mx = Math.max(1, ...bm.map((x) => x[1]));
+      return `<div class="note small" style="margin-top:0"><b>Membership is not contact.</b> A domain PC logs NETLOGON 5719 at every boot where no domain controller answered — it proves membership on that date, and supports (does not prove) an off-network session. Compare the dates with the attack dates.</div>
+      <div class="kv small"><div>Domain status</div><div>${esc(o.domain_state || "")} ${esc(o.domain || "")}</div><div>Secure channel test</div><div>${dc.secure_channel_ok == null ? "not run" : dc.secure_channel_ok ? "✔ working (nltest /sc_verify)" : "✖ failed"}</div>
+        <div>NETLOGON 5719</div><div><b>${fmtN(dc.n5719 || 0)}</b>${dc.n5719 ? ` · ${esc((dc.first_5719 || "").slice(0, 10))} → ${esc((dc.last_5719 || "").slice(0, 10))}` : ""}</div></div>
+      ${bm.length ? `<h3>5719 by month</h3>` + bm.map(([m, v]) => `<div class="row small" style="gap:8px;align-items:center"><span class="mono" style="width:70px">${esc(m)}</span><div style="flex:1;background:var(--border);border-radius:3px;height:12px"><div style="width:${(100 * v / mx).toFixed(0)}%;background:var(--accent);height:12px;border-radius:3px"></div></div><b style="width:40px;text-align:right">${v}</b></div>`).join("") : ""}
+      <h3>Networks this PC has joined</h3>${tbl(["Network", "Type", "Category", "First connected", "Last connected"], dc.network_profiles || [], (x) => [`<b>${esc(x.name || "")}</b><br><span class="muted small">${esc(x.description || "")}</span>`, esc(x.type || ""), x.category === "Domain" ? `<span class="pill" style="--c:var(--green)">Domain</span>` : esc(x.category || ""), when(x.first_connected), when(x.last_connected)])}
+      <h3>User profiles ↔ account SIDs</h3>${tbl(["Account", "SID", "Profile folder"], dc.profile_sids || [], (x) => [esc(x.account || "?"), `<span class="mono small">${esc(x.sid)}</span>`, `<span class="mono small">${esc(x.profile || "")}</span>`])}
+      <h3>NETLOGON events</h3>${tbl(["When", "Event", "Message"], (dc.netlogon || []).slice(0, 400), (e) => [when(e.time), e.event_id, `<span class="small">${esc((e.message || "").slice(0, 220))}</span>`])}`; },
     usb: () => `<h3>Devices ever connected</h3>${tbl(["Device", "Class", "ID", "First install"], s.usb.devices, (u) => [`<b>${esc(u.device || "")}</b>`, esc(u.class || ""), `<span class="mono small">${esc(u.id || "")}</span>`, esc(u.first_install || "")])}
       <h3>Plug-in events</h3>${tbl(["When", "Event", "Detail"], s.usb.events, (u) => [when(u.time), u.event_id, `<span class="small">${esc(u.message)}</span>`])}`,
     persist: () => `<h3>Autoruns</h3>${tbl(["Where", "Name", "Command"], s.persistence.autoruns, (a) => [esc(a.key), `<b>${esc(a.name)}</b>${tgl(a.tag)}`, `<span class="mono small" style="word-break:break-all">${esc(a.command)}</span>`])}
@@ -3563,7 +3667,7 @@ async function loadSystems() {
   M.data = d; const s = d.summary;
   $("#mSum").innerHTML = [["Machines", s.total, "var(--brand-hi)"], ["Up", s.up, "var(--clean)"], ["Down", s.down, "var(--critical)"], ["Unknown", s.unknown, "var(--info)"]].map(([l, v, c, sub]) => `<div class="sb"><span class="sdot ${l === "Down" && v ? "down" : ""}" style="--c:${c}"></span><div><div class="v">${fmtN(v)}</div><div class="l">${l}${sub ? ` · <span style="color:var(--orange)">${sub}</span>` : ""}</div></div></div>`).join("")
     + `<div class="sb" style="flex:2.4;min-width:260px"><div style="font-size:12.5px;color:var(--ink2);line-height:1.55">${d.enabled ? `Checks every <b>${d.interval || 15} s</b> by ${d.ping ? "ICMP ping, then TCP" : "TCP connect (ping not installed)"}${d.last_round ? ` · last round ${new Date(d.last_round * 1000).toLocaleTimeString()} (${d.round_ms} ms)` : ""}` : "<b>Monitoring is off</b> (monitor_enabled)"}<br>SSH: ${d.ssh.enabled ? `browser terminal · ${d.ssh.sessions.length} open session(s)` : esc(d.ssh.reason || "off")}
-      ${d.rdp && d.rdp.enabled ? `<div class="rdpbar" style="margin-top:4px">🖥 RDP opens Remote Desktop (mstsc) with the IP filled in · first time on a PC: <a href="/api/monitor/rdp/launcher" class="dl-ok" download title="One-time install for this Windows user, no admin rights. Registers tgrdp:// so the RDP button starts mstsc.">install the RDP launcher</a></div>` : "<br>RDP: off (rdp_enabled)"}</div></div>`;
+      ${d.rdp && d.rdp.enabled ? `<div class="rdpbar" style="margin-top:4px">🖥 RDP opens Remote Desktop straight away (mstsc /v:IP, no .rdp file) on the PC where the portal runs; from other PCs it copies the command — Win+R, Ctrl+V, Enter · <a href="/api/monitor/rdp/launcher" class="dl-ok muted" data-rdpdl download title="Optional, for analysts using the portal from another PC: registers tgrdp:// for this Windows user (no admin rights)">optional one-click helper</a></div>` : "<br>RDP: off (rdp_enabled)"}</div></div>`;
   const cats = [...new Set(d.devices.map((x) => x.category))].sort();
   if ($("#mCat").options.length - 1 !== cats.length) $("#mCat").innerHTML = `<option value="">All categories</option>` + cats.map((c) => `<option ${c === M.cat ? "selected" : ""}>${esc(c)}</option>`).join("");
   const roles = {};
@@ -3597,17 +3701,28 @@ function renderDevices() {
     try {
       const c = await api(`/api/monitor/rdp/check?id=${encodeURIComponent(id)}`);
       if (!c.open && !confirm(`RDP port ${c.port} on ${c.ip} is ${c.state === "closed" ? "closed (the host refused it — is Remote Desktop enabled?)" : "not answering from the portal (filtered by a firewall, or the host is down)"}.\nOpen Remote Desktop anyway?`)) return;
-      const cmd = `mstsc /v:${c.ip.includes(":") ? "[" + c.ip + "]" : c.ip}${c.port != 3389 ? ":" + c.port : ""}`;
-      try { await navigator.clipboard.writeText(cmd); } catch (e) { /* clipboard needs https or localhost */ }
-      location.href = c.uri;
-      toast(`Opening Remote Desktop to ${devTitle(x)} (${x.ip}) — click Connect / OK and type the password. Nothing opened? Install the RDP launcher once on this PC, or press Win+R and paste: ${cmd}`, 9000);
+      const o = await api("/api/monitor/rdp/open", {id});
+      if (o.launched) { toast(`🖥 Remote Desktop opened: ${o.command} — click Connect and type the password for ${devTitle(x)}.`, 7000); return; }
+      let copied = false;
+      try { await navigator.clipboard.writeText(o.command); copied = true; } catch (e) { /* clipboard needs https or localhost */ }
+      if (localStorage.getItem("tgrdp") === "1") location.href = c.uri;
+      rdpHelp(o.command, copied, devTitle(x), o.reason);
     } catch (e) { toast(e.message); } finally { b.disabled = false; }
   });
+  $$("#mGrid [data-rdpdl]").forEach((a) => a.addEventListener("click", () => localStorage.setItem("tgrdp", "1")));
   $$("#mGrid [data-ssh]").forEach((b) => b.onclick = () => { const w = window.open("/ssh?device=" + encodeURIComponent(b.dataset.ssh), "_blank", "noopener"); if (!w) location.href = "/ssh?device=" + encodeURIComponent(b.dataset.ssh); });
   $$("#mGrid [data-edit]").forEach((b) => b.onclick = () => editDevice(d.devices.find((x) => String(x.id) === b.dataset.edit)));
   $$("#mGrid [data-del]").forEach((b) => b.onclick = async () => { const x = d.devices.find((y) => String(y.id) === b.dataset.del); if (!confirm(`Remove ${devTitle(x)} from monitoring?`)) return; try { await api("/api/monitor/delete", {ids: [x.id]}); loadSystems(); } catch (e) { toast(e.message); } });
 }
 
+function rdpHelp(cmd, copied, name, reason) {
+  sideDrawer(`🖥 Remote Desktop to ${name}`, `<p>${copied ? "The command is <b>copied</b>." : "Copy this command:"}</p>
+    <pre class="mono" style="font-size:16px;padding:12px;border:1px solid var(--border);border-radius:8px;user-select:all">${esc(cmd)}</pre>
+    <ol style="line-height:2"><li>Press <kbd>Win</kbd> + <kbd>R</kbd> (Run)</li><li>Press <kbd>Ctrl</kbd> + <kbd>V</kbd> (the command above)</li><li>Press <kbd>Enter</kbd> / OK, then Connect and type the password</li></ol>
+    <p class="muted small">The portal opens mstsc by itself when you use it on the Windows PC where it runs (http://127.0.0.1). Here: ${esc(reason || "")}. No .rdp file is needed.</p>
+    <button class="btn sm" id="rdpCopy">📋 Copy again</button>`);
+  const b = $("#rdpCopy"); if (b) b.onclick = async () => { try { await navigator.clipboard.writeText(cmd); toast("Copied"); } catch (e) { toast("Select the command and press Ctrl+C"); } };
+}
 /* ================= wiring ================= */
 async function badges() {
   try { const s = await api("/api/soc/stats"); const n = s.open_by_severity.critical + s.open_by_severity.high; $("#alertBadge").textContent = n; $("#alertBadge").classList.toggle("hidden", !n); $("#alertBadge").title = `${n} open critical/high alerts`; } catch (e) { /* ignore */ }
@@ -4004,6 +4119,96 @@ function builderPoll() {
   }, 1500);
 }
 
+/* ================= Reports hub ================= */
+const RHK = {all: "All", build: "Case studies", case: "Case Library", evtx: "EVTX cases", collection: "Collections", digest: "Digests", analysis: "Log analyses"};
+const RH = {rows: [], inv: [], kind: "all", qs: []};
+const STRENGTH_C = {Direct: "var(--green)", Supporting: "var(--info)", Inference: "var(--high)", Extract: "var(--low)"};
+const strengthPill = (s) => `<span class="pill" style="--c:${STRENGTH_C[s] || "var(--critical)"}">${esc(s)}</span>`;
+async function loadReportsHub() {
+  $("#rhInv").innerHTML = $("#rhList").innerHTML = '<span class="spin"></span>';
+  try { const r = await api("/api/reports/hub"); RH.rows = r.reports; RH.inv = r.inventory; RH.qs = r.questions; }
+  catch (e) { $("#rhInv").innerHTML = $("#rhList").innerHTML = `<span class="muted">${esc(e.message)}</span>`; return; }
+  $("#rhInvCount").textContent = `${RH.inv.length} system(s)`; $("#rhCount").textContent = `${RH.rows.length} report(s)`;
+  $("#rhInv").innerHTML = RH.inv.length ? `<table class="stbl"><tr><th>System</th><th>Severity</th><th>Type</th><th>Verdict</th><th>Activity</th><th>Reports</th><th>Status</th><th></th></tr>${RH.inv.map((e, i) =>
+    `<tr class="rhsys" data-inv="${i}"><td><b>${esc(e.system)}</b></td><td>${e.severity ? `<span class="pill" style="--c:${sevVar(String(e.severity).toLowerCase())}">${esc(e.severity)}</span>` : ""}</td>
+     <td class="small">${esc(e.type)}</td><td class="small">${esc(String(e.verdict || "").slice(0, 120))}</td><td class="small nw">${esc(e.first || "")}${e.last && e.last !== e.first ? " → " + esc(e.last) : ""}</td>
+     <td class="small">${[e.builds && e.builds + " case stud" + (e.builds > 1 ? "ies" : "y"), e.cases && e.cases + " case report" + (e.cases > 1 ? "s" : ""), e.collections && e.collections + " collection" + (e.collections > 1 ? "s" : ""), (e.reports.length - e.builds - e.cases - e.collections) && (e.reports.length - e.builds - e.cases - e.collections) + " EVTX"].filter(Boolean).join(" · ")}</td>
+     <td class="small">${esc(e.status)}${e.next ? `<br><span class="muted">next: ${esc(e.next)}</span>` : ""}</td>
+     <td class="nw"><button class="btn sm primary" data-rhkq="${esc(e.reports[0].key)}">❓ Key questions</button></td></tr>`).join("")}</table>`
+    : '<div class="empty-s">No compromised system yet. Import a case report (Case Library), build a case study (Case Builder) or import a TG-Collect collection (Endpoint Activity).</div>';
+  $$("#rhInv [data-inv]").forEach((tr) => tr.onclick = (ev) => { if (ev.target.closest("button")) return; const e = RH.inv[tr.dataset.inv]; RH.kind = "all"; $("#rhQ").value = e.system; renderReportsHub(); $("#rhCard").scrollIntoView({behavior: "smooth"}); });
+  $$("#rhInv [data-rhkq]").forEach((b) => b.onclick = () => openReportQA(b.dataset.rhkq, true));
+  renderReportsHub();
+}
+function renderReportsHub() {
+  const counts = {}; RH.rows.forEach((r) => counts[r.kind] = (counts[r.kind] || 0) + 1);
+  $("#rhKinds").innerHTML = Object.entries(RHK).filter(([k]) => k === "all" || counts[k]).map(([k, t]) => `<button data-rk="${k}" class="${RH.kind === k ? "active" : ""}">${t} <span class="muted">${k === "all" ? RH.rows.length : counts[k]}</span></button>`).join("");
+  $$("#rhKinds [data-rk]").forEach((b) => b.onclick = () => { RH.kind = b.dataset.rk; renderReportsHub(); });
+  const q = $("#rhQ").value.trim().toLowerCase();
+  const rows = RH.rows.filter((r) => (RH.kind === "all" || r.kind === RH.kind) && (!q || [r.title, r.system, r.ref, r.type].join(" ").toLowerCase().includes(q)));
+  $("#rhList").innerHTML = rows.length ? `<table class="stbl"><tr><th>When</th><th>Report</th><th>System</th><th>Type / severity</th><th>Verdict</th><th></th></tr>${rows.map((r) =>
+    `<tr><td class="small nw">${esc(String(r.when || "").replace("T", " ").slice(0, 16))}</td><td><b>${esc(r.title)}</b><br><span class="muted small">${esc(RHK[r.kind] || r.kind)}${r.ref ? " · " + esc(r.ref) : ""}</span></td>
+     <td class="small">${esc(r.system || "—")}</td><td class="small">${esc(r.type || "")}${r.severity ? ` <span class="pill" style="--c:${sevVar(String(r.severity).toLowerCase())}">${esc(r.severity)}</span>` : ""}</td>
+     <td class="small">${esc(String(r.verdict || "").slice(0, 140))}</td>
+     <td class="nw"><button class="btn sm primary" data-rkq="${esc(r.key)}" title="Answer the standard questions of a compromise case from this report">❓ Key questions</button>
+       <button class="btn sm" data-rask="${esc(r.key)}" title="Ask the AI about this report">💬 Ask</button>
+       <button class="btn sm ghost" data-ropen="${esc(r.key)}" title="Read the report">👁</button>${["build", "evtx", "collection", "analysis"].includes(r.kind) ? `<button class="btn sm ghost" data-rmap="${esc(r.key)}" title="Attack map">🗺</button>` : ""}</td></tr>`).join("")}</table>`
+    : '<div class="empty-s">No report matches.</div>';
+  $$("#rhList [data-rkq]").forEach((b) => b.onclick = () => openReportQA(b.dataset.rkq, true));
+  $$("#rhList [data-rask]").forEach((b) => b.onclick = () => openReportQA(b.dataset.rask, false));
+  $$("#rhList [data-ropen]").forEach((b) => b.onclick = () => openReport(b.dataset.ropen));
+  $$("#rhList [data-rmap]").forEach((b) => b.onclick = () => { const [k, id] = b.dataset.rmap.split(":"); window.showAttackMapFor(k, id); });
+}
+async function openReport(key) {
+  const [kind, id] = key.split(":"), r = RH.rows.find((x) => x.key === key) || {};
+  if (kind === "build") {
+    for (const d of (r.docs && r.docs.length ? r.docs : ["case_study", "forensic_report", "email_report"])) {
+      const x = await fetch(`/api/builder/file?id=${id}&doc=${d}&format=md&inline=1`);
+      if (x.ok) { sideDrawer(`📘 ${r.title || "Case Builder #" + id}`, `<div class="answer">${md(await x.text())}</div>`); return; }
+    }
+    return toast("No readable report for this build");
+  }
+  if (kind === "case") return openCaseReport(id);
+  if (kind === "collection") { showPage("activity"); return setTimeout(() => openCollection(id), 200); }
+  if (kind === "evtx") { showPage("hunt"); return setTimeout(() => { const t = $('[data-p="evtx"]'); if (t) t.click(); window.openEvtxCase && window.openEvtxCase(id); }, 250); }
+  if (kind === "digest") return window.dgOpenId(id);
+  if (kind === "analysis") return window.openStoredAnalysis(id, "analyze");
+}
+async function streamReport(body, out) {
+  out.innerHTML = '<span class="spin"></span> reading the report…';
+  try {
+    const r = await fetch("/api/reports/ask", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
+    if (!r.ok) { const j = await r.json().catch(() => ({})); throw new Error(j.error || r.statusText); }
+    const rd = r.body.getReader(), dec = new TextDecoder(); let t = "";
+    for (;;) { const {done, value} = await rd.read(); if (done) break; t += dec.decode(value, {stream: true}); out.innerHTML = md(t); }
+  } catch (e) { out.innerHTML = `<span class="muted">${esc(e.message)}</span>`; }
+}
+async function openReportQA(key, auto) {
+  const r = RH.rows.find((x) => x.key === key) || {title: key};
+  sideDrawer(`❓ ${r.title}`, `<div class="muted small">${esc(RHK[r.kind] || "")}${r.system ? " · " + esc(r.system) : ""}${r.ref ? " · " + esc(r.ref) : ""}</div>
+    <h3>Key questions</h3><div id="rqKq">${auto ? '<span class="spin"></span>' : '<button class="btn sm primary" id="rqKqGo">❓ Answer the key questions</button>'}</div>
+    <div class="row" style="gap:6px;margin-top:8px"><button class="btn sm brand" id="rqAi" title="The AI answers every standard question from this report, with evidence strength">🤖 AI answers all questions</button>
+      <button class="btn sm ghost" id="rqOpen">👁 Read report</button></div>
+    <h3>Ask about this report</h3>
+    <div class="row" style="gap:6px"><input id="rqQ" placeholder="e.g. Was the PC on the domain network on the attack dates?" style="flex:1"><button class="btn sm primary" id="rqGo">Ask</button></div>
+    <div class="row" style="gap:4px;flex-wrap:wrap;margin-top:6px">${RH.qs.slice(0, 6).map((q) => `<button class="btn sm ghost" data-rqq="${esc(q)}">${esc(q)}</button>`).join("")}</div>
+    <div id="rqOut" class="answer" style="margin-top:10px"></div>`);
+  const kq = async () => {
+    $("#rqKq").innerHTML = '<span class="spin"></span>';
+    try { const x = await api("/api/reports/questions", {key});
+      $("#rqKq").innerHTML = `<table class="stbl rhq"><tr><th>Question</th><th>Answer</th><th>Evidence</th></tr>${x.questions.map((q) => `<tr><td>${esc(q[0])}</td><td>${esc(q[1])}</td><td>${strengthPill(q[2])}</td></tr>`).join("")}</table>
+        <div class="muted small">${x.method === "facts" ? "Answered from the evidence facts of the case (Direct / Supporting / Inference / Not established)." : "Best matching passage of the report for each question (works without the AI). Use “AI answers all questions” for full answers."}</div>`;
+    } catch (e) { $("#rqKq").innerHTML = `<span class="muted">${esc(e.message)}</span>`; }
+  };
+  if (auto) kq(); else $("#rqKqGo").onclick = kq;
+  const ask = (q) => { q = (q || $("#rqQ").value).trim(); if (!q) return; $("#rqQ").value = q; streamReport({key, question: q}, $("#rqOut")); };
+  $("#rqGo").onclick = () => ask(); $("#rqQ").onkeydown = (e) => { if (e.key === "Enter") ask(); };
+  $$("#sdB [data-rqq]").forEach((b) => b.onclick = () => ask(b.dataset.rqq));
+  $("#rqAi").onclick = () => streamReport({key, all: true}, $("#rqOut"));
+  $("#rqOpen").onclick = () => openReport(key);
+}
+$("#rhQ").oninput = () => renderReportsHub();
+$("#rhRe").onclick = () => loadReportsHub();
 window.socPage = (p) => {
   active = p; clearInterval(dTimer); clearInterval(mTimer);
   if (p === "dashboard") { loadDashboard(); dTimer = setInterval(loadDashboard, 30000); }
@@ -4012,11 +4217,12 @@ window.socPage = (p) => {
   if (p === "caselib") loadCaseLib();
   if (p === "library") loadLibrary();
   if (p === "activity") loadActivity();
+  if (p === "report") loadReportsHub();
   if (p === "builder") { loadBuilder(); builderPoll(); }
 };
 badges(); setInterval(badges, 30000);
 addEventListener("hashchange", () => { const h = location.hash.slice(1) || "dashboard"; if (Object.prototype.hasOwnProperty.call(PAGES, h) && !$("#page-" + h).classList.contains("active")) showPage(h); });
-{ const h = location.hash.slice(1) || "dashboard"; if (["dashboard", "alerts", "systems", "caselib", "builder"].includes(h)) window.socPage(h); }
+{ const h = location.hash.slice(1) || "dashboard"; if (["dashboard", "alerts", "systems", "caselib", "builder", "report", "activity", "library"].includes(h)) window.socPage(h); }
 })();
 </script>
 
@@ -4165,6 +4371,7 @@ async function rerun(text) {
     await api("/api/digest/rerun", body); DG.pending = null; DG.dirty = false; DG.tab = "conclusion"; openDigest(DG.id); } catch (e) { toast(e.message); }
 }
 window.dgOpen = () => { loadList(); if (DG.id) openDigest(DG.id); };
+window.dgOpenId = (id) => { showPage("report"); setTimeout(() => { openDigest(Number(id)); $("#dgCard").scrollIntoView({behavior: "smooth"}); }, 150); };
 })();
 </script>
 </body>

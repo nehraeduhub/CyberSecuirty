@@ -1644,6 +1644,41 @@ PACKS = [
               "\"*/files/*.php*\", \"*/images/*.php*\", \"*.phtml*\") status<400 | count by src_ip, host, url"},
     {"id": "HP-T1110-WP", "name": "WordPress / XML-RPC login brute force", "technique": "T1110.001",
      "query": "method=POST url in (\"*/wp-login.php*\", \"*/xmlrpc.php*\") | count by src_ip, host | where count >= 20 | sort -count"},
+    # ---- C2 over legitimate web services and APT-style workstation compromise (lessons from C2 cases)
+    {"id": "HP-T1102-FB", "name": "C2 over cloud databases / web services (Firebase, Pastebin, Telegram, Discord, GitHub raw)",
+     "technique": "T1102",
+     "query": "domain in (\"*firebaseio.com\", \"*.firebaseapp.com\", \"*.web.app\", \"*pastebin.com\", \"*paste.ee\", "
+              "\"*api.telegram.org\", \"*discord.com\", \"*discordapp.com\", \"*raw.githubusercontent.com\", "
+              "\"*gist.githubusercontent.com\", \"*.ngrok*\", \"*trycloudflare.com\", \"*.workers.dev\", \"*.glitch.me\", "
+              "\"*.000webhostapp.com\", \"*.duckdns.org\", \"*.ddns.net\") OR url in (\"*firebaseio.com*\", \"*api.telegram.org/bot*\", "
+              "\"*discord.com/api/webhooks*\", \"*raw.githubusercontent.com*\") | count by host, src_ip, domain, process | sort -count"},
+    {"id": "HP-T1036-ONEDRIVE", "name": "Fake OneDrive / Microsoft updater outside its real folder", "technique": "T1036.005",
+     "query": "(process in (\"*OneDriveStandaloneUpdater.exe\", \"*OneDrive.exe\", \"*MicrosoftEdgeUpdate.exe\", \"*GoogleUpdate.exe\") "
+              "process!=\"*\\\\Microsoft\\\\OneDrive\\\\*\" process!=\"*\\\\Program Files*\" process!=\"*\\\\EdgeUpdate\\\\*\" "
+              "process!=\"*\\\\Google\\\\Update\\\\*\") OR file_path in (\"*\\\\OneDrivePerUser\\\\*\", "
+              "\"*\\\\AppData\\\\Roaming\\\\Microsoft\\\\*.exe\") | count by host, user, process, file_path"},
+    {"id": "HP-T1053-MASQ", "name": "Scheduled tasks posing as OneDrive / Microsoft / Google updates", "technique": "T1053.005",
+     "query": "event_id in (4698, 4702, 106, 140) service in (\"*OneDrive*\", \"*Updater*\", \"*Update*Task*\", \"*GoogleUpdate*\", "
+              "\"*MicrosoftEdge*\") | table ts, host, user, service, command"},
+    {"id": "HP-T1204-LURE", "name": "Lure opened from Downloads: executable or script launched from Downloads / archive temp",
+     "technique": "T1204.002",
+     "query": "(event_id in (4688, 1) process in (\"*\\\\Downloads\\\\*\", \"*\\\\Temp\\\\Rar$*\", \"*\\\\Temp\\\\7z*\", "
+              "\"*\\\\Temp\\\\*.zip\\\\*\")) OR process in (\"*.pdf.exe\", \"*.doc.exe\", \"*.docx.exe\", \"*.jpg.exe\", \"*.scr\") "
+              "| count by host, user, process, parent_process"},
+    {"id": "HP-T1539", "name": "Browser cookie / credential theft (ChromeKatz, stealers, Login Data access)", "technique": "T1539",
+     "query": "chromekatz OR cookiekatz OR \"Login Data\" OR \"Local State\" OR \"Network\\\\Cookies\" OR lazagne OR "
+              "\"--remote-debugging-port\" OR command=*--headless*--remote-debugging* | count by host, user, process, command"},
+    {"id": "HP-T1105-STAGE", "name": "Tools staged as archives in user folders (aa.zip-style, PowerShell / curl downloads)",
+     "technique": "T1105",
+     "query": "(event_id=11 file_path in (\"*\\\\Documents\\\\*.zip\", \"*\\\\Public\\\\*.zip\", \"*\\\\AppData\\\\*.zip\", "
+              "\"*\\\\ProgramData\\\\*.zip\")) OR command in (\"*curl*-o*\", \"*invoke-webrequest*-outfile*\", \"*wget*http*\", "
+              "\"*start-bitstransfer*\") | count by host, user, file_path, command"},
+    {"id": "HP-NETLOGON-5719", "name": "Domain controller unreachable at boot (NETLOGON 5719): off-network sessions",
+     "technique": "T1078.002",
+     "query": "event_id=5719 | timechart span=1d count by host"},
+    {"id": "HP-T1071-RARE", "name": "Rare external destinations contacted by one host only", "technique": "T1071.001",
+     "query": "dst_ip=@external dst_port in (443, 80, 8080, 8443) | stats count, dcount src_ip by dst_ip | where dcount <= 1 "
+              "| sort count | head 100"},
 ]
 
 

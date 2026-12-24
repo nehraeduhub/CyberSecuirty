@@ -414,6 +414,38 @@ def rdp_launcher_cmd(org="Tech Guardians"):
     return (head + ps).encode("utf-8")
 
 
+def launch_mstsc(dev, client_ip, cfg):
+    """Open Remote Desktop straight away, exactly like Run (Win+R) -> mstsc /v:<ip> -> OK, without any .rdp file or
+    helper. Only when the portal runs on the analyst's own Windows PC (the request comes from this machine):
+    starting mstsc for a remote browser would open it on the server's screen instead. -> (launched, reason)"""
+    import ipaddress
+    import os
+    import subprocess
+    if not cfg.get("rdp_direct_launch", True):
+        return False, "direct launch is turned off (rdp_direct_launch)"
+    if os.name != "nt":
+        return False, "the portal server is not Windows"
+    try:
+        if not ipaddress.ip_address(str(client_ip).split("%")[0]).is_loopback:
+            return False, "the browser is on another computer"
+    except ValueError:
+        return False, "the browser is on another computer"
+    host = str(dev["ip"])
+    try:
+        ipaddress.ip_address(host)
+    except ValueError:
+        if not re.fullmatch(r"[A-Za-z0-9](?:[A-Za-z0-9.-]{0,251}[A-Za-z0-9])?", host):
+            return False, "not a valid address"
+    port = int(dev.get("rdp_port") or 3389)
+    target = (f"[{host}]" if ":" in host else host) + (f":{port}" if port != 3389 else "")
+    exe = os.path.join(os.environ.get("SystemRoot", r"C:\Windows"), "System32", "mstsc.exe")
+    if not os.path.exists(exe):
+        return False, "mstsc.exe was not found"
+    flags = getattr(subprocess, "DETACHED_PROCESS", 0) | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)
+    subprocess.Popen([exe, f"/v:{target}"], close_fds=True, creationflags=flags)   # list args: no shell, no injection
+    return True, f"mstsc /v:{target}"
+
+
 def rdp_uri(dev):
     """tgrdp://host[:port]/?user=... for the installed launcher."""
     from urllib.parse import quote

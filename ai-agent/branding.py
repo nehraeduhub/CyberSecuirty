@@ -26,6 +26,7 @@ DEFAULTS = {
     "report_subtitle": "Security Operations & Incident Response",
     "organisation_address": "",
     "analyst_name": "",
+    "analyst_title": "",                  # e.g. "Master in Cyber Security": under the author's name on case studies
     "classification": "CONFIDENTIAL",
     "primary_colour": "#123E6B",
     "secondary_colour": "#EEF3F9",
@@ -223,4 +224,4 @@ def html_theme(b=None):
             "accent": b["accent_colour"], "highlight": b["highlight_colour"], "footer": b["footer_text"],
             "header": b["header_text"], "notice": b["confidentiality_notice"], "contact": b["contact"],
             "address": b["organisation_address"], "classification": (b["classification"] or "CONFIDENTIAL").upper(),
-            "analyst": b["analyst_name"], "version": b["report_version"]}
+            "analyst": b["analyst_name"], "analyst_title": b.get("analyst_title") or "", "version": b["report_version"]}

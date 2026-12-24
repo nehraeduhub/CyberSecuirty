@@ -654,7 +654,55 @@ rule R28 is needed only for `-Destination` to a share.
 * **From imported logs.** The same plain view for logs already imported, per computer and period: installed
   (MSI, services, scheduled tasks), uninstalled, downloaded (Sysmon, BITS, proxy downloads of executables), programs run
   (4688 / Sysmon 1), PowerShell script blocks, network destinations, DNS look-ups, logons, security changes and USB.
+* **Domain contact** tab (new collections): the `nltest /sc_verify` secure-channel result, NETLOGON 5719 events by
+  month (boots where no domain controller answered), every network the PC has joined with its type (wired, Wi-Fi, mobile
+  broadband, VPN), category and first / last connection, and the profile-folder ↔ account SID map. A domain PC that joined
+  a non-domain Wi-Fi, mobile or VPN network is flagged. Membership is not contact: compare the dates with the attack dates.
 * Addresses in your Trusted Networks are shown as *trusted* and are never flagged.
+
+## 🗂 Reports hub, compromised systems inventory and one-click questions
+
+The **Reports** tab now starts with every report the portal holds:
+
+* **Compromised systems inventory**: one row per system named in a Case Library report, a Case Builder case study, an
+  EVTX case or a TG-Collect collection, worst severity first, with type, verdict, activity dates, its reports, its
+  status and the next step (collect evidence → build the case study). Click a system to list its reports.
+* **All reports**: case studies, Case Library reports, EVTX cases, collections, digests and log analyses, with a filter.
+  Each has:
+  * **❓ Key questions** — the standard questions of a compromise case answered in one click: domain member during the
+    attack, user account, first / last activity, way in, persistence, C2, credentials, lateral movement, data leaving,
+    log coverage, indicators, fixes. Case Builder cases answer from their evidence facts with the evidence tag
+    (Direct / Supporting / Inference / Not established); EVTX cases from their findings; other reports with the best
+    matching passage of the report (works without the AI).
+  * **🤖 AI answers all questions** and **💬 Ask** — the AI answers only from that report, its evidence and your policy /
+    CERT-In documents, cites the passages and tags each answer. With the AI off, the most relevant passages are shown.
+  * **👁 Read** and **🗺 Attack map**.
+* **Ctrl + K** (or **/**) anywhere: type a page name and press Enter to jump to it.
+
+### 🗺 Attack map (Forensics)
+
+The **Forensics** tab opens with an attack map of any investigation — log analysis, EVTX case, Case Builder case or
+endpoint collection. It is the ATT&CK kill chain from Reconnaissance to Impact: tactics seen are red and numbered as
+steps, with their techniques and where each was seen; tactics with no record are grey. Initial Access, Execution,
+Persistence, C2 and Exfiltration with no record are listed as **Not established** — absence of a record is not proof.
+
+### 📘 Case study format
+
+Case studies follow the handbook format: classification bands, cover with the attack picture and the author line
+(**Branding → Author title**, e.g. "Master in Cyber Security"), contents, *case at a glance* with the key questions
+table, a dated timeline strip, the attack flow, ATT&CK table with *Not established* rows, domain proof, log coverage and
+domain contact, indicators, lessons as cards and a back cover. Every finding carries its evidence tag.
+
+### 📚 C2 compromise library and hunt packs
+
+* `knowledge/c2-compromise-playbook.md`: C2 over web services, lure → fake updater → masqueraded task, browser stealers,
+  collection order, domain membership vs contact (5719, nltest, AD objects, ProfileList, NetworkList, SRUM, SetupAPI),
+  forensics, containment cautions, the key questions and CERT-In 6-hour reporting. The AI Analyst reads it.
+* New hunt packs: `HP-T1102-FB` (Firebase / Telegram / Discord / paste / tunnel C2), `HP-T1036-ONEDRIVE` (updaters in
+  the wrong folder), `HP-T1053-MASQ` (tasks posing as updates), `HP-T1204-LURE`, `HP-T1539` (cookie / password theft),
+  `HP-T1105-STAGE`, `HP-NETLOGON-5719`, `HP-T1071-RARE`.
+* The collector also saves NETLOGON events, network profiles, profile SIDs, `NetSetup.LOG`, `setupapi.dev.log`, the
+  secure-channel test and non-Microsoft scheduled-task XML.
 
 ## 🛡️ SOC dashboard, alert queue and systems monitor
 
@@ -701,13 +749,15 @@ Everything on it comes from **imported logs**. The portal does not watch live lo
   * **RDP only**, **SSH only**, **RDP + SSH** or **None** (monitor only).
   * The trusted-network scan sets it from the open ports: 3389 → RDP, 22 → SSH.
   * Devices show only the buttons that apply. The server also refuses SSH to an RDP-only device.
-* **🖥 RDP button: opens mstsc with the IP filled in.** Nothing is downloaded.
-  * The portal checks that the RDP port answers, copies `mstsc /v:IP[:port]` to the clipboard and opens the
-    `tgrdp://` link. With the one-time launcher installed, Remote Desktop opens at once with the IP, port and user
-    filled in; you type the password and click OK.
-  * Without the launcher: press **Win + R**, paste (`Ctrl + V`) and press Enter. The same command works in `cmd`.
-  * Install the launcher once per analyst PC: **RDP opens Remote Desktop … install the RDP launcher** on the Systems
-    page (allowed for users with the `remote` privilege even when downloads are off). Run `RDP-Launcher-Install.cmd`
+* **🖥 RDP button: opens Remote Desktop straight away.** No `.rdp` file and nothing to install.
+  * When you use the portal on the Windows PC where it runs (`http://127.0.0.1:8787`), the RDP button starts
+    `mstsc /v:IP[:port]` itself — exactly like Win + R → `mstsc /v:IP` → OK. You only click Connect and type the
+    password. The address comes from the Systems monitor list and is checked strictly; mstsc is started without a shell.
+    Turn it off with `"rdp_direct_launch": false`.
+  * From another PC (the portal on a server), the server cannot open a window on your screen. The command is copied
+    and a panel shows the three steps: **Win + R**, **Ctrl + V**, **Enter**. The same command works in `cmd`.
+  * Optional for those analysts: the one-click helper (**optional one-click helper** on the Systems page, allowed for
+    users with the `remote` privilege even when downloads are off). Run `RDP-Launcher-Install.cmd`
     for the current Windows user (no admin rights): it puts `tg-rdp.ps1` in `%LOCALAPPDATA%\TechGuardians` and
     registers `tgrdp://` under `HKCU\Software\Classes`. Remove it with `RDP-Launcher-Install.cmd /uninstall`.
   * The launcher accepts only `tgrdp://host[:port]/[?user=…]` (strict pattern check) and never runs the link as a
@@ -856,6 +906,8 @@ ai-agent/
 ├── library.py             # Knowledge Library: FTS5 index of policy, CERT-In, packs, cases, digests, analyses, logs
 ├── activity.py            # Endpoint Activity: collector zip import, browser DBs, route, simplified imported-log view
 ├── activity_api.py        # Endpoint Activity routes
+├── reports_hub.py         # Reports hub: all reports, compromised systems inventory, one-click key questions
+├── attack_map.py          # ATT&CK kill-chain attack map of any investigation (Forensics tab)
 ├── collector/             # TG-Collect.ps1, EXE launcher + MSI sources, build.sh / build.ps1, dist/
 ├── library_api.py         # Knowledge Library routes and "Ask this case"
 ├── knowledge/             # built-in expert playbooks (SOC triage, IR plan, hunting, forensics, CERT-In)

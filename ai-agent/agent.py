@@ -59,7 +59,7 @@ import trust
 import users
 
 VERSION = "3.2.0"
-UI_BUILD = "2026.12.23b"   # must match UI_BUILD in static/index.html: a mismatch means the server was not restarted
+UI_BUILD = "2026.12.24a"   # must match UI_BUILD in static/index.html: a mismatch means the server was not restarted
 ROOT = Path(__file__).resolve().parent
 STATIC = ROOT / "static"
 SAMPLES = ROOT / "samples"
@@ -152,6 +152,7 @@ DEFAULTS = {
     "monitor_services_interval": 600,  # seconds between service checks per device
     "rdp_enabled": True,           # RDP button: .rdp file (mstsc / Remmina / FreeRDP) for Windows devices in the monitor
     "rdp_clipboard": True,         # allow clipboard in the .rdp file (drives / printers are never shared)
+    "rdp_direct_launch": True,     # RDP button starts mstsc /v:<ip> itself when the browser runs on the portal's own Windows PC
     "ssh_max_sessions": 8,
     "ssh_idle_minutes": 30,
     "hunt_retro_on_import": True,  # match indicator feeds against newly imported events
@@ -1197,6 +1198,21 @@ class Handler(BaseHTTPRequestHandler):
             return library_api.get(self, path)
         if path.startswith("/api/activity/"):
             return activity_api.get(self, path)
+        if path == "/api/reports/hub":
+            import reports_hub
+            rows = reports_hub.reports()
+            return self._send(200, {"reports": rows, "inventory": reports_hub.inventory(rows),
+                                    "questions": reports_hub.STANDARD_QUESTIONS})
+        if path in ("/api/attackmap", "/api/attackmap/sources"):
+            import attack_map
+            q = {k: v[0] for k, v in parse_qs(urlparse(self.path).query).items()}
+            if path.endswith("/sources"):
+                return self._send(200, {"sources": attack_map.sources()})
+            try:
+                m = attack_map.load(q.get("kind", ""), q.get("id", ""))
+            except ValueError as e:
+                return self._send(400, {"error": str(e)})
+            return self._send(200, m) if m else self._send(404, {"error": "not found"})
         if path == "/api/ssh/ws":
             return soc_api.websocket(self)
         if path == "/ssh":
@@ -1425,6 +1441,14 @@ class Handler(BaseHTTPRequestHandler):
             return soc_api.post(self, path, body)
         if path == "/api/cases/ask":
             return library_api.ask_case(self, body)
+        if path == "/api/reports/ask":
+            return library_api.ask_report(self, body)
+        if path == "/api/reports/questions":
+            import reports_hub
+            try:
+                return self._send(200, reports_hub.key_questions(body.get("key")))
+            except ValueError as e:
+                return self._send(400, {"error": str(e)})
         if path.startswith("/api/cases/"):
             return case_api.post(self, path, body)
         if path.startswith("/api/activity/"):

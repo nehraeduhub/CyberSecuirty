@@ -321,6 +321,16 @@ def _sources():
                             lambda sp=sp: collection_text(json.loads(sp.read_text(encoding="utf-8")))))
     except Exception:  # noqa: BLE001
         pass
+    try:
+        import hunt_api
+        import reports_hub
+        for c in hunt_api.list_cases()["cases"]:
+            cp = hunt_api._case_dir(c["id"]) / "case.json"
+            if cp.exists():
+                out.append((f"evtx:{c['id']}", "evtx", c["id"], f"EVTX forensic case {c.get('name') or c['id']}", "log",
+                            str(cp.stat().st_mtime_ns), lambda cid=c["id"]: reports_hub.evtx_text(cid)))
+    except Exception:  # noqa: BLE001
+        pass
     pdir = _dir() / "packs"
     if pdir.is_dir():
         for p in sorted(pdir.glob("*.txt")):

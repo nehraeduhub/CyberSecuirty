@@ -215,6 +215,7 @@ RULES = [
     ("POST", "/api/library", "library"),
     ("POST", "/api/upload/library", "library"),
     ("GET", "/api/monitor/rdp", "remote"),
+    ("POST", "/api/monitor/rdp", "remote"),
     ("GET", "/api/ssh", "remote"),
     ("GET", "/ssh", "remote"),
     ("POST", "/api/monitor", "monitor"),

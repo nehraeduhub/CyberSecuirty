@@ -552,6 +552,31 @@ def parse_collection(root):
     users = [u for u in _list(_j(root, "system/local_users.json", [])) if isinstance(u, dict)]
     recycle = [r for r in _list(_j(root, "activity/recycle_bin.json", [])) if isinstance(r, dict)]
     evtx = [e for e in _list(_j(root, "eventlogs/index.json", [])) if isinstance(e, dict)]
+    # domain contact: membership is not contact (NETLOGON 5719 = no domain controller answered at that boot)
+    netlogon = [e for e in _list(_j(root, "system/netlogon_events.json", [])) if isinstance(e, dict)]
+    n5719 = [e for e in netlogon if str(e.get("event_id")) == "5719"]
+    by_month = {}
+    for e in n5719:
+        m = str(e.get("time") or "")[:7]
+        if m:
+            by_month[m] = by_month.get(m, 0) + 1
+    nprof = [x for x in _list(_j(root, "network/network_profiles.json", [])) if isinstance(x, dict)]
+    sids = [x for x in _list(_j(root, "system/profile_sids.json", [])) if isinstance(x, dict)]
+    sc = _t(root, "system/secure_channel.txt")
+    contact = {"netlogon": netlogon[:LIMIT], "n5719": len(n5719), "by_month": dict(sorted(by_month.items())),
+               "first_5719": min((e.get("time") or "" for e in n5719), default=""), "last_5719": max((e.get("time") or "" for e in n5719), default=""),
+               "network_profiles": nprof, "profile_sids": sids, "secure_channel": sc.strip()[:2000],
+               "secure_channel_ok": bool(re.search(r"NERR_Success|completed successfully", sc, re.I)) if sc else None}
+    if n5719:
+        flag("info", "Domain", f"{len(n5719)} NETLOGON 5719 events ({contact['first_5719'][:10]} to {contact['last_5719'][:10]}): "
+                               "at those boots no domain controller answered (off the domain network, or the link was not ready)")
+    if sc and contact["secure_channel_ok"] is False and dom.get("part_of_domain"):
+        flag("medium", "Domain", "The domain secure channel test failed (nltest /sc_verify)")
+    other_nets = [x for x in nprof if x.get("category") != "Domain" and x.get("type") in ("Wireless", "Mobile broadband", "VPN")]
+    if dom.get("part_of_domain") and other_nets:
+        flag("medium", "Network", f"This domain PC has joined {len(other_nets)} non-domain network(s) "
+                                  f"({', '.join(str(x.get('name')) for x in other_nets[:4])}): a second internet path bypasses the "
+                                  "perimeter. Check the first / last connected dates against the attack dates.")
     if not man.get("admin", True):
         flag("info", "Collection", "Collected without administrator rights: Security log, hives and some files are missing")
 
@@ -578,6 +603,12 @@ def parse_collection(root):
         timeline.append({"time": u["time"], "kind": "used", "text": f"{Path(str(u['program']).replace(chr(92), '/')).name} ({u['evidence']})", "tag": u.get("tag", "")})
     for u in usb_ev[:200]:
         timeline.append({"time": u.get("time"), "kind": "usb", "text": (u.get("message") or "")[:160], "tag": ""})
+    for e in n5719[:300]:
+        timeline.append({"time": e.get("time"), "kind": "domain", "text": "NETLOGON 5719: no domain controller answered", "tag": ""})
+    for x in nprof:
+        if x.get("first_connected"):
+            timeline.append({"time": x["first_connected"], "kind": "network", "text": f"First joined network '{x.get('name')}' "
+                             f"({x.get('type') or '?'}, {x.get('category') or '?'})", "tag": ""})
     for r in recycle[:200]:
         timeline.append({"time": r.get("deleted"), "kind": "deleted", "text": str(r.get("original") or ""), "tag": ""})
     timeline = sorted((t for t in timeline if t["time"]), key=lambda t: t["time"], reverse=True)[:LIMIT]
@@ -601,7 +632,7 @@ def parse_collection(root):
             "browser": {"visits": visits[:LIMIT], "sites": sorted(sites.values(), key=lambda s: -s["visits"])[:300]},
             "usb": {"devices": usb, "events": usb_ev[:500]}, "persistence": {"autoruns": autoruns, "tasks": tasks[:500]},
             "security": {"defender": defender, "detections": det, "exclusions": excl, "privileged": admins, "users": users},
-            "recycle_bin": recycle[:LIMIT], "event_logs": evtx}
+            "recycle_bin": recycle[:LIMIT], "event_logs": evtx, "domain_contact": contact}
 
 
 # ------------------------------------------------------------------ imported logs -> activity

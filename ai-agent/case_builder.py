@@ -1676,6 +1676,7 @@ def correlate(run):
             ov["verdict"], "No malicious indicator found in the e-mail evidence")
     out["verdict"] = _verdict(out)
     out.pop("_email_only", None)
+    out["questions"] = key_questions(out)
     out["kind"] = run.kind
     out["email"] = run.facts.get("email") or {"messages": []}
     out["meta"] = {"build": run.bid, "title": b["title"], "ref": b["ref"] or (intel["refs"][0] if intel["refs"] else ""),
@@ -1963,6 +1964,73 @@ def _verdict(out):
     return "Compromise reported; not confirmed by the uploaded evidence"
 
 
+def _tech_answer(out, tactics):
+    ts = [t for t in out["techniques"] if t["tactic"] in tactics]
+    if not ts:
+        return None, None
+    in_logs = [t for t in ts if any(s != "report" for s in t["sources"])]
+    names = "; ".join(f"{t['id']} {t['name']}".strip() for t in ts[:4])
+    return names, ("Direct" if in_logs else "Supporting")
+
+
+def key_questions(out):
+    """The questions every compromise case must answer, answered only from the evidence, each with its strength:
+    Direct (the record proves it), Supporting (consistent, needs corroboration), Inference, Not established."""
+    q = []
+    sysn = out.get("system") or "the system"
+    first, last = (out.get("period") or {}).get("first"), (out.get("period") or {}).get("last")
+    a = out.get("audit") or {}
+    dom = a.get("domain") or next((x["value"] for x in out.get("assets", []) if x["type"] == "internal_domain"), "")
+    direct_dom = [p for p in out.get("proof", []) if p["strength"] == "Direct"]
+    if out.get("kind") == "email":
+        ov = (out.get("email") or {}).get("overall") or {}
+        q.append(["Is the e-mail genuine, spoofed or from a compromised account?", ov.get("kind") or out["verdict"],
+                  "Direct" if ov.get("verdict") in ("Malicious", "Suspicious") else "Supporting"])
+    if out.get("domain_case") and dom:
+        q.append([f"Was {sysn} a domain member during the attack?", f"Yes. Member of {dom}"
+                  + (f" ({len(direct_dom)} direct proof items, chapter 6)." if direct_dom else "."),
+                  "Direct" if direct_dom else "Supporting"])
+    elif out.get("kind") != "email":
+        q.append([f"Was {sysn} a domain member during the attack?",
+                  "Not shown: no domain name, NETLOGON or Kerberos record in the evidence (could be a workgroup PC).", "Not established"])
+    accs = [x["value"] for x in out.get("assets", []) if x["type"] == "account"]
+    q.append(["Which user account was involved?", ", ".join(accs[:3]) + "." if accs else "No account is named in the evidence.",
+              "Supporting" if accs else "Not established"])
+    if first:
+        src = next((t["source"] for t in out.get("timeline", []) if t["date"][:10] == first), "")
+        q.append(["When did the malicious activity start?", f"{first} (first dated event, source: {src or 'evidence'})"
+                  + (f"; last activity {last}." if last and last != first else "."), "Supporting" if src == "report" else "Direct"])
+    else:
+        q.append(["When did the malicious activity start?", "No dated event in the evidence.", "Not established"])
+    for label, tac, none in (("Was command-and-control (C2) communication seen?", ("Command and Control",),
+                              "No C2 record in the evidence; check proxy, DNS and firewall logs for the indicators."),
+                             ("How did the attacker get in and run code?", ("Initial Access", "Execution"), "Not shown by the evidence."),
+                             ("How did the attacker stay on the system (persistence)?", ("Persistence",), "No persistence record found."),
+                             ("Were credentials or sessions stolen?", ("Credential Access",), "No credential-theft record found."),
+                             ("Did the attacker move to other systems?", ("Lateral Movement",), "No lateral-movement record found."),
+                             ("Did data leave the network (exfiltration)?", ("Exfiltration",), "No record yet shows data leaving.")):
+        names, st = _tech_answer(out, tac)
+        q.append([label, ("Yes: " + names + ".") if names else none, st or "Not established"])
+    cov = [c for c in out.get("coverage", []) if c.get("first")]
+    if cov and first:
+        earliest = min(c["first"] for c in cov)[:10]
+        q.append(["Do the logs cover the attack dates?", f"Yes. Logs start {earliest}, before the first activity ({first})."
+                  if earliest <= first else f"No. The earliest log starts {earliest}, after the first activity ({first}): "
+                  "absence of events is not proof that nothing happened.", "Direct"])
+    else:
+        q.append(["Do the logs cover the attack dates?", "No logs with dates were provided.", "Not established"])
+    hunt_n = sum(1 for i in out.get("indicators", []) if i.get("hunt"))
+    seen = sum(1 for i in out.get("indicators", []) if i.get("seen_in_evidence"))
+    q.append(["Which indicators should be blocked and hunted?", f"{hunt_n} indicators (chapter 8) are in the IoC feed; "
+              f"{seen} were found in the evidence itself." if hunt_n else "No external indicator was found.",
+              "Direct" if seen else ("Supporting" if hunt_n else "Not established")])
+    if out.get("actors"):
+        q.append(["Who is behind it?", "The reports attribute it to " + ", ".join(out["actors"][:3]) + ".", "Supporting"])
+    q.append(["Is the compromise confirmed?", out["verdict"] + ".",
+              "Direct" if out["conclusions"]["proven"] else ("Inference" if out.get("findings") else "Not established")])
+    return q
+
+
 # ====================================================================== narrative (local AI, checked)
 
 SECTIONS = [
@@ -2009,6 +2077,8 @@ def facts_text(f):
         L.append("Indicators: " + ", ".join(f"{i['value']}{' (seen in evidence)' if i['seen_in_evidence'] else ''}" for i in inds))
     for w in f["weaknesses"][:6]:
         L.append(f"Weakness: {w['name']}")
+    for qq in f.get("questions") or []:
+        L.append(f"Q: {qq[0]} A: {qq[1]} [{qq[2]}]")
     for k, v in f["conclusions"].items():
         for s in v[:6]:
             L.append(f"{k.replace('_', ' ').title()}: {s}")

@@ -174,7 +174,35 @@ Step "Domain membership" {
     }) "system\domain.json"
     Save-Text $dsreg "system\dsregcmd.txt"
     Run "whoami" "/all" "system\whoami.txt"
-    if ($cs.PartOfDomain) { Run "gpresult" "/r /scope computer" "system\gpresult.txt"; Run "nltest" "/domain_trusts" "system\trusts.txt" }
+    if ($cs.PartOfDomain) {
+        Run "gpresult" "/r /scope computer" "system\gpresult.txt"; Run "nltest" "/domain_trusts" "system\trusts.txt"
+        Run "nltest" "/sc_verify:$($cs.Domain)" "system\secure_channel.txt"
+    }
+}
+
+Step "Domain contact history (NETLOGON, network profiles, profile SIDs)" {
+    # membership is not contact: 5719 = no DC answered at boot; NetworkList shows every network the PC joined and when
+    $nl = Get-WinEvent -FilterHashtable @{ LogName = "System"; ProviderName = "NETLOGON" } -MaxEvents 5000 -ErrorAction SilentlyContinue | ForEach-Object {
+        [pscustomobject]@{ time = (To-Iso $_.TimeCreated); event_id = $_.Id; message = ($_.Message -replace "\s+", " ").Trim() } }
+    Save-Json $nl "system\netlogon_events.json"
+    $profiles = Get-ChildItem "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\NetworkList\Profiles" -ErrorAction SilentlyContinue | ForEach-Object {
+        $p = Get-ItemProperty $_.PSPath -ErrorAction SilentlyContinue
+        $dt = { param($b) if ($b -and $b.Length -ge 16) { try { (Get-Date -Year ([BitConverter]::ToUInt16($b,0)) -Month ([BitConverter]::ToUInt16($b,2)) -Day ([BitConverter]::ToUInt16($b,6)) -Hour ([BitConverter]::ToUInt16($b,8)) -Minute ([BitConverter]::ToUInt16($b,10)) -Second ([BitConverter]::ToUInt16($b,12))).ToString("yyyy-MM-ddTHH:mm:ss") } catch { $null } } }
+        [pscustomobject]@{ name = $p.ProfileName; description = $p.Description; category = @{0 = "Public"; 1 = "Private"; 2 = "Domain"}[[int]$p.Category]
+            type = @{6 = "Wired"; 23 = "VPN"; 71 = "Wireless"; 243 = "Mobile broadband"}[[int]$p.NameType]
+            first_connected = (& $dt $p.DateCreated); last_connected = (& $dt $p.DateLastConnected); guid = $_.PSChildName } }
+    Save-Json $profiles "network\network_profiles.json"
+    $sids = Get-ChildItem "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\ProfileList" -ErrorAction SilentlyContinue | ForEach-Object {
+        $p = Get-ItemProperty $_.PSPath -ErrorAction SilentlyContinue
+        $acct = $null; try { $acct = (New-Object System.Security.Principal.SecurityIdentifier($_.PSChildName)).Translate([System.Security.Principal.NTAccount]).Value } catch { }
+        [pscustomobject]@{ sid = $_.PSChildName; profile = $p.ProfileImagePath; account = $acct } }
+    Save-Json $sids "system\profile_sids.json"
+    foreach ($f in @("$env:SystemRoot\debug\NetSetup.LOG", "$env:SystemRoot\INF\setupapi.dev.log")) {
+        if (Test-Path $f) { Copy-Locked $f (Join-Path $root ("system\" + (Split-Path $f -Leaf))) | Out-Null } }
+    $tdst = Join-Path $root "files\tasks"
+    New-Item -ItemType Directory -Force -Path $tdst | Out-Null
+    Get-ChildItem "$env:SystemRoot\System32\Tasks" -Recurse -File -ErrorAction SilentlyContinue | Where-Object { $_.FullName -notmatch "\\Tasks\\Microsoft\\" } |
+        Select-Object -First 500 | ForEach-Object { Copy-Item -LiteralPath $_.FullName -Destination (Join-Path $tdst (($_.FullName.Substring("$env:SystemRoot\System32\Tasks\".Length)) -replace "[\\/:*?""<>|]", "_")) -ErrorAction SilentlyContinue }
 }
 
 Step "Accounts and sessions" {
