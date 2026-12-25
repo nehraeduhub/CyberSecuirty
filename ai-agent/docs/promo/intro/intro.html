@@ -1,0 +1,205 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Guardian SOC intro</title>
+<style>
+:root { --bg:#081428; --navy:#0B1F3A; --navy2:#123E6B; --card:#10284a; --line:#21416b; --orange:#F39C1F; --green:#1E9E4F; --green2:#34c76a;
+        --red:#ef4444; --text:#eef3fa; --muted:#9db0c9; }
+* { box-sizing:border-box; margin:0; padding:0; }
+html,body { width:1920px; height:1080px; overflow:hidden; background:var(--bg); font-family:"Inter",sans-serif; color:var(--text); }
+#stage { position:relative; width:1920px; height:1080px; overflow:hidden;
+  background: radial-gradient(1100px 700px at 75% 15%, #143a66 0%, transparent 60%), radial-gradient(900px 600px at 5% 95%, #0f2f2a 0%, transparent 60%), var(--bg); }
+.grid { position:absolute; inset:-200px; background-image:linear-gradient(rgba(243,156,31,.05) 1px,transparent 1px), linear-gradient(90deg,rgba(243,156,31,.05) 1px,transparent 1px); background-size:72px 72px; }
+.scene { position:absolute; inset:0; opacity:0; }
+.center { display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; }
+.kicker { font-size:26px; font-weight:700; letter-spacing:.24em; text-transform:uppercase; color:var(--orange); }
+.big { font-size:92px; line-height:1.06; font-weight:800; letter-spacing:-0.03em; }
+.mid { font-size:62px; line-height:1.1; font-weight:800; letter-spacing:-0.02em; }
+.sub { font-size:34px; color:var(--muted); font-weight:500; line-height:1.4; }
+.o { color:var(--orange); } .g { color:var(--green2); } .r { color:var(--red); }
+#logs { position:absolute; left:110px; right:110px; top:0; font-family:"DejaVu Sans Mono",monospace; font-size:22px; line-height:40px; color:#3d5a82; white-space:nowrap; }
+#logs div.hit { color:#ffe0e0; background:rgba(239,68,68,.2); outline:2px solid var(--red); border-radius:6px; }
+.veil { position:absolute; inset:0; background:linear-gradient(90deg, rgba(8,20,40,.95) 0%, rgba(8,20,40,.75) 50%, rgba(8,20,40,.35) 100%); }
+.browser { position:absolute; border-radius:18px; overflow:hidden; background:#0b1730; border:1px solid #2a4c78; box-shadow:0 40px 120px rgba(0,0,0,.6); }
+.browser .bar { height:44px; background:#0f1f3b; display:flex; align-items:center; gap:10px; padding:0 18px; border-bottom:1px solid #21416b; }
+.browser .bar i { width:13px; height:13px; border-radius:50%; display:block; }
+.browser .bar span { margin-left:18px; font-size:17px; color:#8aa0c0; background:#0b1730; padding:6px 18px; border-radius:8px; }
+.browser .shot { position:relative; overflow:hidden; }
+.browser img { display:block; width:100%; transform-origin:0 0; }
+.copy { position:absolute; left:100px; width:640px; top:0; bottom:0; display:flex; flex-direction:column; justify-content:center; gap:26px; }
+.chips { display:flex; flex-direction:column; gap:16px; }
+.chip { display:flex; align-items:center; gap:16px; font-size:28px; font-weight:600; background:rgba(16,40,74,.9); border:1px solid var(--line); border-radius:14px; padding:16px 22px; }
+.chip b { width:38px; height:38px; border-radius:50%; background:var(--orange); display:grid; place-items:center; flex:none; color:#081428; font-size:20px; font-weight:800; }
+.chip.gr b { background:var(--green); color:#fff; }
+.stats { display:grid; grid-template-columns:repeat(4, 380px); gap:32px; margin-top:64px; }
+.stat { background:rgba(16,40,74,.92); border:1px solid var(--line); border-radius:24px; padding:40px 32px; text-align:left; }
+.stat .n { font-size:110px; font-weight:800; letter-spacing:-0.03em; line-height:1; color:var(--orange); }
+.stat:last-child .n { color:var(--green2); }
+.stat .l { margin-top:16px; font-size:28px; font-weight:600; color:#cfdcee; line-height:1.3; }
+.shield { width:210px; }
+.wordmark { font-size:124px; font-weight:800; letter-spacing:-0.035em; }
+.tag { font-size:40px; color:#cfdcee; font-weight:500; }
+.pill { display:inline-flex; gap:12px; align-items:center; font-size:26px; font-weight:600; padding:14px 30px; border-radius:999px; background:rgba(243,156,31,.12); border:1px solid rgba(243,156,31,.5); color:#ffd59a; }
+.formats { display:flex; gap:12px; flex-wrap:wrap; }
+.formats span { font-size:21px; font-weight:600; color:#c4d3e8; border:1px solid var(--line); border-radius:999px; padding:9px 20px; background:rgba(16,40,74,.8); }
+.secrow { display:flex; gap:44px; margin-top:70px; }
+.sec { width:420px; background:rgba(16,40,74,.92); border:1px solid var(--line); border-radius:24px; padding:44px 36px; text-align:left; }
+.sec .ic { width:92px; height:92px; border-radius:50%; background:var(--navy2); border:3px solid var(--orange); display:grid; place-items:center; font-size:44px; }
+.sec .t { margin-top:26px; font-size:36px; font-weight:800; }
+.sec .d { margin-top:12px; font-size:24px; color:var(--muted); line-height:1.4; }
+.probrow { display:flex; gap:60px; margin-top:20px; }
+.prob { width:700px; text-align:left; background:rgba(16,40,74,.9); border:1px solid var(--line); border-radius:26px; padding:46px 44px; }
+.prob .ic { font-size:62px; }
+.prob .t { margin-top:22px; font-size:46px; font-weight:800; line-height:1.15; }
+.bubble { position:absolute; background:#fff; color:#0B1F3A; font-size:28px; font-weight:600; padding:22px 30px; border-radius:22px 22px 6px 22px; box-shadow:0 20px 60px rgba(0,0,0,.5); }
+.words { display:flex; gap:44px; margin-top:44px; }
+.words span { font-size:64px; font-weight:800; letter-spacing:-0.02em; }
+.credit .by { font-size:34px; color:var(--muted); font-weight:600; letter-spacing:.2em; text-transform:uppercase; }
+.credit .name { font-size:150px; font-weight:800; letter-spacing:-0.03em; background:linear-gradient(90deg,#ffb547,#F39C1F 50%,#ffd08a); -webkit-background-clip:text; color:transparent; }
+.flash { position:absolute; inset:0; background:#fff; opacity:0; pointer-events:none; }
+.scan { position:absolute; left:0; right:0; height:3px; background:linear-gradient(90deg,transparent,var(--orange),transparent); opacity:0; }
+#prog { position:absolute; left:0; bottom:0; height:5px; background:var(--orange); }
+.lt { position:absolute; left:100px; bottom:70px; display:flex; align-items:center; gap:18px; opacity:0; }
+.lt img { width:46px; } .lt span { font-size:22px; color:#b9c8dc; font-weight:600; letter-spacing:.06em; }
+</style></head><body>
+<div id="stage"><div class="grid" id="grid"></div>
+
+<!-- 1 hook -->
+<div class="scene" id="s_hook"><div id="logs"></div><div class="veil"></div>
+  <div class="copy" style="width:1100px"><div class="kicker a" data-d="0.3">Right now</div>
+  <div class="big a" data-d="0.6">Every second, a network<br>is <span class="r">under attack.</span></div>
+  <div class="sub a" data-d="3.3">And every log file hides a story.</div></div></div>
+
+<!-- 2 problem -->
+<div class="scene center" id="s_prob"><div class="kicker a" data-d="0.2">The problem</div>
+  <div class="probrow" style="margin-top:40px">
+    <div class="prob a" data-d="0.5"><div class="ic">🔒</div><div class="t">Your evidence <span class="o">cannot leave</span> your network.</div></div>
+    <div class="prob a" data-d="3.1"><div class="ic">⏱️</div><div class="t">Your team <span class="o">cannot wait days</span> for answers.</div></div>
+  </div></div>
+
+<!-- 3 logo -->
+<div class="scene center" id="s_logo"><img class="shield a" data-d="0.3" src="logo.png">
+  <div class="kicker a" data-d="1.0" style="margin-top:34px">Introducing</div>
+  <div class="wordmark a" data-d="1.3">Guardian <span class="o">SOC</span></div>
+  <div class="tag a" data-d="3.0">The offline AI Security Operations Centre</div>
+  <div class="pill a" data-d="5.0" style="margin-top:34px">by Tech Guardians</div></div>
+
+<!-- 4 analysis -->
+<div class="scene" id="s_ana">
+  <div class="copy"><div class="kicker a" data-d="0.2">Log Analysis</div>
+  <div class="mid a" data-d="0.4">Drop any log.<br><span class="o">Get answers.</span></div>
+  <div class="formats a" data-d="1.6"><span>Windows EVTX</span><span>Firewall</span><span>VPN</span><span>Cloud</span><span>SIEM export</span><span>.zip</span></div>
+  <div class="chips"><div class="chip a" data-d="6.5"><b>1</b>Parse &amp; normalise</div><div class="chip a" data-d="7.3"><b>2</b>Correlate incidents</div><div class="chip gr a" data-d="8.3"><b>3</b>Map to MITRE ATT&amp;CK</div></div></div>
+  <div class="browser" id="b_ana" style="left:800px; top:130px; width:1040px;"><div class="bar"><i style="background:#ef4444"></i><i style="background:#F39C1F"></i><i style="background:#1E9E4F"></i><span>Guardian SOC · Log Analysis</span></div>
+  <div class="shot" style="height:776px"><img src="full_analyze2.jpg" data-kb="0,0,1.0 -> -260,-40,1.35"></div></div></div>
+
+<!-- 5 numbers -->
+<div class="scene center" id="s_nums"><div class="kicker a" data-d="0.2">Ready from day one</div>
+  <div class="stats">
+    <div class="stat a" data-d="0.4"><div class="n" data-count="91" data-cd="0.5">0</div><div class="l">detection rules</div></div>
+    <div class="stat a" data-d="1.8"><div class="n" data-count="66" data-cd="1.9">0</div><div class="l">threat hunt packs</div></div>
+    <div class="stat a" data-d="3.6"><div class="n" data-count="18" data-cd="3.7">0</div><div class="l">log families</div></div>
+    <div class="stat a" data-d="5.4"><div class="n">0</div><div class="l">internet needed</div></div>
+  </div></div>
+
+<!-- 6 hunt -->
+<div class="scene" id="s_hunt">
+  <div class="copy"><div class="kicker a" data-d="0.2">Threat Hunting</div>
+  <div class="mid a" data-d="0.4">Hunt your <span class="o">entire history.</span></div>
+  <div class="chips"><div class="chip a" data-d="1.6"><b>⌕</b>Simple query language</div><div class="chip a" data-d="2.4"><b>⚑</b>66 ATT&amp;CK hunt packs + Sigma</div><div class="chip gr a" data-d="3.4"><b>↻</b>Automatic IoC retro-hunt</div></div></div>
+  <div class="browser" style="left:800px; top:130px; width:1040px;"><div class="bar"><i style="background:#ef4444"></i><i style="background:#F39C1F"></i><i style="background:#1E9E4F"></i><span>Guardian SOC · Threat Hunting</span></div>
+  <div class="shot" style="height:776px"><img src="full_hunt.jpg" data-kb="0,0,1.0 -> -300,-60,1.4"></div></div></div>
+
+<!-- 7 attack map -->
+<div class="scene center" id="s_map"><div class="kicker a" data-d="0.2">Forensics</div>
+  <div class="mid a" data-d="0.4">See the attack <span class="o">as a picture.</span></div>
+  <div class="browser a" data-d="1.0" style="position:relative; margin-top:40px; width:1400px;"><div class="shot" style="height:700px"><img src="attackmap.png" data-kb="0,0,1.0 -> -40,-20,1.06"></div></div></div>
+
+<!-- 8 endpoint -->
+<div class="scene" id="s_ep">
+  <div class="copy"><div class="kicker a" data-d="0.2">Endpoint Activity</div>
+  <div class="mid a" data-d="0.4">One tool.<br><span class="o">Full picture.</span></div>
+  <div class="chips"><div class="chip a" data-d="1.8"><b>⬇</b>Installed, downloaded, run</div><div class="chip a" data-d="2.6"><b>⇄</b>Network, USB, persistence</div><div class="chip gr a" data-d="3.6"><b>!</b>Prioritised evidence report</div></div></div>
+  <div class="browser" style="left:800px; top:130px; width:1040px;"><div class="bar"><i style="background:#ef4444"></i><i style="background:#F39C1F"></i><i style="background:#1E9E4F"></i><span>Guardian SOC · Endpoint Activity</span></div>
+  <div class="shot" style="height:776px"><img src="full_activity.jpg" data-kb="0,0,1.0 -> -280,-120,1.35"></div></div></div>
+
+<!-- 9 case builder -->
+<div class="scene" id="s_case">
+  <div class="copy"><div class="kicker a" data-d="0.2">Case Builder &amp; Reports</div>
+  <div class="mid a" data-d="0.4">Your case study,<br><span class="o">written for you.</span></div>
+  <div class="chips"><div class="chip a" data-d="2.0"><b>✎</b>Handbook-format case study</div><div class="chip a" data-d="2.8"><b>⚑</b>CERT-In ready report</div><div class="chip gr a" data-d="4.0"><b>★</b>Branded with your logo</div></div></div>
+  <div class="browser" id="b_c1" style="left:800px; top:110px; width:980px;"><div class="bar"><i style="background:#ef4444"></i><i style="background:#F39C1F"></i><i style="background:#1E9E4F"></i><span>Guardian SOC · Case Builder</span></div>
+  <div class="shot" style="height:580px"><img src="full_builder.jpg" data-kb="0,0,1.0 -> -220,-60,1.3"></div></div>
+  <div class="browser" id="b_c2" style="left:900px; top:430px; width:940px;"><div class="bar"><i style="background:#ef4444"></i><i style="background:#F39C1F"></i><i style="background:#1E9E4F"></i><span>Guardian SOC · Reports</span></div>
+  <div class="shot" style="height:540px"><img src="full_report.jpg" data-kb="0,0,1.0 -> -200,-40,1.3"></div></div></div>
+
+<!-- 10 AI -->
+<div class="scene" id="s_ai">
+  <div class="copy"><div class="kicker a" data-d="0.2">AI Analyst</div>
+  <div class="mid a" data-d="0.4">A private AI,<br><span class="o">on your server.</span></div>
+  <div class="chips"><div class="chip a" data-d="3.2"><b>⌂</b>Runs locally: Ollama / LM Studio</div><div class="chip gr a" data-d="5.0"><b>✓</b>Answers from your own policies</div></div></div>
+  <div class="browser" style="left:800px; top:130px; width:1040px;"><div class="bar"><i style="background:#ef4444"></i><i style="background:#F39C1F"></i><i style="background:#1E9E4F"></i><span>Guardian SOC · AI Analyst</span></div>
+  <div class="shot" style="height:776px"><img src="full_chat.jpg" data-kb="0,0,1.0 -> -120,-40,1.15"></div></div>
+  <div class="bubble" id="bub" style="left:980px; top:640px; width:760px;"><span id="typed"></span></div></div>
+
+<!-- 11 security -->
+<div class="scene center" id="s_sec"><div class="kicker a" data-d="0.2">Security built in</div>
+  <div class="secrow">
+    <div class="sec a" data-d="0.4"><div class="ic">👤</div><div class="t">Role-based access</div><div class="d">Admin, analyst and viewer privileges</div></div>
+    <div class="sec a" data-d="1.8"><div class="ic">📋</div><div class="t">Full audit trail</div><div class="d">Every sign-in, upload and change recorded</div></div>
+    <div class="sec a" data-d="3.3"><div class="ic">#</div><div class="t">Chain of custody</div><div class="d">SHA-256 of every file, stored as received</div></div>
+  </div></div>
+
+<!-- 12 outro -->
+<div class="scene center" id="s_outro"><img class="shield a" data-d="0.2" src="logo.png" style="width:170px">
+  <div class="wordmark a" data-d="0.5" style="margin-top:24px">Guardian <span class="o">SOC</span></div>
+  <div class="words"><span class="a" data-d="1.6">Your data.</span><span class="a" data-d="2.4">Your network.</span><span class="o a" data-d="3.2">Your defence.</span></div></div>
+
+<!-- 13 credit -->
+<div class="scene center credit" id="s_credit"><div class="by a" data-d="0.2">Developed by</div>
+  <div class="name a" data-d="0.5">RJ Nehra</div>
+  <div style="display:flex; align-items:center; gap:22px; margin-top:44px" class="a" data-d="2.0"><img src="logo.png" style="width:70px"><div style="text-align:left"><div style="font-size:42px; font-weight:800">TECH GUARDIANS</div><div style="font-size:24px; color:var(--muted)">Cyber Security · Awareness · Digital Forensics</div></div></div>
+  <div class="sub a" data-d="3.2" style="margin-top:40px">Keep Learning and Keep Sharing  ·  <span class="o">techguardians.in</span></div></div>
+
+<div class="lt" id="lt"><img src="logo.png"><span>GUARDIAN SOC  ·  TECH GUARDIANS</span></div>
+<div class="scan" id="scan"></div><div class="flash" id="flash"></div><div id="prog"></div>
+</div>
+<script>
+const $ = (id) => document.getElementById(id);
+const clamp = (x) => Math.max(0, Math.min(1, x));
+const ease = (x) => 1 - Math.pow(1 - clamp(x), 3);
+const lerp = (a, b, x) => a + (b - a) * x;
+let SC = [], TOTAL = 0;
+function setTimeline(tl) { SC = tl.scenes; TOTAL = tl.total; window.TOTAL = TOTAL; }
+// log stream (synthetic sample lines only)
+const LOGL = [];
+const ev = ["4625 An account failed to log on", "4624 An account was successfully logged on", "DENY tcp 10.20.4.17:51234 -> 198.51.100.23:445", "sshd[2211]: Failed password for root from 203.0.113.50",
+  "GET /wp-login.php 401", "4688 A new process: powershell.exe -enc JABzAD0A...", "ALLOW udp 10.20.4.9 -> 10.0.0.53:53", "VPN login user=analyst02 src=192.0.2.44", "7045 A service was installed: svc_upd", "4720 A user account was created"];
+for (let i = 0; i < 60; i++) { const d = document.createElement("div"); const s = String(10 + (i % 50)).padStart(2, "0");
+  d.textContent = `2026-12-24 02:${s}:${String((i * 7) % 60).padStart(2, "0")}  WS-DEMO-${String(i % 9 + 1).padStart(2, "0")}  ${ev[(i * 3) % ev.length]}`; if (i % 9 === 5) d.className = "hit"; $("logs").appendChild(d); }
+const Q = "Which systems are compromised, and what should we do first?";
+function kb(img, p) { const m = img.dataset.kb.split("->").map((s) => s.trim().split(",").map(Number)); const e = ease(p * 0.9 + 0.05);
+  img.style.transform = `translate(${lerp(m[0][0], m[1][0], p)}px, ${lerp(m[0][1], m[1][1], p)}px) scale(${lerp(m[0][2], m[1][2], p)})`; }
+function seek(t) {
+  $("grid").style.transform = `translate(${-(t * 6) % 72}px, ${-(t * 4) % 72}px)`;
+  let flash = 0, scanY = -10, ltOn = 0;
+  for (const s of SC) {
+    const el = $("s_" + s.key), lt = t - s.start, len = s.end - s.start;
+    let op = 0; if (lt > -0.01 && lt < len) op = Math.min(clamp(lt / 0.45), clamp((len - lt) / 0.45));
+    if (s.key === "hook") op = Math.min(clamp(lt / 1.0), clamp((len - lt) / 0.45));
+    if (s.key === "credit") op = Math.min(clamp(lt / 0.45), clamp((len - lt) / 1.2));
+    el.style.opacity = op; if (op <= 0) continue;
+    const v = lt - s.vo; // time relative to voice start
+    el.querySelectorAll(".a").forEach((a) => { const p = ease((v - Number(a.dataset.d) * s.k) / 0.6); a.style.opacity = p; a.style.transform = `translateY(${(1 - p) * 34}px)`; });
+    el.querySelectorAll("img[data-kb]").forEach((img) => kb(img, clamp(lt / len)));
+    el.querySelectorAll(".browser").forEach((b) => { if (b.classList.contains("a")) return; const p = ease((lt - 0.3) / 0.9); b.style.opacity = p; b.style.transform = `translateX(${(1 - p) * 120}px)`; });
+    el.querySelectorAll("[data-count]").forEach((n) => { const p = ease((v - Number(n.dataset.cd) * s.k) / 1.2); n.textContent = Math.round(Number(n.dataset.count) * p); });
+    if (s.key === "hook") $("logs").style.transform = `translateY(${-lt * 46}px)`;
+    if (s.key === "ai") { const p = clamp((v - 0.8) / 2.4); $("typed").textContent = Q.slice(0, Math.round(Q.length * p)); $("bub").style.opacity = ease((v - 0.6) / 0.4); }
+    if (s.key === "logo" || s.key === "outro") { const fl = v - (s.key === "logo" ? 1.2 : 0.4) * s.k; if (fl > 0 && fl < 0.5) flash = Math.max(flash, 0.55 * (1 - fl / 0.5)); }
+    if (s.key === "hook") { scanY = ((lt * 380) % 1300) - 100; }
+    if (!["hook", "logo", "outro", "credit", "map"].includes(s.key)) ltOn = Math.max(ltOn, op);
+  }
+  $("flash").style.opacity = flash; $("scan").style.top = scanY + "px"; $("scan").style.opacity = scanY > 0 ? 0.7 : 0;
+  $("lt").style.opacity = ltOn * 0.9; $("prog").style.width = `${(t / TOTAL) * 100}%`;
+}
+window.seek = seek; window.setTimeline = setTimeline;
+</script></body></html>
