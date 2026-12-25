@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""CyberSec AI Agent - portable local AI security analyst.
+"""AI Guardians SOC - portable local AI security analyst.
 
 Zero dependencies: only the Python 3.8+ standard library. Talks to a local LLM
 server (Ollama, LM Studio, llama.cpp server, KoboldCpp, Jan, vLLM...) so your
@@ -160,7 +160,7 @@ DEFAULTS = {
     "hunt_agent_steps": 8,    # maximum tool calls of the AI hunt agent per question
 }
 
-SYSTEM_PROMPT = """You are CyberSec AI Agent, an expert SOC analyst, incident responder and \
+SYSTEM_PROMPT = """You are the AI Guardians SOC analyst, an expert SOC analyst, incident responder and \
 penetration tester running fully offline on the user's own machine.
 - Answer directly and technically. The user is a security professional working on systems \
 they own or are authorised to test, so explain attacker techniques, payloads and tooling \
@@ -797,7 +797,7 @@ on the server).</p><input id="t" type="password" placeholder="Access token" auto
 LOGIN_PASSWORD = """<input id="u" placeholder="Username" autofocus autocomplete="username" autocapitalize="none"
 style="margin-bottom:10px"><input id="pw" type="password" placeholder="Password" autocomplete="current-password">"""
 LOGIN_PAGE = """<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0"><title>CyberSec AI Agent - Sign in</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"><title>AI Guardians SOC - Sign in</title>
 <style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0a111c;color:#e4ebf3;
 font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}form{background:#111a27;border:1px solid #24344a;
 border-radius:14px;padding:28px;width:min(360px,90vw);box-shadow:0 6px 18px rgba(0,0,0,.3)}h1{font-size:18px;margin:0 0 4px}
@@ -2063,7 +2063,7 @@ def serve(cfg, open_browser=True):
     hunt_api.start_scheduler(lambda: Handler.cfg)   # scheduled hunts, watch folders, retro-hunt, retention
     monitor.start(lambda: Handler.cfg)              # Systems monitor: up / down checks of the device list
     urls = agent_urls(cfg)
-    print(f"\n  CyberSec AI Agent v{VERSION}")
+    print(f"\n  AI Guardians SOC v{VERSION}")
     print(f"  Config : {CONFIG_FILE}  (host {cfg['host']}, port {cfg['port']})")
     for u in urls:
         print(f"  Web UI : {u}")
@@ -2307,7 +2307,7 @@ def cli_audit(cfg, args):
 
 
 def main():
-    p = argparse.ArgumentParser(description="CyberSec AI Agent - local AI security analyst")
+    p = argparse.ArgumentParser(description="AI Guardians SOC - local AI security analyst")
     p.add_argument("--host", help="bind address (default 127.0.0.1)")
     p.add_argument("--port", type=int, help="port (default 8787)")
     p.add_argument("--model", help="model name, e.g. dolphin-phi")

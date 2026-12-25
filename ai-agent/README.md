@@ -1,4 +1,4 @@
-# 🛡️ CyberSec AI Agent — offline SIEM log analysis platform
+# 🛡️ AI Guardians SOC — offline SIEM log analysis platform
 
 A **portable, offline cybersecurity analysis platform** with a professional web UI. Upload log
 exports from your SIEM (CSV, JSON, JSON Lines, Windows Event XML, syslog, CEF/LEEF, firewall, VPN,
@@ -122,6 +122,16 @@ or `pip install reportlab`. Everything else works without it.
 
 Step-by-step for Windows (and Ubuntu) with Ollama or LM Studio, first-time setup, branding, moving data and LAN
 access: **[docs/INSTALL-NEW-MACHINE.md](docs/INSTALL-NEW-MACHINE.md)**.
+
+### Detection content
+
+Every built-in rule, hunt pack and log family, generated from the code: 49 signature rules, 42 behaviour and
+correlation rules (91 in total), 66 MITRE ATT&CK hunt packs and 18 log source families:
+**[docs/DETECTION-CONTENT.md](docs/DETECTION-CONTENT.md)**.
+
+### Sales deck and introduction video
+
+[docs/AI-Guardians-SOC-Sales-Deck.pptx](docs/AI-Guardians-SOC-Sales-Deck.pptx) is a tab-by-tab sales presentation that ends with an appendix of the detection content. [docs/promo/AI-Guardians-SOC-Intro.mp4](docs/promo/AI-Guardians-SOC-Intro.mp4) is a 3-minute introduction with a voice-over. Both were designed and developed by RJ Nehra and the Tech Guardians team.
 
 ### Attack map picture
 

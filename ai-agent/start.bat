@@ -1,5 +1,5 @@
 @echo off
-REM CyberSec AI Agent launcher (Windows)
+REM AI Guardians SOC launcher (Windows)
 cd /d "%~dp0"
 if "%AGENT_MODEL%"=="" set AGENT_MODEL=dolphin-phi
 

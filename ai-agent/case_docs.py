@@ -25,7 +25,7 @@ def _theme(brand=None):
         import branding
         return branding.html_theme(brand or None)
     except Exception:  # noqa: BLE001
-        return {"org": "Tech Guardians", "app": "CyberSec AI Agent", "subtitle": "Security Operations & Incident Response",
+        return {"org": "Tech Guardians", "app": "AI Guardians SOC", "subtitle": "Security Operations & Incident Response",
                 "logo": "", "primary": "#123E6B", "secondary": "#EEF3F9", "accent": "#1E9E4F", "highlight": "#F59E1E",
                 "footer": "", "header": "", "notice": "", "contact": "", "address": "", "classification": "CONFIDENTIAL",
                 "analyst": "", "version": "1.0"}

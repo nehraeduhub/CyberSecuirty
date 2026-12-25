@@ -10,7 +10,7 @@ const mode = process.argv[2] || 'video';
   await p.goto('file://' + D + 'intro.html'); await p.waitForLoadState('networkidle');
   await p.evaluate((x) => setTimeline(x), tl);
   if (mode === 'stills') {
-    for (const s of tl.scenes) { const t = Math.min(s.end - 0.6, s.voAt + 6.5); await p.evaluate((t) => seek(t), t); await p.screenshot({ path: D + 'still_' + s.key + '.jpg', type: 'jpeg', quality: 70 }); }
+    for (const s of tl.scenes) { const t = s.end - 0.75; await p.evaluate((t) => seek(t), t); await p.screenshot({ path: D + 'still_' + s.key + '.jpg', type: 'jpeg', quality: 70 }); }
     await b.close(); return;
   }
   const FPS = 30, n = Math.round(tl.total * FPS);

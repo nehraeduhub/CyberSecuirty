@@ -29,7 +29,7 @@ RISKY_PORTS = {
     139: ("NetBIOS/SMB", "high"), 445: ("SMB", "high"), 512: ("rexec", "critical"), 513: ("rlogin", "critical"),
     2375: ("Docker API (no TLS)", "critical"), 3306: ("MySQL", "high"), 3389: ("RDP", "high"),
     5432: ("PostgreSQL", "high"), 5900: ("VNC", "high"), 6379: ("Redis", "critical"),
-    8787: ("CyberSec AI Agent", "medium"), 9200: ("Elasticsearch", "high"), 11211: ("Memcached", "high"),
+    8787: ("AI Guardians SOC", "medium"), 9200: ("Elasticsearch", "high"), 11211: ("Memcached", "high"),
     11434: ("Ollama API", "high"), 27017: ("MongoDB", "critical"),
 }
 SUSPICIOUS_REMOTE_PORTS = {4444: "Metasploit default", 1337: "common backdoor", 3333: "mining pool",

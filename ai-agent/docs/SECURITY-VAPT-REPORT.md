@@ -1,4 +1,4 @@
-# Security assessment (VAPT) — CyberSec AI Agent
+# Security assessment (VAPT) — AI Guardians SOC
 
 **Scope:** the agent itself: the web server and API, the web UI and Live window, log parsers and the detection engine,
 file storage, threat-intelligence client, live SIEM receiver (HTTP and syslog), HTTPS setup and the CLI.

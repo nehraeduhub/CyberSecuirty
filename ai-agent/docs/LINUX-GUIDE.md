@@ -1,6 +1,6 @@
 # Linux Guide: 64 GB RAM, no GPU, 1 TB HDD
 
-This guide sets up CyberSec AI Agent for the fastest possible answers on a CPU-only Linux
+This guide sets up AI Guardians SOC for the fastest possible answers on a CPU-only Linux
 machine with 64 GB RAM and a hard disk (HDD). It covers Ubuntu/Debian; Fedora/RHEL notes are
 included where they differ.
 

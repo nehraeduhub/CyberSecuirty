@@ -226,7 +226,7 @@ def theme_from_branding(b=None):
     return {"org": b.get("organisation_name") or "Tech Guardians",
             "subtitle": b.get("report_subtitle") or "Security Operations & Incident Response",
             "classification": (b.get("classification") or "CONFIDENTIAL").upper(),
-            "footer": b.get("footer_text") or "", "app": b.get("application_name") or "CyberSec AI Agent",
+            "footer": b.get("footer_text") or "", "app": b.get("application_name") or "AI Guardians SOC",
             "analyst": b.get("analyst_name") or "", "notice": b.get("confidentiality_notice") or "",
             "primary": _hex(b.get("primary_colour"), "123E6B"), "accent": _hex(b.get("accent_colour"), "1E9E4F"),
             "highlight": _hex(b.get("highlight_colour"), "F59E1E"), "light": _hex(b.get("secondary_colour"), "EEF3F9"),

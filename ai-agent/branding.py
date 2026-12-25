@@ -19,7 +19,7 @@ LOGO_DIR = config_store.ROOT / "assets" / "branding"
 MAX_LOGO_BYTES = 2 * 1024 * 1024
 MIN_DIM, MAX_DIM = 16, 4096
 DEFAULTS = {
-    "application_name": "CyberSec AI Agent",
+    "application_name": "AI Guardians SOC",
     "organisation_name": "Tech Guardians",
     "logo_path": "",                      # empty = built-in Tech Guardians shield
     "report_title": "Security Incident Analysis Report",

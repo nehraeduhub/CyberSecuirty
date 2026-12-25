@@ -4,7 +4,7 @@ import wave
 
 import numpy as np
 
-D = "/tmp/claude-0/s/269850736061/scratchpad/video/"
+D = "/tmp/claude-0/s/269850736061/scratchpad/video3/"
 tl = json.load(open(D + "timeline.json"))
 SC = {s["key"]: s for s in tl["scenes"]}
 SR = 48000
@@ -97,7 +97,7 @@ while x < stop:
     b += 1
 
 # arpeggio after numbers scene for energy
-arp_s, arp_e = SC["nums"]["start"], SC["sec"]["end"]
+arp_s, arp_e = SC["rules"]["start"], SC["sec"]["end"]
 x, i = arp_s, 0
 while x < arp_e:
     root, ch = PROG[int((x - 0) / BAR) % 4]
