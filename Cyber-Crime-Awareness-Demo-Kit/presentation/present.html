@@ -146,6 +146,17 @@
   .ov .hint{position:absolute;bottom:0;left:0;right:0;background:#0b131f;color:var(--muted);font-size:.8rem;padding:8px 14px;border-top:1px solid var(--line);text-align:center}
   .hide{display:none !important}
   @media (max-width:800px){.app{grid-template-columns:1fr}.rail{display:none}}
+  /* ---- Presenter (admin-only) view ---- */
+  .nextbox{background:#0c1622;border:1px dashed #2a4258}
+  .nextbox .hd{color:#9fb3c8;font-weight:800;letter-spacing:.06em;font-size:.8rem;text-transform:uppercase;margin-bottom:6px}
+  .nxtbody{color:#cfe0f0;font-size:1rem;line-height:1.45}
+  body.presenter-mode .say{cursor:default}
+  body.presenter-mode .say .saybody{display:block}
+  body.presenter-mode .rail{display:none}
+  body.presenter-mode .app{grid-template-columns:1fr}
+  body.presenter-mode .slidewrap{padding-top:2.6rem}
+  .pbanner{position:fixed;top:0;left:0;right:0;z-index:50;background:#2a1a0a;color:#ffcf90;
+    font-weight:800;text-align:center;padding:7px 10px;font-size:.84rem;border-bottom:1px solid #5a4322}
 </style>
 </head>
 <body>
@@ -154,7 +165,7 @@
     <div class="brand"><img src="../assets/tech-guardians-logo-small.png" alt="TG"><b>TECH GUARDIANS</b></div>
     <div class="tp" id="topicname">Topic</div>
     <div id="steps"></div>
-    <div class="foot">Think Like a Hacker — Protect Like a Defender<br><br>← → arrows · S = script</div>
+    <div class="foot">Think Like a Hacker — Protect Like a Defender<br><br>← → arrows · P = Presenter View</div>
   </aside>
   <main class="main">
     <div class="top"><div id="pbar"></div></div>
@@ -182,9 +193,30 @@
 (function(){
   var qs=new URLSearchParams(location.search);
   var SEQ=(qs.get("seq")||"").split(",").map(function(x){return x.trim();}).filter(Boolean);
-  var i=0,T,curIdx=0,showScript=false;
+  var ROLE=(qs.get("role")==="presenter")?"presenter":"screen"; // screen = projected (NO script); presenter = admin-only script
+  var i=0,T,curIdx=0,showScript=(ROLE==="presenter");
   var startTopic=qs.get("topic")||(SEQ.length?SEQ[0]:"people-exposure");
   if(SEQ.length){var ix=SEQ.indexOf(startTopic);curIdx=ix>=0?ix:0;startTopic=SEQ[curIdx];}
+  // cross-window sync (projected screen <-> presenter laptop view)
+  var CH=null, muted=false;
+  try{ CH=new BroadcastChannel("tg_present"); }catch(e){}
+  function broadcast(){ if(CH&&!muted){ try{ CH.postMessage({from:ROLE,topic:(T&&T.id)||startTopic,i:i,seq:SEQ.join(","),curIdx:curIdx}); }catch(e){} } }
+  if(CH) CH.onmessage=function(ev){
+    var m=ev.data||{}; if(m.from===ROLE) return;             // ignore our own role echoes
+    muted=true;
+    function done(){ muted=false; }
+    if(T && m.topic===T.id){ i=Math.max(0,Math.min(T.slides.length-1,m.i)); if(SEQ.length) curIdx=(m.curIdx||0); render(); done(); }
+    else { // different deck → load it then position
+      if(SEQ.length) curIdx=(m.curIdx||0);
+      loadTopic(m.topic,function(){ buildSteps(); i=m.i||0; render(); done(); });
+    }
+  };
+  if(ROLE==="presenter"){
+    document.body.classList.add("presenter-mode");
+    var pb=document.createElement("div"); pb.className="pbanner";
+    pb.textContent="🎤 PRESENTER VIEW — yeh script sirf aap ko dikh raha hai (audience/projector pe nahi). Prev/Next yahin se chalayein.";
+    document.body.appendChild(pb);
+  }
 
   function loadTopic(id,cb){
     var s=document.createElement("script");
@@ -242,13 +274,14 @@
       html+='<div class="box show"><div class="hd">👁 What the audience sees</div><ul class="bul" style="margin:0">'+
             sl.show.map(function(x){return '<li>'+x+'</li>';}).join("")+'</ul></div>';
     }
-    if(sl.say){
+    // SCRIPT: shown ONLY in presenter (admin) mode — never on the projected screen
+    if(ROLE==="presenter" && sl.say){
       var says=Array.isArray(sl.say)?sl.say:[sl.say];
       var body=says.map(function(p){
         if(p&&typeof p==="object") return '<p><span class="hi">'+p.hi+'</span>'+(p.en?'<br><span class="en">'+p.en+'</span>':'')+'</p>';
         return '<p>'+p+'</p>';
       }).join("");
-      html+='<div class="box say"><div class="hd">🎤 Say to the audience (Hinglish) <span class="tap">tap to reveal ▸</span><span class="chev">▸</span></div><div class="saybody">'+body+'</div></div>';
+      html+='<div class="box say open"><div class="hd">🎤 Say to the audience (Hinglish) — admin only</div><div class="saybody">'+body+'</div></div>';
     }
     if(sl.kali && sl.kali.length){
       html+='<div class="box kali"><div class="hd">🐧 Kali — do this (optional live demo)</div>'+
@@ -258,6 +291,14 @@
     var acts=sl.actions||sl.live;
     if(acts && acts.length){
       html+='<div class="acts">'+acts.map(actCard).join("")+'</div>';
+    }
+    // presenter: preview of the NEXT slide's script
+    if(ROLE==="presenter"){
+      var nx=T.slides[i+1];
+      var nxt = nx ? ('<b>'+esc(nx.title.replace(/<[^>]+>/g,''))+'</b> — '+
+        (nx.say?((Array.isArray(nx.say)?nx.say:[nx.say]).map(function(p){return (p&&typeof p==="object")?p.hi:p;}).join(" ")):'')) :
+        (SEQ.length&&curIdx<SEQ.length-1 ? '<b>Next deck ▶▶</b>' : '<b>End of deck</b>');
+      html+='<div class="box nextbox"><div class="hd">▸ NEXT slide</div><div class="nxtbody">'+nxt+'</div></div>';
     }
     box.innerHTML=html;
     box.querySelectorAll(".act").forEach(function(a){
@@ -288,6 +329,7 @@
     document.querySelector(".slidewrap").scrollTop=0;
     var u="?"+(SEQ.length?"seq="+SEQ.join(",")+"&":"")+"topic="+T.id+"&s="+i;
     history.replaceState(null,"",u);
+    broadcast();
   }
   function applyScript(){document.querySelectorAll(".say").forEach(function(el){el.classList.toggle("open",showScript);});}
   function go(n){i=Math.max(0,Math.min(T.slides.length-1,n));render();}
@@ -295,11 +337,20 @@
   function prev(){ if(i>0) go(i-1); else if(SEQ.length&&curIdx>0) loadDeck(curIdx-1,'last'); }
   document.getElementById("prev").onclick=prev;
   document.getElementById("next").onclick=next;
-  document.getElementById("scriptbtn").onclick=function(){showScript=!showScript;this.textContent=showScript?"🎤 Hide scripts":"🎤 Reveal scripts";applyScript();};
+  var sbtn=document.getElementById("scriptbtn");
+  if(ROLE==="presenter"){ sbtn.textContent="🎤 PRESENTER — admin only"; sbtn.style.cursor="default"; }
+  else {
+    sbtn.textContent="🎤 Open Presenter View";
+    sbtn.onclick=function(){
+      var base="present.html?"+(SEQ.length?"seq="+SEQ.join(",")+"&":"")+"topic="+((T&&T.id)||startTopic)+"&s="+i+"&role=presenter";
+      window.open(base,"tg_presenter","width=1100,height=820");
+      broadcast(); // sync the fresh presenter window to our position
+    };
+  }
   document.addEventListener("keydown",function(e){
     if(document.getElementById("ov").classList.contains("show")){if(e.key==="Escape")closeLive();return;}
     if(e.key==="ArrowRight"||e.key===" "){next();} if(e.key==="ArrowLeft"){prev();}
-    if(e.key==="s"||e.key==="S"){document.getElementById("scriptbtn").click();}
+    if((e.key==="p"||e.key==="P")&&ROLE!=="presenter"){document.getElementById("scriptbtn").click();}
   });
   function openLive(url,internal){
     var ov=document.getElementById("ov");

@@ -257,5 +257,47 @@
 "name": "AI Voice Clone Scam",
 "group": "Advanced / AI",
 "tagline": "A familiar voice, crying for money."
+},
+{
+"id": "call-forwarding",
+"number": "CFWD",
+"name": "Call-Forwarding / *401# Scam",
+"group": "Device & network",
+"tagline": "One *401# dial, and your calls & OTPs go to the scammer."
+},
+{
+"id": "olx-marketplace",
+"number": "OLX",
+"name": "OLX / Marketplace Scam",
+"group": "Financial / money scams",
+"tagline": "The 'Army man' buyer who pays you... by taking your money."
+},
+{
+"id": "business-email-compromise",
+"number": "BEC",
+"name": "Business Email Compromise (CEO Fraud)",
+"group": "Social engineering & accounts",
+"tagline": "A one-line email from the 'boss' that moves lakhs to a scammer."
+},
+{
+"id": "wrong-upi-return",
+"number": "WUPI",
+"name": "'Wrong UPI Transfer' Return Scam",
+"group": "Financial / money scams",
+"tagline": "'Sorry, I sent money to you by mistake — please return it.'"
+},
+{
+"id": "fake-ticket-agent",
+"number": "TKT",
+"name": "Fake Ticket / Travel Agent Scam",
+"group": "Financial / money scams",
+"tagline": "Cheap tickets, Tatkal 'confirmed' — then no ticket, no refund."
+},
+{
+"id": "gaming-scam",
+"number": "GAME",
+"name": "Gaming / In-Game Currency Scam",
+"group": "Social engineering & accounts",
+"tagline": "'Free diamonds / UC' — kids hand over OTPs and parents' UPI."
 }
 ]
