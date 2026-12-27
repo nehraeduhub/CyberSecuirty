@@ -5,47 +5,51 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Tech Guardians — Secure Access</title>
 <link rel="icon" type="image/png" href="../assets/favicon.png" />
+<link rel="stylesheet" href="../assets/tg-theme.css" />
 <style>
-  :root{--bg:#0a0e14;--panel:#111823;--line:#1e2a3a;--txt:#e6edf3;--muted:#8aa0b6;
-    --accent:#2ba24c;--accent2:#3aa0ff;--orange:#f2971c;--danger:#ff5c7a;--navy:#103f6e}
+  :root{--navy:#0d2a4a;--orange:#f2971c;--green:#2ba24c;--blue:#3aa0ff;--ink:#13202c;--muted:#5b6b7b;--line:#e3e8ee;--danger:#c62839}
   *{box-sizing:border-box}
-  body{margin:0;font-family:"Segoe UI",system-ui,Arial,sans-serif;color:var(--txt);
-    background:radial-gradient(1000px 500px at 50% -10%,#10324a 0,var(--bg) 60%);
-    min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
-  .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;
-    padding:30px 28px;max-width:420px;width:100%;text-align:center;
-    box-shadow:0 20px 60px rgba(0,0,0,.5)}
-  img.logo{height:120px;width:auto;margin-bottom:10px}
-  h1{font-size:1.25rem;margin:6px 0 2px}
-  .sub{color:var(--muted);font-size:.85rem;margin-bottom:18px}
-  .lock{font-size:.8rem;color:var(--accent);margin-bottom:16px}
+  body{margin:0;font-family:"Segoe UI",system-ui,Arial,sans-serif;color:var(--ink);
+    background:#eef2f7;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;
+    max-width:430px;width:100%;text-align:center;box-shadow:0 18px 50px rgba(16,46,86,.14)}
+  .accent{height:5px;background:linear-gradient(90deg,var(--orange) 0,var(--orange) 50%,var(--green) 50%,var(--green) 100%)}
+  .inner{padding:30px 28px}
+  img.logo{height:118px;width:auto;margin-bottom:8px}
+  h1{font-size:1.3rem;margin:6px 0 2px;color:var(--navy)}
+  .sub{color:var(--muted);font-size:.86rem;margin-bottom:16px}
+  .lock{display:inline-block;font-size:.78rem;color:#1f7a3a;background:#eafaef;border:1px solid #bfe6cb;
+    border-radius:20px;padding:5px 14px;margin-bottom:18px;font-weight:700}
   input{width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:10px;
-    background:#0d141d;color:var(--txt);font-size:1rem;outline:none;text-align:center}
-  input:focus{border-color:var(--accent2);box-shadow:0 0 0 3px rgba(58,160,255,.15)}
+    background:#f7f9fc;color:var(--ink);font-size:1rem;outline:none;text-align:center}
+  input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(58,160,255,.15);background:#fff}
   button{width:100%;margin-top:14px;padding:13px;border:0;border-radius:10px;
     background:var(--navy);color:#fff;font-size:1.02rem;font-weight:700;cursor:pointer}
-  button:hover{background:#17568f}
-  .msg{min-height:20px;margin-top:12px;font-size:.86rem;color:var(--danger)}
-  .foot{margin-top:18px;font-size:.72rem;color:var(--muted);line-height:1.5}
-  .brand{color:var(--orange);font-weight:700}
+  button:hover{background:#103f6e}
+  .msg{min-height:20px;margin-top:12px;font-size:.86rem;color:var(--danger);font-weight:600}
+  .foot{margin-top:18px;font-size:.74rem;color:var(--muted);line-height:1.5}
+  .brand{color:var(--orange);font-weight:800}
 </style>
 </head>
 <body>
   <div class="card">
-    <img class="logo" src="../assets/tech-guardians-logo-small.png" alt="Tech Guardians" />
-    <h1>Secure Access</h1>
-    <div class="sub">Cyber Crime Awareness Live Demo Kit</div>
-    <div class="lock">🔒 Authorised presenters only</div>
+    <div class="accent"></div>
+    <div class="inner">
+      <img class="logo" src="../assets/tech-guardians-logo-small.png" alt="Tech Guardians" />
+      <h1>Secure Access</h1>
+      <div class="sub">Cyber Security · Awareness · Digital Forensics</div>
+      <div class="lock">🔒 Authorised presenters only</div>
 
-    <form id="f" autocomplete="off">
-      <input id="pw" type="password" placeholder="Enter access passphrase" autofocus />
-      <button type="submit">Unlock Dashboard</button>
-    </form>
-    <div class="msg" id="msg"></div>
+      <form id="f" autocomplete="off">
+        <input id="pw" type="password" placeholder="Enter access passphrase" autofocus />
+        <button type="submit">Unlock Portal</button>
+      </form>
+      <div class="msg" id="msg"></div>
 
-    <div class="foot">
-      Presented by <span class="brand">Tech Guardians</span> · Rj Nehra (Master in Cyber Security)<br/>
-      “Think Like a Hacker — Protect Like a Defender.”
+      <div class="foot">
+        Presented by <span class="brand">Tech Guardians</span> · Rj Nehra (Master in Cyber Security)<br/>
+        “Think Like a Hacker — Protect Like a Defender.”
+      </div>
     </div>
   </div>
 

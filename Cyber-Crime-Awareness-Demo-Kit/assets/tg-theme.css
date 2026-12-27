@@ -1,0 +1,68 @@
+/* Tech Guardians — Light Portal Theme (matches techguardians.in)
+   Linked AFTER each page's inline <style> to flip the dark UI to a clean,
+   professional light look: white background, navy headings, orange+green accents,
+   white cards with soft shadows. (The live decks/present.html stay dark for the
+   projector; this file is linked only on the portal chrome pages.) */
+:root{
+  --bg:#eef2f7!important; --panel:#ffffff!important; --panel2:#f5f8fc!important;
+  --line:#e3e8ee!important; --txt:#13202c!important; --muted:#5b6b7b!important;
+  --navy:#0d2a4a!important; --orange:#f2971c!important; --green:#2ba24c!important;
+  --accent:#2ba24c!important; --accent2:#3aa0ff!important; --blue:#3aa0ff!important;
+  --warn:#b9700e!important; --danger:#c62839!important; --chip:#eef3f8!important; --red:#c62839!important;
+}
+body{ background:#eef2f7!important; color:#13202c!important; }
+
+/* top-of-page chrome → white with a hairline + logo-tab area */
+header,.rail,.top,.bar,.topbar,footer{ background:#ffffff!important; }
+header,footer{ border-color:#e3e8ee!important; }
+header .sub,.rail .tp,.rail .foot,.crumbs,.crumbs a,footer,.meta,.legend,.mh,.sect .hint{ color:#5b6b7b!important; }
+header h1,.rail .brand b,.section-title{ color:#0d2a4a!important; }
+
+/* cards & panels */
+a.card,.card,.lesson,.stat,.how,.mod,.labcard,.cards3 .c,.story,.act,.selfcheck,.stepinfo{
+  background:#ffffff!important; border-color:#e3e8ee!important; }
+a.card:hover,.act:hover{ box-shadow:0 10px 26px rgba(16,46,86,.12)!important; }
+.card .d,.card .lmeta .d,.act .note,.lead,p,.bul li,.stat .lbl,.stat .sub{ color:#1f2d3a!important; }
+.card .t,.card .lmeta .t,.sect h2,.kicker,.lmeta .t{ }   /* keep their accent colors */
+.kicker,.toolcat{ color:#2ba24c!important; }
+
+/* inputs / search */
+input,.searchbar input,.selfcheck input{ background:#f7f9fc!important; color:#13202c!important; border-color:#e3e8ee!important; }
+input:focus{ background:#ffffff!important; }
+
+/* progress bars / rails */
+.prog .bar,.top,.steps{ background:#e7edf4!important; }
+.step{ color:#5b6b7b!important; }
+
+/* tags / badges → light tints */
+.badge,.tag,.pill{ }
+.tag.kali{ background:#eafaef!important; color:#1f7a3a!important; border-color:#bfe6cb!important; }
+.tag.net,.tag.on{ background:#eaf3fd!important; color:#1763a6!important; border-color:#bcdcf6!important; }
+.tag.aw,.tag.off{ background:#fff4e6!important; color:#b9700e!important; border-color:#f3d6ad!important; }
+.badge{ background:#eafaef!important; color:#1f7a3a!important; border-color:#bfe6cb!important; }
+.pill.r{ background:#fdeef0!important; color:#9a2230!important; border-color:#f3c2c9!important; }
+
+/* buttons that were navy stay navy; gradient CTA buttons keep their gradient */
+a.dash,header a.btn{ background:#0d2a4a!important; color:#fff!important; }
+
+/* ---- Markdown viewer (view.html .doc) → dark text on white ---- */
+.doc,.doc p,.doc li,.doc td,.doc th{ color:#1f2d3a!important; }
+.doc h1{ color:#0d2a4a!important; border-bottom-color:#2ba24c!important; }
+.doc h2{ color:#15713a!important; } .doc h3{ color:#1763a6!important; }
+.doc a{ color:#1763a6!important; }
+.doc code{ background:#eef2f7!important; border-color:#dde5ee!important; color:#0d2a4a!important; }
+.doc pre{ background:#0d2136!important; border-color:#1b3350!important; }  /* code block stays dark for contrast */
+.doc pre code{ background:none!important; color:#d7e7ff!important; }
+.doc blockquote{ background:#fff6ea!important; color:#8a5412!important; border-left-color:#f2971c!important; }
+.doc table th{ background:#0d2a4a!important; color:#fff!important; }
+.doc tr:nth-child(even) td{ background:#f5f8fc!important; }
+.doc hr{ border-top-color:#e3e8ee!important; }
+.list a{ background:#ffffff!important; border-color:#e3e8ee!important; color:#13202c!important; }
+
+/* dashboard safety / legend strips → light */
+.safety{ background:#fff7ea!important; border-color:#f3d6ad!important; color:#8a5412!important; }
+.safety b{ color:#b9700e!important; }
+.err{ background:#fdeef0!important; border-color:#f3c2c9!important; color:#9a2230!important; }
+
+/* a thin brand accent under the main header (like the website) */
+header{ box-shadow:0 2px 0 0 #f2971c, 0 3px 0 0 rgba(43,162,76,.0); }
