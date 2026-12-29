@@ -1,7 +1,10 @@
 # Fresh install on a new machine (with the local AI)
 
-This sets up the portal and a local AI on a new computer. The analysis, reports and hunting run **offline** on the
-rules engine. The AI is optional: it powers 🤖 AI review, AI Analyst and AI answers, and it also runs on this machine.
+This sets up AI Guardians SOC from the start on a new computer: the portal, the local AI and the Vulnerability
+Assessment (VA / VAPT) tools. The analysis, reports and hunting run **offline** on the rules engine. The AI is optional:
+it powers 🤖 AI review, AI Analyst and AI answers, and it also runs on this machine.
+
+**Order:** 1 check the machine → 2 software → 3 AI → 4 VAPT tools (optional) → 5 start → 6 first-time setup → 7 check.
 
 Allow about 30 minutes. Most of it is the one-time model download.
 
@@ -35,6 +38,10 @@ Internet is needed **only during the install** (Python packages and the model). 
    ```
 5. **OCR for scanned PDFs and photos (optional).** Install Tesseract OCR for Windows (the UB Mannheim build) and tick
    *Hindi* under "Additional language data". Add `C:\Program Files\Tesseract-OCR` to PATH. Restart the portal afterwards.
+6. **Vulnerability Assessment tools (optional).** The VA tab works without them (built-in checks, port scan, DNS, PT
+   probes, Config Audit). On Windows, install **Nmap** from nmap.org (keep *Add to PATH* and *Npcap* ticked) for service
+   detection. `python -m pip install dnspython` is optional (a built-in DNS client is used otherwise). The other Kali
+   tools (nikto, nuclei, sqlmap…) are Linux tools: for the full kit, run the portal on Ubuntu / Kali (section 8).
 
 ## 3. Windows: install the AI platform (pick one)
 
@@ -89,7 +96,21 @@ drop-down there.
    suspicious or malicious.
 4. **Downloads.** Under **Users & access → File downloads**, the default is *Off*. Administrators can still download the
    reports the portal generates (PDF, attack-map PNG, case study and so on).
-5. **Check the AI.** Open **Log Analysis**, run a sample (for example *auth.log*), then press **🤖 AI review**.
+5. **Vulnerability Assessment.** Analysts and administrators have the **vapt** privilege; viewers can only read the
+   results. Under **Settings**, *Vulnerability Assessment may scan public targets* is on by default. Switch it off if
+   only machines on your LAN may be scanned. Open **Vulnerability Assessment → Kit Readiness** to see which tools were found.
+6. **Check the AI.** Open **Log Analysis**, run a sample (for example *auth.log*), then press **🤖 AI review**.
+
+### Check that everything works
+
+| Check | Expected |
+|---|---|
+| Sidebar bottom | **AI online · ollama** (or openai) |
+| Log Analysis → sample *auth.log* | findings appear; **🤖 AI review** answers |
+| Reports → PDF | a PDF with your logo (needs reportlab) |
+| Vulnerability Assessment → Config Audit → paste a router config, tick authorisation | a report with findings in seconds |
+| Vulnerability Assessment → Web / Network Scan → a test server on your LAN, tick authorisation | progress log, then the report and **View PDF** |
+| Vulnerability Assessment → Kit Readiness | the tools you installed are green |
 
 ## 6. Moving your data from the old machine (optional)
 
@@ -97,7 +118,7 @@ Stop the portal on both machines, then copy these from the old `ai-agent` folder
 
 | Copy | What it holds |
 |---|---|
-| `data\` | History, cases, Case Builder builds, Endpoint Activity collections, hunting store, Knowledge Library uploads and packs, users, audit log |
+| `data\` | History, VA / VAPT assessments (`data\vapt`), cases, Case Builder builds, Endpoint Activity collections, hunting store, Knowledge Library uploads and packs, users, audit log |
 | `config.json` | Server settings (AI, port, downloads) |
 | `config\branding.json`, `config\trusted_assets.json`, the logo in `assets\branding\` | Branding and Trusted Networks |
 
@@ -123,6 +144,8 @@ cd CyberSecuirty/ai-agent
 sudo ./scripts/install-tools.sh            # ReportLab, Pillow, PyYAML, Tesseract OCR (eng+hin), Poppler
 curl -fsSL https://ollama.com/install.sh | sh
 ollama pull dolphin3
+sudo ./vapt/install-vapt-kit.sh            # optional: VAPT kit (nmap, nikto, nuclei, sqlmap, ffuf, gobuster…)
+                                           # add --full for OpenVAS/GVM and MobSF (heavy)
 ./start.sh
 ```
 
@@ -148,4 +171,7 @@ touched by an update.
 | AI answers are very slow | Use a smaller model (`qwen2.5:3b`), or a machine with an NVIDIA GPU |
 | "PDF reports need reportlab" | `python -m pip install reportlab`, then restart |
 | Port 8787 is in use | Set `"port": 8788` in `config.json` |
+| VA: "… is on the internet. Offline mode allows only …" | An administrator switches on *Vulnerability Assessment may scan public targets* in Settings, or scan a LAN target |
+| VA: "… does not resolve from this machine" | Check the host name / DNS on the portal server, or enter the IP address |
+| VA: Kit Readiness shows tools missing | Optional. On Ubuntu / Kali run `sudo ./vapt/install-vapt-kit.sh`, then restart the portal |
 | Scanned PDFs show no text | Install Tesseract (step 2.5) and restart. The Case Builder shows "OCR: Tesseract" when it is found |
