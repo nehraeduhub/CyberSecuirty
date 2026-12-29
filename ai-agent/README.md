@@ -586,9 +586,9 @@ API routes:
   then on everyone signs in with their own user name and password (at least 10 characters); the access token and the
   old single login stop working. An existing single login (`username` / `password_hash` in the config) is moved into
   the user store automatically as an administrator.
-* **Roles.** **Administrator** (everything), **Analyst** (view, analyse, library, monitor, RDP / SSH) and **Viewer**
-  (read only). Tick extra privileges or remove some per user: `view`, `analyse`, `library`, `monitor`, `remote`,
-  `download`. `evidence` and `admin` belong to administrators only.
+* **Roles.** **Administrator** (everything), **Analyst** (view, analyse, library, monitor, RDP / SSH, vulnerability
+  assessment) and **Viewer** (read only). Tick extra privileges or remove some per user: `view`, `analyse`, `library`,
+  `monitor`, `remote`, `vapt`, `download`. `evidence` and `admin` belong to administrators only.
 * **Only administrators** manage users, branding, settings and trusted networks, download knowledge packs and see the
   evidence uploaded to Case Builder. The server checks every request; hiding the buttons is only for convenience.
 * Disabling a user, changing their role or password signs them out at once. The last active administrator cannot be
@@ -756,6 +756,20 @@ domain contact, indicators, lessons as cards and a back cover. Every finding car
   `HP-T1105-STAGE`, `HP-NETLOGON-5719`, `HP-T1071-RARE`.
 * The collector also saves NETLOGON events, network profiles, profile SIDs, `NetSetup.LOG`, `setupapi.dev.log`, the
   secure-channel test and non-Microsoft scheduled-task XML.
+
+## 🛡 Vulnerability Assessment (VA / VAPT)
+
+The Tech Guardians VAPT portal is built in as the **Vulnerability Assessment** tab, with the same windows:
+**Web / Network Scan** (VA or VAPT with the penetration-test scope confirmation, sector, client, options),
+live **progress**, the **report** (risk, score, A–F grade, OWASP coverage, findings with evidence, CWE, CVSS and
+remediation, sector PT recommendations) with a branded **PDF** and JSON, offline **Config Audit** of router / switch /
+firewall configurations, **Kit Readiness** and the list of **Assessments**. It needs no extra Python package (a
+standard-library HTTP and DNS client replaces `requests` / `dnspython`); reportlab builds the PDF. Installed Kali tools
+(nmap, nikto, nuclei, sqlmap…) are used automatically: `vapt/install-vapt-kit.sh`.
+
+Every scan needs the authorisation tick and the **vapt** privilege (administrators and analysts). In offline mode the
+scanner connects only to the target you enter; switch off **Settings → Vulnerability Assessment may scan public targets**
+to allow LAN targets only. Details: [docs/VULNERABILITY-ASSESSMENT.md](docs/VULNERABILITY-ASSESSMENT.md).
 
 ## 🛡️ SOC dashboard, alert queue and systems monitor
 
@@ -959,6 +973,8 @@ ai-agent/
 ├── library.py             # Knowledge Library: FTS5 index of policy, CERT-In, packs, cases, digests, analyses, logs
 ├── activity.py            # Endpoint Activity: collector zip import, browser DBs, route, simplified imported-log view
 ├── activity_api.py        # Endpoint Activity routes
+├── vapt_api.py            # Vulnerability Assessment routes: scan jobs, config audit, kit, PDF / JSON reports
+├── vapt/                  # VA / VAPT scanner, stdlib HTTP + DNS clients, config audit, kit, branded PDF report
 ├── reports_hub.py         # Reports hub: all reports, compromised systems inventory, one-click key questions
 ├── analysis_jobs.py       # background log analysis with live progress
 ├── collection_report.py   # Collected Evidence Report of an endpoint collection, findings in priority order

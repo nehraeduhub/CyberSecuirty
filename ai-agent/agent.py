@@ -46,6 +46,7 @@ import investigator
 import library
 import library_api
 import activity_api
+import vapt_api
 import monitor
 import soc
 import soc_api
@@ -59,7 +60,7 @@ import trust
 import users
 
 VERSION = "3.2.0"
-UI_BUILD = "2026.12.24f"   # must match UI_BUILD in static/index.html: a mismatch means the server was not restarted
+UI_BUILD = "2026.12.29a"   # must match UI_BUILD in static/index.html: a mismatch means the server was not restarted
 ROOT = Path(__file__).resolve().parent
 STATIC = ROOT / "static"
 SAMPLES = ROOT / "samples"
@@ -97,6 +98,7 @@ DEFAULTS = {
     "learn_from_data": True,  # use analyst verdicts, learned indicators and earlier sightings
     "offline_mode": True,     # offline: AI server must be on this machine / your LAN, UI and reports load nothing external
     "reputation_online": True,  # the one exception: threat-intel look-ups of public indicators (needs outbound HTTPS)
+    "vapt_public_targets": True,  # Vulnerability Assessment may scan public targets you are authorised to test
     "builder_reputation": True,  # Case Builder looks up the case indicators automatically
     "builder_reputation_max": 25,  # at most this many indicators per build (cached results are free)
     "abuseipdb_key": "",      # reputation look-ups (optional, sent only when you ask): abuseipdb.com
@@ -287,7 +289,7 @@ def load_config():
             cfg[key] = os.environ[var]
     cfg["port"] = int(cfg["port"])
     for key in ("live_enabled", "ui_show_branding", "ui_hide_branding_page", "branding_locked", "history_enabled", "store_logs", "learn_from_data",
-                "reputation_auto", "phishtank_enabled", "circl_enabled"):
+                "reputation_auto", "phishtank_enabled", "circl_enabled", "vapt_public_targets"):
         cfg[key] = _flag(cfg[key])
     return cfg
 
@@ -303,7 +305,7 @@ SAVED_KEYS = ("provider", "base_url", "model", "api_key", "temperature", "num_ct
               "num_thread", "keep_alive", "report", "learn_baseline", "tz_hours", "ui_show_branding",
               "history_enabled", "store_logs", "history_max_days", "learn_from_data", "abuseipdb_key",
               "virustotal_key", "reputation_auto", "otx_key", "abusech_key", "phishtank_enabled",
-              "phishtank_key", "circl_enabled")
+              "phishtank_key", "circl_enabled", "vapt_public_targets")
 
 
 _CONFIG_LOCK = threading.Lock()
@@ -338,7 +340,7 @@ def save_config(cfg, keys=SAVED_KEYS):
 LOOPBACK = ("127.0.0.1", "localhost", "::1")
 # generated reports, not raw evidence (see Handler.reports_ok)
 REPORT_PATHS = {"/api/report/pdf", "/api/activity/report", "/api/builder/file", "/api/builder/register", "/api/digest/file",
-                "/api/forensics/report", "/api/soc/hunt-report", "/api/cases/export"}
+                "/api/forensics/report", "/api/soc/hunt-report", "/api/cases/export", "/api/vapt/report"}
 DOWNLOAD_BLOCKED = ("File downloads are turned off on this portal. View the report in the portal instead; "
                     "an administrator can allow downloads under Users & access.")
 BRANDING_LOCKED = ('Branding is locked on this server ("branding_locked": true in config.json, or the Branding page is '
@@ -1219,6 +1221,8 @@ class Handler(BaseHTTPRequestHandler):
             return library_api.get(self, path)
         if path.startswith("/api/activity/"):
             return activity_api.get(self, path)
+        if path.startswith("/api/vapt/"):
+            return vapt_api.get(self, path)
         if path == "/api/reports/hub":
             import reports_hub
             rows = reports_hub.reports()
@@ -1376,6 +1380,7 @@ class Handler(BaseHTTPRequestHandler):
                 "has_otx_key": bool(cfg.get("otx_key")), "has_abusech_key": bool(cfg.get("abusech_key")),
                 "has_phishtank_key": bool(cfg.get("phishtank_key")), "phishtank_enabled": bool(cfg.get("phishtank_enabled")),
                 "circl_enabled": bool(cfg.get("circl_enabled")),
+                "vapt_public_targets": bool(cfg.get("vapt_public_targets", True)),
                 "reputation_quota": reputation.quota_used(),
                 "ui_hide_branding_page": bool(cfg.get("ui_hide_branding_page")) and not self.can("admin"),
                 "branding_locked": bool(cfg.get("branding_locked")),
@@ -1484,6 +1489,8 @@ class Handler(BaseHTTPRequestHandler):
             return case_api.post(self, path, body)
         if path.startswith("/api/activity/"):
             return activity_api.post(self, path, body)
+        if path.startswith("/api/vapt/"):
+            return vapt_api.post(self, path, body)
         if path.startswith("/api/library/"):
             return library_api.post(self, path, body)
         if path.startswith("/api/builder/"):
@@ -1926,7 +1933,7 @@ class Handler(BaseHTTPRequestHandler):
                 except (TypeError, ValueError):
                     return self._send(400, {"error": f"{key} must be a number"})
         for key in ("history_enabled", "store_logs", "learn_from_data", "reputation_auto", "phishtank_enabled",
-                    "circl_enabled"):
+                    "circl_enabled", "vapt_public_targets"):
             if key in body:
                 cfg[key] = bool(body[key])
         if "history_max_days" in body:
@@ -2062,6 +2069,7 @@ def serve(cfg, open_browser=True):
         raise
     hunt_api.start_scheduler(lambda: Handler.cfg)   # scheduled hunts, watch folders, retro-hunt, retention
     monitor.start(lambda: Handler.cfg)              # Systems monitor: up / down checks of the device list
+    vapt_api.recover()                              # assessments interrupted by a restart are marked as stopped
     urls = agent_urls(cfg)
     print(f"\n  AI Guardians SOC v{VERSION}")
     print(f"  Config : {CONFIG_FILE}  (host {cfg['host']}, port {cfg['port']})")

@@ -20,13 +20,14 @@ PRIVILEGES = {
     "library": "Add and remove documents in the Knowledge Library (policies, CERT-In advisories, reports)",
     "monitor": "Add, edit and remove machines in Systems Monitor, run network scans",
     "remote": "Open RDP / SSH to monitored machines",
+    "vapt": "Run vulnerability assessments and penetration tests of targets you are authorised to test, audit device configurations",
     "download": "Download files (reports, exports) - only when downloads are allowed in Settings",
     "evidence": "Open the original documents uploaded to the Case Builder",
     "admin": "Users and privileges, branding, settings, knowledge packs - full control",
 }
 ROLES = {
     "admin": list(PRIVILEGES),
-    "analyst": ["view", "analyse", "library", "monitor", "remote"],
+    "analyst": ["view", "analyse", "library", "monitor", "remote", "vapt"],
     "viewer": ["view"],
 }
 ROLE_LABEL = {"admin": "Administrator", "analyst": "SOC analyst", "viewer": "Viewer (read-only)"}
@@ -219,6 +220,8 @@ RULES = [
     ("GET", "/api/ssh", "remote"),
     ("GET", "/ssh", "remote"),
     ("POST", "/api/monitor", "monitor"),
+    ("POST", "/api/vapt/delete", "admin"),
+    ("POST", "/api/vapt", "vapt"),
     ("POST", "/api/account/password", "view"),
     ("POST", "/api/me", "view"),
     ("POST", "/api/logout", "view"),

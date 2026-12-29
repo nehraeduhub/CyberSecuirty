@@ -46,7 +46,7 @@
   body.no-dl a[download]:not(.dl-ok), body.no-dl a.btn[href^="/api/"]:not([target]):not(.dl-ok), body.no-dl [data-dlbtn] { display: none !important; }
   body.no-dl:not(.rep-ok) [data-repbtn] { display: none !important; }
   /* generated reports: administrators may download them even when file downloads are off */
-  body.no-dl.rep-ok a[href^="/api/report/pdf"], body.no-dl.rep-ok a[href^="/api/activity/report"], body.no-dl.rep-ok a[href^="/api/builder/file"], body.no-dl.rep-ok a[href^="/api/builder/register"], body.no-dl.rep-ok a[href^="/api/digest/file"], body.no-dl.rep-ok a[href^="/api/forensics/report"], body.no-dl.rep-ok a[href^="/api/soc/hunt-report"], body.no-dl.rep-ok a[href^="/api/cases/export"] { display: inline-flex !important; }
+  body.no-dl.rep-ok a[href^="/api/report/pdf"], body.no-dl.rep-ok a[href^="/api/activity/report"], body.no-dl.rep-ok a[href^="/api/builder/file"], body.no-dl.rep-ok a[href^="/api/builder/register"], body.no-dl.rep-ok a[href^="/api/digest/file"], body.no-dl.rep-ok a[href^="/api/forensics/report"], body.no-dl.rep-ok a[href^="/api/soc/hunt-report"], body.no-dl.rep-ok a[href^="/api/cases/export"], body.no-dl.rep-ok a[href^="/api/vapt/report"] { display: inline-flex !important; }
   body.nobrand #brandLogo, body.nobrand #brandName, body.nobrand #credit { display: none !important; }
   body.nobrand #appName { font-size: 15px; font-weight: 700; color: inherit; }
 
@@ -373,6 +373,30 @@
   .bform { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px 14px; margin-bottom: 12px; }
   .bform label { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; color: var(--muted); font-weight: 600; }
   .bform .bwide { grid-column: 1 / -1; }
+  /* ---------- Vulnerability Assessment ---------- */
+  #vaForm, #vcForm { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  #vaForm input:not([type=checkbox]), #vaForm select, #vcForm input:not([type=checkbox]), #vcForm select, #vcForm textarea { width: 100%; min-width: 0; box-sizing: border-box; }
+  .bform .va-span2 { grid-column: span 2; }
+  .va-opts { display: grid; gap: 6px; font-weight: 500; color: var(--ink2); }
+  .va-opts label, .va-auth label { flex-direction: row !important; align-items: flex-start; gap: 8px !important; font-weight: 500 !important; color: var(--ink2) !important; font-size: 13px !important; }
+  .va-opts input, .va-auth input { margin-top: 3px; flex: none; }
+  .va-auth { background: color-mix(in srgb, var(--orange) 9%, var(--surface2)); border: 1px solid color-mix(in srgb, var(--orange) 40%, var(--border)); border-radius: 10px; padding: 10px 12px; }
+  .va-warn { background: color-mix(in srgb, var(--medium) 12%, var(--surface)); border: 1px solid color-mix(in srgb, var(--medium) 45%, var(--border)); color: var(--ink); border-radius: 10px; padding: 10px 14px; margin-bottom: 12px; font-size: 13px; }
+  .va-tools { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; margin: 0 0 12px; font-size: 12px; color: var(--muted); }
+  .va-tools .t { padding: 2px 8px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface2); }
+  .va-tools .t.on { color: var(--clean); border-color: color-mix(in srgb, var(--clean) 45%, var(--border)); background: color-mix(in srgb, var(--clean) 10%, transparent); font-weight: 600; }
+  .va-checks { display: grid; gap: 9px; }
+  .va-checks div { display: grid; gap: 1px; font-size: 13px; } .va-checks span { color: var(--muted); font-size: 12.5px; }
+  .va-risk { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; border-radius: 12px; padding: 14px 18px; margin: 12px 0;
+             background: color-mix(in srgb, var(--c) 12%, var(--surface)); border: 1px solid color-mix(in srgb, var(--c) 45%, var(--border)); }
+  .va-risk .big { font-size: 22px; font-weight: 800; color: var(--c); }
+  .va-log { background: #0b1626; color: #cfe0ff; border-radius: 10px; padding: 12px 14px; font: 12px/1.55 ui-monospace, Consolas, monospace; max-height: 360px; overflow: auto; white-space: pre-wrap; margin: 0; }
+  .va-spin { display: inline-block; width: 14px; height: 14px; border: 2px solid var(--border); border-top-color: var(--orange); border-radius: 50%; animation: vaspin .8s linear infinite; vertical-align: -2px; }
+  @keyframes vaspin { to { transform: rotate(360deg); } }
+  .va-kit td code { font-size: 11.5px; } .va-kit .ok { color: var(--clean); font-weight: 700; } .va-kit .no { color: var(--critical); font-weight: 600; }
+  .va-tag { display: inline-block; font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .4px; padding: 1px 6px; border-radius: 5px; background: var(--surface3); color: var(--ink2); margin-left: 4px; }
+  .va-two { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 14px; }
+  @media (max-width: 900px) { .va-two { grid-template-columns: 1fr; } .bform .va-span2 { grid-column: 1 / -1; } }
   .bfile { display: grid; grid-template-columns: 22px 1fr 110px 90px 26px; gap: 8px; align-items: center; font-size: 13px; padding: 5px 2px; border-bottom: 1px solid var(--border); }
   .bfile .progress { margin: 0; }
   .bcard { display: grid; grid-template-columns: 1fr 210px 150px; gap: 14px; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--border); cursor: pointer; }
@@ -570,6 +594,9 @@
     <button data-page="caselib"><svg viewBox="0 0 24 24"><path d="M4 4h11l5 5v11H4z"/><path d="M15 4v5h5M8 13h8M8 17h5"/></svg>Case Library</button>
     <button data-page="library"><svg viewBox="0 0 24 24"><path d="M4 19V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2 2 2 0 0 0 2 2h13"/><path d="M8 7h7M8 11h5"/></svg>Knowledge Library</button>
     <button data-page="builder"><svg viewBox="0 0 24 24"><path d="M3 21h18M6 21V9l6-5 6 5v12"/><path d="M10 21v-6h4v6M9 11h6"/></svg>Case Builder</button>
+    <div class="nav-sec">Assess</div>
+    <button data-page="vapt"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><circle cx="12" cy="11" r="3"/><path d="M14.2 13.2L17 16"/></svg>Vulnerability Assessment</button>
+    <div class="nav-sec">Records</div>
     <button data-page="history"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 3"/></svg>History</button>
     <div class="nav-sec">Configure</div>
     <button data-page="trust" data-admin><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8 12h8M12 8v8"/></svg>Trusted Networks</button>
@@ -1233,6 +1260,88 @@ msiexec /i TG-Collect.msi /qn COLLECT=1 CASEREF="INC-42" DEST="\\soc-server\coll
     </div>
   </section>
 
+  <section class="page" id="page-vapt">
+    <div class="row" style="align-items:center;margin-bottom:12px;gap:10px;flex-wrap:wrap">
+      <div class="seg" id="vaTabs"><button class="active" data-vt="scan">🌐 Web / Network Scan</button><button data-vt="config">🧩 Config Audit</button><button data-vt="kit">🧰 Kit Readiness</button><button data-vt="list">📚 Assessments <span class="count" id="vaCount"></span></button></div>
+      <div class="spacer"></div><span class="muted small" id="vaPolicy"></span></div>
+    <div class="note hidden" id="vaRo">You can read assessments. Starting a scan or a configuration audit needs the <b>vapt</b> privilege (Users &amp; access).</div>
+
+    <div id="vaScan" data-vpane="scan">
+      <div class="va-warn hidden" id="vaKitWarn"></div>
+      <div class="grid2" style="grid-template-columns:minmax(0,1.55fr) minmax(0,1fr)">
+        <div class="card"><h2>New assessment <span class="count">only targets you are authorised to test</span></h2>
+          <p class="small muted" style="margin-top:0">Runs a wide set of non-intrusive checks (plus the open-source / Kali tools installed on this server) and produces a detailed, branded PDF report.</p>
+          <div class="va-tools" id="vaTools"></div>
+          <form id="vaForm" class="bform" autocomplete="off">
+            <label class="bwide">Target website or host<input name="target" placeholder="example.com, https://portal.example.com or 10.0.0.15" required maxlength="300"></label>
+            <label>Client / organisation<input name="client" placeholder="Acme Corp" maxlength="120"></label>
+            <label>Assessor<input name="assessor" placeholder="Your name / team" maxlength="120"></label>
+            <label>Engagement ref.<input name="ref" placeholder="auto" maxlength="60"></label>
+            <label class="va-span2">Assessment mode<select name="mode" id="vaMode">
+              <option value="va" selected>VA: Vulnerability Assessment (safe, non-intrusive)</option>
+              <option value="vapt">VAPT: VA + Penetration Testing (active exploitation probes)</option></select></label>
+            <label>Sector / domain (PT recommendations)<select name="sector" id="vaSector"></select></label>
+            <div class="bwide va-opts">
+              <label><input type="checkbox" name="use_external" checked> Use installed open-source / Kali tools (nmap, nikto, nuclei, sqlmap, dalfox…) if available</label>
+              <label><input type="checkbox" name="port_scan" checked> Run the built-in TCP port scan</label>
+              <label><input type="checkbox" name="active_tools" checked> <span>Allow <b>active</b> tools (nuclei, wpscan, directory brute-force)</span></label>
+              <label><input type="checkbox" name="deep_dns" checked> DNS &amp; e-mail security (SPF, DMARC, DKIM, CAA, DNSSEC)</label>
+            </div>
+            <div class="bwide va-auth hidden" id="vaPtBox"><label><input type="checkbox" name="pt_scope"> <span><b>Penetration-test scope confirmation.</b> I confirm the target is explicitly in scope for
+              <b>active penetration testing</b>, that I have written permission for exploitation-style testing, and I accept that non-destructive injection probes
+              (XSS, SQLi, command injection, LFI, open redirect) and exploitation tools will be run against it.</span></label></div>
+            <div class="bwide va-auth"><label><input type="checkbox" name="authorised" required> <span>I confirm I have <b>written authorisation</b> to perform a security
+              assessment of this target, and I will comply with all applicable laws and policies (e.g. CERT-In guidelines). Unauthorised scanning is illegal.</span></label></div>
+            <div class="bwide"><button class="btn primary" id="vaStart" type="submit">▶ Start assessment</button></div>
+          </form></div>
+        <div class="card"><h2>What it checks</h2>
+          <div class="va-checks">
+            <div><b>🛡 HTTP security headers</b><span>CSP, HSTS, X-Frame-Options, cookies, CORS, HTTP methods, redirects to HTTPS</span></div>
+            <div><b>🔐 TLS / certificate</b><span>protocol versions, weak ciphers, expiry, hostname match</span></div>
+            <div><b>🧾 Content &amp; libraries</b><span>outdated JavaScript libraries, generator tags, mixed content, CSRF tokens on forms</span></div>
+            <div><b>📂 Exposure</b><span>.git, .env, backups, phpinfo, admin panels, directory listing</span></div>
+            <div><b>🧱 WAF</b><span>Web Application Firewall detection</span></div>
+            <div><b>✉ DNS &amp; e-mail</b><span>SPF, DMARC, DKIM, CAA, DNSSEC</span></div>
+            <div><b>🔌 Ports</b><span>common TCP services exposed (databases, RDP, SMB, Telnet…)</span></div>
+            <div><b>🧰 Kali tools</b><span>nmap, nikto, nuclei, whatweb, wafw00f, sslscan, testssl, wpscan… when installed</span></div>
+            <div><b>🎯 PT layer (VAPT)</b><span>crawler, safe XSS / SQLi / command-injection / LFI / open-redirect probes, sqlmap, dalfox, commix</span></div>
+          </div>
+          <p class="small muted">Mapped to OWASP Top 10 (2021), OWASP WSTG, NIST SP 800-115, PTES and CERT-In guidance. Each finding has evidence, impact, CWE, CVSS and remediation.</p></div>
+      </div>
+    </div>
+
+    <div id="vaConfig" data-vpane="config" class="hidden">
+      <div class="grid2" style="grid-template-columns:minmax(0,1.55fr) minmax(0,1fr)">
+        <div class="card"><h2>Device configuration audit <span class="count">fully offline</span></h2>
+          <p class="small muted" style="margin-top:0">Upload a router, switch or firewall configuration (show running-config, FortiGate backup, JunOS, iptables-save). It is checked against CIS-style hardening rules on this server; nothing is sent anywhere.</p>
+          <form id="vcForm" class="bform" autocomplete="off">
+            <label class="bwide drop" id="vcDrop" style="display:block;cursor:pointer"><b>Drop the configuration file here</b> or click to choose <span class="muted small" id="vcName">(text, up to 2 MB)</span>
+              <input type="file" id="vcFile" class="hidden" accept=".txt,.cfg,.conf,.config,.log,.rsc,.xml,.json,.backup,text/plain"></label>
+            <label class="bwide">…or paste it<textarea name="text" id="vcText" rows="6" placeholder="hostname EDGE-RTR&#10;enable secret …" spellcheck="false" style="font-size:12px"></textarea></label>
+            <label>Device type<select name="device_type" id="vcType"></select></label>
+            <label>Client / organisation<input name="client" maxlength="120"></label>
+            <label>Assessor<input name="assessor" maxlength="120"></label>
+            <label>Engagement ref.<input name="ref" placeholder="auto" maxlength="60"></label>
+            <div class="bwide va-auth"><label><input type="checkbox" name="authorised" required> <span>I confirm this is a configuration I am <b>authorised to review</b>.</span></label></div>
+            <div class="bwide"><button class="btn primary" type="submit">🧩 Audit configuration</button></div>
+          </form></div>
+        <div class="card"><h2>Rules</h2>
+          <div class="va-checks">
+            <div><b>Cisco IOS / ASA</b><span>type-7 / clear-text passwords, enable secret, Telnet, SNMP public/private, HTTP server, AAA, SSH v2, logging, NTP, banners</span></div>
+            <div><b>FortiGate</b><span>admin access over HTTP/Telnet, any-any policies, default admin, logging, trusted hosts</span></div>
+            <div><b>Juniper JunOS</b><span>root authentication, Telnet / FTP services, SNMP, syslog</span></div>
+            <div><b>iptables</b><span>default ACCEPT policies, missing rules, wide-open services</span></div>
+          </div></div>
+      </div>
+    </div>
+
+    <div id="vaKit" data-vpane="kit" class="hidden"></div>
+    <div id="vaList" data-vpane="list" class="hidden"><div class="card"><div class="row" style="align-items:center"><h2 style="margin:0">Assessments</h2><div class="spacer"></div>
+      <input id="vaFilter" placeholder="Filter by target, client…" style="max-width:260px"><button class="btn sm" id="vaReload">↻</button></div><div id="vaJobs" style="margin-top:10px"></div></div></div>
+    <div id="vaRun" data-vpane="run" class="hidden"></div>
+    <div id="vaReport" data-vpane="report" class="hidden"></div>
+  </section>
+
   <section class="page" id="page-library">
     <div class="note">The AI Analyst answers from everything here: your <b>department policy</b>, <b>CERT-In recommendations</b>, playbooks and
       frameworks you upload, plus every Case Library report, Case Builder report, Report Digest and stored log analysis, and the imported log events.
@@ -1364,6 +1473,8 @@ msiexec /i TG-Collect.msi /qn COLLECT=1 CASEREF="INC-42" DEST="\\soc-server\coll
         <div><label><input type="checkbox" id="cfgPhish"> PhishTank phishing-URL check</label><input id="cfgPhishKey" type="password" autocomplete="off" placeholder="optional application key" style="margin-top:6px"></div>
         <div><label><input type="checkbox" id="cfgCircl"> CVE details from cve.circl.lu</label><div class="muted small">No key; sends only CVE ids found in the logs and findings.</div></div>
         <div><label><input type="checkbox" id="cfgRepAuto"> Look up public IPs and URLs automatically after each analysis</label><div class="muted small" id="cfgRepQuota"></div></div>
+        <div><label><input type="checkbox" id="cfgVaPublic"> Vulnerability Assessment may scan <b>public</b> targets (internet websites you are authorised to test)</label>
+          <div class="muted small">With offline mode on and this off, only machines on this computer or your LAN can be scanned. The scanner connects only to the target you enter.</div></div>
       </div>
       <div class="row" style="margin-top:16px"><button class="btn primary" id="cfgSave">Save settings</button><button class="btn" id="warmBtn">Pre-load model now</button></div>
     </div>
@@ -1400,7 +1511,7 @@ document.addEventListener("click", async (e) => {
     body: JSON.stringify({everywhere})});
   location.reload();
 });
-const UI_BUILD = "2026.12.24f";   // must match UI_BUILD in agent.py
+const UI_BUILD = "2026.12.29a";   // must match UI_BUILD in agent.py
 const STALE_MSG = "the portal server is running older code than this page - restart the portal (stop agent.py and start it again, or: sudo systemctl restart <your portal service>) after every update";
 function apiError(path, status, msg) {
   if (status === 404 && msg === "not found" && path.startsWith("/api/")) return new Error("This feature is missing on the server: " + STALE_MSG);
@@ -1430,6 +1541,7 @@ const PAGES = { dashboard: ["SOC Dashboard", "Imported-log security operations a
   report: ["Reports", "Every report in one place: compromised systems inventory, case studies, case reports, collections, one-click key questions and AI Q&A, Report Digest and the PDF report"], settings: ["Settings", "AI engine and performance"],
   trust: ["Trusted Networks & Assets", "Your networks, ISP addresses and assets - context for the engine and the AI"],
   branding: ["Branding", "Application name, logo, colours and report labels (administrators only)"],
+  vapt: ["Vulnerability Assessment", "VA / VAPT of websites and hosts you are authorised to test, device configuration audits and branded PDF reports"],
   activity: ["Endpoint Activity", "Collected systems and imported logs, simplified: installed, downloaded, uninstalled, used, network, browser, USB"],
   library: ["Knowledge Library", "Policy, CERT-In guidance, playbooks, frameworks, reports and logs that the AI Analyst answers from"],
   users: ["Users & access", "Create users, set their role and privileges, and control file downloads (administrators only)"],
@@ -1449,6 +1561,7 @@ function showPage(p) {
 
   if (p === "history") loadHistory();
   if (p === "forensics") loadForensics();
+  if (p === "vapt") window.vaOpen && window.vaOpen();
   if (p === "chat") $("#chatInput").focus();
   if (p === "hunt") window.hunterOpen && window.hunterOpen();
   window.socPage && window.socPage(p);
@@ -1606,7 +1719,7 @@ function fillSettings() {
   $("#cfgRepAuto").checked = !!status.reputation_auto;
   $("#cfgOtx").value = status.has_otx_key ? "********" : ""; $("#cfgAbusech").value = status.has_abusech_key ? "********" : "";
   $("#cfgPhishKey").value = status.has_phishtank_key ? "********" : ""; $("#cfgPhish").checked = !!status.phishtank_enabled;
-  $("#cfgCircl").checked = !!status.circl_enabled;
+  $("#cfgCircl").checked = !!status.circl_enabled; $("#cfgVaPublic").checked = status.vapt_public_targets !== false;
   $("#cfgRepQuota").textContent = Object.keys(status.reputation_quota || {}).length ? "Used today: " + Object.entries(status.reputation_quota).map(([k, v]) => `${k} ${v}`).join(", ") : "";
   $("#cfgBrand").checked = status.ui_show_branding !== false; $("#cfgBrand").disabled = !!status.ui_hide_branding_page;
   if (status.ui_hide_branding_page) $("#cfgBrandNote").textContent = "Locked in config.json (\"ui_hide_branding_page\": true). Change \"ui_show_branding\" there and restart.";
@@ -1627,7 +1740,7 @@ $("#cfgSave").onclick = async () => {
       history_max_days: +$("#cfgHistDays").value || 0, learn_from_data: $("#cfgLearnData").checked,
       abuseipdb_key: $("#cfgAbuse").value, virustotal_key: $("#cfgVt").value, reputation_auto: $("#cfgRepAuto").checked,
       otx_key: $("#cfgOtx").value, abusech_key: $("#cfgAbusech").value, phishtank_key: $("#cfgPhishKey").value,
-      phishtank_enabled: $("#cfgPhish").checked, circl_enabled: $("#cfgCircl").checked});
+      phishtank_enabled: $("#cfgPhish").checked, circl_enabled: $("#cfgCircl").checked, vapt_public_targets: $("#cfgVaPublic").checked});
     renderStatus(await api("/api/config", body)); toast(status.online ? "Saved — connected ✔" : "Saved, but the AI server is offline");
   } catch (e) { toast("Error: " + e.message); }
 };
@@ -2548,7 +2661,7 @@ $("#clearChat").onclick = () => { chat = []; welcome(); };
 /* ---------- reports ---------- */
 const DL_OFF = "File downloads are turned off on this portal — view it here instead (an administrator can change this under Users & access).";
 const dlOk = () => !document.body.classList.contains("no-dl");
-const REPORT_PATHS = ["/api/report/pdf", "/api/activity/report", "/api/builder/file", "/api/builder/register", "/api/digest/file", "/api/forensics/report", "/api/soc/hunt-report", "/api/cases/export"];
+const REPORT_PATHS = ["/api/report/pdf", "/api/activity/report", "/api/builder/file", "/api/builder/register", "/api/digest/file", "/api/forensics/report", "/api/soc/hunt-report", "/api/cases/export", "/api/vapt/report"];
 const repOk = () => dlOk() || document.body.classList.contains("rep-ok");   // generated reports (admins always)
 const isReportHref = (h) => REPORT_PATHS.some((p) => h.startsWith(p));
 document.addEventListener("click", (e) => {
@@ -4643,6 +4756,227 @@ async function rerun(text) {
 }
 window.dgOpen = () => { loadList(); if (DG.id) openDigest(DG.id); };
 window.dgOpenId = (id) => { showPage("report"); setTimeout(() => { openDigest(Number(id)); $("#dgCard").scrollIntoView({behavior: "smooth"}); }, 150); };
+})();
+</script>
+<script>
+/* ================= Vulnerability Assessment (VA / VAPT, config audit, kit readiness) ================= */
+(() => {
+"use strict";
+const V = {meta: null, jobs: [], tab: "scan", cur: null, timer: null, sev: "all", q: ""};
+const SEVS = ["critical", "high", "medium", "low", "info"];
+const RATING = {Critical: "critical", High: "high", Medium: "medium", Low: "low", Informational: "info"};
+const GRADEC = {A: "var(--clean)", B: "var(--low)", C: "var(--medium)", D: "var(--high)", E: "var(--high)", F: "var(--critical)"};
+const ts = (t) => t ? String(t).replace("T", " ").slice(0, 16) : "";
+const pill = (s) => `<span class="pill" style="--c:${sevVar(s)}">${esc(s)}</span>`;
+const kindLabel = (j) => j.kind === "config" ? "Config audit" : j.mode === "vapt" ? "VAPT" : "VA";
+const canRun = () => can("vapt");
+
+function tab(t) {
+  V.tab = t;
+  $$("#vaTabs button").forEach((b) => b.classList.toggle("active", b.dataset.vt === t));
+  $$("#page-vapt [data-vpane]").forEach((d) => d.classList.toggle("hidden", d.dataset.vpane !== t));
+  if (t !== "run") { clearTimeout(V.timer); V.timer = null; }
+  if (t === "list") loadJobs();
+  if (t === "kit") drawKit();
+}
+$$("#vaTabs button").forEach((b) => b.addEventListener("click", () => tab(b.dataset.vt)));
+
+async function loadMeta() {
+  try { V.meta = await api("/api/vapt/meta"); } catch (e) { toast(e.message); return; }
+  const m = V.meta, k = m.kit;
+  $("#vaPolicy").textContent = m.policy.public_targets ? "🌐 Scans connect only to the target you enter" : "🔒 Offline: LAN targets only";
+  $("#vaPolicy").title = m.policy.note;
+  $("#vaSector").innerHTML = Object.entries(m.sectors).map(([key, l]) => `<option value="${esc(key)}" ${key === "generic" ? "selected" : ""}>${esc(l)}</option>`).join("");
+  $("#vcType").innerHTML = Object.entries(m.device_types).map(([key, l]) => `<option value="${esc(key)}">${esc(l)}</option>`).join("");
+  $("#vaTools").innerHTML = `<span>Detected on this server:</span><span class="t on">built-in checks ✓</span>` +
+    Object.entries(m.tools).map(([t, ok]) => `<span class="t ${ok ? "on" : ""}">${esc(t)} ${ok ? "✓" : "–"}</span>`).join("");
+  const w = $("#vaKitWarn");
+  w.classList.toggle("hidden", k.core_ready);
+  w.innerHTML = `⚠ VAPT kit not fully installed: ${k.core_ok}/${k.core_total} core tools detected. The built-in checks always run; for a complete test install the kit first. <a href="#" id="vaKitLink"><b>Open Kit Readiness →</b></a>` +
+    (m.policy.public_targets ? "" : `<br>${esc(m.policy.note)}`);
+  const kl = $("#vaKitLink"); if (kl) kl.addEventListener("click", (e) => { e.preventDefault(); tab("kit"); });
+  if (V.tab === "kit") drawKit();
+}
+
+function drawKit() {
+  const k = V.meta && V.meta.kit; if (!k) return;
+  const c = k.core_ready ? "var(--clean)" : "var(--high)";
+  $("#vaKit").innerHTML = `<div class="card"><h2>VAPT tool-kit readiness</h2>
+    <p class="small muted" style="margin-top:0">Install the kit on the server before a VAPT test for maximum coverage. The portal detects these tools on the server's PATH; none is required (the built-in checks and the Config Audit always run).</p>
+    <div class="va-risk" style="--c:${c}"><span class="big">${k.core_ok}/${k.core_total}</span><span>core tools ready · full kit <b>${k.ok}/${k.total}</b> installed ${k.core_ready ? "· ✅ ready to scan" : "· ⚠ install the core tools below"}</span></div>
+    <div class="va-two"><div><b>One-command install (Ubuntu / Kali)</b><pre class="va-log" style="margin-top:6px">cd ai-agent/vapt
+chmod +x install-vapt-kit.sh
+sudo ./install-vapt-kit.sh          # core + standard kit
+sudo ./install-vapt-kit.sh --full   # also OpenVAS/GVM + OWASP ZAP</pre></div>
+    <div class="small"><b>Windows server?</b> Most of these tools are Linux tools. Run the portal on Ubuntu / Kali (or WSL) for the full kit; on Windows the built-in checks, DNS, port scan, PT probes and the Config Audit all still work. Install <code>nmap</code> for Windows from nmap.org for service detection.
+      <p class="muted">All tools are free / open-source. Use them only against systems you are authorised to test.</p></div></div></div>` +
+    Object.entries(k.by_category).map(([cat, tools]) => `<div class="card" style="margin-top:12px"><h2>${esc(cat)} <span class="count">${tools.filter((t) => t.installed).length}/${tools.length}</span></h2>
+      <table class="stbl va-kit"><tr><th>Tool</th><th>Status</th><th>Install</th></tr>${tools.map((t) => `<tr><td><b>${esc(t.name)}</b>${t.core ? '<span class="va-tag">core</span>' : ""}</td>
+      <td>${t.installed ? `<span class="ok">✓ installed</span><br><span class="muted small">${esc(t.binary)}</span>` : '<span class="no">✗ missing</span>'}</td><td><code>${esc(t.install)}</code></td></tr>`).join("")}</table></div>`).join("");
+}
+
+/* ---------- start ---------- */
+$("#vaMode").addEventListener("change", () => $("#vaPtBox").classList.toggle("hidden", $("#vaMode").value !== "vapt"));
+$("#vaForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (!canRun()) return toast("Starting an assessment needs the vapt privilege");
+  const f = e.target, body = {target: f.target.value.trim(), client: f.client.value, assessor: f.assessor.value, ref: f.ref.value,
+    mode: f.mode.value, sector: f.sector.value, use_external: f.use_external.checked, port_scan: f.port_scan.checked,
+    active_tools: f.active_tools.checked, deep_dns: f.deep_dns.checked, authorised: f.authorised.checked, pt_scope: f.pt_scope.checked};
+  if (!body.authorised) return toast("Confirm that you have written authorisation for this target");
+  if (body.mode === "vapt" && !body.pt_scope) return toast("VAPT mode needs the penetration-test scope confirmation");
+  try { const j = await api("/api/vapt/scan", body); f.authorised.checked = false; f.pt_scope.checked = false; openJob(j.id); }
+  catch (err) { toast(err.message, 7000); }
+});
+
+function readFile(file) {
+  if (!file) return;
+  if (file.size > 2000000) return toast("The configuration is larger than 2 MB");
+  const r = new FileReader();
+  r.onload = () => { $("#vcText").value = String(r.result); $("#vcName").textContent = `${file.name} · ${Math.round(file.size / 1024) || 1} KB`; V.cfgName = file.name; };
+  r.readAsText(file);
+}
+$("#vcFile").addEventListener("change", (e) => readFile(e.target.files[0]));
+const drop = $("#vcDrop");
+drop.addEventListener("dragover", (e) => { e.preventDefault(); drop.classList.add("over"); });
+drop.addEventListener("dragleave", () => drop.classList.remove("over"));
+drop.addEventListener("drop", (e) => { e.preventDefault(); drop.classList.remove("over"); readFile(e.dataTransfer.files[0]); });
+$("#vcForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (!canRun()) return toast("Auditing a configuration needs the vapt privilege");
+  const f = e.target, text = $("#vcText").value;
+  if (!text.trim()) return toast("Choose a configuration file or paste the configuration");
+  if (!f.authorised.checked) return toast("Confirm that you are authorised to review this configuration");
+  try {
+    const j = await api("/api/vapt/config-audit", {text, filename: V.cfgName || "pasted-config.txt", device_type: f.device_type.value,
+      client: f.client.value, assessor: f.assessor.value, ref: f.ref.value, authorised: true});
+    f.authorised.checked = false; openJob(j.id);
+  } catch (err) { toast(err.message, 7000); }
+});
+
+/* ---------- progress ---------- */
+async function openJob(id) {
+  clearTimeout(V.timer);
+  let j;
+  try { j = await api(`/api/vapt/job?id=${encodeURIComponent(id)}&seen=${V.cur === id ? 1 : 0}`); } catch (e) { return toast(e.message); }
+  V.cur = id;
+  if (j.status === "done") return showReport(j);
+  tab("run");
+  const running = j.status === "queued" || j.status === "running";
+  $("#vaRun").innerHTML = `<div class="card"><div class="row" style="align-items:center;gap:10px"><h2 style="margin:0">${running ? '<span class="va-spin"></span> ' : ""}${esc(kindLabel(j))} of ${esc(j.target)}</h2><div class="spacer"></div>
+      <button class="btn sm" id="vaBack">← Assessments</button></div>
+    <p class="small muted">${j.status === "queued" ? "Queued: waiting for a free scanner slot (at most " + (V.meta ? V.meta.max_parallel : 2) + " assessments run at once)…" : running ? "Running in the background. You can leave this page; the result is kept under Assessments." : ""}</p>
+    ${j.status === "error" ? `<div class="va-warn" style="--c:var(--critical)">✗ ${esc(j.error || "failed")}</div>` : ""}
+    <div class="kgrid" style="margin:10px 0"><div class="ktile" style="--kc:var(--brand-hi)"><div class="l">Status</div><div class="v" style="font-size:18px">${esc(j.status)}</div><div class="s">started ${esc(ts(j.started || j.created))}</div></div>
+      <div class="ktile" style="--kc:var(--orange)"><div class="l">Checks run</div><div class="v">${(j.checks_run || []).length}</div><div class="s">${esc((j.checks_run || []).slice(-1)[0] || "")}</div></div>
+      <div class="ktile" style="--kc:var(--high)"><div class="l">Findings so far</div><div class="v">${j.findings_so_far ?? "–"}</div><div class="s">${esc(j.mode === "vapt" ? "with PT layer" : j.kind === "config" ? "hardening rules" : "non-intrusive")}</div></div></div>
+    <b class="small">Live log</b><pre class="va-log" id="vaLiveLog">${esc((j.log || []).join("\n") || "Starting…")}</pre></div>`;
+  const lg = $("#vaLiveLog"); lg.scrollTop = lg.scrollHeight;
+  $("#vaBack").addEventListener("click", () => tab("list"));
+  if (running) V.timer = setTimeout(() => { if (V.cur === id && V.tab === "run" && $("#page-vapt").classList.contains("active")) openJob(id); }, 1500);
+}
+
+/* ---------- report ---------- */
+function showReport(j) {
+  tab("report");
+  const r = j.result, c = r.severity_counts || {}, rc = sevVar(RATING[r.risk_rating] || "info"), m = r.meta || {};
+  const id = encodeURIComponent(j.id), pdfOk = V.meta ? V.meta.pdf : true;
+  const cov = Object.entries(r.owasp_coverage || {}), covMax = Math.max(1, ...cov.map((x) => x[1]));
+  const facts = [];
+  if (m.final_url) facts.push(["Final URL", `${m.final_url} (HTTP ${m.status_code || "?"})`]);
+  if (m.tls_version) facts.push(["TLS", m.tls_version + (m.cert_days_left != null ? ` · certificate expires in ${m.cert_days_left} days` : "")]);
+  if (m.waf) facts.push(["WAF", m.waf.length ? m.waf.join(", ") : "none detected"]);
+  if (m.open_ports && Object.keys(m.open_ports).length) facts.push(["Open ports", Object.entries(m.open_ports).map(([p, n]) => `${p}/${n}`).join(", ")]);
+  if (m.nmap_open_ports) facts.push(["nmap", (Array.isArray(m.nmap_open_ports) ? m.nmap_open_ports : Object.keys(m.nmap_open_ports)).join(", ")]);
+  if (m.fingerprints) facts.push(["Technology", (Array.isArray(m.fingerprints) ? m.fingerprints : Object.entries(m.fingerprints).map((x) => x.join(" "))).join(", ")]);
+  if (m.attack_surface) facts.push(["Attack surface", `${m.attack_surface.pages_crawled} pages crawled · ${m.attack_surface.parameterised_urls} parameterised URLs · ${m.attack_surface.forms} forms`]);
+  if (m.dnssec) facts.push(["DNSSEC", m.dnssec]);
+  if (m.device_type) facts.push(["Device", m.device_type]);
+  if (m.subdomains) facts.push(["Subdomains", m.subdomains.slice(0, 20).join(", ") + (m.subdomains.length > 20 ? " …" : "")]);
+  const dns = m.dns_records && Object.keys(m.dns_records).length ? m.dns_records : null;
+  const pt = m.pt_recommendations;
+  $("#vaReport").innerHTML = `<div class="card">
+    <div class="row" style="align-items:flex-start;gap:10px;flex-wrap:wrap"><div><h2 style="margin:0">${esc(kindLabel(j))} report</h2>
+      <div class="muted small" style="margin-top:3px">${esc(r.normalized_url || j.target)} · ${esc(ts(j.finished))}${j.client ? " · " + esc(j.client) : ""}${j.assessor ? " · " + esc(j.assessor) : ""} · by ${esc(j.actor || "")}</div></div><div class="spacer"></div>
+      <div class="row" style="gap:6px;flex-wrap:wrap">${pdfOk ? `<a class="btn sm" href="/api/vapt/report?id=${id}&format=pdf&inline=1" target="_blank" rel="noopener">👁 View PDF</a>
+      <a class="btn sm dl-ok rep-dl" data-repbtn href="/api/vapt/report?id=${id}&format=pdf">⬇ Download PDF</a>` : '<span class="muted small">PDF needs reportlab on the server</span>'}
+      <a class="btn sm dl-ok rep-dl" data-repbtn href="/api/vapt/report?id=${id}&format=json">JSON</a><button class="btn sm" id="vaNew">＋ New scan</button><button class="btn sm" id="vaBack2">← Assessments</button></div></div>
+    <div class="va-risk" style="--c:${rc}"><span>Overall risk</span><span class="big">${esc(r.risk_rating)}</span><span>score <b>${esc(r.risk_score)}</b>/100</span>
+      <span>Security grade <span class="grade" style="background:${GRADEC[r.security_grade] || "var(--info)"}">${esc(r.security_grade)}</span></span>
+      <span class="muted small">${(r.checks_run || []).length} checks · ${(r.findings || []).length} findings</span></div>
+    <div class="kgrid">${SEVS.map((s) => `<button class="ktile" data-vsev="${s}" style="--kc:${sevVar(s)}"><div class="l">${s}</div><div class="v">${c[s] || 0}</div></button>`).join("")}</div>
+    <div class="va-two"><div><b class="small">OWASP Top 10 coverage</b><div class="sevbars">${cov.map(([k, n]) => `<div class="bar" style="grid-template-columns:minmax(0,1fr) 120px 28px"><span class="small">${esc(k)}</span><div class="track"><div class="fill" style="--c:var(--brand-hi);width:${n / covMax * 100}%"></div></div><span class="n">${n}</span></div>`).join("") || '<p class="muted small">No findings.</p>'}</div></div>
+      <div><b class="small">Target facts</b><div class="kv" style="grid-template-columns:110px 1fr">${facts.map(([k, v]) => `<b>${esc(k)}</b><span>${esc(v)}</span>`).join("") || '<span class="muted">–</span>'}</div>
+      <div class="muted small">Checks: ${(r.checks_run || []).map(esc).join(" · ")}</div></div></div></div>
+    <div class="card" style="margin-top:12px"><div class="row" style="align-items:center;gap:8px;flex-wrap:wrap"><h2 style="margin:0">Findings</h2><div class="spacer"></div>
+      <div class="filters" style="margin:0">${["all", ...SEVS].map((s) => `<span class="chip ${V.sev === s ? "active" : ""}" data-vf="${s}">${s}</span>`).join("")}<input id="vaQ" placeholder="Search findings…" value="${esc(V.q)}"></div></div>
+      <div id="vaFindings" style="margin-top:10px"></div></div>
+    ${pt && j.mode === "vapt" ? `<div class="card" style="margin-top:12px"><h2>PT recommendations: ${esc(pt.sector)}</h2><div class="va-two">
+      ${[["Sector threats", pt.threats], ["PT focus", pt.pt_focus], ["India context", pt.india_context], ["Compliance", pt.compliance], ["World trends", pt.world_trends]].filter((x) => x[1] && x[1].length)
+        .map(([h, items]) => `<div><b class="small">${esc(h)}</b><ul class="small" style="margin:4px 0 10px;padding-left:18px">${(Array.isArray(items) ? items : [items]).map((x) => `<li>${esc(typeof x === "string" ? x : Object.values(x).join(" — "))}</li>`).join("")}</ul></div>`).join("")}</div></div>` : ""}
+    ${dns ? `<div class="card" style="margin-top:12px"><h2>DNS records</h2><table class="stbl">${Object.entries(dns).map(([t, v]) => `<tr><td style="width:70px"><b>${esc(t)}</b></td><td class="small">${v.map(esc).join("<br>")}</td></tr>`).join("")}</table></div>` : ""}
+    <details class="card" style="margin-top:12px"><summary><b>Tool log</b> <span class="muted small">${(r.tool_log || []).length} lines${(r.errors || []).length ? ` · ${r.errors.length} error(s)` : ""}</span></summary>
+      ${(r.errors || []).length ? `<div class="va-warn">${r.errors.map(esc).join("<br>")}</div>` : ""}<pre class="va-log" style="margin-top:8px">${esc((r.tool_log || []).join("\n"))}</pre></details>
+    <p class="muted small" style="margin-top:10px">Automated results: confirm critical and high findings manually before reporting. Use only against systems you are authorised to test.</p>`;
+  $$("#vaReport [data-vsev]").forEach((b) => b.addEventListener("click", () => { V.sev = V.sev === b.dataset.vsev ? "all" : b.dataset.vsev; drawFindings(r); }));
+  $$("#vaReport [data-vf]").forEach((b) => b.addEventListener("click", () => { V.sev = b.dataset.vf; drawFindings(r); }));
+  $("#vaQ").addEventListener("input", (e) => { V.q = e.target.value; drawFindings(r); });
+  $("#vaNew").addEventListener("click", () => tab(j.kind === "config" ? "config" : "scan"));
+  $("#vaBack2").addEventListener("click", () => tab("list"));
+  $$("#vaReport a.rep-dl").forEach((a) => a.addEventListener("click", (e) => { if (!repOk()) { e.preventDefault(); toast(DL_OFF, 6000); } }));
+  drawFindings(r);
+}
+
+function drawFindings(r) {
+  $$("#vaReport [data-vf]").forEach((b) => b.classList.toggle("active", b.dataset.vf === V.sev));
+  const q = V.q.trim().toLowerCase();
+  const list = (r.findings || []).filter((f) => (V.sev === "all" || f.severity === V.sev) &&
+    (!q || [f.title, f.category, f.description, f.affected, f.cwe, f.evidence].join(" ").toLowerCase().includes(q)));
+  $("#vaFindings").innerHTML = list.length ? list.map((f) => `<details class="finding"><summary>${pill(f.severity)}<span class="t">${esc(f.title)}</span><span class="muted small">CVSS ${esc(f.cvss_score ?? "")}</span></summary>
+    <div class="body"><div class="meta" style="margin-top:8px"><span>${esc(f.category)}</span>${f.cwe ? `<span>${esc(f.cwe)}</span>` : ""}<span>confidence ${esc(f.confidence)}</span>${f.check ? `<span>check: ${esc(f.check)}</span>` : ""}</div>
+      <p>${esc(f.description)}</p>
+      <div class="kv">${f.affected ? `<b>Affected</b><span>${esc(f.affected)}</span>` : ""}${f.impact ? `<b>Impact</b><span>${esc(f.impact)}</span>` : ""}
+        ${(f.attack_surface || []).length ? `<b>Could enable</b><span>${f.attack_surface.map(esc).join(", ")}</span>` : ""}
+        ${f.recommendation ? `<b>Remediation</b><span>${esc(f.recommendation)}</span>` : ""}
+        ${f.cvss_vector ? `<b>CVSS vector</b><span><code>${esc(f.cvss_vector)}</code></span>` : ""}
+        ${(f.references || []).length ? `<b>References</b><span class="small">${f.references.map(esc).join("<br>")}</span>` : ""}</div>
+      ${f.evidence ? `<b class="small">Evidence</b><pre class="small" style="white-space:pre-wrap;max-height:220px;overflow:auto">${esc(f.evidence)}</pre>` : ""}</div></details>`).join("")
+    : `<p class="muted">${(r.findings || []).length ? "No finding matches the filter." : "No issues were detected by the automated checks. A manual review is still recommended."}</p>`;
+}
+
+/* ---------- assessments list ---------- */
+async function loadJobs() {
+  try { const d = await api("/api/vapt/jobs"); V.jobs = d.jobs; } catch (e) { return toast(e.message); }
+  $("#vaCount").textContent = V.jobs.length || "";
+  drawJobs();
+}
+function drawJobs() {
+  const q = ($("#vaFilter").value || "").trim().toLowerCase();
+  const rows = V.jobs.filter((j) => !q || [j.target, j.client, j.assessor, j.ref, j.actor, j.url].join(" ").toLowerCase().includes(q));
+  $("#vaJobs").innerHTML = rows.length ? `<table class="stbl"><tr><th>Date</th><th>Type</th><th>Target</th><th>Client</th><th>Risk</th><th>Grade</th><th>C / H / M / L / I</th><th>Status</th><th></th></tr>
+    ${rows.map((j) => { const c = j.severity_counts || {}; return `<tr class="click" data-vj="${esc(j.id)}"><td class="small">${esc(ts(j.created))}</td><td>${esc(kindLabel(j))}</td><td><b>${esc(j.target)}</b><br><span class="muted small">by ${esc(j.actor || "")}</span></td>
+      <td class="small">${esc(j.client || "")}</td><td>${j.risk_rating ? pill(RATING[j.risk_rating] || "info").replace(/>[a-z]+</, `>${esc(j.risk_rating)}<`) : ""}</td>
+      <td>${j.security_grade ? `<span class="grade" style="width:26px;height:26px;font-size:14px;background:${GRADEC[j.security_grade] || "var(--info)"}">${esc(j.security_grade)}</span>` : ""}</td>
+      <td class="small">${j.severity_counts ? SEVS.map((s) => `<b style="color:${sevVar(s)}">${c[s] || 0}</b>`).join(" / ") : ""}</td>
+      <td class="small">${j.status === "running" || j.status === "queued" ? '<span class="va-spin"></span> ' : ""}${esc(j.status)}${j.error ? `<br><span class="muted">${esc(j.error.slice(0, 80))}</span>` : ""}</td>
+      <td>${can("admin") && j.status !== "running" && j.status !== "queued" ? `<button class="btn sm ghost" data-vdel="${esc(j.id)}" title="Delete (administrators)">🗑</button>` : ""}</td></tr>`; }).join("")}</table>`
+    : `<p class="muted">${V.jobs.length ? "No assessment matches the filter." : "No assessments yet. Start one under Web / Network Scan or Config Audit."}</p>`;
+  $$("#vaJobs [data-vj]").forEach((tr) => tr.addEventListener("click", (e) => { if (!e.target.closest("[data-vdel]")) openJob(tr.dataset.vj); }));
+  $$("#vaJobs [data-vdel]").forEach((b) => b.addEventListener("click", async () => {
+    if (!confirm("Delete this assessment and its report? This cannot be undone.")) return;
+    try { await api("/api/vapt/delete", {id: b.dataset.vdel}); toast("Deleted"); loadJobs(); } catch (e) { toast(e.message); }
+  }));
+  if (V.tab === "list" && V.jobs.some((j) => j.status === "running" || j.status === "queued")) { clearTimeout(V.listT); V.listT = setTimeout(() => V.tab === "list" && $("#page-vapt").classList.contains("active") && loadJobs(), 3000); }
+}
+$("#vaFilter").addEventListener("input", drawJobs);
+$("#vaReload").addEventListener("click", loadJobs);
+
+window.vaOpen = () => {
+  $("#vaRo").classList.toggle("hidden", canRun());
+  $$("#vaForm button[type=submit], #vcForm button[type=submit]").forEach((b) => { b.disabled = !canRun(); });
+  loadMeta(); loadJobs();
+  if (V.tab === "run" && V.cur) openJob(V.cur);
+};
 })();
 </script>
 </body>
