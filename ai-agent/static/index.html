@@ -570,6 +570,8 @@
 .ampath{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0 8px}
 .ampath span{background:color-mix(in srgb,var(--critical) 12%,var(--surface));border:1px solid var(--critical);border-radius:14px;padding:3px 10px;font-size:12.5px;font-weight:600}
 .ampath i{color:var(--muted);font-style:normal}
+.dtbar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:10px;padding:8px 10px;border:1px dashed var(--line,#d5deea);border-radius:8px}
+.dtbar input[type=datetime-local]{width:200px}.dtq{display:inline-flex;gap:4px;flex-wrap:wrap}
 </style>
 </head>
 <body>
@@ -939,11 +941,21 @@
       <div class="row" style="margin-top:8px">
         <label class="small muted">From <input id="tFrom" placeholder="7d or 2026-10-01" style="width:150px"></label>
         <label class="small muted">To <input id="tTo" placeholder="(now)" style="width:150px"></label>
-        <label class="small muted">Rows <select id="limit"><option>200</option><option>1000</option><option>5000</option></select></label>
+        <label class="small muted">Rows <select id="limit"><option>200</option><option>1000</option><option>5000</option><option selected>10000</option></select></label>
         <div class="spacer"></div>
         <button class="btn sm" id="saveQ">💾 Save as hunt</button>
         <button class="btn sm" id="exportQ">⬇ CSV</button>
         <button class="btn sm ghost" id="helpBtn">Query help</button>
+      </div>
+      <div class="dtbar" id="dtBar">
+        <b class="small">&#128197; Search by date &amp; time</b>
+        <label class="small muted">From <input type="datetime-local" step="1" id="dtFrom"></label>
+        <label class="small muted">To <input type="datetime-local" step="1" id="dtTo"></label>
+        <label class="small muted">Times in <select id="dtZone"><option value="local">my local time</option><option value="utc">UTC</option></select></label>
+        <label class="small muted">Order <select id="dtOrder"><option value="asc">oldest first</option><option value="desc">newest first</option></select></label>
+        <span class="dtq"><button class="btn sm ghost" data-dtq="15m">15 min</button><button class="btn sm ghost" data-dtq="1h">1 h</button><button class="btn sm ghost" data-dtq="24h">24 h</button><button class="btn sm ghost" data-dtq="7d">7 d</button><button class="btn sm ghost" data-dtq="day">whole day</button><button class="btn sm ghost" data-dtq="clear">clear</button></span>
+        <button class="btn sm primary" id="dtRun">Show events</button>
+        <div class="small muted" id="dtNote" style="flex-basis:100%">Shows every imported event (or only those matching the query above) between the two times, to the second. Stored times are UTC; local times are converted.</div>
       </div>
       <pre id="help" class="hidden"></pre>
       <div class="row small muted" id="recent" style="margin-top:6px"></div>
@@ -1514,7 +1526,7 @@ document.addEventListener("click", async (e) => {
     body: JSON.stringify({everywhere})});
   location.reload();
 });
-const UI_BUILD = "2026.12.29a";   // must match UI_BUILD in agent.py
+const UI_BUILD = "2026.12.30a";   // must match UI_BUILD in agent.py
 const STALE_MSG = "the portal server is running older code than this page - restart the portal (stop agent.py and start it again, or: sudo systemctl restart <your portal service>) after every update";
 function apiError(path, status, msg) {
   if (status === 404 && msg === "not found" && path.startsWith("/api/")) return new Error("This feature is missing on the server: " + STALE_MSG);
@@ -3044,6 +3056,43 @@ async function runQuery() {
   finally { btn.disabled = false; btn.textContent = "▶ Hunt"; }
 }
 $("#runQ").onclick = runQuery;
+/* ---------- date & time search ---------- */
+const pad2 = (n) => String(n).padStart(2, "0");
+const fmtUTC = (d) => `${d.getUTCFullYear()}-${pad2(d.getUTCMonth() + 1)}-${pad2(d.getUTCDate())} ${pad2(d.getUTCHours())}:${pad2(d.getUTCMinutes())}:${pad2(d.getUTCSeconds())}`;
+const fmtPick = (d, utc) => utc ? fmtUTC(d).replace(" ", "T")
+  : `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}T${pad2(d.getHours())}:${pad2(d.getMinutes())}:${pad2(d.getSeconds())}`;
+function pickToUTC(v, end) {                    // datetime-local value -> 'YYYY-MM-DD HH:MM:SS' in UTC
+  if (!v) return "";
+  if (v.length === 16) v += end ? ":59" : ":00";
+  const d = $("#dtZone").value === "utc" ? new Date(v + "Z") : new Date(v);
+  if (isNaN(d)) throw new Error("cannot read the time " + v);
+  return fmtUTC(d);
+}
+$$("[data-dtq]").forEach((b) => b.onclick = () => {
+  const k = b.dataset.dtq, utc = $("#dtZone").value === "utc", now = new Date();
+  if (k === "clear") { $("#dtFrom").value = $("#dtTo").value = $("#tFrom").value = $("#tTo").value = ""; return; }
+  if (k === "day") {
+    const base = $("#dtFrom").value ? new Date($("#dtFrom").value + (utc ? "Z" : "")) : now;
+    const day = fmtPick(base, utc).slice(0, 10);
+    $("#dtFrom").value = day + "T00:00:00"; $("#dtTo").value = day + "T23:59:59"; return;
+  }
+  const ms = {"15m": 9e5, "1h": 36e5, "24h": 864e5, "7d": 6048e5}[k];
+  $("#dtFrom").value = fmtPick(new Date(now - ms), utc); $("#dtTo").value = fmtPick(now, utc);
+});
+$("#dtRun").onclick = () => {
+  try {
+    const f = pickToUTC($("#dtFrom").value, false), t = pickToUTC($("#dtTo").value, true);
+    if (!f && !t) return toast("Choose a From and/or To time");
+    if (f && t && f > t) return toast("From is after To");
+    $("#tFrom").value = f; $("#tTo").value = t;
+    const order = $("#dtOrder").value === "asc" ? "sort ts" : "sort -ts";
+    let q = $("#q").value.trim();
+    if (!/\|\s*sort\b/.test(q)) q = q ? `${q} | ${order}` : `| ${order}`;
+    $("#q").value = q;
+    $("#dtNote").textContent = `Searching ${f || "the first event"} to ${t || "now"} (UTC), up to ${fmtN(+$("#limit").value)} rows.`;
+    runQuery();
+  } catch (e) { toast(e.message, 6000); }
+};
 $("#q").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); runQuery(); } });
 $("#helpBtn").onclick = () => $("#help").classList.toggle("hidden");
 $("#exportQ").onclick = () => {

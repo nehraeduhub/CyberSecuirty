@@ -60,7 +60,7 @@ Every import also feeds the Threat Hunting store. Hunt packs run automatically o
 - AI Analyst: chat with the analyst AI, grounded in the Knowledge Library with citations. Modes include SOC triage and VAPT / red team. Every answer can cite portal records.
 - Reports: the Reports hub lists every report the portal holds (case studies, Case Library reports, EVTX cases, collections, digests, analyses), the compromised-systems inventory, one-click key questions, AI answers to all questions, Report Digest (.docx) and PDF export.
 - Live analysis: separate window for logs a SIEM forwards (HTTP webhook with token, or syslog). Off by default.
-- Threat Hunting: hunt query language over the whole history (for example `failed | count by src_ip`, `user:admin AND event_id:4625`), 66 ATT&CK hunt packs, saved and scheduled hunts, retro-hunt of new IoCs against old logs, Sigma import, ATT&CK coverage, AI hunter (read-only), EVTX forensics, hunting report.
+- Threat Hunting: hunt query language over the whole history (for example `failed | count by src_ip`, `user:admin AND event_id:4625`), 66 ATT&CK hunt packs, saved and scheduled hunts, retro-hunt of new IoCs against old logs, Sigma import, ATT&CK coverage, AI hunter (read-only), EVTX forensics, hunting report. Results show up to 10,000 raw events. The "Search by date & time" bar finds every event (or only those matching the query) between two times to the second, in local time or UTC, with quick ranges (15 min, 1 h, 24 h, 7 d, whole day); typed times also accept 2026-10-18 13:05:09, 18-10-2026 13:05 and 24h / 7d.
 - Forensics: one tab per attack type with device actions, recommendations, ordered forensic steps and read-only collection commands; the attack diagram and the ATT&CK attack map picture. Built from any investigation.
 - Endpoint Activity: import TG-Collect collections (from the read-only PowerShell / EXE / MSI collector run on a suspected PC): installed, downloaded, uninstalled, programs run, USB, network, browser history, traffic route, domain contact; the Collected Evidence Report with P1 / P2 / P3 priorities.
 - Case Library: import CERT-In, incident and cyber-crime reports (PDF, HTML, DOCX, scanned PDF, images with OCR). Extracts crime type, threat actor, malware, ATT&CK techniques, weaknesses, indicators and timeline.
@@ -95,6 +95,7 @@ Incident analysis report (PDF / Markdown, 15 sections) from Log Analysis; huntin
 ## How do I ... (common tasks)
 
 - Investigate a new log file: Log Analysis, upload, wait for the pipeline, read Correlated incidents, then press AI review. Open the hunt advisor for follow-up hunts.
+- See what happened at a given date and time: Threat Hunting, Search by date & time, pick From and To (to the second), Show events; add a query such as `host=web01` to narrow it.
 - Follow an indicator across all history: Threat Hunting, query the IP / user / host in quotes, or add it as an IoC and run a retro-hunt.
 - Check whether a system was compromised: Reports, Compromised systems inventory; or Endpoint Activity with a TG-Collect collection from that PC; or Case Builder with its evidence.
 - Build a case study for management or CERT-In: Case Builder, upload evidence, build, then Reports for the digest. CERT-In incident reporting is within 6 hours (CERT-In Directions 70B, 28 April 2022).

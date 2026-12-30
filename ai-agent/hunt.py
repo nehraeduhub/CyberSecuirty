@@ -49,7 +49,7 @@ ALIASES = {"eid": "event_id", "eventid": "event_id", "cmd": "command", "commandl
            "username": "user", "time": "ts", "sport": "src_port", "dport": "dst_port", "port": "dst_port",
            "query": "domain", "sha256": "hash", "group": "group_name", "workstation": "src_host", "logontype": "logon_type",
            "sourcetype": "source_type", "result": "auth", "users": "any_user", "hosts": "any_host"}
-MAX_ROWS = 5000
+MAX_ROWS = 10000
 DEFAULT_ROWS = 200
 MAX_GROUPS = 5000
 MAX_QUERY = 4000
@@ -739,7 +739,14 @@ def _field(name):
     raise HuntError(f"unknown field '{name}'. Fields: {', '.join(c for c in COLS if c != 'raw')}, ip, any_user, any_host")
 
 
-def parse_time(v, now=None):
+TIME_FORMATS = ("%Y-%m-%d %H:%M:%S", "%Y-%m-%dT%H:%M:%S", "%Y-%m-%d %H:%M", "%Y-%m-%dT%H:%M", "%Y-%m-%d",
+                "%d-%m-%Y %H:%M:%S", "%d-%m-%Y %H:%M", "%d-%m-%Y", "%d/%m/%Y %H:%M:%S", "%d/%m/%Y %H:%M", "%d/%m/%Y",
+                "%Y/%m/%d %H:%M:%S", "%Y/%m/%d %H:%M", "%Y/%m/%d")
+
+
+def parse_time(v, now=None, end=False):
+    """'24h', '7d', '2026-10-18', '2026-10-18 13:05', '18-10-2026 13:05:09', '18/10/2026' -> 'YYYY-MM-DD HH:MM:SS' (UTC).
+    With end=True a date alone means the end of that day and a minute means its last second, so 'to' includes it."""
     now = now or datetime.now(timezone.utc).replace(tzinfo=None)
     v = str(v).strip()
     m = REL_RE.match(v)
@@ -747,12 +754,19 @@ def parse_time(v, now=None):
         n, u = int(m.group(1)), m.group(2).lower()
         return (now - timedelta(seconds=n * {"s": 1, "m": 60, "h": 3600, "d": 86400, "w": 604800}[u])).strftime(
             "%Y-%m-%d %H:%M:%S")
-    for fmt in ("%Y-%m-%d %H:%M:%S", "%Y-%m-%dT%H:%M:%S", "%Y-%m-%d %H:%M", "%Y-%m-%dT%H:%M", "%Y-%m-%d"):
+    v = v.rstrip("Z").replace("T", " ") if re.match(r"^\d{4}-\d\d-\d\dT", v) else v.rstrip("Z")
+    v = re.sub(r"\.\d+$", "", v)
+    for fmt in TIME_FORMATS:
         try:
-            return datetime.strptime(v.rstrip("Z")[:19], fmt).strftime("%Y-%m-%d %H:%M:%S")
+            t = datetime.strptime(v, fmt)
         except ValueError:
             continue
-    raise HuntError(f"cannot read the time '{v}' (use 2026-10-18, '2026-10-18 13:00' or 24h / 7d)")
+        if end and "%H" not in fmt:
+            t = t.replace(hour=23, minute=59, second=59)
+        elif end and "%S" not in fmt:
+            t = t.replace(second=59)
+        return t.strftime("%Y-%m-%d %H:%M:%S")
+    raise HuntError(f"cannot read the time '{v}' (use 2026-10-18, '2026-10-18 13:00:05', 18-10-2026 13:00 or 24h / 7d)")
 
 
 def _like(v):
@@ -866,9 +880,8 @@ class _Parser:
     def compare(self, name, op, value):
         lname = name.lower()
         if lname in ("last", "after", "before", "earliest", "latest") and op == "=":
-            t = parse_time(value)
             key = "from" if lname in ("last", "after", "earliest") else "to"
-            self.time[key] = t
+            self.time[key] = parse_time(value, end=key == "to")
             return ""
         f = _field(name)
         if f == "dataset":
@@ -959,7 +972,7 @@ def compile_query(q, time_from=None, time_to=None, limit=None, fts=True, id_rang
     conds = [where] if where else []
     params = list(p.params)
     tf = p.time.get("from") or (parse_time(time_from) if time_from else None)
-    tt = p.time.get("to") or (parse_time(time_to) if time_to else None)
+    tt = p.time.get("to") or (parse_time(time_to, end=True) if time_to else None)
     if tf:
         conds.append("ts >= ?")
         params.append(tf)
@@ -1215,7 +1228,7 @@ def timeline(kind, value, time_from=None, time_to=None, limit=2000):
         params.append(parse_time(time_from))
     if time_to:
         cond += " AND ts <= ?"
-        params.append(parse_time(time_to))
+        params.append(parse_time(time_to, end=True))
     conn = connect()
     try:
         _deadline(conn, QUERY_SECONDS)
@@ -1772,7 +1785,7 @@ def run_pack(pack_id, time_from=None, time_to=None, id_range=None):
             t0 = time.monotonic()
             try:
                 res = _custom(conn, pack["custom"], parse_time(time_from) if time_from else None,
-                              parse_time(time_to) if time_to else None, id_range=id_range)
+                              parse_time(time_to, end=True) if time_to else None, id_range=id_range)
             except sqlite3.OperationalError as e:
                 raise HuntError("hunt took too long - add a time range" if "interrupted" in str(e) else str(e)) from None
             res.update(mode="aggregate", total=len(res["rows"]), ms=int((time.monotonic() - t0) * 1000))
