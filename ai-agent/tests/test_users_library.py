@@ -181,3 +181,15 @@ class AdminCsvDownloads(UsersAndAccess):
         self.assertFalse(json.loads(self.get("/api/status", an)[1])["me"]["can_download_csv"])
         # JSON exports still follow the download setting, also for administrators
         self.assertEqual(self.get("/api/trust/export?format=json", admin)[0], 403)
+        # the administrator can allow CSV exports for other users; analysts cannot change it
+        self.assertEqual(self.post("/api/admin/settings", {"csv_download": "all"}, an)[0], 403)
+        self.assertEqual(self.post("/api/admin/settings", {"csv_download": "bogus"}, admin)[0], 400)
+        code, d, _ = self.post("/api/admin/settings", {"csv_download": "all"}, admin)
+        self.assertEqual((code, d), (200, {"csv_download": "all"}))
+        self.assertEqual(json.loads(self.get("/api/users", admin)[1])["csv_download"], "all")
+        self.assertTrue(json.loads(self.get("/api/status", an)[1])["me"]["can_download_csv"])
+        self.assertEqual(self.get("/api/hunt/export?q=", an)[0], 200)
+        self.assertEqual(self.get("/api/trust/export?format=json", an)[0], 403)    # only CSV is opened
+        self.assertEqual(self.cfg.get("downloads"), "off")                         # the file-download setting is untouched
+        self.post("/api/admin/settings", {"csv_download": "admin"}, admin)
+        self.assertEqual(self.get("/api/hunt/export?q=", an)[0], 403)

@@ -61,7 +61,7 @@ import trust
 import users
 
 VERSION = "3.2.0"
-UI_BUILD = "2026.12.30c"   # must match UI_BUILD in static/index.html: a mismatch means the server was not restarted
+UI_BUILD = "2026.12.30d"   # must match UI_BUILD in static/index.html: a mismatch means the server was not restarted
 ROOT = Path(__file__).resolve().parent
 STATIC = ROOT / "static"
 SAMPLES = ROOT / "samples"
@@ -91,6 +91,7 @@ DEFAULTS = {
     "password_hash": "",      # salted PBKDF2-SHA256 hash, never the password itself
     "session_secret": "",     # signs login cookies (auto-generated)
     "session_hours": 12,
+    "csv_download": "admin",  # CSV exports: "admin" (administrators only), "download" (also users with the download privilege), "all" (every signed-in user)
     "downloads": "off",       # file downloads: "off" (nobody), "admin" (administrators only), "on" (users with the download privilege)      # how long a password login stays valid
     "history_enabled": True,  # keep every analysis (History page) until you delete it
     "store_logs": True,       # keep the original uploaded / pasted log files with the analysis
@@ -1044,7 +1045,10 @@ class Handler(BaseHTTPRequestHandler):
     def csv_ok(self):
         """CSV exports (hunt results, trusted assets, devices, case register): administrators may always download
         them, whatever the download settings; everybody else follows the download setting."""
-        return self.downloads_ok() or self.can("admin")
+        if self.downloads_ok() or self.can("admin"):
+            return True
+        mode = self.cfg.get("csv_download", "admin")
+        return mode == "all" and self.can("view") or mode == "download" and self.can("download")
 
     def reports_ok(self):
         """Reports the portal generates (PDF / HTML / Markdown / Word): administrators may always download them, unless
@@ -1287,6 +1291,7 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(200, {"users": users.list_users() if users.enabled() else [], "multi_user": users.enabled(),
                                     "privileges": users.PRIVILEGES, "roles": users.ROLES, "role_labels": users.ROLE_LABEL,
                                     "admin_only": sorted(users.ADMIN_ONLY), "downloads": self.cfg.get("downloads", "off"),
+                                    "csv_download": self.cfg.get("csv_download", "admin"),
                                     "me": self._user()})
         if path in ("/api/analyze/job", "/api/analyze/jobs"):   # background analysis progress
             import analysis_jobs
@@ -1351,14 +1356,26 @@ class Handler(BaseHTTPRequestHandler):
                     users.change_own_password(self._user(), body.get("old", ""), body.get("new", ""), check_password, hash_password)
                 return self._send(200, {"ok": True})
             if path == "/api/admin/settings":
-                mode = body.get("downloads")
-                if mode not in ("off", "admin", "on"):
-                    raise ValueError("downloads must be off, admin or on")
-                before = self.cfg.get("downloads", "off")
-                self.cfg["downloads"] = mode
-                save_config(self.cfg, ("downloads",))
-                config_store.audit(actor, "settings", "downloads", "", {"downloads": before}, {"downloads": mode})
-                return self._send(200, {"downloads": mode})
+                out = {}
+                if "csv_download" in body:
+                    csv_mode = body.get("csv_download")
+                    if csv_mode not in ("admin", "download", "all"):
+                        raise ValueError("csv_download must be admin, download or all")
+                    before = self.cfg.get("csv_download", "admin")
+                    self.cfg["csv_download"] = csv_mode
+                    save_config(self.cfg, ("csv_download",))
+                    config_store.audit(actor, "settings", "csv_download", "", {"csv_download": before}, {"csv_download": csv_mode})
+                    out["csv_download"] = csv_mode
+                if "downloads" in body or not out:
+                    mode = body.get("downloads")
+                    if mode not in ("off", "admin", "on"):
+                        raise ValueError("downloads must be off, admin or on")
+                    before = self.cfg.get("downloads", "off")
+                    self.cfg["downloads"] = mode
+                    save_config(self.cfg, ("downloads",))
+                    config_store.audit(actor, "settings", "downloads", "", {"downloads": before}, {"downloads": mode})
+                    out["downloads"] = mode
+                return self._send(200, out)
         except ValueError as e:
             return self._send(400, {"error": str(e)})
         return self._send(404, {"error": "not found"})

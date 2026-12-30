@@ -1413,6 +1413,10 @@ msiexec /i TG-Collect.msi /qn COLLECT=1 CASEREF="INC-42" DEST="\\soc-server\coll
         <h2>File downloads</h2>
         <p class="small muted" style="margin-top:0">Reports, evidence, exports and register files are viewed inside the portal. Choose whether anything may leave as a file.</p>
         <div class="seg" id="uDl"><button data-dl="off">Off — nobody</button><button data-dl="admin">Administrators only</button><button data-dl="on">Users with “download”</button></div>
+        <h3 style="margin:14px 0 4px">CSV exports</h3>
+        <p class="small muted" style="margin-top:0">Threat Hunting results, Trusted Networks, Systems Monitor devices and the case register as CSV.
+          Administrators can always download them; choose who else may.</p>
+        <div class="seg" id="uCsv"><button data-csv="admin">Administrators only</button><button data-csv="download">+ users with “download”</button><button data-csv="all">Everyone signed in</button></div>
         <p class="small muted">The RDP launcher for Windows is not case data: users with the <b>remote</b> privilege can always get it.</p>
         <h2 style="margin-top:18px">Roles</h2><div id="uRoles" class="small"></div></div>
     </div>
@@ -1528,7 +1532,7 @@ document.addEventListener("click", async (e) => {
     body: JSON.stringify({everywhere})});
   location.reload();
 });
-const UI_BUILD = "2026.12.30c";   // must match UI_BUILD in agent.py
+const UI_BUILD = "2026.12.30d";   // must match UI_BUILD in agent.py
 const STALE_MSG = "the portal server is running older code than this page - restart the portal (stop agent.py and start it again, or: sudo systemctl restart <your portal service>) after every update";
 function apiError(path, status, msg) {
   if (status === 404 && msg === "not found" && path.startsWith("/api/")) return new Error("This feature is missing on the server: " + STALE_MSG);
@@ -1645,6 +1649,7 @@ async function loadUsers() {
     + `<p class="muted" style="margin:6px 0"><b>evidence</b> and <b>admin</b> belong to administrators only.</p>`;
   $("#uBrandBtn").onclick = () => showPage("branding");
   $$("#uDl [data-dl]").forEach((b) => { b.classList.toggle("active", b.dataset.dl === d.downloads); b.onclick = async () => { try { await api("/api/admin/settings", {downloads: b.dataset.dl}); toast("Download setting saved"); loadUsers(); refreshStatus(); } catch (e) { toast(e.message); } }; });
+  $$("#uCsv [data-csv]").forEach((b) => { b.classList.toggle("active", b.dataset.csv === (d.csv_download || "admin")); b.onclick = async () => { try { await api("/api/admin/settings", {csv_download: b.dataset.csv}); toast("CSV download setting saved"); loadUsers(); refreshStatus(); } catch (e) { toast(e.message); } }; });
   $$("#uList [data-uedit]").forEach((b) => b.onclick = () => editUser(d.users.find((u) => u.username === b.dataset.uedit)));
   $$("#uList [data-udel]").forEach((b) => b.onclick = async () => { if (!confirm(`Delete the account ${b.dataset.udel}?`)) return; try { await api("/api/users/delete", {username: b.dataset.udel}); toast("User deleted"); loadUsers(); } catch (e) { toast(e.message); } });
 }
