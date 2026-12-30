@@ -8,7 +8,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import hunt  # noqa: E402
-from test_security import Isolated  # noqa: E402
+from test_security import Isolated, ServerCase  # noqa: E402
 
 
 class TimeParsing(unittest.TestCase):
@@ -53,6 +53,20 @@ class TimeWindowSearch(Isolated):
         self.assertEqual(hunt.query("", "18-10-2026", "18-10-2026", limit=10, count_total=True)["total"], 12000)
         res = hunt.query("user=u3", "2026-10-18 10:00:00", "2026-10-18 10:00:59", limit=100)
         self.assertTrue(res["rows"] and all(r["user"] == "u3" for r in res["rows"]))
+
+
+class CsvExport(ServerCase):
+    CFG = {"monitor_enabled": False, "downloads": "off"}
+
+    def test_admin_gets_csv_with_downloads_off(self):
+        src = Path(tempfile.mkdtemp()) / "x.log"
+        src.write_text("".join(f"2026-10-18T10:00:{i:02d}Z host=web02 user=bob action=allowed message=n{i}\n" for i in range(30)))
+        hunt.import_files([src], "csv-test", "tester")
+        code, body, hdr = self.raw("GET", "/api/hunt/export?q=host%3Dweb02&from=2026-10-18%2010:00:05&to=2026-10-18%2010:00:09")
+        self.assertEqual(code, 200, body[:200])
+        text = body.decode("utf-8-sig")
+        self.assertEqual(len(text.strip().splitlines()), 6)            # header + 5 events
+        self.assertIn("hunt-results-", hdr.getheader("Content-Disposition") or "")
 
 
 if __name__ == "__main__":

@@ -61,7 +61,7 @@ import trust
 import users
 
 VERSION = "3.2.0"
-UI_BUILD = "2026.12.30a"   # must match UI_BUILD in static/index.html: a mismatch means the server was not restarted
+UI_BUILD = "2026.12.30b"   # must match UI_BUILD in static/index.html: a mismatch means the server was not restarted
 ROOT = Path(__file__).resolve().parent
 STATIC = ROOT / "static"
 SAMPLES = ROOT / "samples"
@@ -341,7 +341,8 @@ def save_config(cfg, keys=SAVED_KEYS):
 LOOPBACK = ("127.0.0.1", "localhost", "::1")
 # generated reports, not raw evidence (see Handler.reports_ok)
 REPORT_PATHS = {"/api/report/pdf", "/api/activity/report", "/api/builder/file", "/api/builder/register", "/api/digest/file",
-                "/api/forensics/report", "/api/soc/hunt-report", "/api/cases/export", "/api/vapt/report"}
+                "/api/forensics/report", "/api/soc/hunt-report", "/api/cases/export", "/api/vapt/report",
+                "/api/hunt/export"}
 DOWNLOAD_BLOCKED = ("File downloads are turned off on this portal. View the report in the portal instead; "
                     "an administrator can allow downloads under Users & access.")
 BRANDING_LOCKED = ('Branding is locked on this server ("branding_locked": true in config.json, or the Branding page is '

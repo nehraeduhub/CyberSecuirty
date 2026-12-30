@@ -572,6 +572,7 @@
 .ampath i{color:var(--muted);font-style:normal}
 .dtbar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:10px;padding:8px 10px;border:1px dashed var(--line,#d5deea);border-radius:8px}
 .dtbar input[type=datetime-local]{width:200px}.dtq{display:inline-flex;gap:4px;flex-wrap:wrap}
+#uPrivs label{display:flex;flex-direction:row;align-items:flex-start;gap:8px;margin:4px 0}#uPrivs label input{margin-top:3px;flex:none}
 </style>
 </head>
 <body>
@@ -1526,7 +1527,7 @@ document.addEventListener("click", async (e) => {
     body: JSON.stringify({everywhere})});
   location.reload();
 });
-const UI_BUILD = "2026.12.30a";   // must match UI_BUILD in agent.py
+const UI_BUILD = "2026.12.30b";   // must match UI_BUILD in agent.py
 const STALE_MSG = "the portal server is running older code than this page - restart the portal (stop agent.py and start it again, or: sudo systemctl restart <your portal service>) after every update";
 function apiError(path, status, msg) {
   if (status === 404 && msg === "not found" && path.startsWith("/api/")) return new Error("This feature is missing on the server: " + STALE_MSG);
@@ -1629,6 +1630,7 @@ $("#menuBtn").onclick = () => $("#sidebar").classList.toggle("open");
 let ME = {privileges: []};
 const can = (p) => (ME.privileges || []).includes(p);
 const U = {data: null, editing: null};
+const uTs = (t) => t ? String(t).replace("T", " ").replace(/(\.\d+)?(Z|[+-]00:00)$/, "").slice(0, 16) + " UTC" : "";
 async function loadUsers() {
   let d; try { d = await api("/api/users"); } catch (e) { $("#uList").innerHTML = `<div class="muted">${esc(e.message)}</div>`; return; }
   U.data = d;
@@ -1636,7 +1638,7 @@ async function loadUsers() {
   $("#uFirst").innerHTML = "<b>No user accounts yet.</b> The portal is opened with the access token (or from this computer). Create the first account as an <b>Administrator</b>: from then on everybody signs in with their own user name and password, and the access token stops working.";
   $("#uList").innerHTML = d.users.length ? `<table class="stbl"><tr><th>User</th><th>Role</th><th>Privileges</th><th>Last sign-in</th><th></th></tr>${d.users.map((u) => `<tr>
       <td><b>${esc(u.name)}</b><br><span class="mono small muted">${esc(u.username)}</span>${u.disabled ? ' <span class="pill" style="--c:var(--critical)">disabled</span>' : ""}${u.username === d.me ? ' <span class="pill" style="--c:var(--green)">you</span>' : ""}</td>
-      <td>${esc(u.role_label)}</td><td class="small">${u.privileges.map(esc).join(", ")}</td><td class="small">${u.last_login ? fmtTs(u.last_login) : "never"}</td>
+      <td>${esc(u.role_label)}</td><td class="small">${u.privileges.map(esc).join(", ")}</td><td class="small">${u.last_login ? uTs(u.last_login) : "never"}</td>
       <td class="nw"><button class="btn sm" data-uedit="${esc(u.username)}">Edit</button>${u.username === d.me ? "" : ` <button class="btn sm ghost" data-udel="${esc(u.username)}" title="Delete">🗑</button>`}</td></tr>`).join("")}</table>` : '<div class="empty-s">No accounts yet — click <b>+ New user</b>.</div>';
   $("#uRoles").innerHTML = Object.entries(d.roles).map(([r, ps]) => `<p style="margin:6px 0"><b>${esc(d.role_labels[r])}</b>: ${ps.map(esc).join(", ")}</p>`).join("")
     + `<p class="muted" style="margin:6px 0"><b>evidence</b> and <b>admin</b> belong to administrators only.</p>`;
@@ -1658,6 +1660,7 @@ function editUser(u) {
   f.disabled.checked = !!(u && u.disabled); f.password.value = ""; f.password.required = !u;
   $("#uPwHint").textContent = u ? "(leave empty to keep it; a new one signs the user out)" : "(at least 10 characters)";
   uPrivBoxes(f.role.value, u); f.role.onchange = () => uPrivBoxes(f.role.value, null);
+  $("#uDlg").returnValue = "";
   $("#uDlg").showModal();
 }
 $("#uNew").onclick = () => editUser(null);
@@ -2676,7 +2679,7 @@ $("#clearChat").onclick = () => { chat = []; welcome(); };
 /* ---------- reports ---------- */
 const DL_OFF = "File downloads are turned off on this portal — view it here instead (an administrator can change this under Users & access).";
 const dlOk = () => !document.body.classList.contains("no-dl");
-const REPORT_PATHS = ["/api/report/pdf", "/api/activity/report", "/api/builder/file", "/api/builder/register", "/api/digest/file", "/api/forensics/report", "/api/soc/hunt-report", "/api/cases/export", "/api/vapt/report"];
+const REPORT_PATHS = ["/api/report/pdf", "/api/activity/report", "/api/builder/file", "/api/builder/register", "/api/digest/file", "/api/forensics/report", "/api/soc/hunt-report", "/api/cases/export", "/api/vapt/report", "/api/hunt/export"];
 const repOk = () => dlOk() || document.body.classList.contains("rep-ok");   // generated reports (admins always)
 const isReportHref = (h) => REPORT_PATHS.some((p) => h.startsWith(p));
 document.addEventListener("click", (e) => {
@@ -3095,10 +3098,17 @@ $("#dtRun").onclick = () => {
 };
 $("#q").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); runQuery(); } });
 $("#helpBtn").onclick = () => $("#help").classList.toggle("hidden");
-$("#exportQ").onclick = () => {
-  const p = new URLSearchParams({q: $("#q").value, from: $("#tFrom").value, to: $("#tTo").value});
-  if (!dlOk()) return toast(DL_OFF, 6000);
-  location.href = "/api/hunt/export?" + p.toString();
+$("#exportQ").onclick = async () => {
+  const p = new URLSearchParams({q: $("#q").value, from: $("#tFrom").value, to: $("#tTo").value, limit: $("#limit").value});
+  if (!repOk()) return toast(DL_OFF, 6000);
+  const btn = $("#exportQ"); btn.disabled = true;
+  try {
+    const r = await fetch("/api/hunt/export?" + p.toString(), {credentials: "same-origin"});
+    if (!r.ok) { let m = r.statusText; try { m = (await r.json()).error || m; } catch (e) { /* not JSON */ } throw new Error(m); }
+    const name = (/filename="([^"]+)"/.exec(r.headers.get("Content-Disposition") || "") || [, "hunt-results.csv"])[1];
+    download(name, await r.blob(), "text/csv", true);
+    toast(`CSV saved (${fmtN(+(r.headers.get("X-Rows") || 0))} rows)`);
+  } catch (e) { toast("CSV: " + e.message, 7000); } finally { btn.disabled = false; }
 };
 $("#saveQ").onclick = async () => {
   const q = $("#q").value.trim(); if (!q) return toast("Write a query first");

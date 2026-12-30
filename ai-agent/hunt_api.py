@@ -11,6 +11,7 @@ import re
 import secrets
 import shutil
 import threading
+from datetime import datetime
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
@@ -225,11 +226,18 @@ def get(h, path):
         if path == "/api/hunt/coverage":
             return h._send(200, sigma.coverage())
         if path == "/api/hunt/export":
-            res = hunt.query(q.get("q", ""), q.get("from") or None, q.get("to") or None,
-                             limit=hunt.MAX_ROWS, count_total=False)
+            try:
+                limit = max(1, min(int(q.get("limit") or hunt.MAX_ROWS), hunt.MAX_ROWS))
+            except ValueError:
+                limit = hunt.MAX_ROWS
+            res = hunt.query(q.get("q", ""), q.get("from") or None, q.get("to") or None, limit=limit, count_total=False)
             cols = [c for c in res["columns"]]
-            return h._send(200, _csv(res["rows"], cols), "text/csv; charset=utf-8",
-                           {"Content-Disposition": 'attachment; filename="hunt-results.csv"'})
+            stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
+            config_store.audit(h._actor(), "hunt", "export_csv", q.get("q", "")[:200],
+                               detail=f"{len(res['rows'])} rows")
+            return h._send(200, "\ufeff" + _csv(res["rows"], cols), "text/csv; charset=utf-8",
+                           {"Content-Disposition": f'attachment; filename="hunt-results-{stamp}.csv"',
+                            "X-Rows": str(len(res["rows"]))})
         if path == "/api/forensics/cases":
             return h._send(200, list_cases())
         if path == "/api/forensics/case":
