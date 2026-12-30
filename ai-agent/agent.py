@@ -47,6 +47,7 @@ import library
 import library_api
 import activity_api
 import vapt_api
+import portal_memory
 import monitor
 import soc
 import soc_api
@@ -1983,6 +1984,9 @@ class Handler(BaseHTTPRequestHandler):
         if body.get("use_library", True) and question:
             budget = max(3000, int(self.cfg.get("num_ctx", 4096)) * 2 - 4000)
             ctx, sources = library.context(question, k=8, budget=budget)
+            snap = portal_memory.snapshot()
+            if snap:
+                extra.append(portal_memory.SNAPSHOT_RULES + "\n\nPortal snapshot now:\n" + snap)
             if ctx:
                 extra.append(library.LIBRARY_RULES + "\n\n" + ctx)
         for i, text in enumerate(t for t in extra if t):

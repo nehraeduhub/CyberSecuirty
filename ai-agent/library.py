@@ -6,6 +6,9 @@ One full-text index (SQLite FTS5, BM25 ranking, fully offline) over:
   * built-in expert playbooks shipped with the portal (knowledge/*.md)
   * knowledge packs an administrator downloads once (MITRE ATT&CK, CISA KEV, LOLBAS, NIST, CERT-In ...)
   * the Case Library reports, Report Digests and stored log analyses
+  * the portal's own records (portal_memory.py): SOC cases and alerts, vulnerability assessments, the
+    compromised-systems inventory, Trusted Networks, monitored systems and saved hunts
+  * the portal guide (knowledge/portal-guide.md), so the AI knows every tab and how the portal works
 plus a live search of the imported log events (Threat Hunting store) for indicators named in the question.
 
 search() returns ranked excerpts with their source, so every AI answer can cite where it came from.
@@ -31,6 +34,7 @@ CATEGORIES = {
     "framework": "Framework / knowledge pack",
     "report": "Report",
     "log": "Log extract",
+    "portal": "Portal guide",
     "other": "Other",
 }
 GUIDANCE = ("policy", "certin")
@@ -244,7 +248,8 @@ def _sources():
         for p in sorted(BUILTIN.glob("*.md")):
             st = p.stat()
             title = p.read_text(encoding="utf-8").split("\n", 1)[0].lstrip("# ").strip() or p.stem
-            cat = "certin" if p.stem.startswith("certin") else "policy" if p.stem.startswith("policy") else "playbook"
+            cat = "certin" if p.stem.startswith("certin") else "policy" if p.stem.startswith("policy") else \
+                "portal" if p.stem.startswith("portal") else "playbook"
             out.append(("builtin:" + p.stem, "builtin", p.name, title, cat, f"{st.st_mtime_ns}-{st.st_size}",
                         lambda p=p: p.read_text(encoding="utf-8")))
     try:
@@ -329,6 +334,14 @@ def _sources():
             if cp.exists():
                 out.append((f"evtx:{c['id']}", "evtx", c["id"], f"EVTX forensic case {c.get('name') or c['id']}", "log",
                             str(cp.stat().st_mtime_ns), lambda cid=c["id"]: reports_hub.evtx_text(cid)))
+    except Exception:  # noqa: BLE001
+        pass
+    try:
+        import portal_memory
+        out += portal_memory.sources()
+        rep = [o for o in out if o[1] in ("case", "build", "evtx", "collection")]
+        if rep:
+            out.append(portal_memory.inventory_source(str(hash(tuple((o[0], o[5]) for o in rep)))))
     except Exception:  # noqa: BLE001
         pass
     pdir = _dir() / "packs"

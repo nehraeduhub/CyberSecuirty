@@ -1344,8 +1344,10 @@ msiexec /i TG-Collect.msi /qn COLLECT=1 CASEREF="INC-42" DEST="\\soc-server\coll
 
   <section class="page" id="page-library">
     <div class="note">The AI Analyst answers from everything here: your <b>department policy</b>, <b>CERT-In recommendations</b>, playbooks and
-      frameworks you upload, plus every Case Library report, Case Builder report, Report Digest and stored log analysis, and the imported log events.
-      Policy and CERT-In documents are always checked, so its recommendations follow them. Answers cite their source like <b>[2]</b>. Everything stays on this server.</div>
+      frameworks you upload, the <b>portal guide</b> (every tab and how the portal works), and the whole <b>portal memory</b>: every Case Library report,
+      Case Builder report, Report Digest, log analysis, EVTX case, endpoint collection, SOC case and alert, vulnerability assessment, the compromised-systems
+      inventory, Trusted Networks, monitored systems and saved hunts, plus the imported log events. New work is added automatically, so you can ask the
+      AI Analyst follow-up forensic questions about anything done earlier. Policy and CERT-In documents are always checked, so its recommendations follow them. Answers cite their source like <b>[2]</b>. Everything stays on this server.</div>
     <div class="kgrid" id="lStats" style="margin:12px 0"></div>
     <div class="grid2" style="grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)">
       <div class="card">
@@ -1354,7 +1356,8 @@ msiexec /i TG-Collect.msi /qn COLLECT=1 CASEREF="INC-42" DEST="\\soc-server\coll
         <div class="seg" id="lSrc" style="margin:10px 0">
           <button class="active" data-src="">All</button><button data-src="upload">Uploaded</button><button data-src="pack">Knowledge packs</button>
           <button data-src="builtin">Built-in playbooks</button><button data-src="case">Case Library</button><button data-src="build" data-evonly>Case Builder</button>
-          <button data-src="digest">Report digests</button><button data-src="analysis">Log analyses</button><button data-src="collection">Endpoint collections</button></div>
+          <button data-src="digest">Report digests</button><button data-src="analysis">Log analyses</button><button data-src="collection">Endpoint collections</button><button data-src="evtx">EVTX cases</button>
+          <button data-src="soc">SOC cases &amp; alerts</button><button data-src="vapt">Assessments</button><button data-src="portal">Portal records</button></div>
         <div id="lList" class="tablewrap"></div>
       </div>
       <div>
@@ -1543,7 +1546,7 @@ const PAGES = { dashboard: ["SOC Dashboard", "Imported-log security operations a
   branding: ["Branding", "Application name, logo, colours and report labels (administrators only)"],
   vapt: ["Vulnerability Assessment", "VA / VAPT of websites and hosts you are authorised to test, device configuration audits and branded PDF reports"],
   activity: ["Endpoint Activity", "Collected systems and imported logs, simplified: installed, downloaded, uninstalled, used, network, browser, USB"],
-  library: ["Knowledge Library", "Policy, CERT-In guidance, playbooks, frameworks, reports and logs that the AI Analyst answers from"],
+  library: ["Knowledge Library", "Portal memory: policy, CERT-In guidance, playbooks, the portal guide and every report, case, alert, assessment and log the AI Analyst answers from"],
   users: ["Users & access", "Create users, set their role and privileges, and control file downloads (administrators only)"],
   forensics: ["Forensics", "The analysis by attack type: what happened, what each device did, what to do and how to investigate"],
   history: ["History & Learning", "Stored analyses and logs, and what the agent has learned from them"],
@@ -3800,8 +3803,8 @@ async function loadActLogs() {
 
 /* ================= KNOWLEDGE LIBRARY ================= */
 const L = {src: "", q: ""};
-const LCAT = {policy: "Policy / SOP", certin: "CERT-In", playbook: "Playbook", framework: "Framework", report: "Report", log: "Log", other: "Other"};
-const LSRC = {upload: "Uploaded", pack: "Knowledge pack", builtin: "Built-in", case: "Case Library", build: "Case Builder", digest: "Report digest", analysis: "Log analysis", collection: "Endpoint collection"};
+const LCAT = {policy: "Policy / SOP", certin: "CERT-In", playbook: "Playbook", framework: "Framework", report: "Report", log: "Log", portal: "Portal guide", other: "Other"};
+const LSRC = {upload: "Uploaded", pack: "Knowledge pack", builtin: "Built-in", case: "Case Library", build: "Case Builder", digest: "Report digest", analysis: "Log analysis", collection: "Endpoint collection", evtx: "EVTX case", soc: "SOC cases & alerts", vapt: "Vulnerability assessment", portal: "Portal records"};
 $$("#lSrc [data-src]").forEach((b) => b.onclick = () => { $$("#lSrc button").forEach((x) => x.classList.toggle("active", x === b)); L.src = b.dataset.src; loadLibDocs(); });
 let lqT; $("#lQ").oninput = (e) => { clearTimeout(lqT); lqT = setTimeout(() => { L.q = e.target.value.trim(); loadLibDocs(); }, 250); };
 const lZone = $("#lDrop"), lUpload = async (files) => {
@@ -3840,7 +3843,8 @@ async function loadLibrary() {
     const n = (k) => (by[k] || {}).docs || 0;
     $("#lStats").innerHTML = [["Policy & CERT-In", (st.by_category.policy || 0) + (st.by_category.certin || 0), "documents", "var(--critical)"],
       ["Uploaded", n("upload"), "documents", "var(--accent)"], ["Knowledge packs", n("pack"), `of ${st.packs.length}`, "var(--orange)"],
-      ["Case reports", n("case") + n("digest") + n("build"), "searchable", "var(--high)"], ["Log analyses", n("analysis"), "searchable", "var(--green)"]]
+      ["Case reports", n("case") + n("digest") + n("build") + n("evtx") + n("collection"), "searchable", "var(--high)"], ["Log analyses", n("analysis"), "searchable", "var(--green)"],
+      ["Portal memory", n("soc") + n("vapt") + n("portal"), "cases, alerts, assessments, records", "var(--accent)"]]
       .map(([k, v, s, c]) => `<div class="kpi" style="border-top:3px solid ${c}"><div class="label">${k}</div><div class="value">${fmtN(v)}</div><div class="muted small">${s}</div></div>`).join("");
     const jobs = st.pack_jobs || {};
     $("#lPacks").innerHTML = `<table class="stbl">${st.packs.map((p) => { const j = jobs[p.id] || {};
