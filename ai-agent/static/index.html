@@ -45,6 +45,7 @@
   .hidden { display: none !important; }
   body.no-dl a[download]:not(.dl-ok), body.no-dl a.btn[href^="/api/"]:not([target]):not(.dl-ok), body.no-dl [data-dlbtn] { display: none !important; }
   body.no-dl:not(.rep-ok) [data-repbtn] { display: none !important; }
+  body.no-dl:not(.csv-ok) [data-csvbtn] { display: none !important; }
   /* generated reports: administrators may download them even when file downloads are off */
   body.no-dl.rep-ok a[href^="/api/report/pdf"], body.no-dl.rep-ok a[href^="/api/activity/report"], body.no-dl.rep-ok a[href^="/api/builder/file"], body.no-dl.rep-ok a[href^="/api/builder/register"], body.no-dl.rep-ok a[href^="/api/digest/file"], body.no-dl.rep-ok a[href^="/api/forensics/report"], body.no-dl.rep-ok a[href^="/api/soc/hunt-report"], body.no-dl.rep-ok a[href^="/api/cases/export"], body.no-dl.rep-ok a[href^="/api/vapt/report"] { display: inline-flex !important; }
   body.nobrand #brandLogo, body.nobrand #brandName, body.nobrand #credit { display: none !important; }
@@ -714,7 +715,7 @@
       <button class="btn" id="mAdd">+ Add device</button>
       <button class="btn" id="mImport">⬆ Import CSV / devices.json</button>
       <input type="file" id="mFile" class="hidden" accept=".csv,.json,.txt">
-      <button class="btn" id="mExport" data-dlbtn>⬇ CSV</button>
+      <button class="btn" id="mExport" data-csvbtn>⬇ CSV</button>
       <button class="btn" id="mNow">↻ Check now</button>
       <button class="btn" id="mFull">⛶ Full screen</button>
     </div>
@@ -945,7 +946,7 @@
         <label class="small muted">Rows <select id="limit"><option>200</option><option>1000</option><option>5000</option><option selected>10000</option></select></label>
         <div class="spacer"></div>
         <button class="btn sm" id="saveQ">💾 Save as hunt</button>
-        <button class="btn sm" id="exportQ">⬇ CSV</button>
+        <button class="btn sm" id="exportQ" data-csvbtn>⬇ CSV</button>
         <button class="btn sm ghost" id="helpBtn">Query help</button>
       </div>
       <div class="dtbar" id="dtBar">
@@ -1174,7 +1175,7 @@
       <div class="tabs" id="trustTabs"></div>
       <div style="overflow-x:auto"><table><thead><tr><th>On</th><th>Name</th><th>Address</th><th>Type / zone</th><th>Classification</th><th>Criticality</th><th></th></tr></thead><tbody id="trustRows"></tbody></table></div>
       <div class="row" style="margin-top:12px"><button class="btn primary" id="trustAdd">＋ Add entry</button><div class="spacer"></div>
-        <a class="btn sm" href="/api/trust/export?format=json" download>⬇ Export JSON</a><a class="btn sm" href="/api/trust/export?format=csv" download>⬇ Export CSV</a></div>
+        <a class="btn sm" href="/api/trust/export?format=json" download>⬇ Export JSON</a><button class="btn sm" id="trustCsv" data-csvbtn>⬇ Export CSV</button></div>
       <div class="panel hidden" id="trustForm"></div>
     </div>
     <div class="grid2">
@@ -1527,7 +1528,7 @@ document.addEventListener("click", async (e) => {
     body: JSON.stringify({everywhere})});
   location.reload();
 });
-const UI_BUILD = "2026.12.30b";   // must match UI_BUILD in agent.py
+const UI_BUILD = "2026.12.30c";   // must match UI_BUILD in agent.py
 const STALE_MSG = "the portal server is running older code than this page - restart the portal (stop agent.py and start it again, or: sudo systemctl restart <your portal service>) after every update";
 function apiError(path, status, msg) {
   if (status === 404 && msg === "not found" && path.startsWith("/api/")) return new Error("This feature is missing on the server: " + STALE_MSG);
@@ -1698,6 +1699,7 @@ function renderStatus(s) {
   $$("nav button[data-admin]").forEach((b) => b.classList.toggle("hidden", !isAdmin));
   document.body.classList.toggle("no-dl", !(s.me && s.me.can_download));
   document.body.classList.toggle("rep-ok", !!(s.me && (s.me.can_download || s.me.can_download_reports)));
+  document.body.classList.toggle("csv-ok", !!(s.me && (s.me.can_download || s.me.can_download_csv)));
   document.body.classList.toggle("ro", !can("analyse"));
   const cur = $$(".page.active")[0]; if (!isAdmin && cur && ["users", "branding", "settings", "trust"].includes(cur.id.slice(5))) showPage("dashboard");
   document.body.classList.toggle("nobrand", s.ui_show_branding === false);
@@ -2681,6 +2683,7 @@ const DL_OFF = "File downloads are turned off on this portal — view it here in
 const dlOk = () => !document.body.classList.contains("no-dl");
 const REPORT_PATHS = ["/api/report/pdf", "/api/activity/report", "/api/builder/file", "/api/builder/register", "/api/digest/file", "/api/forensics/report", "/api/soc/hunt-report", "/api/cases/export", "/api/vapt/report", "/api/hunt/export"];
 const repOk = () => dlOk() || document.body.classList.contains("rep-ok");   // generated reports (admins always)
+const csvOk = () => dlOk() || document.body.classList.contains("csv-ok");   // CSV exports (admins always)
 const isReportHref = (h) => REPORT_PATHS.some((p) => h.startsWith(p));
 document.addEventListener("click", (e) => {
   const a = e.target.closest && e.target.closest("a[href]");
@@ -2689,6 +2692,22 @@ document.addEventListener("click", (e) => {
   if (repOk() && isReportHref(h)) return;
   if (a.hasAttribute("download") || (h.startsWith("/api/") && /file|export|report|register|guide/.test(h))) { e.preventDefault(); toast(DL_OFF, 6000); }
 }, true);
+async function csvDownload(url, fallback, btn) {           // CSV exports: administrators always, others by policy
+  if (!csvOk()) return toast(DL_OFF, 6000);
+  if (btn) btn.disabled = true;
+  try {
+    const r = await fetch(url, {credentials: "same-origin"});
+    if (!r.ok) { let m = r.statusText; try { m = (await r.json()).error || m; } catch (e) { /* not JSON */ } throw new Error(m); }
+    const name = (/filename="?([^";]+)"?/.exec(r.headers.get("Content-Disposition") || "") || [, fallback])[1];
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(await r.blob()); a.download = name; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    const rows = r.headers.get("X-Rows");
+    toast(rows ? `CSV saved: ${name} (${(+rows).toLocaleString()} rows)` : `CSV saved: ${name}`);
+  } catch (e) { toast("CSV: " + e.message, 7000); } finally { if (btn) btn.disabled = false; }
+}
+window.csvDownload = csvDownload;
+document.getElementById("trustCsv")?.addEventListener("click", (e) => csvDownload("/api/trust/export?format=csv", "trusted_assets.csv", e.currentTarget));
 function download(name, content, type, report = false) {
   if (!(report ? repOk() : dlOk())) { toast(DL_OFF, 6000); return; }
   const a = document.createElement("a");
@@ -3100,15 +3119,7 @@ $("#q").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKe
 $("#helpBtn").onclick = () => $("#help").classList.toggle("hidden");
 $("#exportQ").onclick = async () => {
   const p = new URLSearchParams({q: $("#q").value, from: $("#tFrom").value, to: $("#tTo").value, limit: $("#limit").value});
-  if (!repOk()) return toast(DL_OFF, 6000);
-  const btn = $("#exportQ"); btn.disabled = true;
-  try {
-    const r = await fetch("/api/hunt/export?" + p.toString(), {credentials: "same-origin"});
-    if (!r.ok) { let m = r.statusText; try { m = (await r.json()).error || m; } catch (e) { /* not JSON */ } throw new Error(m); }
-    const name = (/filename="([^"]+)"/.exec(r.headers.get("Content-Disposition") || "") || [, "hunt-results.csv"])[1];
-    download(name, await r.blob(), "text/csv", true);
-    toast(`CSV saved (${fmtN(+(r.headers.get("X-Rows") || 0))} rows)`);
-  } catch (e) { toast("CSV: " + e.message, 7000); } finally { btn.disabled = false; }
+  csvDownload("/api/hunt/export?" + p.toString(), "hunt-results.csv", $("#exportQ"));
 };
 $("#saveQ").onclick = async () => {
   const q = $("#q").value.trim(); if (!q) return toast("Write a query first");
@@ -3954,7 +3965,7 @@ $("#mNow").onclick = async () => { $("#mNow").disabled = true; try { const r = a
 const devTitle = (x) => x.label || x.name || x.ip;
 
 $("#mFull").onclick = () => { const el = $("#page-systems"); document.fullscreenElement ? document.exitFullscreen() : el.requestFullscreen && el.requestFullscreen().catch(() => toast("Full screen is not allowed here")); };
-$("#mExport").onclick = () => { if (!dlOk()) return toast(DL_OFF, 6000); location.href = "/api/monitor/export"; };
+$("#mExport").onclick = () => csvDownload("/api/monitor/export", "devices.csv", $("#mExport"));
 $("#mImport").onclick = () => $("#mFile").click();
 $("#mFile").onchange = async (e) => {
   const f = e.target.files[0]; e.target.value = ""; if (!f) return;

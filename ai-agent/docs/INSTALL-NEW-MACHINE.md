@@ -95,7 +95,8 @@ drop-down there.
 3. **Trusted Networks.** Add your own LAN ranges, servers and DCs. Addresses in Trusted Networks never show up as
    suspicious or malicious.
 4. **Downloads.** Under **Users & access → File downloads**, the default is *Off*. Administrators can still download the
-   reports the portal generates (PDF, attack-map PNG, case study and so on).
+   reports the portal generates (PDF, attack-map PNG, case study and so on) and every CSV export (Threat Hunting
+   results, Trusted Networks, Systems Monitor devices, case register).
 5. **Vulnerability Assessment.** Analysts and administrators have the **vapt** privilege; viewers can only read the
    results. Under **Settings**, *Vulnerability Assessment may scan public targets* is on by default. Switch it off if
    only machines on your LAN may be scanned. Open **Vulnerability Assessment → Kit Readiness** to see which tools were found.

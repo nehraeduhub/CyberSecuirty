@@ -68,8 +68,10 @@ class UsersAndAccess(ServerCase):
         self.assertEqual(self.get("/api/status", vw)[0], 200)
         me = json.loads(self.get("/api/status", an)[1])["me"]
         self.assertEqual((me["role"], me["can_download"]), ("analyst", False))
-        # 4. downloads are blocked by default, for everyone
-        code, body, _ = self.get("/api/trust/export?format=csv", admin)
+        # 4. downloads are blocked by default (CSV exports excepted for administrators)
+        self.assertEqual(self.get("/api/trust/export?format=csv", admin)[0], 200)
+        self.assertEqual(self.get("/api/trust/export?format=csv", an)[0], 403)
+        code, body, _ = self.get("/api/trust/export?format=json", admin)
         self.assertEqual(code, 403)
         self.assertIn(b"download", body.lower())
         # generated reports are the exception: administrators may download them, analysts may not
@@ -154,3 +156,28 @@ class LibraryTests(ServerCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class AdminCsvDownloads(UsersAndAccess):
+    """CSV exports: administrators may always download them; others follow the download setting."""
+    CFG = {"session_secret": "s" * 64, "downloads": "off", "report_download": "policy"}
+
+    def test_roles_privileges_and_downloads(self):      # the inherited scenario is covered by UsersAndAccess
+        pass
+
+    def test_admin_csv_with_downloads_off(self):
+        self.assertEqual(self.post("/api/users/save", {"username": "boss", "role": "admin", "password": "boss-pass-12345"})[0], 200)
+        admin = self.login("boss", "boss-pass-12345")
+        self.assertEqual(self.post("/api/users/save", {"username": "an2", "role": "analyst", "password": "an2-pass-12345"}, admin)[0], 200)
+        an = self.login("an2", "an2-pass-12345")
+        me = json.loads(self.get("/api/status", admin)[1])["me"]
+        self.assertTrue(me["can_download_csv"])
+        self.assertFalse(me["can_download"])
+        for path in ("/api/hunt/export?q=", "/api/trust/export?format=csv", "/api/monitor/export"):
+            code, body, r = self.get(path, admin)
+            self.assertEqual(code, 200, (path, body[:120]))
+            self.assertIn(".csv", r.getheader("Content-Disposition") or "")
+            self.assertEqual(self.get(path, an)[0], 403, path)
+        self.assertFalse(json.loads(self.get("/api/status", an)[1])["me"]["can_download_csv"])
+        # JSON exports still follow the download setting, also for administrators
+        self.assertEqual(self.get("/api/trust/export?format=json", admin)[0], 403)

@@ -61,7 +61,7 @@ import trust
 import users
 
 VERSION = "3.2.0"
-UI_BUILD = "2026.12.30b"   # must match UI_BUILD in static/index.html: a mismatch means the server was not restarted
+UI_BUILD = "2026.12.30c"   # must match UI_BUILD in static/index.html: a mismatch means the server was not restarted
 ROOT = Path(__file__).resolve().parent
 STATIC = ROOT / "static"
 SAMPLES = ROOT / "samples"
@@ -343,6 +343,7 @@ LOOPBACK = ("127.0.0.1", "localhost", "::1")
 REPORT_PATHS = {"/api/report/pdf", "/api/activity/report", "/api/builder/file", "/api/builder/register", "/api/digest/file",
                 "/api/forensics/report", "/api/soc/hunt-report", "/api/cases/export", "/api/vapt/report",
                 "/api/hunt/export"}
+CSV_RX = re.compile(r'filename="?[^";]+\.csv"?', re.I)
 DOWNLOAD_BLOCKED = ("File downloads are turned off on this portal. View the report in the portal instead; "
                     "an administrator can allow downloads under Users & access.")
 BRANDING_LOCKED = ('Branding is locked on this server ("branding_locked": true in config.json, or the Branding page is '
@@ -1028,6 +1029,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.can("remote")
         if 'filename="TG-Collect.' in disp:                     # the forensic collector itself, not case data
             return self.can("admin")
+        if CSV_RX.search(disp):                                  # CSV exports: administrators always may
+            return self.csv_ok()
         if self.path.split("?", 1)[0] in REPORT_PATHS:
             return self.reports_ok()
         return self.downloads_ok()
@@ -1037,6 +1040,11 @@ class Handler(BaseHTTPRequestHandler):
         if write and self.cfg.get("branding_locked"):
             return True
         return bool(self.cfg.get("ui_hide_branding_page")) and not self.can("admin")
+
+    def csv_ok(self):
+        """CSV exports (hunt results, trusted assets, devices, case register): administrators may always download
+        them, whatever the download settings; everybody else follows the download setting."""
+        return self.downloads_ok() or self.can("admin")
 
     def reports_ok(self):
         """Reports the portal generates (PDF / HTML / Markdown / Word): administrators may always download them, unless
@@ -1360,7 +1368,8 @@ class Handler(BaseHTTPRequestHandler):
         u = users.get(who) if users.enabled() else None
         return {"username": who, "name": (u or {}).get("name") or who, "role": (u or {}).get("role") or "admin",
                 "privileges": sorted(self._privs()), "multi_user": users.enabled(),
-                "downloads": self.cfg.get("downloads", "off"), "can_download": self.downloads_ok(), "can_download_reports": self.reports_ok()}
+                "downloads": self.cfg.get("downloads", "off"), "can_download": self.downloads_ok(), "can_download_reports": self.reports_ok(),
+                "can_download_csv": self.csv_ok()}
 
     def _status(self):
         cfg = self.cfg
