@@ -226,5 +226,78 @@ class VaptPrivilegeTests(unittest.TestCase):
         self.assertNotIn("vapt", users.ROLES["viewer"])
 
 
+NAMED = ["No Console Connection Timeout", "STP Was Disabled", "TFTP Service Was Enabled",
+         "No Administrative Service Network Access Restrictions", "Syslog Logging Not Enabled",
+         "No Time Synchronization Configured", "No Pre-Logon Banner Message",
+         "ICMP Unreachable Messages Were Enabled", "STP BPDU Guard Was Not Enabled"]
+WEAK_SWITCH = """version 15.2
+hostname ACCESS-SW1
+no spanning-tree vlan 20
+tftp-server flash:image.bin
+snmp-server community s3cret RO
+ip http server
+logging buffered 4096
+interface Vlan10
+ ip address 10.10.10.2 255.255.255.0
+interface GigabitEthernet0/1
+ switchport mode access
+ spanning-tree portfast
+line con 0
+ exec-timeout 0 0
+line vty 0 4
+ transport input ssh
+banner exec ^C Welcome ^C
+end
+"""
+HARD_SWITCH = """version 15.2
+hostname ACCESS-SW2
+service password-encryption
+aaa new-model
+spanning-tree mode rapid-pvst
+spanning-tree portfast bpduguard default
+ip access-list standard MGMT
+ permit 10.99.0.0 0.0.0.255
+no ip http server
+logging host 10.99.0.10
+ntp server 10.99.0.1 key 1
+ntp authenticate
+ip ssh version 2
+interface Vlan10
+ ip address 10.10.10.2 255.255.255.0
+ no ip unreachables
+interface GigabitEthernet0/1
+ switchport mode access
+ spanning-tree portfast
+line con 0
+ exec-timeout 5 0
+line vty 0 4
+ access-class MGMT in
+ exec-timeout 5 0
+ transport input ssh
+banner login ^C Authorised access only ^C
+end
+"""
+
+
+class ConfigReviewObservations(unittest.TestCase):
+    def test_named_observations(self):
+        from vapt.scanner.config_audit import audit_config
+        weak = {f.title: f for f in audit_config(WEAK_SWITCH, "sw1.cfg").findings}
+        for t in NAMED:
+            self.assertIn(t, weak)
+        self.assertIn("exec-timeout 0 0", weak["No Console Connection Timeout"].evidence)
+        self.assertIn("interface Vlan10", weak["ICMP Unreachable Messages Were Enabled"].evidence)
+        self.assertNotIn("s3cret", weak["No Administrative Service Network Access Restrictions"].evidence)
+        self.assertEqual([f.title for f in audit_config(HARD_SWITCH, "sw2.cfg").findings], [])
+
+    def test_asa_management_from_anywhere(self):
+        from vapt.scanner.config_audit import audit_config
+        r = audit_config("ASA Version 9.12(4)\nhostname FW1\nssh 0.0.0.0 0.0.0.0 outside\nconsole timeout 0\n", "fw.cfg")
+        titles = {f.title for f in r.findings}
+        self.assertIn("No Administrative Service Network Access Restrictions", titles)
+        self.assertIn("No Console Connection Timeout", titles)
+        self.assertNotIn("STP BPDU Guard Was Not Enabled", titles)          # switch-only checks stay off on a firewall
+
+
 if __name__ == "__main__":
     unittest.main()
