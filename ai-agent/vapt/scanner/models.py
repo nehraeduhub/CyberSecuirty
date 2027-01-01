@@ -66,6 +66,7 @@ class Finding:
     affected: str = ""         # affected URL / host / parameter
     confidence: str = "Medium"  # High | Medium | Low
     check: str = ""            # which check produced this
+    fix_commands: str = ""     # device commands that fix it (config audit)
 
     def __post_init__(self) -> None:
         if self.cvss_score is None:

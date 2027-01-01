@@ -66,6 +66,8 @@ def _styles():
                        fontSize=9, leading=12))
     add(ParagraphStyle("RJCell", parent=ss["BodyText"], textColor=INK,
                        fontSize=8.8, leading=12))
+    add(ParagraphStyle("RJCode", parent=ss["BodyText"], textColor=INK, fontName="Courier",
+                       fontSize=8, leading=10.5))
     return ss
 
 
@@ -200,6 +202,7 @@ def build_report(result_dict, output_path, client_name="", assessor="",
     s.append(PageBreak())
     s += _detailed_findings(result_dict, styles)
     s += _remediation_roadmap(result_dict, styles)
+    s += _fix_script(result_dict, styles)
     s.append(PageBreak())
     s += _compliance(result_dict, styles)
     s += _pt_recommendations(result_dict, styles)
@@ -473,11 +476,13 @@ def _detailed_findings(r, styles):
             detail.append(["Could enable", ", ".join(f["attack_surface"])])
         if f.get("recommendation"):
             detail.append(["Remediation", _esc(f["recommendation"])])
+        if f.get("fix_commands"):
+            detail.append(["Fix commands", _code(f["fix_commands"])])
         if f.get("references"):
             detail.append(["References", "<br/>".join(_esc(x)
                            for x in f["references"])])
         rows = [[Paragraph(f"<b>{k}</b>", styles["RJCell"]),
-                 Paragraph(v, styles["RJCell"])] for k, v in detail]
+                 Paragraph(v, styles["RJCode" if k == "Fix commands" else "RJCell"])] for k, v in detail]
         t = Table(rows, colWidths=[32 * mm, None])
         t.setStyle(TableStyle([
             ("VALIGN", (0, 0), (-1, -1), "TOP"),
@@ -488,6 +493,31 @@ def _detailed_findings(r, styles):
             ("LEFTPADDING", (0, 0), (-1, -1), 6),
         ]))
         flow.append(t)
+    return flow
+
+
+def _code(text):
+    """Device commands for a Paragraph: escaped, line breaks and leading spaces kept."""
+    out = []
+    for ln in str(text).splitlines():
+        lead = len(ln) - len(ln.lstrip(" "))
+        out.append("&nbsp;" * lead + _esc(ln.lstrip(" ")))
+    return "<br/>".join(out)
+
+
+def _fix_script(r, styles):
+    script = r.get("meta", {}).get("fix_script")
+    if not script:
+        return []
+    flow = [Paragraph("5.1 Fix commands for this device", styles["RJH2"]),
+            Paragraph("Every fix from this review in one block, built from this device's own interfaces and lines. "
+                      "Review it, replace any &lt;PLACEHOLDER&gt;, take a backup and apply it in a maintenance window "
+                      "with a console session open.", styles["RJBody"])]
+    t = Table([[Paragraph(_code(script), styles["RJCode"])]], colWidths=[None])
+    t.setStyle(TableStyle([("BACKGROUND", (0, 0), (-1, -1), LIGHT), ("BOX", (0, 0), (-1, -1), 0.4, colors.lightgrey),
+                           ("LEFTPADDING", (0, 0), (-1, -1), 8), ("TOPPADDING", (0, 0), (-1, -1), 6),
+                           ("BOTTOMPADDING", (0, 0), (-1, -1), 6)]))
+    flow.append(t)
     return flow
 
 

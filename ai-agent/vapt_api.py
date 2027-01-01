@@ -175,7 +175,7 @@ def start_scan(h, body):
 
 
 def start_config(h, body):
-    from vapt.scanner.config_audit import DEVICE_TYPES
+    from vapt.scanner.config_audit import DEVICE_TYPES, clean_params
     if body.get("authorised") is not True:
         raise ValueError("Confirm that this is a configuration you are authorised to review.")
     text = body.get("text")
@@ -186,8 +186,10 @@ def start_config(h, body):
     import agent
     name = agent.safe_filename(_txt(body, "filename", 80) or "config.txt")[:60]
     dtype = body.get("device_type") if body.get("device_type") in DEVICE_TYPES else "auto"
+    fix = {k: _txt(body, k, 120) for k in ("mgmt_net", "syslog", "ntp") if _txt(body, k, 120)}
+    clean_params(fix)                                    # raises ValueError with a readable message
     job = {"id": uuid.uuid4().hex[:12], "kind": "config", "mode": "config", "target": name, "status": "queued",
-           "created": datetime.now().isoformat(timespec="seconds"), "actor": h._actor(), "device_type": dtype,
+           "created": datetime.now().isoformat(timespec="seconds"), "actor": h._actor(), "device_type": dtype, "fix_params": fix,
            "client": _txt(body, "client"), "assessor": _txt(body, "assessor"), "ref": _txt(body, "ref", 60),
            "lan": True, "log": []}
     _save(job)
@@ -209,7 +211,7 @@ def _run(job, offline, config_text=None):
             if job["kind"] == "config":
                 from vapt.scanner.config_audit import audit_config
                 live.log(f"Auditing configuration {job['target']}")
-                result = audit_config(config_text, job["target"], job.get("device_type", "auto"))
+                result = audit_config(config_text, job["target"], job.get("device_type", "auto"), job.get("fix_params"))
                 result.tool_log = live.tool_log + result.tool_log
             else:
                 from vapt.scanner.engine import run_scan

@@ -210,6 +210,17 @@ class VaptApiTests(ServerCase):
         self.assertIn("snmp", titles)
         code, d = self.post("/api/vapt/config-audit", {"text": CISCO, "filename": "edge.cfg"})
         self.assertEqual(code, 400)
+        # fix commands: values from the form are used, bad values are refused before anything runs
+        code, d = self.post("/api/vapt/config-audit", {"text": WEAK_SWITCH, "filename": "sw1.cfg", "authorised": True,
+                                                       "mgmt_net": "10.99.0.0/24", "syslog": "10.99.0.10", "ntp": "10.99.0.1"})
+        self.assertEqual(code, 200, d)
+        script = self.wait(d["id"])["result"]["meta"]["fix_script"]
+        for line in ("permit 10.99.0.0 0.0.0.255", "logging host 10.99.0.10", "ntp server 10.99.0.1"):
+            self.assertIn(line, script)
+        code, d = self.post("/api/vapt/config-audit", {"text": WEAK_SWITCH, "authorised": True, "syslog": "1.2.3.4 ; reload"})
+        self.assertEqual(code, 400)
+        code, d = self.post("/api/vapt/config-audit", {"text": WEAK_SWITCH, "authorised": True, "mgmt_net": "10.99.0.0/33"})
+        self.assertEqual(code, 400)
 
     def test_bad_ids(self):
         self.assertEqual(self.get("/api/vapt/job?id=../../etc")[0], 400)
@@ -290,6 +301,41 @@ class ConfigReviewObservations(unittest.TestCase):
         self.assertNotIn("s3cret", weak["No Administrative Service Network Access Restrictions"].evidence)
         self.assertEqual([f.title for f in audit_config(HARD_SWITCH, "sw2.cfg").findings], [])
 
+    def test_fix_commands_for_this_device(self):
+        from vapt.scanner.config_audit import audit_config
+        r = audit_config(WEAK_SWITCH, "sw1.cfg")
+        weak = {f.title: f for f in r.findings}
+        for t in NAMED:
+            self.assertTrue(weak[t].fix_commands, t)
+        self.assertIn("line con 0\n exec-timeout 5 0", weak["No Console Connection Timeout"].fix_commands)
+        self.assertIn("spanning-tree vlan 20", weak["STP Was Disabled"].fix_commands)
+        self.assertIn("no tftp-server flash:image.bin", weak["TFTP Service Was Enabled"].fix_commands)
+        self.assertIn("interface Vlan10\n no ip unreachables", weak["ICMP Unreachable Messages Were Enabled"].fix_commands)
+        self.assertIn("spanning-tree portfast bpduguard default", weak["STP BPDU Guard Was Not Enabled"].fix_commands)
+        adm = weak["No Administrative Service Network Access Restrictions"].fix_commands
+        self.assertIn("line vty 0 4\n access-class MGMT-ACCESS in", adm)
+        self.assertNotIn("s3cret", adm)                                     # the community string is never repeated
+        script = r.meta["fix_script"]
+        self.assertTrue(script.splitlines()[0].startswith("! Fix commands for ACCESS-SW1"))
+        self.assertIn("configure terminal", script)
+        self.assertTrue(script.rstrip().endswith("end\nwrite memory"))
+        self.assertLess(script.index("ip access-list standard MGMT-ACCESS"), script.index("line vty 0 4"))   # ACL before use
+        self.assertIn("<NTP-SERVER-IP>", script)                           # placeholder when no value was given
+        self.assertNotIn("s3cret", script)
+        self.assertNotIn("fix_script", audit_config(HARD_SWITCH, "sw2.cfg").meta)
+
+    def test_fix_commands_in_pdf(self):
+        try:
+            import reportlab  # noqa: F401
+        except ImportError:
+            self.skipTest("reportlab not installed")
+        import tempfile, os
+        from vapt.scanner.config_audit import audit_config
+        from vapt.report.pdf_generator import build_report
+        out = os.path.join(tempfile.mkdtemp(), "r.pdf")
+        build_report(audit_config(WEAK_SWITCH, "sw1.cfg").to_dict(), out)
+        self.assertGreater(os.path.getsize(out), 5000)
+
     def test_asa_management_from_anywhere(self):
         from vapt.scanner.config_audit import audit_config
         r = audit_config("ASA Version 9.12(4)\nhostname FW1\nssh 0.0.0.0 0.0.0.0 outside\nconsole timeout 0\n", "fw.cfg")
@@ -297,6 +343,9 @@ class ConfigReviewObservations(unittest.TestCase):
         self.assertIn("No Administrative Service Network Access Restrictions", titles)
         self.assertIn("No Console Connection Timeout", titles)
         self.assertNotIn("STP BPDU Guard Was Not Enabled", titles)          # switch-only checks stay off on a firewall
+        script = r.meta["fix_script"]
+        self.assertLess(script.index("ssh <MGMT-SUBNET> <NETMASK> inside"), script.index("no ssh 0.0.0.0 0.0.0.0 outside"))
+        self.assertIn("console timeout 5", script)
 
 
 if __name__ == "__main__":

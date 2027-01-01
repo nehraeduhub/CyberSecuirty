@@ -376,6 +376,7 @@
   .bform .bwide { grid-column: 1 / -1; }
   /* ---------- Vulnerability Assessment ---------- */
   #vaForm, #vcForm { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .va-fix { white-space: pre; overflow: auto; max-height: 420px; font-size: 12px; margin-top: 4px; }
   #vaForm input:not([type=checkbox]), #vaForm select, #vcForm input:not([type=checkbox]), #vcForm select, #vcForm textarea { width: 100%; min-width: 0; box-sizing: border-box; }
   .bform .va-span2 { grid-column: span 2; }
   .va-opts { display: grid; gap: 6px; font-weight: 500; color: var(--ink2); }
@@ -1336,12 +1337,16 @@ msiexec /i TG-Collect.msi /qn COLLECT=1 CASEREF="INC-42" DEST="\\soc-server\coll
             <label>Client / organisation<input name="client" maxlength="120"></label>
             <label>Assessor<input name="assessor" maxlength="120"></label>
             <label>Engagement ref.<input name="ref" placeholder="auto" maxlength="60"></label>
+            <div class="bwide small muted" style="margin-top:4px">Optional: used in the <b>fix commands</b> for this device (left empty, a &lt;PLACEHOLDER&gt; is written instead).</div>
+            <label>Management subnet<input name="mgmt_net" placeholder="e.g. 10.99.0.0/24" maxlength="40"></label>
+            <label>Syslog server<input name="syslog" placeholder="e.g. 10.99.0.10" maxlength="120"></label>
+            <label>NTP server<input name="ntp" placeholder="e.g. 10.99.0.1" maxlength="120"></label>
             <div class="bwide va-auth"><label><input type="checkbox" name="authorised" required> <span>I confirm this is a configuration I am <b>authorised to review</b>.</span></label></div>
             <div class="bwide"><button class="btn primary" type="submit">🧩 Audit configuration</button></div>
           </form></div>
         <div class="card"><h2>Rules</h2>
           <div class="va-checks">
-            <div><b>Cisco IOS / ASA</b><span>type-7 / clear-text passwords, enable secret, Telnet, SNMP public/private, HTTP server, AAA, SSH v2, logging, NTP, banners</span></div>
+            <div><b>Cisco IOS / ASA</b><span>console / VTY timeout, STP and BPDU Guard, TFTP, management ACLs, syslog, NTP, pre-logon banner, ICMP unreachables, type-7 / clear-text passwords, Telnet, SNMP, HTTP server, AAA, SSH v2 — each with <b>fix commands</b> for the device</span></div>
             <div><b>FortiGate</b><span>admin access over HTTP/Telnet, any-any policies, default admin, logging, trusted hosts</span></div>
             <div><b>Juniper JunOS</b><span>root authentication, Telnet / FTP services, SNMP, syslog</span></div>
             <div><b>iptables</b><span>default ACCEPT policies, missing rules, wide-open services</span></div>
@@ -1532,7 +1537,7 @@ document.addEventListener("click", async (e) => {
     body: JSON.stringify({everywhere})});
   location.reload();
 });
-const UI_BUILD = "2026.12.30d";   // must match UI_BUILD in agent.py
+const UI_BUILD = "2027.01.01a";   // must match UI_BUILD in agent.py
 const STALE_MSG = "the portal server is running older code than this page - restart the portal (stop agent.py and start it again, or: sudo systemctl restart <your portal service>) after every update";
 function apiError(path, status, msg) {
   if (status === 404 && msg === "not found" && path.startsWith("/api/")) return new Error("This feature is missing on the server: " + STALE_MSG);
@@ -4928,7 +4933,8 @@ $("#vcForm").addEventListener("submit", async (e) => {
   if (!f.authorised.checked) return toast("Confirm that you are authorised to review this configuration");
   try {
     const j = await api("/api/vapt/config-audit", {text, filename: V.cfgName || "pasted-config.txt", device_type: f.device_type.value,
-      client: f.client.value, assessor: f.assessor.value, ref: f.ref.value, authorised: true});
+      client: f.client.value, assessor: f.assessor.value, ref: f.ref.value, authorised: true,
+      mgmt_net: f.mgmt_net.value.trim(), syslog: f.syslog.value.trim(), ntp: f.ntp.value.trim()});
     f.authorised.checked = false; openJob(j.id);
   } catch (err) { toast(err.message, 7000); }
 });
@@ -4990,6 +4996,11 @@ function showReport(j) {
     <div class="card" style="margin-top:12px"><div class="row" style="align-items:center;gap:8px;flex-wrap:wrap"><h2 style="margin:0">Findings</h2><div class="spacer"></div>
       <div class="filters" style="margin:0">${["all", ...SEVS].map((s) => `<span class="chip ${V.sev === s ? "active" : ""}" data-vf="${s}">${s}</span>`).join("")}<input id="vaQ" placeholder="Search findings…" value="${esc(V.q)}"></div></div>
       <div id="vaFindings" style="margin-top:10px"></div></div>
+    ${m.fix_script ? `<div class="card" style="margin-top:12px"><div class="row" style="align-items:center;gap:8px;flex-wrap:wrap"><h2 style="margin:0">🛠 Fix commands for ${esc(m.hostname || "this device")}</h2><div class="spacer"></div>
+      <button class="btn sm primary" data-copy="fix">📋 Copy all commands</button></div>
+      <p class="small muted">Every fix from this review in one block, built from this device's own lines and interfaces. Nothing is sent to the device:
+        review it, replace any <code>&lt;PLACEHOLDER&gt;</code>, take a backup and paste it on the console in a maintenance window.</p>
+      <pre class="va-log va-fix" id="vaFixAll">${esc(m.fix_script)}</pre></div>` : ""}
     ${pt && j.mode === "vapt" ? `<div class="card" style="margin-top:12px"><h2>PT recommendations: ${esc(pt.sector)}</h2><div class="va-two">
       ${[["Sector threats", pt.threats], ["PT focus", pt.pt_focus], ["India context", pt.india_context], ["Compliance", pt.compliance], ["World trends", pt.world_trends]].filter((x) => x[1] && x[1].length)
         .map(([h, items]) => `<div><b class="small">${esc(h)}</b><ul class="small" style="margin:4px 0 10px;padding-left:18px">${(Array.isArray(items) ? items : [items]).map((x) => `<li>${esc(typeof x === "string" ? x : Object.values(x).join(" — "))}</li>`).join("")}</ul></div>`).join("")}</div></div>` : ""}
@@ -5002,8 +5013,21 @@ function showReport(j) {
   $("#vaQ").addEventListener("input", (e) => { V.q = e.target.value; drawFindings(r); });
   $("#vaNew").addEventListener("click", () => tab(j.kind === "config" ? "config" : "scan"));
   $("#vaBack2").addEventListener("click", () => tab("list"));
+  $$("#vaReport [data-copy]").forEach((b) => b.addEventListener("click", () => copyText($("#vaFixAll").textContent)));
   $$("#vaReport a.rep-dl").forEach((a) => a.addEventListener("click", (e) => { if (!repOk()) { e.preventDefault(); toast(DL_OFF, 6000); } }));
   drawFindings(r);
+}
+
+function copyText(t) {
+  const done = () => toast("Commands copied — paste them on the device console after review");
+  if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(t).then(done, () => fallback());
+  fallback();
+  function fallback() {
+    const ta = document.createElement("textarea"); ta.value = t; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); done(); } catch (e) { toast("Select the commands and press Ctrl+C"); }
+    ta.remove();
+  }
 }
 
 function drawFindings(r) {
@@ -5019,8 +5043,10 @@ function drawFindings(r) {
         ${f.recommendation ? `<b>Remediation</b><span>${esc(f.recommendation)}</span>` : ""}
         ${f.cvss_vector ? `<b>CVSS vector</b><span><code>${esc(f.cvss_vector)}</code></span>` : ""}
         ${(f.references || []).length ? `<b>References</b><span class="small">${f.references.map(esc).join("<br>")}</span>` : ""}</div>
-      ${f.evidence ? `<b class="small">Evidence</b><pre class="small" style="white-space:pre-wrap;max-height:220px;overflow:auto">${esc(f.evidence)}</pre>` : ""}</div></details>`).join("")
+      ${f.evidence ? `<b class="small">Evidence</b><pre class="small" style="white-space:pre-wrap;max-height:220px;overflow:auto">${esc(f.evidence)}</pre>` : ""}
+      ${f.fix_commands ? `<div class="row" style="align-items:center;gap:8px;margin-top:6px"><b class="small">🛠 Fix commands (this device)</b><button class="btn sm" data-fixcopy>📋 Copy</button></div><pre class="va-log va-fix">${esc(f.fix_commands)}</pre>` : ""}</div></details>`).join("")
     : `<p class="muted">${(r.findings || []).length ? "No finding matches the filter." : "No issues were detected by the automated checks. A manual review is still recommended."}</p>`;
+  $$("#vaFindings [data-fixcopy]").forEach((b) => b.addEventListener("click", () => copyText(b.parentElement.nextElementSibling.textContent)));
 }
 
 /* ---------- assessments list ---------- */
