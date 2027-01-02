@@ -203,6 +203,7 @@ def build_report(result_dict, output_path, client_name="", assessor="",
     s += _detailed_findings(result_dict, styles)
     s += _remediation_roadmap(result_dict, styles)
     s += _fix_script(result_dict, styles)
+    s += _toolkit_section(result_dict, styles)
     s.append(PageBreak())
     s += _compliance(result_dict, styles)
     s += _pt_recommendations(result_dict, styles)
@@ -518,6 +519,43 @@ def _fix_script(r, styles):
                            ("LEFTPADDING", (0, 0), (-1, -1), 8), ("TOPPADDING", (0, 0), (-1, -1), 6),
                            ("BOTTOMPADDING", (0, 0), (-1, -1), 6)]))
     flow.append(t)
+    return flow
+
+
+def _toolkit_section(r, styles):
+    """Tool coverage + scope/authorization for an authorised toolkit scan."""
+    tk = r.get("meta", {}).get("toolkit")
+    if not tk:
+        return []
+    flow = [PageBreak(), Paragraph("Toolkit coverage &amp; authorization", styles["RJH1"])]
+    auth = tk.get("authorization") or {}
+    if auth:
+        rows = [["Assessor", _esc(auth.get("assessor", "")), "Client / owner", _esc(auth.get("client", ""))],
+                ["Authorization ref.", _esc(auth.get("reference", "")), "Confirmed", "Yes" if auth.get("confirmed") else "No"],
+                ["Targets in scope", _esc(", ".join(auth.get("hosts", []))), "Authorised at", _esc(auth.get("created", ""))]]
+        t = Table([[Paragraph(c, styles["RJCell"]) for c in row] for row in rows],
+                  colWidths=[30 * mm, None, 28 * mm, 40 * mm])
+        t.setStyle(TableStyle([("GRID", (0, 0), (-1, -1), 0.3, colors.lightgrey),
+                               ("BACKGROUND", (0, 0), (0, -1), LIGHT), ("BACKGROUND", (2, 0), (2, -1), LIGHT),
+                               ("VALIGN", (0, 0), (-1, -1), "TOP")]))
+        flow += [Paragraph("Scope &amp; written authorization", styles["RJH2"]), t, Spacer(1, 3 * mm)]
+
+    def _tbl(title, rows, cols, widths):
+        flow.append(Paragraph(f"{title} ({len(rows)})", styles["RJH2"]))
+        if not rows:
+            flow.append(Paragraph("None.", styles["RJBody"]))
+            return
+        head = [Paragraph(f"<b>{_esc(c.title())}</b>", styles["RJCell"]) for c in cols]
+        data = [head] + [[Paragraph(_esc(row.get(c, "")), styles["RJCell"]) for c in cols] for row in rows]
+        t = Table(data, colWidths=widths, repeatRows=1)
+        t.setStyle(TableStyle([("GRID", (0, 0), (-1, -1), 0.3, colors.lightgrey),
+                               ("BACKGROUND", (0, 0), (-1, 0), LIGHT), ("VALIGN", (0, 0), (-1, -1), "TOP")]))
+        flow.append(t)
+
+    _tbl("Tools run", tk.get("ran", []), ["name", "category", "target", "findings"], [40 * mm, 26 * mm, None, 20 * mm])
+    _tbl("Skipped — not installed", tk.get("skipped", []), ["name", "reason", "install"], [34 * mm, 40 * mm, None])
+    _tbl("Advisory / manual (operator-driven, not run by the portal)", tk.get("advisory", []),
+         ["name", "category", "note"], [34 * mm, 22 * mm, None])
     return flow
 
 

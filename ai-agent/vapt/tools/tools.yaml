@@ -1,0 +1,287 @@
+# Tech Guardians VAPT toolkit catalog
+# ---------------------------------------------------------------------------
+# Declarative registry of the open-source tools the portal knows how to drive.
+# Add a new tool by adding an entry here — no code change needed.
+#
+# Fields per tool:
+#   key        unique id
+#   name       display name
+#   category   recon | scan | vuln | web | api | net | exploit | ad | passwd |
+#              wireless | mobile | cloud | sast | hardening | postexp |
+#              container | reporting
+#   mode       passive | active | network | advisory
+#                passive  - read-only recon, runs on any authorised scan
+#                active   - sends many requests (web/VA), needs authorization
+#                network  - infra probes (ssh/snmp/smb), needs authorization
+#                advisory - NOT run by the portal; listed with manual guidance
+#   target     url | host | path | none     (what the run template needs)
+#   check      command used to detect the tool (install_tools.sh --check style)
+#   binaries   candidate binary names (any present => installed)
+#   run        command template (advisory tools omit it). Placeholders:
+#                {url} {host} {target} {outfile} {wordlist}
+#   parser     parser name in parsers.py (advisory tools omit it)
+#   owasp      OWASP WSTG / MASTG / API ref
+#   cis        CIS / hardening context
+#   install    install hint
+#   note       manual guidance (advisory tools)
+# ---------------------------------------------------------------------------
+
+# ===== Recon / OSINT (passive) =====
+- key: subfinder
+  name: Subfinder
+  category: recon
+  mode: passive
+  target: host
+  check: subfinder -version
+  binaries: [subfinder]
+  run: subfinder -silent -d {host} -o {outfile}
+  parser: lines_hosts
+  owasp: WSTG-INFO-02
+  cis: Asset inventory
+  install: go install github.com/projectdiscovery/subfinder/v2/cmd/subfinder@latest
+
+- key: amass
+  name: OWASP Amass
+  category: recon
+  mode: passive
+  target: host
+  check: amass -version
+  binaries: [amass]
+  run: amass enum -passive -d {host} -o {outfile}
+  parser: lines_hosts
+  owasp: WSTG-INFO-02
+  cis: Asset inventory
+  install: apt install amass
+
+- key: httpx
+  name: httpx
+  category: recon
+  mode: passive
+  target: host
+  check: httpx -version
+  binaries: [httpx]
+  run: httpx -silent -td -status-code -title -json -o {outfile} -u {host}
+  parser: httpx_json
+  owasp: WSTG-INFO-02
+  cis: Asset inventory
+  install: go install github.com/projectdiscovery/httpx/cmd/httpx@latest
+
+- key: whatweb
+  name: WhatWeb
+  category: recon
+  mode: passive
+  target: url
+  check: whatweb --version
+  binaries: [whatweb]
+  run: whatweb --no-errors -a 1 --log-json={outfile} {url}
+  parser: whatweb_json
+  owasp: WSTG-INFO-08
+  cis: Technology inventory
+  install: apt install whatweb
+
+# ===== Network scan (network) =====
+- key: nmap
+  name: Nmap
+  category: net
+  mode: network
+  target: host
+  check: nmap --version
+  binaries: [nmap]
+  run: nmap -Pn -sV -T3 --script banner,ssl-enum-ciphers,vuln -oX {outfile} {host}
+  parser: nmap_xml
+  owasp: WSTG-INFO-05
+  cis: "CIS Controls 4, 9: services & ports"
+  install: apt install nmap
+
+- key: ssh-audit
+  name: ssh-audit
+  category: net
+  mode: network
+  target: host
+  check: ssh-audit --help
+  binaries: [ssh-audit]
+  run: ssh-audit -n {host}
+  parser: ssh_audit
+  owasp: WSTG-CRYP-01
+  cis: "CIS: SSH hardening"
+  install: pipx install ssh-audit
+
+- key: snmp-check
+  name: snmp-check
+  category: net
+  mode: network
+  target: host
+  check: snmp-check --help
+  binaries: [snmp-check]
+  run: snmp-check {host}
+  parser: summary
+  owasp: WSTG-INFO
+  cis: "CIS: SNMP community strings"
+  install: apt install snmp-check
+
+- key: enum4linux
+  name: enum4linux-ng
+  category: net
+  mode: network
+  target: host
+  check: enum4linux-ng -h
+  binaries: [enum4linux-ng, enum4linux]
+  run: enum4linux-ng -A {host}
+  parser: summary
+  owasp: WSTG-INFO
+  cis: "CIS: SMB/null sessions"
+  install: pipx install enum4linux-ng
+
+# ===== TLS (passive) =====
+- key: sslscan
+  name: sslscan
+  category: scan
+  mode: passive
+  target: host
+  check: sslscan --version
+  binaries: [sslscan]
+  run: sslscan --no-colour {host}
+  parser: sslscan
+  owasp: WSTG-CRYP-01
+  cis: "CIS: TLS configuration"
+  install: apt install sslscan
+
+# ===== Web application (active) =====
+- key: nuclei
+  name: Nuclei
+  category: vuln
+  mode: active
+  target: url
+  check: nuclei -version
+  binaries: [nuclei]
+  run: nuclei -silent -rate-limit 50 -severity low,medium,high,critical -jsonl -o {outfile} -u {url}
+  parser: nuclei_jsonl
+  owasp: WSTG-VULN
+  cis: "CIS: patch & vulnerability mgmt"
+  install: go install github.com/projectdiscovery/nuclei/v3/cmd/nuclei@latest
+
+- key: nikto
+  name: Nikto
+  category: web
+  mode: active
+  target: url
+  check: nikto -Version
+  binaries: [nikto, nikto.pl]
+  run: nikto -host {url} -nointeractive -Tuning 123bde -output {outfile} -Format json
+  parser: nikto_json
+  owasp: WSTG-CONF
+  cis: "CIS: web server hardening"
+  install: apt install nikto
+
+- key: wpscan
+  name: WPScan
+  category: web
+  mode: active
+  target: url
+  check: wpscan --version
+  binaries: [wpscan]
+  run: wpscan --url {url} --no-banner --format json --output {outfile} --random-user-agent
+  parser: wpscan_json
+  owasp: WSTG-CONF
+  cis: "CIS: CMS hardening"
+  install: gem install wpscan
+
+- key: sqlmap
+  name: SQLMap
+  category: web
+  mode: active
+  target: url
+  check: sqlmap --version
+  binaries: [sqlmap]
+  run: sqlmap -u {url} --batch --level 1 --risk 1 --crawl 1 --technique BEU --output-dir {outfile}
+  parser: sqlmap_log
+  owasp: WSTG-INPV-05
+  cis: "CIS: input validation"
+  install: apt install sqlmap
+
+- key: ffuf
+  name: FFUF (content discovery)
+  category: web
+  mode: active
+  target: url
+  check: ffuf -V
+  binaries: [ffuf]
+  run: ffuf -u {url}/FUZZ -w {wordlist} -mc 200,204,301,302,307,401,403 -of json -o {outfile} -s
+  parser: ffuf_json
+  owasp: WSTG-CONF-04
+  cis: "CIS: remove unneeded content"
+  install: apt install ffuf
+
+# ===== Advisory only (portal does NOT run these; manual, operator-driven) =====
+- key: metasploit
+  name: Metasploit Framework
+  category: exploit
+  mode: advisory
+  check: msfconsole --version
+  binaries: [msfconsole]
+  owasp: WSTG-exploitation
+  note: Exploitation is operator-driven in a live engagement. Validate confirmed findings manually under signed scope; never automated from the portal.
+  install: apt install metasploit-framework
+
+- key: hydra
+  name: THC Hydra
+  category: passwd
+  mode: advisory
+  check: hydra -h
+  binaries: [hydra]
+  note: Online credential testing is operator-driven and needs explicit written approval for the exact accounts/services in scope. Not automated from the portal.
+  install: apt install hydra
+
+- key: john
+  name: John the Ripper
+  category: passwd
+  mode: advisory
+  check: john --help
+  binaries: [john]
+  note: Offline password-hash auditing runs on hashes you already hold under scope. Not automated from the portal.
+  install: apt install john
+
+- key: netexec
+  name: NetExec
+  category: ad
+  mode: advisory
+  check: netexec --version
+  binaries: [netexec, crackmapexec]
+  note: Active Directory testing is operator-driven within an internal engagement. Not automated from the portal.
+  install: pipx install git+https://github.com/Pennyw0rth/NetExec
+
+- key: aircrack
+  name: Aircrack-ng
+  category: wireless
+  mode: advisory
+  check: aircrack-ng --help
+  binaries: [aircrack-ng]
+  note: Wireless testing needs on-site presence and explicit RF scope. Not automated from the portal.
+  install: apt install aircrack-ng
+
+- key: semgrep
+  name: Semgrep (SAST)
+  category: sast
+  mode: advisory
+  check: semgrep --version
+  binaries: [semgrep]
+  note: Source-code SAST runs on a code checkout you are authorised to review, not the live target. Run manually against the repo.
+  install: pipx install semgrep
+
+- key: lynis
+  name: Lynis (host hardening)
+  category: hardening
+  mode: advisory
+  check: lynis show version
+  binaries: [lynis]
+  note: Host hardening audit runs locally on the system being reviewed (needs a shell on it). Run manually on the host.
+  install: apt install lynis
+
+- key: trivy
+  name: Trivy (images / SBOM)
+  category: container
+  mode: advisory
+  check: trivy --version
+  binaries: [trivy]
+  note: Container/SBOM scanning targets images or a filesystem, not the web target. Run manually against the image/registry.
+  install: see aquasecurity/trivy install.sh

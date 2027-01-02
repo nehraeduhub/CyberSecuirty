@@ -377,6 +377,18 @@
   /* ---------- Vulnerability Assessment ---------- */
   #vaForm, #vcForm { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .va-fix { white-space: pre; overflow: auto; max-height: 420px; font-size: 12px; margin-top: 4px; }
+  .va-toolgrid { display: flex; flex-direction: column; gap: 3px; max-height: 520px; overflow: auto; }
+  .tkrow { display: grid; grid-template-columns: 14px 1fr auto auto auto; gap: 8px; align-items: center; padding: 4px 8px; border: 1px solid var(--line, #e2e8f0); border-radius: 6px; font-size: 12px; }
+  .tkrow .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--high, #c0392b); }
+  .tkrow.on .dot { background: var(--clean, #2e9e5b); }
+  .tkrow.off { opacity: .62; }
+  .tkmap { min-width: 92px; text-align: right; }
+  .tkmode { font-size: 10px; text-transform: uppercase; letter-spacing: .03em; border-radius: 9px; padding: 1px 7px; background: var(--chip, #eef3f9); color: #40506a; }
+  .tkmode-active { background: #fde9cf; color: #9a5b12; }
+  .tkmode-network { background: #dcebff; color: #1c4f86; }
+  .tkmode-passive { background: #e3f3e6; color: #236b36; }
+  .tkmode-advisory { background: #f0e6f5; color: #6d2e86; }
+  #vtCats .tkcat { display: flex; align-items: center; gap: 6px; }
   #vaForm input:not([type=checkbox]), #vaForm select, #vcForm input:not([type=checkbox]), #vcForm select, #vcForm textarea { width: 100%; min-width: 0; box-sizing: border-box; }
   .bform .va-span2 { grid-column: span 2; }
   .va-opts { display: grid; gap: 6px; font-weight: 500; color: var(--ink2); }
@@ -1277,7 +1289,7 @@ msiexec /i TG-Collect.msi /qn COLLECT=1 CASEREF="INC-42" DEST="\\soc-server\coll
 
   <section class="page" id="page-vapt">
     <div class="row" style="align-items:center;margin-bottom:12px;gap:10px;flex-wrap:wrap">
-      <div class="seg" id="vaTabs"><button class="active" data-vt="scan">🌐 Web / Network Scan</button><button data-vt="config">🧩 Config Audit</button><button data-vt="kit">🧰 Kit Readiness</button><button data-vt="list">📚 Assessments <span class="count" id="vaCount"></span></button></div>
+      <div class="seg" id="vaTabs"><button class="active" data-vt="scan">🌐 Web / Network Scan</button><button data-vt="toolkit">🧪 Toolkit Scan</button><button data-vt="config">🧩 Config Audit</button><button data-vt="kit">🧰 Kit Readiness</button><button data-vt="list">📚 Assessments <span class="count" id="vaCount"></span></button></div>
       <div class="spacer"></div><span class="muted small" id="vaPolicy"></span></div>
     <div class="note hidden" id="vaRo">You can read assessments. Starting a scan or a configuration audit needs the <b>vapt</b> privilege (Users &amp; access).</div>
 
@@ -1354,6 +1366,28 @@ msiexec /i TG-Collect.msi /qn COLLECT=1 CASEREF="INC-42" DEST="\\soc-server\coll
       </div>
     </div>
 
+    <div id="vaToolkit" data-vpane="toolkit" class="hidden">
+      <div class="grid2" style="grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)">
+        <div class="card"><h2>Authorised toolkit scan</h2>
+          <p class="small muted" style="margin-top:0">Runs the installed open-source tools (recon, web, VA and network-infra) against the scope you are authorised to test, normalises the findings and maps them to OWASP / CIS. Exploit, password, wireless and AD tools are <b>advisory only</b> — listed for manual use, never fired by the portal. Nothing runs without the authorisation below.</p>
+          <form id="vtForm" class="bform" autocomplete="off">
+            <label class="bwide">Targets in scope (one per line or comma-separated)
+              <textarea name="scope" id="vtScope" rows="3" placeholder="app.example.com&#10;10.0.0.5&#10;https://portal.example.com" spellcheck="false" style="font-size:13px"></textarea></label>
+            <label>Assessor *<input name="assessor" id="vtAssessor" maxlength="120" placeholder="Your name"></label>
+            <label>Client / system owner *<input name="client" id="vtClient" maxlength="120" placeholder="Whose systems"></label>
+            <label>Written-authorisation ref. *<input name="ref" id="vtRef" maxlength="120" placeholder="Engagement / approval id"></label>
+            <div class="bwide"><b class="small">Tool categories to run</b>
+              <div id="vtCats" class="va-checks" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr))"></div></div>
+            <div class="bwide va-auth"><label><input type="checkbox" name="authorised" id="vtAuth" required> <span>I hold <b>written authorisation</b> to actively test every target in this scope, and I am running this within that scope.</span></label></div>
+            <div class="bwide row" style="gap:8px;align-items:center"><button class="btn primary" type="submit">🧪 Run toolkit scan</button>
+              <span class="muted small" id="vtReady"></span></div>
+          </form></div>
+        <div class="card"><h2>Tool readiness</h2>
+          <p class="small muted" style="margin-top:0">Detected on this server (green = installed). Missing tools are skipped and noted in the report. Install with <code>install_tools.sh</code>.</p>
+          <div id="vtTools" class="va-toolgrid"></div>
+        </div>
+      </div>
+    </div>
     <div id="vaKit" data-vpane="kit" class="hidden"></div>
     <div id="vaList" data-vpane="list" class="hidden"><div class="card"><div class="row" style="align-items:center"><h2 style="margin:0">Assessments</h2><div class="spacer"></div>
       <input id="vaFilter" placeholder="Filter by target, client…" style="max-width:260px"><button class="btn sm" id="vaReload">↻</button></div><div id="vaJobs" style="margin-top:10px"></div></div></div>
@@ -1537,7 +1571,7 @@ document.addEventListener("click", async (e) => {
     body: JSON.stringify({everywhere})});
   location.reload();
 });
-const UI_BUILD = "2027.01.01a";   // must match UI_BUILD in agent.py
+const UI_BUILD = "2027.01.02a";   // must match UI_BUILD in agent.py
 const STALE_MSG = "the portal server is running older code than this page - restart the portal (stop agent.py and start it again, or: sudo systemctl restart <your portal service>) after every update";
 function apiError(path, status, msg) {
   if (status === 404 && msg === "not found" && path.startsWith("/api/")) return new Error("This feature is missing on the server: " + STALE_MSG);
@@ -4862,8 +4896,52 @@ function tab(t) {
   if (t !== "run") { clearTimeout(V.timer); V.timer = null; }
   if (t === "list") loadJobs();
   if (t === "kit") drawKit();
+  if (t === "toolkit") drawToolkit();
 }
 $$("#vaTabs button").forEach((b) => b.addEventListener("click", () => tab(b.dataset.vt)));
+
+const TK_CATS = [
+  ["recon", "Recon / OSINT"], ["net", "Network infra"], ["scan", "TLS / scan"],
+  ["vuln", "Vulnerability"], ["web", "Web application"],
+];
+let TK = null;
+async function drawToolkit() {
+  $("#vtReady").textContent = "";
+  try { TK = await api("/api/vapt/tools"); } catch (e) { return toast(e.message); }
+  const byCat = {};
+  TK.tools.forEach((t) => (byCat[t.category] = byCat[t.category] || []).push(t));
+  $("#vtCats").innerHTML = TK_CATS.map(([c, label]) => {
+    const tools = byCat[c] || [], on = tools.filter((t) => t.installed).length;
+    return `<label class="tkcat"><input type="checkbox" value="${c}" ${on ? "checked" : ""} ${on ? "" : "disabled"}>
+      <b>${esc(label)}</b> <span class="muted small">${on}/${tools.length}</span></label>`;
+  }).join("");
+  const order = {active: 0, network: 1, passive: 2, advisory: 3};
+  $("#vtTools").innerHTML = [...TK.tools].sort((a, b) => (order[a.mode] - order[b.mode]) || a.name.localeCompare(b.name))
+    .map((t) => `<div class="tkrow ${t.installed ? "on" : "off"}" title="${esc(t.install || "")}">
+      <span class="dot"></span><b>${esc(t.name)}</b>
+      <span class="tkmode tkmode-${t.mode}">${t.mode === "advisory" ? "advisory" : t.runnable ? t.mode : t.mode}</span>
+      <span class="muted small">${esc(t.category)}</span>
+      <span class="muted small tkmap">${esc(t.owasp || "")}</span></div>`).join("");
+  const miss = TK.tools.filter((t) => t.runnable && !t.installed).length;
+  $("#vtReady").innerHTML = `${TK.installed}/${TK.total} tools installed${miss ? ` · ${miss} runnable tool(s) missing — those scans are skipped` : ""}`;
+}
+
+$("#vtForm") && $("#vtForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (!canRun()) return toast("Running a toolkit scan needs the vapt privilege");
+  const f = e.target;
+  if (!$("#vtScope").value.trim()) return toast("Enter at least one target you are authorised to test");
+  if (!f.assessor.value.trim() || !f.client.value.trim() || !f.ref.value.trim())
+    return toast("Assessor, client and written-authorisation reference are required");
+  if (!f.authorised.checked) return toast("Confirm you hold written authorisation for this scope");
+  const cats = $$("#vtCats input:checked").map((c) => c.value);
+  if (!cats.length) return toast("Select at least one tool category to run");
+  try {
+    const j = await api("/api/vapt/toolscan", {authorised: true, scope: $("#vtScope").value,
+      assessor: f.assessor.value, client: f.client.value, ref: f.ref.value, categories: cats});
+    f.authorised.checked = false; openJob(j.id);
+  } catch (err) { toast(err.message, 7000); }
+});
 
 async function loadMeta() {
   try { V.meta = await api("/api/vapt/meta"); } catch (e) { toast(e.message); return; }
@@ -4985,6 +5063,8 @@ function showReport(j) {
       <div class="muted small" style="margin-top:3px">${esc(r.normalized_url || j.target)} · ${esc(ts(j.finished))}${j.client ? " · " + esc(j.client) : ""}${j.assessor ? " · " + esc(j.assessor) : ""} · by ${esc(j.actor || "")}</div></div><div class="spacer"></div>
       <div class="row" style="gap:6px;flex-wrap:wrap">${pdfOk ? `<a class="btn sm" href="/api/vapt/report?id=${id}&format=pdf&inline=1" target="_blank" rel="noopener">👁 View PDF</a>
       <a class="btn sm dl-ok rep-dl" data-repbtn href="/api/vapt/report?id=${id}&format=pdf">⬇ Download PDF</a>` : '<span class="muted small">PDF needs reportlab on the server</span>'}
+      <a class="btn sm" href="/api/vapt/report?id=${id}&format=html&inline=1" target="_blank" rel="noopener">👁 View HTML</a>
+      <a class="btn sm dl-ok rep-dl" data-repbtn href="/api/vapt/report?id=${id}&format=html">⬇ HTML</a>
       <a class="btn sm dl-ok rep-dl" data-repbtn href="/api/vapt/report?id=${id}&format=json">JSON</a><button class="btn sm" id="vaNew">＋ New scan</button><button class="btn sm" id="vaBack2">← Assessments</button></div></div>
     <div class="va-risk" style="--c:${rc}"><span>Overall risk</span><span class="big">${esc(r.risk_rating)}</span><span>score <b>${esc(r.risk_score)}</b>/100</span>
       <span>Security grade <span class="grade" style="background:${GRADEC[r.security_grade] || "var(--info)"}">${esc(r.security_grade)}</span></span>

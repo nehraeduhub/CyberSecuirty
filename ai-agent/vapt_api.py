@@ -126,9 +126,15 @@ def meta(cfg):
         dns_lib = "dnspython"
     except ImportError:
         dns_lib = "built-in"
+    from vapt.tools import registry as tool_registry
+    rows = tool_registry.readiness()
+    toolkit = {"tools": rows,
+               "installed": sum(1 for r in rows if r["installed"]),
+               "total": len(rows),
+               "missing_runnable": tool_registry.missing(active_only=True)}
     return {"tools": available_tools(), "kit": check_kit(), "sectors": SECTORS, "device_types": DEVICE_TYPES,
             "pdf": pdf, "dns": dns_lib, "policy": policy(cfg), "max_parallel": MAX_PARALLEL,
-            "running": len(_live)}
+            "running": len(_live), "toolkit": toolkit}
 
 
 # ------------------------------------------------------------------ jobs
@@ -198,7 +204,41 @@ def start_config(h, body):
     return job
 
 
-def _run(job, offline, config_text=None):
+def start_toolscan(h, body):
+    """Run selected toolkit tools against an authorised scope (requirement #1-5)."""
+    from vapt.tools import authorization as authz
+    from vapt.tools import registry as tool_registry
+    try:
+        auth = authz.build(body)                       # raises until scope + written-auth present
+    except authz.AuthorizationError as e:
+        raise ValueError(str(e)) from e
+    # honour the same public-target policy as a normal scan, per host
+    if not _public_allowed(h.cfg):
+        for t in auth["scope"]:
+            if not authz.is_private(t["host"]):
+                priv = _private_host(t["host"])
+                if not priv:
+                    raise ValueError(f"{t['host']} is a public target. Offline mode allows only LAN/local targets; "
+                                     "an administrator can allow public targets in Settings.")
+    keys = [k for k in (body.get("keys") or []) if tool_registry.by_key(k)]
+    cats = [c for c in (body.get("categories") or []) if isinstance(c, str)]
+    selection = {"keys": keys} if keys else {"categories": cats}
+    job = {"id": uuid.uuid4().hex[:12], "kind": "toolscan", "mode": "vapt",
+           "target": ", ".join(auth["hosts"])[:120], "status": "queued",
+           "created": datetime.now().isoformat(timespec="seconds"), "actor": h._actor(),
+           "client": auth["client"], "assessor": auth["assessor"], "ref": auth["reference"],
+           "authorization": authz.audit_record(auth), "selection": selection,
+           "scope": [t["raw"] for t in auth["scope"]], "lan": all(authz.is_private(t["host"]) for t in auth["scope"]),
+           "log": []}
+    _save(job)
+    config_store.audit(h._actor(), "vapt", "toolscan_start", job["id"], None,
+                       {"authorization": authz.audit_record(auth), "selection": selection})
+    threading.Thread(target=_run, args=(job, bool(job["lan"])), kwargs={"auth": auth},
+                     daemon=True, name=f"vapt-{job['id']}").start()
+    return job
+
+
+def _run(job, offline, config_text=None, auth=None):
     from vapt.scanner.models import ScanResult
     live = ScanResult(target=job["target"], normalized_url=job.get("url") or job["target"])
     with _lock:
@@ -208,7 +248,22 @@ def _run(job, offline, config_text=None):
             job["status"] = "running"
             job["started"] = datetime.now().isoformat(timespec="seconds")
             _save(job)
-            if job["kind"] == "config":
+            if job["kind"] == "toolscan":
+                from vapt.tools import runner
+                live.meta["mode"] = "Toolkit assessment"
+                live.mark_check("Authorised toolkit scan")
+                live.log(f"Toolkit scan of {job['target']} (authorised by {job.get('assessor')}, ref {job.get('ref')})")
+                res = runner.run_toolscan(job, auth, job.get("selection", {}), log=live.log)
+                for f in res["findings"]:
+                    live.add(f)
+                live.meta["toolkit"] = {"ran": res["ran"], "skipped": res["skipped"],
+                                        "advisory": res["advisory"], "authorization": job.get("authorization")}
+                for note in res["skipped"]:
+                    live.log(f"Skipped {note.get('name', note.get('key'))}: {note.get('reason')}")
+                live.errors.extend(res["errors"])
+                result = live
+                result.finished_at = datetime.now().isoformat()
+            elif job["kind"] == "config":
                 from vapt.scanner.config_audit import audit_config
                 live.log(f"Auditing configuration {job['target']}")
                 result = audit_config(config_text, job["target"], job.get("device_type", "auto"), job.get("fix_params"))
@@ -274,6 +329,12 @@ def get(h, path):
     try:
         if path == "/api/vapt/meta":
             return h._send(200, meta(h.cfg))
+        if path == "/api/vapt/tools":
+            from vapt.tools import registry as tool_registry
+            rows = tool_registry.readiness()
+            return h._send(200, {"tools": rows, "installed": sum(1 for r in rows if r["installed"]),
+                                 "total": len(rows), "modes": list(tool_registry.MODES),
+                                 "runnable_modes": list(tool_registry.RUNNABLE_MODES)})
         if path == "/api/vapt/jobs":
             return h._send(200, {"jobs": list_jobs(), "running": len(_live)})
         if path == "/api/vapt/job":
@@ -287,13 +348,17 @@ def get(h, path):
             job = _load(q.get("id") or "")
             if not job or job.get("status") != "done":
                 return h._send(404, {"error": "no finished assessment with this id"})
-            fmt = "json" if q.get("format") == "json" else "pdf"
+            fmt = q.get("format") if q.get("format") in ("json", "html", "pdf") else "pdf"
             inline = q.get("inline") == "1"
             if fmt == "json":
                 body = json.dumps({k: job.get(k) for k in ("id", "kind", "mode", "target", "client", "assessor", "ref",
-                                                           "sector", "created", "finished", "result")},
+                                                           "sector", "created", "finished", "authorization", "scope", "result")},
                                   indent=2, ensure_ascii=False).encode()
                 ctype = "application/json; charset=utf-8"
+            elif fmt == "html":
+                from vapt.report.html_generator import build_html
+                body = build_html(job).encode("utf-8")
+                ctype = "text/html; charset=utf-8"
             else:
                 try:
                     body = build_pdf(job)
@@ -313,6 +378,8 @@ def post(h, path, body):
     try:
         if path == "/api/vapt/scan":
             return h._send(200, _summary(start_scan(h, body)))
+        if path == "/api/vapt/toolscan":
+            return h._send(200, _summary(start_toolscan(h, body)))
         if path == "/api/vapt/config-audit":
             return h._send(200, _summary(start_config(h, body)))
         if path == "/api/vapt/delete":
